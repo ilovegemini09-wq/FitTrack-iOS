@@ -1,0 +1,152 @@
+import Foundation
+
+public enum WeightUnit: String, Codable, CaseIterable, Identifiable, Sendable {
+    case kg
+    case lbs
+
+    public var id: String { rawValue }
+}
+
+public enum DistanceUnit: String, Codable, CaseIterable, Identifiable, Sendable {
+    case km
+    case miles
+
+    public var id: String { rawValue }
+}
+
+public enum LengthUnit: String, Codable, CaseIterable, Identifiable, Sendable {
+    case cm
+    case `in`
+
+    public var id: String { rawValue }
+}
+
+public struct UnitPreferences: Codable, Equatable, Hashable, Sendable {
+    public var weight: WeightUnit
+    public var distance: DistanceUnit
+    public var length: LengthUnit
+
+    public static let `default` = UnitPreferences(weight: .kg, distance: .km, length: .cm)
+
+    public init(weight: WeightUnit = .kg, distance: DistanceUnit = .km, length: LengthUnit = .cm) {
+        self.weight = weight
+        self.distance = distance
+        self.length = length
+    }
+
+    public var summaryLabel: String {
+        "\(weight.rawValue) • \(distance.rawValue) • \(length.rawValue)"
+    }
+}
+
+public enum UnitConverter {
+    public static let kgToLbsFactor: Double = 2.2046226218
+    public static let kmToMilesFactor: Double = 0.6213711922
+    public static let cmToInFactor: Double = 0.3937007874
+
+    public static func round1(_ value: Double) -> Double {
+        guard value.isFinite else { return 0 }
+        return (max(0, value) * 10.0).rounded() / 10.0
+    }
+
+    public static func round1Signed(_ value: Double) -> Double {
+        guard value.isFinite else { return 0 }
+        return (value * 10.0).rounded() / 10.0
+    }
+
+    // MARK: - Weight
+
+    public static func displayWeight(_ kg: Double, unit: WeightUnit) -> Double {
+        switch unit {
+        case .kg: return round1(kg)
+        case .lbs: return round1(kg * kgToLbsFactor)
+        }
+    }
+
+    public static func canonicalWeight(_ displayValue: Double, unit: WeightUnit) -> Double {
+        switch unit {
+        case .kg: return round1(displayValue)
+        case .lbs: return round1(displayValue / kgToLbsFactor)
+        }
+    }
+
+    public static func displayVolume(_ volumeKg: Double, unit: WeightUnit) -> Double {
+        switch unit {
+        case .kg: return max(0, volumeKg).rounded()
+        case .lbs: return max(0, volumeKg * kgToLbsFactor).rounded()
+        }
+    }
+
+    public static func canonicalVolume(_ displayVolume: Double, unit: WeightUnit) -> Double {
+        switch unit {
+        case .kg: return max(0, displayVolume).rounded()
+        case .lbs: return max(0, displayVolume / kgToLbsFactor).rounded()
+        }
+    }
+
+    // MARK: - Distance
+
+    public static func displayDistance(_ km: Double, unit: DistanceUnit) -> Double {
+        switch unit {
+        case .km: return round1(km)
+        case .miles: return round1(km * kmToMilesFactor)
+        }
+    }
+
+    public static func canonicalDistance(_ displayValue: Double, unit: DistanceUnit) -> Double {
+        switch unit {
+        case .km: return round1(displayValue)
+        case .miles: return round1(displayValue / kmToMilesFactor)
+        }
+    }
+
+    // MARK: - Length
+
+    public static func displayLength(_ cm: Double, unit: LengthUnit) -> Double {
+        switch unit {
+        case .cm: return round1(cm)
+        case .in: return round1(cm * cmToInFactor)
+        }
+    }
+
+    public static func canonicalLength(_ displayValue: Double, unit: LengthUnit) -> Double {
+        switch unit {
+        case .cm: return round1(displayValue)
+        case .in: return round1(displayValue / cmToInFactor)
+        }
+    }
+
+    // MARK: - Formatting
+
+    public static func formatNumber(_ value: Double, maxDecimals: Int = 1) -> String {
+        guard value.isFinite else { return "0" }
+        let rounded = round1(value)
+        if rounded.truncatingRemainder(dividingBy: 1) == 0 {
+            return String(Int(rounded))
+        }
+        return String(format: "%.\(maxDecimals)f", rounded)
+    }
+
+    public static func formatInteger(_ value: Double) -> String {
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .decimal
+        formatter.maximumFractionDigits = 0
+        return formatter.string(from: NSNumber(value: value.rounded())) ?? "\(Int(value.rounded()))"
+    }
+
+    public static func formatWeightValue(_ kg: Double, unit: WeightUnit) -> String {
+        formatNumber(displayWeight(kg, unit: unit))
+    }
+
+    public static func formatWeightWithUnit(_ kg: Double, unit: WeightUnit) -> String {
+        "\(formatWeightValue(kg, unit: unit)) \(unit.rawValue)"
+    }
+
+    public static func formatDistanceWithUnit(_ km: Double, unit: DistanceUnit) -> String {
+        "\(formatNumber(displayDistance(km, unit: unit))) \(unit.rawValue)"
+    }
+
+    public static func formatLengthWithUnit(_ cm: Double, unit: LengthUnit) -> String {
+        "\(formatNumber(displayLength(cm, unit: unit))) \(unit.rawValue)"
+    }
+}

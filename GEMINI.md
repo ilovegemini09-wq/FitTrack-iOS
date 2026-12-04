@@ -1,0 +1,65 @@
+# FitTrack Native iOS (`com.minh.fittrack.native`)
+
+Native **iOS 17+ / Swift 6 / SwiftUI** workout tracker sharing live Firestore data and 100% JSON schema parity with the React/Capacitor web app (`M:\Fittrack_Project\simplefittrack`).
+
+---
+
+## 1. Architecture Overview
+
+- **UI Framework:** SwiftUI + Swift Charts (`iOS 17+`), `@Observable` state management (`Observation` framework), native 4-tab `TabView` (`Home`, `Workout`, `Stats`, `Settings`).
+- **Concurrency:** Swift 6 strict concurrency (`SWIFT_VERSION: 6.0`). All UI/store services (`DataStore`, `FirebaseSyncService`, `AudioManager`, `RestTimerManager`, `DiagnosticsLog`) are `@MainActor`; domain models and analytics types are `Sendable`. Firebase, AVFoundation, and UserNotifications are imported with `@preconcurrency`.
+- **Canonical Metric Storage:** All stored and in-memory domain data (`AppData`, `ActiveWorkoutDraft`) is strictly canonical metric (`weightKg`, `distanceKm`, `*Cm`). Display conversions (`kg`/`lbs`, `km`/`miles`, `cm`/`in`) happen at the presentation/input boundary via `UnitConverter`.
+- **Offline-First Persistence:**
+  - `AppData` (`kinetix_app_data_v1.json`), `ActiveWorkoutDraft` (`active_workout_draft_v1.json`), and `RoutineTemplate`s (`fittrack_routines_v1.json`) are atomically persisted in `Application Support/FitTrack/`.
+  - `UnitPreferences`, `AppAppearance`, and `uiSoundEnabled` are stored in `UserDefaults`.
+
+---
+
+## 2. Firestore Cloud Sync Contract
+
+To stay 100% compatible with the existing React/Capacitor app on Firebase project `fittrack-987e3`:
+
+- **Document Paths:**
+  - `users/{uid}/appData/kinetix_app_data_v1`
+  - `users/{uid}/appData/fittrack_unit_preferences`
+- **Document Envelope:**
+  ```json
+  {
+    "value": "<compact JSON string of AppData or UnitPreferences>",
+    "updatedAt": 1733350000000
+  }
+  ```
+  Always write with `merge: true`.
+- **Loop Prevention:**
+  - `FirebaseSyncService.subscribeCloudData` ignores `snapshot.metadata.hasPendingWrites`.
+  - `DataStore.applyRemoteAppData(_:)` updates in-memory state and local disk **only** (never calls `pushCloudData`).
+  - `DataStore.commitLocalAppData(_:)` updates state, saves locally, and pushes to Firestore.
+- **Resilient Schema Rules:**
+  - All 21 anatomical `MuscleGroup` values + `Cardio` match `fitness.ts` raw strings exactly, with legacy migration (`Back -> Lats`, `Legs -> Quadriceps`, `Shoulders -> Middle delts`, `Arms -> Biceps`, `Core -> Abs`).
+  - `SetType` supports `normal`, `warmup`, `failure`, `drop`, and `superset` (`S`), defaulting unrecognized strings to `.normal`.
+  - Volume multiplies by `2` when `isUnilateral == true`; warm-up sets (`setType == .warmup`) are excluded from all PR calculations.
+
+---
+
+## 3. Background-Proof Rest Timer & Audio
+
+- **Rest Timer (`RestTimerManager`):** Computes remaining seconds from an exact `endDate: Date` (never a decrementing counter) and schedules a local `UNTimeIntervalNotificationTrigger` with `rest_complete.wav`.
+- **Audio (`AudioManager`):** Configures `AVAudioSession` with `.playback` + `.mixWithOthers` so foreground chimes (`set_complete.wav`, `rest_complete.wav`, `workout_complete.wav`) play without pausing Apple Music or Spotify.
+- **Bundle Root Requirement:** Sound `.wav` files are flattened into the `.app` bundle root via XcodeGen's `FitTrack` source group so `UNNotificationSound(named: UNNotificationSoundName("rest_complete.wav"))` resolves on the lock screen.
+
+---
+
+## 4. XcodeGen & GitHub Actions CI/CD (`macos-26`)
+
+Because development happens on Windows, `.xcodeproj` is **gitignored** and generated on macOS in CI:
+
+- **`project.yml`:**
+  - Bundle ID: `com.minh.fittrack.native` (runs side-by-side with `com.minh.fittrack` Capacitor app)
+  - SPM: `https://github.com/firebase/firebase-ios-sdk` (`from: "13.0.0"`) linking `FirebaseAuth` and `FirebaseFirestore`
+  - `GoogleService-Info.plist` marked `optional: true` so offline builds succeed even without the secret.
+- **`.github/workflows/build-ios.yml`:**
+  1. Runs on `macos-26`, installs `xcodegen` via Homebrew.
+  2. Decodes `GOOGLE_SERVICE_INFO_PLIST_BASE64` secret into `FitTrack/Resources/GoogleService-Info.plist` (if present).
+  3. Runs `xcodegen generate`.
+  4. Runs `FitTrackTests` on an available iOS Simulator (`xcodebuild test ... CODE_SIGNING_ALLOWED=NO`).
+  5. Archives unsigned Release build (`CODE_SIGNING_ALLOWED=NO`) and uploads `FitTrack-unsigned.ipa` as a workflow artifact (`FitTrack-unsigned-ipa`).

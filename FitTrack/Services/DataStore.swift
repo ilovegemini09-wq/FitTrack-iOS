@@ -1,0 +1,396 @@
+import Foundation
+import Observation
+
+@MainActor
+@Observable
+public final class DataStore {
+    public private(set) var appData: AppData
+    public private(set) var unitPreferences: UnitPreferences
+    public var appearance: AppAppearance {
+        didSet { persistence.saveAppearance(appearance) }
+    }
+    public var activeDraft: ActiveWorkoutDraft? {
+        didSet { persistence.saveActiveDraft(activeDraft) }
+    }
+    public private(set) var routines: [RoutineTemplate]
+
+    public private(set) var cloudUserUID: String?
+    public private(set) var cloudUserEmail: String?
+    public private(set) var lastSyncDate: Date?
+    public var completedCelebrationSession: WorkoutSession?
+
+    public let persistence: LocalPersistence
+    public let syncService: FirebaseSyncService
+    public let audioManager: AudioManager
+    public let restTimer: RestTimerManager
+    public let diagnostics: DiagnosticsLog
+
+    public var isFirebaseConfigured: Bool { syncService.isConfigured }
+
+    private var lastAppliedRemoteAppDataJSON: String?
+
+    public init(
+        persistence: LocalPersistence = LocalPersistence(),
+        syncService: FirebaseSyncService = FirebaseSyncService(),
+        audioManager: AudioManager? = nil,
+        restTimer: RestTimerManager? = nil,
+        diagnostics: DiagnosticsLog = DiagnosticsLog()
+    ) {
+        self.persistence = persistence
+        self.syncService = syncService
+        let audio = audioManager ?? AudioManager(persistence: persistence)
+        self.audioManager = audio
+        self.restTimer = restTimer ?? RestTimerManager(audioManager: audio)
+        self.diagnostics = diagnostics
+
+        if let saved = persistence.loadAppData() {
+            self.appData = saved
+        } else {
+            let seeded = SeedData.generateSampleData()
+            self.appData = seeded
+            persistence.saveAppData(seeded)
+        }
+
+        self.unitPreferences = persistence.loadUnitPreferences()
+        self.appearance = persistence.loadAppearance()
+        self.routines = persistence.loadRoutines()
+        let restoredDraft = persistence.loadActiveDraft()
+        self.activeDraft = restoredDraft
+        if let restoredDraft {
+            self.restTimer.restore(
+                endDate: restoredDraft.restEndDate,
+                totalSeconds: restoredDraft.restTotalSec,
+                exerciseName: restoredDraft.restExerciseName
+            )
+        }
+    }
+
+    public func bootstrapCloudSync() {
+        syncService.configureIfAvailable()
+        syncService.startAuthListener { [weak self] uid, email in
+            guard let self else { return }
+            self.cloudUserUID = uid
+            self.cloudUserEmail = email
+            self.syncService.stopAllSubscriptions()
+
+            guard let uid else { return }
+            self.syncService.subscribeCloudData(uid: uid, key: StorageKeys.appData) { [weak self] remoteJSON in
+                self?.applyRemoteAppData(remoteJSON)
+            }
+            self.syncService.subscribeCloudData(uid: uid, key: StorageKeys.unitPreferences) { [weak self] remoteUnitsJSON in
+                self?.applyRemoteUnitPreferences(remoteUnitsJSON)
+            }
+        }
+    }
+
+    // MARK: - Remote Hydration (Never echoes back to Firestore)
+
+    public func applyRemoteAppData(_ remoteJSON: String) {
+        guard remoteJSON != lastAppliedRemoteAppDataJSON else { return }
+        switch AppDataValidator.validateAndParse(remoteJSON) {
+        case .success(let parsed):
+            lastAppliedRemoteAppDataJSON = remoteJSON
+            appData = parsed
+            persistence.saveAppData(parsed)
+            lastSyncDate = Date()
+        case .failure(let err):
+            diagnostics.record(source: "firestore.remote", message: "Skipped invalid remote AppData: \(err.localizedDescription)")
+        }
+    }
+
+    public func applyRemoteUnitPreferences(_ remoteJSON: String) {
+        guard let data = remoteJSON.data(using: .utf8),
+              let decoded = try? JSONDecoder().decode(UnitPreferences.self, from: data) else {
+            return
+        }
+        guard decoded != unitPreferences else { return }
+        unitPreferences = decoded
+        persistence.saveUnitPreferences(decoded)
+    }
+
+    // MARK: - Local Mutations + Cloud Push
+
+    private func commitLocalAppData(_ mutate: (inout AppData) -> Void) {
+        var next = appData
+        mutate(&next)
+        appData = next
+        persistence.saveAppData(next)
+
+        if let uid = cloudUserUID, let json = try? AppDataValidator.serializeCompactJSON(next) {
+            lastAppliedRemoteAppDataJSON = json
+            Task {
+                do {
+                    try await syncService.pushCloudData(uid: uid, key: StorageKeys.appData, jsonValue: json)
+                    lastSyncDate = Date()
+                } catch {
+                    diagnostics.record(source: "firestore.push", message: error.localizedDescription)
+                }
+            }
+        }
+    }
+
+    public func updateUnitPreferences(_ next: UnitPreferences) {
+        unitPreferences = next
+        persistence.saveUnitPreferences(next)
+        if let uid = cloudUserUID,
+           let encoded = try? JSONEncoder().encode(next),
+           let json = String(data: encoded, encoding: .utf8) {
+            Task {
+                try? await syncService.pushCloudData(uid: uid, key: StorageKeys.unitPreferences, jsonValue: json)
+            }
+        }
+    }
+
+    // MARK: - Auth Actions
+
+    public func signIn(email: String, password: String) async throws {
+        let user = try await syncService.signIn(email: email.trimmingCharacters(in: .whitespacesAndNewlines), password: password)
+        cloudUserUID = user.uid
+        cloudUserEmail = user.email
+    }
+
+    public func registerAndUpload(email: String, password: String) async throws {
+        let user = try await syncService.register(email: email.trimmingCharacters(in: .whitespacesAndNewlines), password: password)
+        cloudUserUID = user.uid
+        cloudUserEmail = user.email
+        if let json = try? AppDataValidator.serializeCompactJSON(appData) {
+            lastAppliedRemoteAppDataJSON = json
+            try await syncService.pushCloudData(uid: user.uid, key: StorageKeys.appData, jsonValue: json)
+            lastSyncDate = Date()
+        }
+    }
+
+    public func pushManualSync() async throws {
+        guard let uid = cloudUserUID else { return }
+        let json = try AppDataValidator.serializeCompactJSON(appData)
+        lastAppliedRemoteAppDataJSON = json
+        try await syncService.pushCloudData(uid: uid, key: StorageKeys.appData, jsonValue: json)
+        lastSyncDate = Date()
+    }
+
+    public func signOut() throws {
+        try syncService.signOut()
+        cloudUserUID = nil
+        cloudUserEmail = nil
+    }
+
+    // MARK: - Workouts, Exercises, Bodyweight, Measurements, Goals
+
+    public func saveWorkout(_ session: WorkoutSession) {
+        commitLocalAppData { data in
+            data.workouts.removeAll { $0.id == session.id }
+            data.workouts.insert(session, at: 0)
+            data.workouts.sort { $0.date > $1.date }
+        }
+    }
+
+    public func deleteWorkout(id: String) {
+        commitLocalAppData { data in
+            data.workouts.removeAll { $0.id == id }
+        }
+    }
+
+    public func createExercise(_ exercise: ExerciseDefinition) {
+        commitLocalAppData { data in
+            data.exercises.append(exercise)
+        }
+    }
+
+    public func updateExercise(_ updated: ExerciseDefinition) {
+        commitLocalAppData { data in
+            if let idx = data.exercises.firstIndex(where: { $0.id == updated.id }) {
+                data.exercises[idx] = updated
+            }
+        }
+    }
+
+    public func deleteExercise(id: String) {
+        commitLocalAppData { data in
+            data.exercises.removeAll { $0.id == id }
+        }
+        if var draft = activeDraft {
+            draft.exercises.removeAll { $0.exerciseId == id }
+            activeDraft = draft
+        }
+    }
+
+    public func addBodyweight(_ entry: BodyweightEntry) {
+        commitLocalAppData { data in
+            if let idx = data.bodyweight.firstIndex(where: { $0.date == entry.date }) {
+                data.bodyweight[idx].weightKg = entry.weightKg
+                if let note = entry.note {
+                    data.bodyweight[idx].note = note
+                }
+            } else {
+                data.bodyweight.insert(entry, at: 0)
+            }
+            data.bodyweight.sort { $0.date > $1.date }
+        }
+    }
+
+    public func deleteBodyweight(id: String) {
+        commitLocalAppData { data in
+            data.bodyweight.removeAll { $0.id == id }
+        }
+    }
+
+    public func addMeasurement(_ entry: MeasurementEntry) {
+        commitLocalAppData { data in
+            data.measurements.insert(entry, at: 0)
+            data.measurements.sort { $0.date > $1.date }
+        }
+    }
+
+    public func deleteMeasurement(id: String) {
+        commitLocalAppData { data in
+            data.measurements.removeAll { $0.id == id }
+        }
+    }
+
+    public func updateGoals(_ goals: UserGoals) {
+        commitLocalAppData { data in
+            data.goals = goals
+        }
+    }
+
+    public func importAppData(_ imported: AppData) {
+        commitLocalAppData { data in
+            data = imported
+        }
+        activeDraft = nil
+        restTimer.clear()
+    }
+
+    public func clearAllLocalData() {
+        commitLocalAppData { data in
+            data = SeedData.createEmptyAppData()
+        }
+        activeDraft = nil
+        restTimer.clear()
+    }
+
+    // MARK: - Active Workout Draft & Routines
+
+    public func startEmptyWorkout() {
+        audioManager.configureAudioSession()
+        activeDraft = ActiveWorkoutDraft(title: "Quick Workout", startedAt: Date(), exercises: [])
+    }
+
+    public func startRoutine(title: String, exerciseIDs: [String]) {
+        audioManager.configureAudioSession()
+        let exMap = Dictionary(uniqueKeysWithValues: appData.exercises.map { ($0.id, $0) })
+        let logs: [WorkoutExerciseLog] = exerciseIDs.enumerated().compactMap { idx, exID in
+            guard let def = exMap[exID] else { return nil }
+            return WorkoutExerciseLog(
+                id: "we_\(Int(Date().timeIntervalSince1970 * 1000))_\(idx)",
+                exerciseId: def.id,
+                restSec: def.kind == .cardio ? 0 : 90,
+                sets: buildPreFilledSets(for: def)
+            )
+        }
+        activeDraft = ActiveWorkoutDraft(title: title, startedAt: Date(), exercises: logs)
+    }
+
+    public func buildPreFilledSets(for exercise: ExerciseDefinition) -> [WorkoutSet] {
+        let prev = AnalyticsEngine.getLastExerciseSets(workouts: appData.workouts, exerciseId: exercise.id)
+        let nowMs = Int(Date().timeIntervalSince1970 * 1000)
+        if !prev.isEmpty {
+            return prev.enumerated().map { idx, s in
+                WorkoutSet(
+                    id: "set_\(nowMs)_\(idx)_\(UUID().uuidString.prefix(4))",
+                    weightKg: s.weightKg,
+                    reps: s.reps,
+                    distanceKm: s.distanceKm,
+                    durationSec: s.durationSec,
+                    setType: s.setType,
+                    completed: false
+                )
+            }
+        }
+        switch exercise.kind {
+        case .cardio:
+            return [WorkoutSet(id: "set_\(nowMs)_0", weightKg: 0, reps: 1, distanceKm: 5.0, durationSec: 1680, completed: false)]
+        case .reps:
+            return [WorkoutSet(id: "set_\(nowMs)_0", weightKg: 0, reps: 10, completed: false)]
+        case .strength:
+            return [WorkoutSet(id: "set_\(nowMs)_0", weightKg: 20, reps: 10, completed: false)]
+        }
+    }
+
+    public func updateActiveDraft(_ mutate: (inout ActiveWorkoutDraft) -> Void) {
+        guard var draft = activeDraft else { return }
+        mutate(&draft)
+        draft.restEndDate = restTimer.endDate
+        draft.restTotalSec = restTimer.totalSeconds
+        draft.restExerciseName = restTimer.exerciseName
+        activeDraft = draft
+    }
+
+    public func syncRestTimerMetadataToDraft() {
+        guard var draft = activeDraft else { return }
+        draft.restEndDate = restTimer.endDate
+        draft.restTotalSec = restTimer.totalSeconds
+        draft.restExerciseName = restTimer.exerciseName
+        activeDraft = draft
+    }
+
+    public func finishActiveWorkout() -> Bool {
+        guard let draft = activeDraft else { return false }
+        let cleaned = draft.exercises.compactMap { ex -> WorkoutExerciseLog? in
+            let completedSets = ex.sets.filter(\.completed)
+            guard !completedSets.isEmpty else { return nil }
+            var copy = ex
+            copy.sets = completedSets
+            return copy
+        }
+        guard !cleaned.isEmpty else { return false }
+
+        let now = Date()
+        let elapsed = max(60, Int(now.timeIntervalSince(draft.startedAt)))
+        let iso = ISO8601DateFormatter()
+        iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+
+        let session = WorkoutSession(
+            id: "wk_\(Int(now.timeIntervalSince1970 * 1000))",
+            title: draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Workout Session" : draft.title.trimmingCharacters(in: .whitespacesAndNewlines),
+            date: DateKey.format(now),
+            startedAt: iso.string(from: draft.startedAt),
+            durationSec: elapsed,
+            exercises: cleaned
+        )
+
+        saveWorkout(session)
+        let latestBw = appData.bodyweight.first?.weightKg ?? 75.0
+        addBodyweight(BodyweightEntry(id: "bw_\(Int(now.timeIntervalSince1970 * 1000))", date: DateKey.format(now), weightKg: latestBw))
+
+        activeDraft = nil
+        restTimer.clear()
+        audioManager.notifySuccess()
+        audioManager.play(.workoutComplete)
+        completedCelebrationSession = session
+        return true
+    }
+
+    public func discardActiveWorkout() {
+        activeDraft = nil
+        restTimer.clear()
+    }
+
+    public func saveRoutine(_ routine: RoutineTemplate) {
+        var next = routines
+        if let idx = next.firstIndex(where: { $0.id == routine.id }) {
+            next[idx] = routine
+        } else {
+            next.append(routine)
+        }
+        routines = next
+        persistence.saveRoutines(next)
+    }
+
+    public func deleteRoutine(id: String) {
+        let filtered = routines.filter { $0.id != id }
+        let next = filtered.isEmpty ? RoutineTemplate.defaults : filtered
+        routines = next
+        persistence.saveRoutines(next)
+    }
+}

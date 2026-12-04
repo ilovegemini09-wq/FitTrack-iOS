@@ -1,0 +1,598 @@
+import Charts
+import SwiftUI
+
+public struct StatsTabView: View {
+    @Environment(DataStore.self) private var store
+    @Environment(\.colorScheme) private var colorScheme
+
+    public var onNavigateWorkout: () -> Void
+
+    private enum ExerciseChartMetric: String, CaseIterable, Identifiable {
+        case estimated1RM = "Est. 1RM"
+        case heaviestWeight = "Heaviest"
+        case bestSetVolume = "Best Set Vol"
+        public var id: String { rawValue }
+    }
+
+    private enum MuscleMode: String, CaseIterable, Identifiable {
+        case sets = "Sets"
+        case volume = "Volume"
+        public var id: String { rawValue }
+    }
+
+    @State private var timeframe: StatsTimeframe = .standard(.threeMonths)
+    @State private var selectedExerciseID: String = "bench-press-barbell"
+    @State private var exerciseMetric: ExerciseChartMetric = .estimated1RM
+    @State private var muscleMode: MuscleMode = .sets
+    @State private var showBodyModal = false
+    @State private var showCustomRangeSheet = false
+    @State private var customStartDate = DateKey.addDays(-29, to: Date())
+    @State private var customEndDate = Date()
+
+    private var wUnit: WeightUnit { store.unitPreferences.weight }
+    private var dUnit: DistanceUnit { store.unitPreferences.distance }
+    private var lUnit: LengthUnit { store.unitPreferences.length }
+
+    public init(onNavigateWorkout: @escaping () -> Void) {
+        self.onNavigateWorkout = onNavigateWorkout
+    }
+
+    public var body: some View {
+        let window = timeframe.resolve()
+        let filteredWorkouts = filterWorkouts(window: window)
+        let prevWorkouts = filterPrevWorkouts(window: window)
+        let weeklyVol = AnalyticsEngine.computeWeeklyVolume(store.appData.workouts, exercises: store.appData.exercises, window: window)
+        let bwSeries = AnalyticsEngine.computeBodyweightSeries(store.appData.bodyweight, window: window)
+        let muscleSplit = AnalyticsEngine.computeMuscleGroupSplit(store.appData.workouts, exercises: store.appData.exercises, window: window)
+        let prTimeline = AnalyticsEngine.computePRTimeline(store.appData.workouts, exercises: store.appData.exercises, window: window)
+
+        let loggedOptions = loggedExerciseOptions
+        let activeEx = store.appData.exercises.first(where: { $0.id == selectedExerciseID }) ?? loggedOptions.first
+        let exSeries = activeEx.map {
+            AnalyticsEngine.computeExerciseProgressSeries(store.appData.workouts, exerciseId: $0.id, exercises: store.appData.exercises, window: window)
+        } ?? []
+
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 14) {
+                    timeframeBar(window: window)
+
+                    PulseHeroCard(
+                        window: window,
+                        filteredWorkouts: filteredWorkouts,
+                        prevPeriodWorkouts: prevWorkouts,
+                        weeklyVolume: weeklyVol,
+                        prTimeline: prTimeline
+                    )
+
+                    bentoSummaryGrid(
+                        window: window,
+                        filteredWorkouts: filteredWorkouts,
+                        weeklyVol: weeklyVol,
+                        bwSeries: bwSeries,
+                        prCount: prTimeline.count
+                    )
+
+                    // 1. Estimated 1RM Progression
+                    exerciseProgressCard(activeEx: activeEx, loggedOptions: loggedOptions, series: exSeries, window: window)
+
+                    // 2. Bodyweight Trend (with 7-day moving average)
+                    bodyweightCard(series: bwSeries, window: window)
+
+                    // 3. Weekly Volume Bar Chart
+                    weeklyVolumeCard(buckets: weeklyVol)
+
+                    // 4. Muscle Group Distribution Donut
+                    muscleDistributionCard(split: muscleSplit, totalSets: totalCompletedSets(in: filteredWorkouts))
+
+                    // 5. PR Timeline
+                    prTimelineCard(prs: prTimeline, window: window)
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+                .padding(.bottom, store.activeDraft != nil ? 110 : 32)
+            }
+            .background(AppTheme.canvasBackground(for: colorScheme).ignoresSafeArea())
+            .navigationTitle("Stats")
+            .navigationBarTitleDisplayMode(.large)
+            .sheet(isPresented: $showBodyModal) {
+                BodyMetricsSheet()
+            }
+            .sheet(isPresented: $showCustomRangeSheet) {
+                customDateRangeSheet
+            }
+        }
+    }
+
+    private var loggedExerciseOptions: [ExerciseDefinition] {
+        let usedIDs = Set(store.appData.workouts.flatMap { $0.exercises.map(\.exerciseId) })
+        let used = store.appData.exercises.filter { usedIDs.contains($0.id) }
+        return used.isEmpty ? store.appData.exercises : used
+    }
+
+    private func filterWorkouts(window: StatsTimeframe.ResolvedWindow) -> [WorkoutSession] {
+        guard let s = window.startISO, let e = window.endISO else { return store.appData.workouts }
+        return store.appData.workouts.filter { $0.date >= s && $0.date <= e }
+    }
+
+    private func filterPrevWorkouts(window: StatsTimeframe.ResolvedWindow) -> [WorkoutSession] {
+        guard let s = window.prevStartISO, let e = window.prevEndISO else { return [] }
+        return store.appData.workouts.filter { $0.date >= s && $0.date <= e }
+    }
+
+    private func totalCompletedSets(in workouts: [WorkoutSession]) -> Int {
+        workouts.reduce(0) { $0 + AnalyticsEngine.computeWorkoutCompletedSets($1) }
+    }
+
+    @ViewBuilder
+    private func timeframeBar(window: StatsTimeframe.ResolvedWindow) -> some View {
+        HStack(spacing: 6) {
+            ForEach(TimeRangePreset.allCases) { preset in
+                let active = timeframe == .standard(preset)
+                Button(preset.rawValue) {
+                    timeframe = .standard(preset)
+                }
+                .font(.caption.weight(.bold))
+                .foregroundStyle(active ? .white : .secondary)
+                .frame(maxWidth: .infinity)
+                .frame(height: 32)
+                .background(active ? AppTheme.electricBlue : Color.clear)
+                .clipShape(Capsule())
+                .buttonStyle(.plain)
+            }
+
+            Menu {
+                ForEach(QuickRangePreset.allCases) { quick in
+                    Button(quick.label) {
+                        timeframe = .quick(quick)
+                    }
+                }
+                Divider()
+                Button("Custom Date Range...") {
+                    showCustomRangeSheet = true
+                }
+            } label: {
+                let isCustom: Bool = {
+                    if case .standard = timeframe { return false }
+                    return true
+                }()
+                Text(isCustom ? window.shortCode : "Custom")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(isCustom ? .white : .secondary)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 32)
+                    .background(isCustom ? AppTheme.electricBlue : Color.clear)
+                    .clipShape(Capsule())
+            }
+        }
+        .padding(4)
+        .background(AppTheme.cardBackground(for: colorScheme))
+        .clipShape(Capsule())
+    }
+
+    @ViewBuilder
+    private func bentoSummaryGrid(
+        window: StatsTimeframe.ResolvedWindow,
+        filteredWorkouts: [WorkoutSession],
+        weeklyVol: [WeeklyVolumeBucket],
+        bwSeries: [BodyweightPoint],
+        prCount: Int
+    ) -> some View {
+        let totalSets = totalCompletedSets(in: filteredWorkouts)
+        let avgVolKg = weeklyVol.isEmpty ? 0.0 : weeklyVol.reduce(0.0) { $0 + $1.volumeKg } / Double(weeklyVol.count)
+        let latestBwAvg = bwSeries.last?.movingAvg7d ?? store.appData.bodyweight.first?.weightKg ?? 75.0
+        let latestWaist = store.appData.measurements.first?.waistCm ?? 80.0
+
+        let cols = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
+        LazyVGrid(columns: cols, spacing: 12) {
+            bentoCard(
+                title: "Workouts",
+                subtitle: "\(window.displayLabel) (\(totalSets) sets)",
+                value: "\(filteredWorkouts.count)",
+                unit: "SESSIONS",
+                color: AppTheme.adaptiveBlue(for: colorScheme)
+            )
+            bentoCard(
+                title: "Avg Volume",
+                subtitle: "Per Week",
+                value: UnitConverter.formatInteger(UnitConverter.displayVolume(avgVolKg, unit: wUnit)),
+                unit: wUnit.rawValue.uppercased(),
+                color: AppTheme.tealCyan
+            )
+            Button { showBodyModal = true } label: {
+                bentoCard(
+                    title: "Bodyweight",
+                    subtitle: "7-Day Average",
+                    value: UnitConverter.formatWeightValue(latestBwAvg, unit: wUnit),
+                    unit: wUnit.rawValue.uppercased(),
+                    color: AppTheme.adaptiveBlue(for: colorScheme)
+                )
+            }
+            .buttonStyle(.plain)
+
+            Button { showBodyModal = true } label: {
+                bentoCard(
+                    title: "Body Tape",
+                    subtitle: "\(prCount) PRs · Waist",
+                    value: UnitConverter.formatNumber(UnitConverter.displayLength(latestWaist, unit: lUnit)),
+                    unit: lUnit.rawValue.uppercased(),
+                    color: AppTheme.coralOrange
+                )
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private func bentoCard(title: String, subtitle: String, value: String, unit: String, color: Color) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title)
+                .font(.system(size: 15, weight: .semibold))
+            Text(subtitle)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(value)
+                    .roundedNumeric(size: 24, weight: .bold)
+                    .foregroundStyle(color)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                Text(unit)
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(color)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .fitTrackCard(padding: 15)
+    }
+
+    @ViewBuilder
+    private func exerciseProgressCard(
+        activeEx: ExerciseDefinition?,
+        loggedOptions: [ExerciseDefinition],
+        series: [ExerciseProgressPoint],
+        window: StatsTimeframe.ResolvedWindow
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Estimated 1RM Progression")
+                        .font(.system(size: 18, weight: .bold))
+                    if let activeEx {
+                        Text("Primary: \(activeEx.muscleGroup.rawValue)")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                Spacer()
+                Picker("Exercise", selection: $selectedExerciseID) {
+                    ForEach(loggedOptions) { ex in
+                        Text(ex.name).tag(ex.id)
+                    }
+                }
+                .pickerStyle(.menu)
+            }
+
+            if activeEx?.kind != .cardio {
+                Picker("Metric", selection: $exerciseMetric) {
+                    ForEach(ExerciseChartMetric.allCases) { m in
+                        Text(m.rawValue).tag(m)
+                    }
+                }
+                .pickerStyle(.segmented)
+            }
+
+            if series.isEmpty {
+                emptyChartView(
+                    title: "No \(activeEx?.name ?? "exercise") logs in \(window.displayLabel)",
+                    cta: "Log Workout",
+                    action: onNavigateWorkout
+                )
+            } else {
+                Chart(series) { pt in
+                    let yVal: Double = {
+                        if activeEx?.kind == .cardio {
+                            return UnitConverter.displayDistance(pt.distanceKm, unit: dUnit)
+                        }
+                        switch exerciseMetric {
+                        case .estimated1RM: return UnitConverter.displayWeight(pt.estimated1RM, unit: wUnit)
+                        case .heaviestWeight: return UnitConverter.displayWeight(pt.heaviestWeight, unit: wUnit)
+                        case .bestSetVolume: return UnitConverter.displayVolume(pt.bestSetVolume, unit: wUnit)
+                        }
+                    }()
+
+                    AreaMark(x: .value("Date", pt.label), y: .value("Value", yVal))
+                        .foregroundStyle(
+                            LinearGradient(
+                                colors: [AppTheme.electricBlue.opacity(0.22), .clear],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                        )
+                    LineMark(x: .value("Date", pt.label), y: .value("Value", yVal))
+                        .foregroundStyle(AppTheme.electricBlue)
+                        .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                    PointMark(x: .value("Date", pt.label), y: .value("Value", yVal))
+                        .foregroundStyle(AppTheme.electricBlue)
+                }
+                .frame(height: 190)
+
+                if activeEx?.kind != .cardio {
+                    let heaviest = series.map(\.heaviestWeight).max() ?? 0
+                    let best1RM = series.map(\.estimated1RM).max() ?? 0
+                    let bestVol = series.map(\.bestSetVolume).max() ?? 0
+                    Divider()
+                    HStack {
+                        prMini("Heaviest", UnitConverter.formatWeightWithUnit(heaviest, unit: wUnit), .primary)
+                        Spacer()
+                        prMini("Best Est. 1RM", UnitConverter.formatWeightWithUnit(best1RM, unit: wUnit), AppTheme.coralOrange)
+                        Spacer()
+                        prMini("Best Set Vol", "\(UnitConverter.formatInteger(UnitConverter.displayVolume(bestVol, unit: wUnit))) \(wUnit.rawValue)", .primary)
+                    }
+                }
+            }
+        }
+        .fitTrackCard(padding: 18)
+    }
+
+    private func prMini(_ label: String, _ val: String, _ color: Color) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(label).font(.caption2).foregroundStyle(.secondary)
+            Text(val).roundedNumeric(size: 13, weight: .bold).foregroundStyle(color)
+        }
+    }
+
+    @ViewBuilder
+    private func bodyweightCard(series: [BodyweightPoint], window: StatsTimeframe.ResolvedWindow) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Bodyweight Trend")
+                        .font(.system(size: 18, weight: .bold))
+                    Text("Daily weigh-in & 7-day moving average")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Button("Edit") { showBodyModal = true }
+                    .font(.caption.weight(.semibold))
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(AppTheme.secondarySurface(for: colorScheme))
+                    .clipShape(Capsule())
+            }
+
+            if series.isEmpty {
+                emptyChartView(title: "No bodyweight logs in \(window.displayLabel)", cta: "Log Bodyweight") {
+                    showBodyModal = true
+                }
+            } else {
+                let minW = (series.map { UnitConverter.displayWeight(min($0.weightKg, $0.movingAvg7d), unit: wUnit) }.min() ?? 60) - 1
+                let maxW = (series.map { UnitConverter.displayWeight(max($0.weightKg, $0.movingAvg7d), unit: wUnit) }.max() ?? 90) + 1
+
+                Chart {
+                    ForEach(series) { pt in
+                        PointMark(
+                            x: .value("Date", pt.label),
+                            y: .value("Daily", UnitConverter.displayWeight(pt.weightKg, unit: wUnit))
+                        )
+                        .foregroundStyle(AppTheme.electricBlue.opacity(0.45))
+                        .symbolSize(28)
+
+                        LineMark(
+                            x: .value("Date", pt.label),
+                            y: .value("7d Avg", UnitConverter.displayWeight(pt.movingAvg7d, unit: wUnit))
+                        )
+                        .foregroundStyle(AppTheme.tealCyan)
+                        .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                    }
+                }
+                .chartYScale(domain: minW...maxW)
+                .frame(height: 190)
+            }
+        }
+        .fitTrackCard(padding: 18)
+    }
+
+    @ViewBuilder
+    private func weeklyVolumeCard(buckets: [WeeklyVolumeBucket]) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Weekly Volume")
+                .font(.system(size: 18, weight: .bold))
+            Text("Total weight lifted per week (\(wUnit.rawValue))")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+
+            if buckets.isEmpty {
+                emptyChartView(title: "No training volume recorded", cta: "Start Workout", action: onNavigateWorkout)
+            } else {
+                Chart(buckets) { b in
+                    BarMark(
+                        x: .value("Week", b.label),
+                        y: .value("Volume", UnitConverter.displayVolume(b.volumeKg, unit: wUnit))
+                    )
+                    .foregroundStyle(AppTheme.tealCyan)
+                    .cornerRadius(6)
+                }
+                .frame(height: 190)
+            }
+        }
+        .fitTrackCard(padding: 18)
+    }
+
+    @ViewBuilder
+    private func muscleDistributionCard(split: [MuscleSplitItem], totalSets: Int) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Muscle Group Split")
+                        .font(.system(size: 18, weight: .bold))
+                    Text("Distribution across logged sessions")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Picker("Mode", selection: $muscleMode) {
+                    ForEach(MuscleMode.allCases) { m in
+                        Text(m.rawValue).tag(m)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .frame(width: 140)
+            }
+
+            if split.isEmpty {
+                emptyChartView(title: "No muscle split data", cta: "Log Workout", action: onNavigateWorkout)
+            } else {
+                ZStack {
+                    Chart(split) { item in
+                        SectorMark(
+                            angle: .value(
+                                muscleMode.rawValue,
+                                muscleMode == .sets ? Double(item.sets) : UnitConverter.displayVolume(item.volumeKg, unit: wUnit)
+                            ),
+                            innerRadius: .ratio(0.62),
+                            angularInset: 1.5
+                        )
+                        .foregroundStyle(AppTheme.muscleColor(for: item.muscleGroup))
+                        .cornerRadius(4)
+                    }
+                    .frame(height: 190)
+
+                    VStack(spacing: 1) {
+                        Text("\(totalSets)")
+                            .roundedNumeric(size: 20, weight: .bold)
+                        Text("total sets")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+
+                VStack(spacing: 6) {
+                    ForEach(split) { item in
+                        HStack {
+                            Circle()
+                                .fill(AppTheme.muscleColor(for: item.muscleGroup))
+                                .frame(width: 10, height: 10)
+                            Text(item.muscleGroup.rawValue)
+                                .font(.caption.weight(.medium))
+                            Spacer()
+                            Text(
+                                muscleMode == .sets
+                                    ? "\(item.sets) sets · \(UnitConverter.formatNumber(item.percentage))%"
+                                    : "\(UnitConverter.formatInteger(UnitConverter.displayVolume(item.volumeKg, unit: wUnit))) \(wUnit.rawValue)"
+                            )
+                            .roundedNumeric(size: 12, weight: .semibold)
+                            .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            }
+        }
+        .fitTrackCard(padding: 18)
+    }
+
+    @ViewBuilder
+    private func prTimelineCard(prs: [PRMilestone], window: StatsTimeframe.ResolvedWindow) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("PR Timeline")
+                        .font(.system(size: 18, weight: .bold))
+                    Text("Milestones broken during \(window.displayLabel)")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Image(systemName: "trophy.fill")
+                    .foregroundStyle(AppTheme.coralOrange)
+                    .frame(width: 32, height: 32)
+                    .background(AppTheme.coralOrange.opacity(0.14))
+                    .clipShape(Circle())
+            }
+
+            if prs.isEmpty {
+                emptyChartView(title: "No personal records yet", cta: "Log Workout", action: onNavigateWorkout)
+            } else {
+                ForEach(Array(prs.prefix(12).enumerated()), id: \.element.id) { idx, pr in
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(pr.exerciseName)
+                                .font(.subheadline.weight(.semibold))
+                            Text("\(pr.label) · \(pr.detail)")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        VStack(alignment: .trailing, spacing: 2) {
+                            Text(formatPRValue(pr.value, unit: pr.unit))
+                                .roundedNumeric(size: 14, weight: .bold)
+                            if let delta = pr.delta {
+                                Text("+\(formatPRValue(delta, unit: pr.unit)) \(pr.metric.rawValue)")
+                                    .roundedNumeric(size: 11, weight: .bold)
+                                    .foregroundStyle(AppTheme.coralOrange)
+                            }
+                        }
+                    }
+                    if idx < min(12, prs.count) - 1 {
+                        Divider()
+                    }
+                }
+            }
+        }
+        .fitTrackCard(padding: 18)
+    }
+
+    private func formatPRValue(_ val: Double, unit: PRMilestone.Unit) -> String {
+        switch unit {
+        case .kg: return UnitConverter.formatWeightWithUnit(val, unit: wUnit)
+        case .km: return UnitConverter.formatDistanceWithUnit(val, unit: dUnit)
+        case .reps: return "\(Int(val.rounded())) reps"
+        }
+    }
+
+    private func emptyChartView(title: String, cta: String, action: @escaping () -> Void) -> some View {
+        VStack(spacing: 8) {
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .multilineTextAlignment(.center)
+            Button(cta, action: action)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+                .background(AppTheme.electricBlue)
+                .clipShape(Capsule())
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 20)
+        .background(AppTheme.secondarySurface(for: colorScheme))
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+
+    private var customDateRangeSheet: some View {
+        NavigationStack {
+            Form {
+                DatePicker("Start Date", selection: $customStartDate, displayedComponents: .date)
+                DatePicker("End Date", selection: $customEndDate, displayedComponents: .date)
+            }
+            .navigationTitle("Custom Range")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { showCustomRangeSheet = false }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Apply") {
+                        timeframe = .custom(
+                            startISO: DateKey.format(customStartDate),
+                            endISO: DateKey.format(customEndDate)
+                        )
+                        showCustomRangeSheet = false
+                    }
+                    .fontWeight(.semibold)
+                }
+            }
+        }
+    }
+}

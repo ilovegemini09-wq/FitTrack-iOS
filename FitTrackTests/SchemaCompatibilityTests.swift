@@ -1,0 +1,73 @@
+import XCTest
+@testable import FitTrack
+
+final class SchemaCompatibilityTests: XCTestCase {
+    func testAll22MuscleGroupsRawValues() {
+        XCTAssertEqual(MuscleGroup.anatomicalGroups.count, 21)
+        XCTAssertEqual(MuscleGroup.allFilterGroups.count, 22)
+        XCTAssertTrue(MuscleGroup.allFilterGroups.contains(.cardio))
+    }
+
+    func testLegacyMuscleMigrationAndHangingLegRaiseMigration() throws {
+        let json = """
+        {
+          "schemaVersion": 1,
+          "exercises": [
+            {
+              "id": "custom-1",
+              "name": "Legacy Row",
+              "muscleGroup": "Back",
+              "secondaryMuscles": ["Arms", "Back"],
+              "equipment": "Barbell",
+              "kind": "strength"
+            },
+            {
+              "id": "hanging-leg-raise",
+              "name": "Hanging Leg Raise",
+              "muscleGroup": "Core",
+              "equipment": "Bodyweight",
+              "kind": "strength"
+            }
+          ],
+          "workouts": [],
+          "bodyweight": [],
+          "measurements": []
+        }
+        """
+
+        let parsed = try AppDataValidator.validateAndParse(json).get()
+        XCTAssertEqual(parsed.exercises[0].muscleGroup, .lats)
+        XCTAssertEqual(parsed.exercises[0].secondaryMuscles, [.biceps])
+        XCTAssertEqual(parsed.exercises[1].muscleGroup, .abs)
+        XCTAssertEqual(parsed.exercises[1].kind, .reps)
+    }
+
+    func testSetTypeSupersetAndUnknownFallback() throws {
+        let json = """
+        [
+          { "id": "s1", "weightKg": 60, "reps": 10, "setType": "superset", "completed": true },
+          { "id": "s2", "weightKg": 60, "reps": 10, "setType": "future_unknown_type", "completed": true }
+        ]
+        """
+        let data = try XCTUnwrap(json.data(using: .utf8))
+        let decoded = try JSONDecoder().decode([WorkoutSet].self, from: data)
+        XCTAssertEqual(decoded[0].setType, .superset)
+        XCTAssertEqual(decoded[1].setType, .normal)
+
+        let reencoded = try JSONEncoder().encode(decoded[0])
+        let reencodedStr = String(decoding: reencoded, as: UTF8.self)
+        XCTAssertTrue(reencodedStr.contains("\"setType\":\"superset\""))
+    }
+
+    func testAppDataRoundTripMatchesSchema() throws {
+        let sample = SeedData.generateSampleData()
+        let json = try AppDataValidator.serializeBackupJSON(sample)
+        let restored = try AppDataValidator.validateAndParse(json).get()
+        XCTAssertEqual(restored.schemaVersion, 1)
+        XCTAssertEqual(restored.exercises.count, sample.exercises.count)
+        XCTAssertEqual(restored.workouts.count, sample.workouts.count)
+        XCTAssertEqual(restored.bodyweight.count, sample.bodyweight.count)
+        XCTAssertEqual(restored.measurements.count, sample.measurements.count)
+        XCTAssertEqual(restored.goals, sample.goals)
+    }
+}

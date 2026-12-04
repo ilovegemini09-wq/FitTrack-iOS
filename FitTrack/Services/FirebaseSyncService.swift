@@ -1,0 +1,132 @@
+@preconcurrency import FirebaseAuth
+@preconcurrency import FirebaseCore
+@preconcurrency import FirebaseFirestore
+import Foundation
+
+@MainActor
+public final class FirebaseSyncService {
+    public private(set) var isConfigured: Bool = false
+
+    private var authHandle: AuthStateDidChangeListenerHandle?
+    private var snapshotListeners: [String: ListenerRegistration] = [:]
+
+    public init() {}
+
+    public func configureIfAvailable() {
+        if FirebaseApp.app() != nil {
+            isConfigured = true
+            return
+        }
+        guard let path = Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist"),
+              let dict = NSDictionary(contentsOfFile: path),
+              let apiKey = dict["API_KEY"] as? String,
+              !apiKey.isEmpty,
+              !apiKey.contains("missing") else {
+            isConfigured = false
+            return
+        }
+        FirebaseApp.configure()
+        isConfigured = FirebaseApp.app() != nil
+    }
+
+    public func startAuthListener(onChange: @escaping @MainActor (String?, String?) -> Void) {
+        guard isConfigured else {
+            onChange(nil, nil)
+            return
+        }
+        if let existing = authHandle {
+            Auth.auth().removeStateDidChangeListener(existing)
+        }
+        authHandle = Auth.auth().addStateDidChangeListener { _, user in
+            let uid = user?.uid
+            let email = user?.email
+            Task { @MainActor in
+                onChange(uid, email)
+            }
+        }
+    }
+
+    public func signIn(email: String, password: String) async throws -> (uid: String, email: String?) {
+        guard isConfigured else {
+            throw NSError(domain: "FitTrackSync", code: -1, userInfo: [NSLocalizedDescriptionKey: "Firebase is not configured in this build."])
+        }
+        let result = try await Auth.auth().signIn(withEmail: email, password: password)
+        return (result.user.uid, result.user.email)
+    }
+
+    public func register(email: String, password: String) async throws -> (uid: String, email: String?) {
+        guard isConfigured else {
+            throw NSError(domain: "FitTrackSync", code: -1, userInfo: [NSLocalizedDescriptionKey: "Firebase is not configured in this build."])
+        }
+        let result = try await Auth.auth().createUser(withEmail: email, password: password)
+        return (result.user.uid, result.user.email)
+    }
+
+    public func signOut() throws {
+        guard isConfigured else { return }
+        stopAllSubscriptions()
+        try Auth.auth().signOut()
+    }
+
+    public func pushCloudData(uid: String, key: String, jsonValue: String) async throws {
+        guard isConfigured else { return }
+        let db = Firestore.firestore()
+        let ref = db.collection("users").document(uid).collection("appData").document(key)
+        let payload: [String: Any] = [
+            "value": jsonValue,
+            "updatedAt": Int64(Date().timeIntervalSince1970 * 1000.0),
+        ]
+        try await ref.setData(payload, merge: true)
+    }
+
+    public func subscribeCloudData(
+        uid: String,
+        key: String,
+        onRemoteUpdate: @escaping @MainActor (String) -> Void
+    ) {
+        guard isConfigured else { return }
+        snapshotListeners[key]?.remove()
+
+        let db = Firestore.firestore()
+        let ref = db.collection("users").document(uid).collection("appData").document(key)
+        let listener = ref.addSnapshotListener { snapshot, _ in
+            guard let snapshot, snapshot.exists, !snapshot.metadata.hasPendingWrites else {
+                return
+            }
+            guard let rawValue = snapshot.data()?["value"] as? String else {
+                return
+            }
+            Task { @MainActor in
+                onRemoteUpdate(rawValue)
+            }
+        }
+        snapshotListeners[key] = listener
+    }
+
+    public func stopAllSubscriptions() {
+        for (_, listener) in snapshotListeners {
+            listener.remove()
+        }
+        snapshotListeners.removeAll()
+    }
+
+    public static func friendlyAuthError(_ error: Error) -> String {
+        let message = error.localizedDescription.lowercased()
+        if message.contains("invalid-credential") || message.contains("wrong password") || message.contains("user-not-found") || message.contains("malformed") {
+            return "Incorrect email or password."
+        }
+        if message.contains("email-already-in-use") || message.contains("already in use") {
+            return "An account with this email already exists. Switch to Sign In."
+        }
+        if message.contains("weak-password") || message.contains("at least 6") {
+            return "Password must be at least 6 characters."
+        }
+        if message.contains("invalid-email") || message.contains("badly formatted") {
+            return "Please enter a valid email address."
+        }
+        if message.contains("network") {
+            return "Network unavailable. Check your internet connection."
+        }
+        return error.localizedDescription
+    }
+}

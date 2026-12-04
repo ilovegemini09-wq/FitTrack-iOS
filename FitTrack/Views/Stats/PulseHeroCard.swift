@@ -1,0 +1,297 @@
+import Charts
+import SwiftUI
+
+public struct PulseHeroCard: View {
+    @Environment(DataStore.self) private var store
+    @Environment(\.colorScheme) private var colorScheme
+
+    public enum HeroMode: String, CaseIterable, Identifiable {
+        case volume = "Volume"
+        case consistency = "Consistency"
+        case prs = "PRs"
+        public var id: String { rawValue }
+    }
+
+    public struct ChartPoint: Identifiable, Equatable {
+        public let id: Int
+        public let label: String
+        public let sublabel: String
+        public let value: Double
+    }
+
+    public let window: StatsTimeframe.ResolvedWindow
+    public let filteredWorkouts: [WorkoutSession]
+    public let prevPeriodWorkouts: [WorkoutSession]
+    public let weeklyVolume: [WeeklyVolumeBucket]
+    public let prTimeline: [PRMilestone]
+
+    @State private var mode: HeroMode = .volume
+    @State private var selectedIndex: Int?
+
+    private var wUnit: WeightUnit { store.unitPreferences.weight }
+
+    public init(
+        window: StatsTimeframe.ResolvedWindow,
+        filteredWorkouts: [WorkoutSession],
+        prevPeriodWorkouts: [WorkoutSession],
+        weeklyVolume: [WeeklyVolumeBucket],
+        prTimeline: [PRMilestone]
+    ) {
+        self.window = window
+        self.filteredWorkouts = filteredWorkouts
+        self.prevPeriodWorkouts = prevPeriodWorkouts
+        self.weeklyVolume = weeklyVolume
+        self.prTimeline = prTimeline
+    }
+
+    private var pulsePayload: (
+        points: [ChartPoint],
+        headlineValue: Double,
+        unitTag: String,
+        trendBadge: String,
+        caption: String
+    ) {
+        let totalVolDisplay = UnitConverter.displayVolume(
+            filteredWorkouts.reduce(0) { $0 + AnalyticsEngine.computeWorkoutVolume($1, exercises: store.appData.exercises) },
+            unit: wUnit
+        )
+        let prevVolDisplay = UnitConverter.displayVolume(
+            prevPeriodWorkouts.reduce(0) { $0 + AnalyticsEngine.computeWorkoutVolume($1, exercises: store.appData.exercises) },
+            unit: wUnit
+        )
+
+        switch mode {
+        case .volume:
+            let pts: [ChartPoint] = if weeklyVolume.isEmpty {
+                (0..<4).map { ChartPoint(id: $0, label: "W\($0 + 1)", sublabel: "0 sessions", value: 0) }
+            } else {
+                weeklyVolume.enumerated().map { idx, b in
+                    ChartPoint(
+                        id: idx,
+                        label: b.label,
+                        sublabel: "\(b.sessions) session\(b.sessions == 1 ? "" : "s")",
+                        value: UnitConverter.displayVolume(b.volumeKg, unit: wUnit)
+                    )
+                }
+            }
+            let trendPct: Int = if window.startISO == nil {
+                let mid = pts.count / 2
+                let firstHalf = pts.prefix(mid).reduce(0) { $0 + $1.value }
+                let secondHalf = pts.dropFirst(mid).reduce(0) { $0 + $1.value }
+                firstHalf > 0 ? Int(((secondHalf - firstHalf) / firstHalf * 100).rounded()) : (secondHalf > 0 ? 100 : 0)
+            } else {
+                prevVolDisplay > 0 ? Int(((totalVolDisplay - prevVolDisplay) / prevVolDisplay * 100).rounded()) : (totalVolDisplay > 0 ? 100 : 0)
+            }
+            return (pts, totalVolDisplay, wUnit.rawValue.uppercased(), "\(trendPct >= 0 ? "+" : "")\(trendPct)% vs \(window.trendPeriodTag)", window.eyebrowVolume)
+
+        case .consistency:
+            let pts: [ChartPoint] = if weeklyVolume.isEmpty {
+                (0..<4).map { ChartPoint(id: $0, label: "W\($0 + 1)", sublabel: "0 \(wUnit.rawValue)", value: 0) }
+            } else {
+                weeklyVolume.enumerated().map { idx, b in
+                    ChartPoint(
+                        id: idx,
+                        label: b.label,
+                        sublabel: "\(UnitConverter.formatInteger(UnitConverter.displayVolume(b.volumeKg, unit: wUnit))) \(wUnit.rawValue)",
+                        value: Double(b.sessions)
+                    )
+                }
+            }
+            let totalSessions = Double(filteredWorkouts.count)
+            let weeksCount = window.daysSpan.map { max(1.0, Double($0) / 7.0) } ?? Double(max(1, weeklyVolume.count))
+            let avgPerWeek = String(format: "%.1f", totalSessions / weeksCount)
+            return (pts, totalSessions, "SESSIONS", "\(avgPerWeek) / wk avg", window.eyebrowConsistency)
+
+        case .prs:
+            let reversedPRs = Array(prTimeline.reversed())
+            let pts: [ChartPoint] = if reversedPRs.isEmpty {
+                (0..<4).map { ChartPoint(id: $0, label: "—", sublabel: "No PRs", value: 0) }
+            } else {
+                reversedPRs.enumerated().map { idx, pr in
+                    let val = pr.unit == .kg ? UnitConverter.displayWeight(pr.value, unit: wUnit) : pr.value
+                    return ChartPoint(id: idx, label: pr.label, sublabel: "\(pr.exerciseName) · \(pr.detail)", value: val)
+                }
+            }
+            return (pts, Double(prTimeline.count), "PRs", "\(prTimeline.count) milestones", window.eyebrowPRs)
+        }
+    }
+
+    private var miniPills: (topLift: Double, activeStreakWeeks: Int, peakSession: Double) {
+        var maxWeightKg = 0.0
+        var peakVolKg = 0.0
+        for w in filteredWorkouts {
+            let vol = AnalyticsEngine.computeWorkoutVolume(w, exercises: store.appData.exercises)
+            peakVolKg = max(peakVolKg, vol)
+            for ex in w.exercises {
+                for s in ex.sets where s.completed && s.setType != .warmup {
+                    maxWeightKg = max(maxWeightKg, s.weightKg)
+                }
+            }
+        }
+        let cal = AnalyticsEngine.computeCalendarAnalytics(
+            workouts: store.appData.workouts,
+            exercises: store.appData.exercises,
+            weeklyWorkoutGoal: store.appData.goals.weeklyWorkouts
+        )
+        return (
+            UnitConverter.displayWeight(maxWeightKg, unit: wUnit),
+            cal.activeWeekStreak,
+            UnitConverter.displayVolume(peakVolKg, unit: wUnit)
+        )
+    }
+
+    public var body: some View {
+        let payload = pulsePayload
+        let pills = miniPills
+        let scrubbedPoint = selectedIndex.flatMap { idx in
+            payload.points.first(where: { $0.id == idx })
+        }
+
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 8) {
+                Text(scrubbedPoint?.label ?? payload.caption)
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                Spacer()
+                Picker("Hero Mode", selection: $mode) {
+                    ForEach(HeroMode.allCases) { m in
+                        Text(m.rawValue).tag(m)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .frame(width: 210)
+            }
+
+            HStack(alignment: .firstTextBaseline) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(UnitConverter.formatInteger(scrubbedPoint?.value ?? payload.headlineValue))
+                        .roundedNumeric(size: 34, weight: .bold)
+                    Text(payload.unitTag)
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundStyle(AppTheme.tealCyan)
+                }
+
+                Spacer()
+
+                Text(scrubbedPoint?.sublabel ?? payload.trendBadge)
+                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                    .foregroundStyle(AppTheme.tealCyan)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(AppTheme.tealCyan.opacity(0.12))
+                    .clipShape(Capsule())
+                    .lineLimit(1)
+            }
+
+            Chart(payload.points) { pt in
+                AreaMark(
+                    x: .value("Index", pt.id),
+                    y: .value("Value", pt.value)
+                )
+                .interpolationMethod(.catmullRom)
+                .foregroundStyle(
+                    LinearGradient(
+                        colors: [AppTheme.tealCyan.opacity(0.26), AppTheme.electricBlue.opacity(0.0)],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
+
+                LineMark(
+                    x: .value("Index", pt.id),
+                    y: .value("Value", pt.value)
+                )
+                .interpolationMethod(.catmullRom)
+                .foregroundStyle(
+                    LinearGradient(
+                        colors: [AppTheme.electricBlue, AppTheme.tealCyan],
+                        startPoint: .leading,
+                        endPoint: .trailing
+                    )
+                )
+                .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round))
+
+                if let last = payload.points.last, pt.id == last.id {
+                    PointMark(
+                        x: .value("Index", pt.id),
+                        y: .value("Value", pt.value)
+                    )
+                    .foregroundStyle(AppTheme.coralOrange)
+                    .symbolSize(60)
+                }
+
+                if let scrubbedPoint, pt.id == scrubbedPoint.id {
+                    RuleMark(x: .value("Selected", pt.id))
+                        .foregroundStyle(AppTheme.electricBlue.opacity(0.45))
+                        .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
+                    PointMark(
+                        x: .value("Selected", pt.id),
+                        y: .value("Value", pt.value)
+                    )
+                    .foregroundStyle(AppTheme.electricBlue)
+                    .symbolSize(70)
+                }
+            }
+            .chartXAxis(.hidden)
+            .chartYAxis(.hidden)
+            .chartXSelection(value: $selectedIndex)
+            .frame(height: 120)
+
+            Divider()
+
+            HStack(spacing: 8) {
+                miniPill(
+                    title: "Top Lift",
+                    value: UnitConverter.formatNumber(pills.topLift),
+                    unit: wUnit.rawValue.uppercased(),
+                    unitColor: AppTheme.adaptiveBlue(for: colorScheme)
+                )
+                miniPill(
+                    title: "Active Streak",
+                    value: "\(pills.activeStreakWeeks)",
+                    unit: pills.activeStreakWeeks == 1 ? "WEEK" : "WEEKS",
+                    unitColor: AppTheme.coralOrange,
+                    valueColor: AppTheme.coralOrange
+                )
+                miniPill(
+                    title: "Peak Session",
+                    value: UnitConverter.formatInteger(pills.peakSession),
+                    unit: wUnit.rawValue.uppercased(),
+                    unitColor: AppTheme.tealCyan
+                )
+            }
+        }
+        .fitTrackCard(padding: 18)
+    }
+
+    private func miniPill(
+        title: String,
+        value: String,
+        unit: String,
+        unitColor: Color,
+        valueColor: Color = .primary
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(title.uppercased())
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                Text(value)
+                    .roundedNumeric(size: 15, weight: .bold)
+                    .foregroundStyle(valueColor)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                Text(unit)
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(unitColor)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .background(AppTheme.secondarySurface(for: colorScheme))
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+}

@@ -1,0 +1,164 @@
+import Foundation
+import Observation
+@preconcurrency import UserNotifications
+
+@MainActor
+public final class RestNotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
+    private let onForegroundRestDelivered: @MainActor () -> Void
+
+    public init(onForegroundRestDelivered: @escaping @MainActor () -> Void) {
+        self.onForegroundRestDelivered = onForegroundRestDelivered
+        super.init()
+    }
+
+    public nonisolated func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        willPresent notification: UNNotification,
+        withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
+    ) {
+        if notification.request.identifier == RestTimerManager.notificationIdentifier {
+            Task { @MainActor in
+                onForegroundRestDelivered()
+            }
+            completionHandler([])
+            return
+        }
+        completionHandler([.banner, .sound])
+    }
+}
+
+@MainActor
+@Observable
+public final class RestTimerManager {
+    public static let notificationIdentifier = "fittrack.rest.timer.v1"
+
+    public private(set) var endDate: Date?
+    public private(set) var totalSeconds: Int = 90
+    public private(set) var exerciseName: String?
+
+    private let audioManager: AudioManager
+    private var notificationDelegate: RestNotificationDelegate?
+    private var completionFiredForCurrentEndDate = false
+
+    public var isActive: Bool {
+        guard let endDate else { return false }
+        return endDate.timeIntervalSinceNow > 0
+    }
+
+    public init(audioManager: AudioManager) {
+        self.audioManager = audioManager
+        let delegate = RestNotificationDelegate { [weak self] in
+            self?.handleForegroundTimerCompleted()
+        }
+        self.notificationDelegate = delegate
+        UNUserNotificationCenter.current().delegate = delegate
+    }
+
+    public func restore(endDate: Date?, totalSeconds: Int?, exerciseName: String?) {
+        guard let endDate, endDate.timeIntervalSinceNow > 0 else {
+            self.endDate = nil
+            return
+        }
+        self.endDate = endDate
+        self.totalSeconds = max(1, totalSeconds ?? 90)
+        self.exerciseName = exerciseName
+        self.completionFiredForCurrentEndDate = false
+    }
+
+    public func remainingSeconds(at date: Date = Date()) -> Int {
+        guard let endDate else { return 0 }
+        let diff = endDate.timeIntervalSince(date)
+        return diff > 0 ? Int(ceil(diff)) : 0
+    }
+
+    public func progressFraction(at date: Date = Date()) -> Double {
+        let rem = Double(remainingSeconds(at: date))
+        let total = Double(max(1, totalSeconds))
+        return max(0, min(1, rem / total))
+    }
+
+    public func start(seconds: Int, exerciseName: String? = nil) {
+        guard seconds > 0 else {
+            clear()
+            return
+        }
+        let targetEnd = Date().addingTimeInterval(TimeInterval(seconds))
+        self.totalSeconds = seconds
+        self.endDate = targetEnd
+        self.exerciseName = exerciseName
+        self.completionFiredForCurrentEndDate = false
+        scheduleNotification(at: targetEnd, exerciseName: exerciseName)
+    }
+
+    public func adjust(by deltaSeconds: Int) {
+        guard let currentEnd = endDate else { return }
+        let nextEnd = currentEnd.addingTimeInterval(TimeInterval(deltaSeconds))
+        let remaining = Int(ceil(nextEnd.timeIntervalSinceNow))
+        guard remaining > 0 else {
+            clear()
+            return
+        }
+        totalSeconds = max(totalSeconds, remaining)
+        endDate = nextEnd
+        completionFiredForCurrentEndDate = false
+        scheduleNotification(at: nextEnd, exerciseName: exerciseName)
+    }
+
+    public func clear() {
+        endDate = nil
+        exerciseName = nil
+        completionFiredForCurrentEndDate = false
+        UNUserNotificationCenter.current().removePendingNotificationRequests(
+            withIdentifiers: [Self.notificationIdentifier]
+        )
+    }
+
+    public func checkExpiration(at now: Date = Date(), playAlertIfExpired: Bool) {
+        guard let endDate else { return }
+        if endDate.timeIntervalSince(now) <= 0 {
+            self.endDate = nil
+            self.exerciseName = nil
+            if playAlertIfExpired && !completionFiredForCurrentEndDate {
+                completionFiredForCurrentEndDate = true
+                audioManager.playRestCompleteAlert()
+            }
+        }
+    }
+
+    private func handleForegroundTimerCompleted() {
+        guard !completionFiredForCurrentEndDate else { return }
+        completionFiredForCurrentEndDate = true
+        endDate = nil
+        exerciseName = nil
+        audioManager.playRestCompleteAlert()
+    }
+
+    private func scheduleNotification(at targetEnd: Date, exerciseName: String?) {
+        let interval = targetEnd.timeIntervalSinceNow
+        guard interval > 0 else { return }
+
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: [Self.notificationIdentifier])
+
+        let content = UNMutableNotificationContent()
+        content.title = "Rest Complete — Next Set!"
+        content.body = if let exerciseName, !exerciseName.isEmpty {
+            "Time for your next set of \(exerciseName)."
+        } else {
+            "Rest period is over. Ready for your next set!"
+        }
+        content.sound = UNNotificationSound(named: UNNotificationSoundName("rest_complete.wav"))
+
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: interval, repeats: false)
+        let request = UNNotificationRequest(
+            identifier: Self.notificationIdentifier,
+            content: content,
+            trigger: trigger
+        )
+
+        center.requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
+            guard granted else { return }
+            UNUserNotificationCenter.current().add(request)
+        }
+    }
+}

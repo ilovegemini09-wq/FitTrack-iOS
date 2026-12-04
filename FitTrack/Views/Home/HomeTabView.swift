@@ -1,0 +1,55 @@
+import SwiftUI
+
+public struct HomeTabView: View {
+    @Environment(DataStore.self) private var store
+    @Environment(\.colorScheme) private var colorScheme
+
+    public enum SubTab: String, CaseIterable, Identifiable {
+        case home = "Home"
+        case history = "History"
+
+        public var id: String { rawValue }
+    }
+
+    @State private var subTab: SubTab = .home
+    public var onNavigateWorkout: () -> Void
+
+    public init(onNavigateWorkout: @escaping () -> Void) {
+        self.onNavigateWorkout = onNavigateWorkout
+    }
+
+    public var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    Picker("Home Section", selection: $subTab) {
+                        ForEach(SubTab.allCases) { tab in
+                            Text(tab.rawValue).tag(tab)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+
+                    Text(
+                        subTab == .home
+                            ? "Weekly goal progress & training targets"
+                            : "Select any day to view, add, edit, or delete workouts"
+                    )
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(.secondary)
+
+                    if subTab == .home {
+                        HomeDashboardView()
+                    } else {
+                        HistoryCalendarView(onNavigateWorkout: onNavigateWorkout)
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+                .padding(.bottom, store.activeDraft != nil ? 110 : 32)
+            }
+            .background(AppTheme.canvasBackground(for: colorScheme).ignoresSafeArea())
+            .navigationTitle(subTab == .home ? "Home" : "History")
+            .navigationBarTitleDisplayMode(.large)
+        }
+    }
+}

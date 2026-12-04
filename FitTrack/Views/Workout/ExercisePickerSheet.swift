@@ -1,0 +1,153 @@
+import SwiftUI
+
+public struct ExercisePickerSheet: View {
+    @Environment(DataStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
+
+    @State private var searchText = ""
+    @State private var selectedFilter: MuscleGroup? = nil
+    @State private var showCreateCustom = false
+
+    public let onSelect: (ExerciseDefinition) -> Void
+
+    private var wUnit: WeightUnit { store.unitPreferences.weight }
+    private var dUnit: DistanceUnit { store.unitPreferences.distance }
+
+    public init(onSelect: @escaping (ExerciseDefinition) -> Void) {
+        self.onSelect = onSelect
+    }
+
+    private var filteredExercises: [ExerciseDefinition] {
+        let q = searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        return store.appData.exercises.filter { ex in
+            if let selectedFilter, ex.muscleGroup != selectedFilter { return false }
+            if !q.isEmpty && !ex.name.lowercased().contains(q) && !ex.muscleGroup.rawValue.lowercased().contains(q) {
+                return false
+            }
+            return true
+        }
+    }
+
+    public var body: some View {
+        NavigationStack {
+            VStack(spacing: 0) {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        filterPill(title: "All", isSelected: selectedFilter == nil) {
+                            selectedFilter = nil
+                        }
+                        ForEach(MuscleGroup.allFilterGroups) { group in
+                            filterPill(title: group.rawValue, isSelected: selectedFilter == group) {
+                                selectedFilter = group
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                }
+
+                Divider()
+
+                if filteredExercises.isEmpty {
+                    ContentUnavailableView(
+                        "No matching exercises",
+                        systemImage: "magnifyingglass",
+                        description: Text("Try a different search or create a custom exercise below.")
+                    )
+                } else {
+                    List(filteredExercises) { ex in
+                        let prev = AnalyticsEngine.getLastExerciseSets(workouts: store.appData.workouts, exerciseId: ex.id)
+                        Button {
+                            onSelect(ex)
+                            dismiss()
+                        } label: {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    HStack(spacing: 6) {
+                                        Text(ex.name)
+                                            .font(.subheadline.weight(.semibold))
+                                            .foregroundStyle(.primary)
+                                        if ex.isUnilateral == true {
+                                            Text("×2 vol")
+                                                .font(.system(size: 10, weight: .bold))
+                                                .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
+                                                .padding(.horizontal, 6)
+                                                .padding(.vertical, 2)
+                                                .background(AppTheme.electricBlue.opacity(0.12))
+                                                .clipShape(Capsule())
+                                        }
+                                    }
+                                    Text("\(ex.muscleGroup.rawValue) · \(ex.equipment)")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                                Text(lastTag(for: ex, prev: prev))
+                                    .roundedNumeric(size: 12, weight: .semibold)
+                                    .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
+                            }
+                        }
+                    }
+                    .listStyle(.plain)
+                }
+
+                Divider()
+
+                Button {
+                    showCreateCustom = true
+                } label: {
+                    Label("Create Custom Exercise", systemImage: "plus.circle.fill")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 46)
+                        .background(AppTheme.secondarySurface(for: colorScheme))
+                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                }
+                .padding(16)
+                .buttonStyle(.plain)
+            }
+            .searchable(text: $searchText, prompt: "Search exercises...")
+            .navigationTitle("Add Exercise")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Close") { dismiss() }
+                }
+            }
+            .sheet(isPresented: $showCreateCustom) {
+                CustomExerciseSheet { created in
+                    store.createExercise(created)
+                    onSelect(created)
+                    dismiss()
+                }
+            }
+        }
+    }
+
+    private func filterPill(title: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(isSelected ? .white : .primary)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
+                .background(isSelected ? AppTheme.electricBlue : AppTheme.secondarySurface(for: colorScheme))
+                .clipShape(Capsule())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func lastTag(for ex: ExerciseDefinition, prev: [WorkoutSet]) -> String {
+        guard let first = prev.first else { return "New" }
+        switch ex.kind {
+        case .cardio:
+            return "Last: \(UnitConverter.formatDistanceWithUnit(first.distanceKm ?? 0, unit: dUnit))"
+        case .reps:
+            return "Last: \(first.reps) reps"
+        case .strength:
+            return "Last: \(UnitConverter.formatWeightValue(first.weightKg, unit: wUnit)) \(wUnit.rawValue) × \(first.reps)"
+        }
+    }
+}

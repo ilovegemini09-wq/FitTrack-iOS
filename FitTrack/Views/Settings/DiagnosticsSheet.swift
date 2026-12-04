@@ -1,0 +1,55 @@
+import SwiftUI
+
+public struct DiagnosticsSheet: View {
+    @Environment(DataStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+
+    public init() {}
+
+    public var body: some View {
+        NavigationStack {
+            List {
+                Section("Environment") {
+                    LabeledContent("Bundle ID", value: Bundle.main.bundleIdentifier ?? "unknown")
+                    LabeledContent("Firebase Configured", value: store.isFirebaseConfigured ? "Yes" : "No")
+                    LabeledContent("Workouts", value: "\(store.appData.workouts.count)")
+                    LabeledContent("Exercises", value: "\(store.appData.exercises.count)")
+                    LabeledContent("Bodyweight Entries", value: "\(store.appData.bodyweight.count)")
+                }
+
+                Section("Recent Logs (\(store.diagnostics.entries.count))") {
+                    if store.diagnostics.entries.isEmpty {
+                        Text("No diagnostic events recorded.")
+                            .foregroundStyle(.secondary)
+                    } else {
+                        ForEach(store.diagnostics.entries) { entry in
+                            VStack(alignment: .leading, spacing: 4) {
+                                HStack {
+                                    Text(entry.source)
+                                        .font(.caption.weight(.bold))
+                                        .foregroundStyle(AppTheme.electricBlue)
+                                    Spacer()
+                                    Text(entry.timestamp, style: .time)
+                                        .font(.caption2)
+                                        .foregroundStyle(.secondary)
+                                }
+                                Text(entry.message)
+                                    .font(.caption)
+                            }
+                        }
+                    }
+                }
+            }
+            .navigationTitle("Diagnostics")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Clear") { store.diagnostics.clear() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
+        }
+    }
+}

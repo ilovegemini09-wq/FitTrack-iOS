@@ -1,0 +1,134 @@
+import Foundation
+
+public enum StorageKeys {
+    public static let appData = "kinetix_app_data_v1"
+    public static let unitPreferences = "fittrack_unit_preferences"
+    public static let theme = "kinetix_theme_v1"
+    public static let uiSoundEnabled = "fittrack_ui_sound_enabled"
+    public static let routines = "fittrack_routines_v1"
+    public static let activeDraft = "active_workout_draft_v1"
+}
+
+public final class LocalPersistence: Sendable {
+    private let fileManager: FileManager
+    private let baseDirectory: URL
+
+    public init(fileManager: FileManager = .default) {
+        self.fileManager = fileManager
+        let appSupport = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+            ?? fileManager.temporaryDirectory
+        self.baseDirectory = appSupport.appendingPathComponent("FitTrack", isDirectory: true)
+    }
+
+    private func ensureDirectory() {
+        if !fileManager.fileExists(atPath: baseDirectory.path) {
+            try? fileManager.createDirectory(at: baseDirectory, withIntermediateDirectories: true)
+        }
+    }
+
+    private func fileURL(for key: String) -> URL {
+        baseDirectory.appendingPathComponent("\(key).json", isDirectory: false)
+    }
+
+    // MARK: - AppData
+
+    public func loadAppData() -> AppData? {
+        let url = fileURL(for: StorageKeys.appData)
+        guard let raw = try? String(contentsOf: url, encoding: .utf8) else {
+            return nil
+        }
+        if case .success(let parsed) = AppDataValidator.validateAndParse(raw) {
+            return parsed
+        }
+        return nil
+    }
+
+    public func saveAppData(_ data: AppData) {
+        ensureDirectory()
+        guard let json = try? AppDataValidator.serializeCompactJSON(data),
+              let bytes = json.data(using: .utf8) else {
+            return
+        }
+        try? bytes.write(to: fileURL(for: StorageKeys.appData), options: .atomic)
+    }
+
+    // MARK: - Active Workout Draft
+
+    public func loadActiveDraft() -> ActiveWorkoutDraft? {
+        let url = fileURL(for: StorageKeys.activeDraft)
+        guard let data = try? Data(contentsOf: url) else { return nil }
+        return try? JSONDecoder().decode(ActiveWorkoutDraft.self, from: data)
+    }
+
+    public func saveActiveDraft(_ draft: ActiveWorkoutDraft?) {
+        let url = fileURL(for: StorageKeys.activeDraft)
+        if let draft {
+            ensureDirectory()
+            if let data = try? JSONEncoder().encode(draft) {
+                try? data.write(to: url, options: .atomic)
+            }
+        } else {
+            try? fileManager.removeItem(at: url)
+        }
+    }
+
+    // MARK: - Routines
+
+    public func loadRoutines() -> [RoutineTemplate] {
+        let url = fileURL(for: StorageKeys.routines)
+        if let data = try? Data(contentsOf: url),
+           let decoded = try? JSONDecoder().decode([RoutineTemplate].self, from: data),
+           !decoded.isEmpty {
+            return decoded
+        }
+        return RoutineTemplate.defaults
+    }
+
+    public func saveRoutines(_ routines: [RoutineTemplate]) {
+        ensureDirectory()
+        if let data = try? JSONEncoder().encode(routines) {
+            try? data.write(to: fileURL(for: StorageKeys.routines), options: .atomic)
+        }
+    }
+
+    // MARK: - UserDefaults Preferences
+
+    public func loadUnitPreferences() -> UnitPreferences {
+        guard let raw = UserDefaults.standard.string(forKey: StorageKeys.unitPreferences),
+              let data = raw.data(using: .utf8),
+              let decoded = try? JSONDecoder().decode(UnitPreferences.self, from: data) else {
+            return .default
+        }
+        return decoded
+    }
+
+    public func saveUnitPreferences(_ prefs: UnitPreferences) {
+        if let data = try? JSONEncoder().encode(prefs),
+           let raw = String(data: data, encoding: .utf8) {
+            UserDefaults.standard.set(raw, forKey: StorageKeys.unitPreferences)
+        }
+    }
+
+    public func loadAppearance() -> AppAppearance {
+        guard let raw = UserDefaults.standard.string(forKey: StorageKeys.theme),
+              let appearance = AppAppearance(rawValue: raw) else {
+            return .system
+        }
+        return appearance
+    }
+
+    public func saveAppearance(_ appearance: AppAppearance) {
+        UserDefaults.standard.set(appearance.rawValue, forKey: StorageKeys.theme)
+    }
+
+    public func loadUISoundEnabled() -> Bool {
+        if UserDefaults.standard.object(forKey: StorageKeys.uiSoundEnabled) == nil {
+            return true
+        }
+        return UserDefaults.standard.bool(forKey: StorageKeys.uiSoundEnabled)
+    }
+
+    public func saveUISoundEnabled(_ enabled: Bool) {
+        UserDefaults.standard.set(enabled, forKey: StorageKeys.uiSoundEnabled)
+    }
+}
