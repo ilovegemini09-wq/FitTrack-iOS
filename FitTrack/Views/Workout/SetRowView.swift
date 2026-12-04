@@ -56,7 +56,7 @@ public struct SetRowView: View {
         _durationText = State(initialValue: DateKey.formatDurationMMSS(set.durationSec ?? 0))
     }
 
-    private var setType: SetType { set.setType ?? .normal }
+    private var setType: SetType { self.set.setType ?? .normal }
 
     private var badgeLabel: String {
         switch setType {

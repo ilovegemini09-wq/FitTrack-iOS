@@ -10,19 +10,18 @@ public enum StorageKeys {
 }
 
 public final class LocalPersistence: Sendable {
-    private let fileManager: FileManager
     private let baseDirectory: URL
 
     public init(fileManager: FileManager = .default) {
-        self.fileManager = fileManager
         let appSupport = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? fileManager.temporaryDirectory
         self.baseDirectory = appSupport.appendingPathComponent("FitTrack", isDirectory: true)
     }
 
     private func ensureDirectory() {
-        if !fileManager.fileExists(atPath: baseDirectory.path) {
-            try? fileManager.createDirectory(at: baseDirectory, withIntermediateDirectories: true)
+        let fm = FileManager.default
+        if !fm.fileExists(atPath: baseDirectory.path) {
+            try? fm.createDirectory(at: baseDirectory, withIntermediateDirectories: true)
         }
     }
 
@@ -68,7 +67,7 @@ public final class LocalPersistence: Sendable {
                 try? data.write(to: url, options: .atomic)
             }
         } else {
-            try? fileManager.removeItem(at: url)
+            try? FileManager.default.removeItem(at: url)
         }
     }
 
