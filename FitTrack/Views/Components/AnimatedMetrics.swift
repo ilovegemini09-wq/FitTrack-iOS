@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Animatable numeric text that smoothly interpolates its displayed value
 /// whenever driven by a SwiftUI animation.
-public struct CountingNumberText: View, Animatable {
+public struct CountingNumberText: View, @preconcurrency Animatable {
     public var value: Double
     private let formatter: @Sendable (Double) -> String
 
