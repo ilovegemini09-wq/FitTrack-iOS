@@ -367,7 +367,7 @@ public struct SetRowView: View {
 
             Spacer()
 
-            ForEach(Self.mobileRPEPills.indices, id: \.self) { idx in
+            ForEach(0..<Self.mobileRPEPills.count, id: \.self) { idx in
                 let val = Self.mobileRPEPills[idx]
                 let selected: Bool = {
                     if let val {
