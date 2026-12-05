@@ -48,6 +48,14 @@ jobs:
       - name: Generate Xcode project with XcodeGen
         run: xcodegen generate
 
+      - name: Cache Swift Package Manager dependencies
+        uses: actions/cache@v4
+        with:
+          path: .build/SourcePackages
+          key: ${{ runner.os }}-spm-${{ hashFiles('project.yml') }}
+          restore-keys: |
+            ${{ runner.os }}-spm-
+
       - name: Run FitTrackTests on iOS Simulator
         run: |
           SIM_ID=$(xcrun simctl list devices available -j | python3 -c "
@@ -68,6 +76,7 @@ jobs:
             -scheme FitTrack \
             -destination "platform=iOS Simulator,id=$SIM_ID" \
             -sdk iphonesimulator \
+            -clonedSourcePackagesDirPath .build/SourcePackages \
             CODE_SIGNING_ALLOWED=NO
 
       - name: Build unsigned iOS archive
@@ -78,6 +87,7 @@ jobs:
             -configuration Release \
             -sdk iphoneos \
             -archivePath "$RUNNER_TEMP/FitTrack.xcarchive" \
+            -clonedSourcePackagesDirPath .build/SourcePackages \
             CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
