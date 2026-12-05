@@ -26,8 +26,21 @@ public struct SetRowView: View {
         case weight, reps, distance, duration
     }
 
+    private struct RPEPillOption: Identifiable, Sendable {
+        let id: String
+        let label: String
+        let value: Double?
+    }
+
     private static let wideRPEOptions: [Double] = [5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10]
-    private static let mobileRPEPills: [Double?] = [nil, 6, 7, 8, 9, 10]
+    private static let mobileRPEPills: [RPEPillOption] = [
+        RPEPillOption(id: "none", label: "—", value: nil),
+        RPEPillOption(id: "6", label: "6", value: 6),
+        RPEPillOption(id: "7", label: "7", value: 7),
+        RPEPillOption(id: "8", label: "8", value: 8),
+        RPEPillOption(id: "9", label: "9", value: 9),
+        RPEPillOption(id: "10", label: "10", value: 10),
+    ]
 
     public init(
         set: WorkoutSet,
@@ -350,7 +363,7 @@ public struct SetRowView: View {
         } label: {
             Image(systemName: "checkmark")
                 .font(.system(size: 14, weight: .bold))
-                .foregroundStyle(set.completed ? .white : .secondary)
+                .foregroundStyle(set.completed ? Color.white : Color.secondary)
                 .frame(width: size, height: size)
                 .background(set.completed ? AppTheme.tealCyan : AppTheme.secondarySurface(for: colorScheme))
                 .clipShape(Circle())
@@ -367,30 +380,33 @@ public struct SetRowView: View {
 
             Spacer()
 
-            ForEach(0..<Self.mobileRPEPills.count, id: \.self) { idx in
-                let val = Self.mobileRPEPills[idx]
-                let selected: Bool = {
-                    if let val {
-                        return set.rpe.map { Int($0.rounded()) } == Int(val)
-                    }
-                    return set.rpe == nil
-                }()
-
-                Button {
-                    var next = set
-                    next.rpe = val
-                    onUpdate(next)
-                } label: {
-                    Text(val.map { "\(Int($0))" } ?? "—")
-                        .font(.system(size: 11, weight: .bold, design: .rounded))
-                        .foregroundStyle(selected ? .white : .primary)
-                        .frame(minWidth: 28, height: 26)
-                        .padding(.horizontal, 4)
-                        .background(selected ? AppTheme.electricBlue : AppTheme.secondarySurface(for: colorScheme))
-                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-                }
-                .buttonStyle(.plain)
+            ForEach(Self.mobileRPEPills) { option in
+                rpePillButton(option)
             }
         }
+    }
+
+    private func rpePillButton(_ option: RPEPillOption) -> some View {
+        let selected: Bool
+        if let val = option.value {
+            selected = self.set.rpe.map { Int($0.rounded()) } == Int(val)
+        } else {
+            selected = self.set.rpe == nil
+        }
+
+        return Button {
+            var next = self.set
+            next.rpe = option.value
+            onUpdate(next)
+        } label: {
+            Text(option.label)
+                .font(.system(size: 11, weight: .bold, design: .rounded))
+                .foregroundStyle(selected ? Color.white : Color.primary)
+                .frame(minWidth: 28, height: 26)
+                .padding(.horizontal, 4)
+                .background(selected ? AppTheme.electricBlue : AppTheme.secondarySurface(for: colorScheme))
+                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+        }
+        .buttonStyle(.plain)
     }
 }

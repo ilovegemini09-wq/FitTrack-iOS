@@ -62,7 +62,7 @@ final class SetGroupingAndRestTimerTests: XCTestCase {
     }
 
     @MainActor
-    func testRestTimerStartAdjustClearAndRestore() {
+    func testRestTimerStartAdjustClearAndRestore() async {
         let persistence = LocalPersistence()
         let audio = AudioManager(persistence: persistence)
         let manager = RestTimerManager(audioManager: audio)
