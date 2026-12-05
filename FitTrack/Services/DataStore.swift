@@ -29,12 +29,24 @@ public final class DataStore {
 
     private var lastAppliedRemoteAppDataJSON: String?
 
+    public convenience init() {
+        let persistence = LocalPersistence()
+        let audio = AudioManager(persistence: persistence)
+        self.init(
+            persistence: persistence,
+            syncService: FirebaseSyncService(),
+            audioManager: audio,
+            restTimer: RestTimerManager(audioManager: audio),
+            diagnostics: DiagnosticsLog()
+        )
+    }
+
     public init(
-        persistence: LocalPersistence = LocalPersistence(),
-        syncService: FirebaseSyncService = FirebaseSyncService(),
+        persistence: LocalPersistence,
+        syncService: FirebaseSyncService,
         audioManager: AudioManager? = nil,
         restTimer: RestTimerManager? = nil,
-        diagnostics: DiagnosticsLog = DiagnosticsLog()
+        diagnostics: DiagnosticsLog
     ) {
         self.persistence = persistence
         self.syncService = syncService

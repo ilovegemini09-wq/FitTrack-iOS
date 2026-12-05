@@ -2,11 +2,10 @@ import Foundation
 import Observation
 @preconcurrency import UserNotifications
 
-@MainActor
-public final class RestNotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
-    private let onForegroundRestDelivered: @MainActor () -> Void
+public final class RestNotificationDelegate: NSObject, UNUserNotificationCenterDelegate, Sendable {
+    private let onForegroundRestDelivered: @MainActor @Sendable () -> Void
 
-    public init(onForegroundRestDelivered: @escaping @MainActor () -> Void) {
+    public init(onForegroundRestDelivered: @escaping @MainActor @Sendable () -> Void) {
         self.onForegroundRestDelivered = onForegroundRestDelivered
         super.init()
     }
@@ -140,25 +139,39 @@ public final class RestTimerManager {
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: [Self.notificationIdentifier])
 
-        let content = UNMutableNotificationContent()
-        content.title = "Rest Complete — Next Set!"
-        content.body = if let exerciseName, !exerciseName.isEmpty {
+        let bodyText = if let exerciseName, !exerciseName.isEmpty {
             "Time for your next set of \(exerciseName)."
         } else {
             "Rest period is over. Ready for your next set!"
         }
+        let identifier = Self.notificationIdentifier
+
+        center.requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
+            guard granted else { return }
+            Self.enqueueNotification(
+                identifier: identifier,
+                bodyText: bodyText,
+                interval: interval
+            )
+        }
+    }
+
+    private nonisolated static func enqueueNotification(
+        identifier: String,
+        bodyText: String,
+        interval: TimeInterval
+    ) {
+        let content = UNMutableNotificationContent()
+        content.title = "Rest Complete — Next Set!"
+        content.body = bodyText
         content.sound = UNNotificationSound(named: UNNotificationSoundName("rest_complete.wav"))
 
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: interval, repeats: false)
         let request = UNNotificationRequest(
-            identifier: Self.notificationIdentifier,
+            identifier: identifier,
             content: content,
             trigger: trigger
         )
-
-        center.requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
-            guard granted else { return }
-            UNUserNotificationCenter.current().add(request)
-        }
+        UNUserNotificationCenter.current().add(request)
     }
 }
