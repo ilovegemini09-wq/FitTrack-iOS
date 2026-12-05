@@ -27,6 +27,22 @@ jobs:
             echo "WARNING: GOOGLE_SERVICE_INFO_PLIST_BASE64 is not set. Building in offline-first mode."
           fi
 
+      - name: Generate AIConfig.plist from GitHub Secret
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -n "$GEMINI_API_KEY" ]; then
+            mkdir -p FitTrack/Resources
+            python3 -c '
+          import os, plistlib
+          with open("FitTrack/Resources/AIConfig.plist", "wb") as f:
+              plistlib.dump({"GEMINI_API_KEY": os.environ["GEMINI_API_KEY"]}, f)
+          '
+            echo "Generated AIConfig.plist successfully."
+          else
+            echo "INFO: GEMINI_API_KEY secret is not set. Custom Exercise AI will use Settings Keychain or Offline Smart Fill."
+          fi
+
       - name: Generate Xcode project with XcodeGen
         run: xcodegen generate
 

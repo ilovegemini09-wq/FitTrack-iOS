@@ -4,7 +4,9 @@ import SwiftUI
 public struct StatsTabView: View {
     @Environment(DataStore.self) private var store
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    public var activationToken: Int
     public var onNavigateWorkout: () -> Void
     public var onOpenSettings: () -> Void
 
@@ -30,15 +32,18 @@ public struct StatsTabView: View {
     @State private var customStartDate = DateKey.addDays(-29, to: Date())
     @State private var customEndDate = Date()
     @State private var contentWidth: CGFloat = 0
+    @State private var statsProgress: Double = 0
 
     private var wUnit: WeightUnit { store.unitPreferences.weight }
     private var dUnit: DistanceUnit { store.unitPreferences.distance }
     private var lUnit: LengthUnit { store.unitPreferences.length }
 
     public init(
+        activationToken: Int = 0,
         onNavigateWorkout: @escaping () -> Void,
         onOpenSettings: @escaping () -> Void = {}
     ) {
+        self.activationToken = activationToken
         self.onNavigateWorkout = onNavigateWorkout
         self.onOpenSettings = onOpenSettings
     }
@@ -68,7 +73,8 @@ public struct StatsTabView: View {
                         filteredWorkouts: filteredWorkouts,
                         prevPeriodWorkouts: prevWorkouts,
                         weeklyVolume: weeklyVol,
-                        prTimeline: prTimeline
+                        prTimeline: prTimeline,
+                        activationToken: activationToken
                     )
 
                     bentoSummaryGrid(
@@ -98,8 +104,8 @@ public struct StatsTabView: View {
                 .padding(.top, 8)
                 .padding(.bottom, store.activeDraft != nil ? 164 : 104)
                 .responsiveCentered(maxWidth: AppTheme.dashboardMaxWidth)
-                .measureWidth($contentWidth)
             }
+            .measureWidth($contentWidth)
             .background(AppTheme.canvasBackground(for: colorScheme).ignoresSafeArea())
             .navigationTitle("Stats")
             .navigationBarTitleDisplayMode(.large)
@@ -114,6 +120,26 @@ public struct StatsTabView: View {
             .sheet(isPresented: $showCustomRangeSheet) {
                 customDateRangeSheet
             }
+            .onAppear {
+                replayStatsAnimations()
+            }
+            .onChange(of: activationToken) { _, _ in
+                replayStatsAnimations()
+            }
+            .onChange(of: timeframe) { _, _ in
+                replayStatsAnimations()
+            }
+        }
+    }
+
+    private func replayStatsAnimations() {
+        if reduceMotion {
+            statsProgress = 1.0
+            return
+        }
+        statsProgress = 0
+        withAnimation(.timingCurve(0.22, 1.0, 0.36, 1.0, duration: 0.80)) {
+            statsProgress = 1.0
         }
     }
 
@@ -198,46 +224,61 @@ public struct StatsTabView: View {
 
         let colCount = contentWidth >= AppTheme.wideGridThreshold ? 4 : 2
         let cols = Array(repeating: GridItem(.flexible(), spacing: 12), count: colCount)
+        let activeWeightUnit = wUnit
+        let activeLengthUnit = lUnit
         LazyVGrid(columns: cols, spacing: 12) {
             bentoCard(
                 title: "Workouts",
                 subtitle: "\(window.displayLabel) (\(totalSets) sets)",
-                value: "\(filteredWorkouts.count)",
+                value: Double(filteredWorkouts.count) * statsProgress,
                 unit: "SESSIONS",
-                color: AppTheme.adaptiveBlue(for: colorScheme)
+                color: AppTheme.adaptiveBlue(for: colorScheme),
+                formatter: { "\(Int($0.rounded()))" }
             )
             bentoCard(
                 title: "Avg Volume",
                 subtitle: "Per Week",
-                value: UnitConverter.formatInteger(UnitConverter.displayVolume(avgVolKg, unit: wUnit)),
-                unit: wUnit.rawValue.uppercased(),
-                color: AppTheme.tealCyan
+                value: UnitConverter.displayVolume(avgVolKg, unit: activeWeightUnit) * statsProgress,
+                unit: activeWeightUnit.rawValue.uppercased(),
+                color: AppTheme.tealCyan,
+                formatter: { UnitConverter.formatInteger($0) }
             )
             Button { showBodyModal = true } label: {
+                let targetBw = UnitConverter.displayWeight(latestBwAvg, unit: activeWeightUnit)
                 bentoCard(
                     title: "Bodyweight",
                     subtitle: "7-Day Average",
-                    value: UnitConverter.formatWeightValue(latestBwAvg, unit: wUnit),
-                    unit: wUnit.rawValue.uppercased(),
-                    color: AppTheme.adaptiveBlue(for: colorScheme)
+                    value: targetBw * statsProgress,
+                    unit: activeWeightUnit.rawValue.uppercased(),
+                    color: AppTheme.adaptiveBlue(for: colorScheme),
+                    formatter: { UnitConverter.formatNumber($0) }
                 )
             }
             .buttonStyle(.plain)
 
             Button { showBodyModal = true } label: {
+                let targetWaist = UnitConverter.displayLength(latestWaist, unit: activeLengthUnit)
                 bentoCard(
                     title: "Body Tape",
                     subtitle: "\(prCount) PRs · Waist",
-                    value: UnitConverter.formatNumber(UnitConverter.displayLength(latestWaist, unit: lUnit)),
-                    unit: lUnit.rawValue.uppercased(),
-                    color: AppTheme.coralOrange
+                    value: targetWaist * statsProgress,
+                    unit: activeLengthUnit.rawValue.uppercased(),
+                    color: AppTheme.coralOrange,
+                    formatter: { UnitConverter.formatNumber($0) }
                 )
             }
             .buttonStyle(.plain)
         }
     }
 
-    private func bentoCard(title: String, subtitle: String, value: String, unit: String, color: Color) -> some View {
+    private func bentoCard(
+        title: String,
+        subtitle: String,
+        value: Double,
+        unit: String,
+        color: Color,
+        formatter: @escaping @Sendable (Double) -> String
+    ) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
                 .font(.system(size: 15, weight: .semibold))
@@ -246,7 +287,7 @@ public struct StatsTabView: View {
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
             HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(value)
+                CountingNumberText(value: value, formatter: formatter)
                     .roundedNumeric(size: 24, weight: .bold)
                     .foregroundStyle(color)
                     .lineLimit(1)
@@ -420,14 +461,16 @@ public struct StatsTabView: View {
             if buckets.isEmpty {
                 emptyChartView(title: "No training volume recorded", cta: "Start Workout", action: onNavigateWorkout)
             } else {
+                let maxVol = max(1.0, buckets.map { UnitConverter.displayVolume($0.volumeKg, unit: wUnit) }.max() ?? 1.0) * 1.1
                 Chart(buckets) { b in
                     BarMark(
                         x: .value("Week", b.label),
-                        y: .value("Volume", UnitConverter.displayVolume(b.volumeKg, unit: wUnit))
+                        y: .value("Volume", UnitConverter.displayVolume(b.volumeKg, unit: wUnit) * statsProgress)
                     )
                     .foregroundStyle(AppTheme.tealCyan)
                     .cornerRadius(6)
                 }
+                .chartYScale(domain: 0...maxVol)
                 .frame(height: 190)
             }
         }
@@ -474,8 +517,10 @@ public struct StatsTabView: View {
                     .frame(height: 190)
 
                     VStack(spacing: 1) {
-                        Text("\(totalSets)")
-                            .roundedNumeric(size: 20, weight: .bold)
+                        CountingNumberText(value: Double(totalSets) * statsProgress) { val in
+                            "\(Int(val.rounded()))"
+                        }
+                        .roundedNumeric(size: 20, weight: .bold)
                         Text("total sets")
                             .font(.caption2)
                             .foregroundStyle(.secondary)

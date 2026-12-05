@@ -12,6 +12,7 @@ public struct HomeTabView: View {
     }
 
     @State private var subTab: SubTab = .home
+    @State private var contentWidth: CGFloat = 0
     public var onNavigateWorkout: () -> Void
     public var onOpenSettings: () -> Void
 
@@ -45,7 +46,7 @@ public struct HomeTabView: View {
                     if subTab == .home {
                         HomeDashboardView()
                     } else {
-                        HistoryCalendarView(onNavigateWorkout: onNavigateWorkout)
+                        HistoryCalendarView(viewportWidth: contentWidth, onNavigateWorkout: onNavigateWorkout)
                     }
                 }
                 .padding(.horizontal, 16)
@@ -53,6 +54,7 @@ public struct HomeTabView: View {
                 .padding(.bottom, store.activeDraft != nil ? 164 : 104)
                 .responsiveCentered(maxWidth: AppTheme.dashboardMaxWidth)
             }
+            .measureWidth($contentWidth)
             .background(AppTheme.canvasBackground(for: colorScheme).ignoresSafeArea())
             .navigationTitle(subTab == .home ? "Home" : "History")
             .navigationBarTitleDisplayMode(.large)

@@ -164,8 +164,8 @@ public struct WorkoutHubView: View {
             .padding(.top, 8)
             .padding(.bottom, 104)
             .responsiveCentered(maxWidth: AppTheme.dashboardMaxWidth)
-            .measureWidth($contentWidth)
         }
+        .measureWidth($contentWidth)
         .sheet(item: $editingRoutine) { routine in
             RoutineEditorSheet(
                 routine: routine,

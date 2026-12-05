@@ -28,11 +28,16 @@ public enum FitTrackTab: String, CaseIterable, Identifiable, Hashable, Sendable 
 public struct FloatingTabIslandView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Binding public var selection: FitTrackTab
+    public var onTabReselected: ((FitTrackTab) -> Void)?
     @Namespace private var activePillNamespace
     @State private var pressedTab: FitTrackTab?
 
-    public init(selection: Binding<FitTrackTab>) {
+    public init(
+        selection: Binding<FitTrackTab>,
+        onTabReselected: ((FitTrackTab) -> Void)? = nil
+    ) {
         self._selection = selection
+        self.onTabReselected = onTabReselected
     }
 
     public var body: some View {
@@ -48,6 +53,8 @@ public struct FloatingTabIslandView: View {
                         withAnimation(.spring(response: 0.34, dampingFraction: 0.78)) {
                             selection = tab
                         }
+                    } else {
+                        onTabReselected?(tab)
                     }
                 } label: {
                     VStack(spacing: 3) {

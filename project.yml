@@ -13,7 +13,7 @@ packages:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "2.1.0"
+    MARKETING_VERSION: "2.2.0"
     CURRENT_PROJECT_VERSION: "1"
     ENABLE_USER_SCRIPT_SANDBOXING: YES
 
@@ -26,7 +26,11 @@ targets:
       - path: FitTrack
         excludes:
           - "Resources/GoogleService-Info.plist"
+          - "Resources/AIConfig.plist"
       - path: FitTrack/Resources/GoogleService-Info.plist
+        optional: true
+        buildPhase: resources
+      - path: FitTrack/Resources/AIConfig.plist
         optional: true
         buildPhase: resources
     settings:

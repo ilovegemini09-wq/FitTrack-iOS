@@ -12,8 +12,9 @@ Payload/
 *.xcarchive
 *.dSYM.zip
 
-# Secrets (decoded in CI from GOOGLE_SERVICE_INFO_PLIST_BASE64)
+# Secrets (decoded in CI from GitHub Secrets)
 FitTrack/Resources/GoogleService-Info.plist
+FitTrack/Resources/AIConfig.plist
 
 # OS
 .DS_Store

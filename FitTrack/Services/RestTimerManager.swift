@@ -34,10 +34,12 @@ public final class RestTimerManager {
     public private(set) var endDate: Date?
     public private(set) var totalSeconds: Int = 90
     public private(set) var exerciseName: String?
+    public private(set) var foregroundAlertCount: Int = 0
 
     private let audioManager: AudioManager
     private var notificationDelegate: RestNotificationDelegate?
     private var completionFiredForCurrentEndDate = false
+    private var isAppInBackground = false
 
     public var isActive: Bool {
         guard let endDate else { return false }
@@ -112,23 +114,42 @@ public final class RestTimerManager {
         )
     }
 
+    public func markEnteredBackground() {
+        isAppInBackground = true
+    }
+
+    public func markBecameActive(at now: Date = Date()) {
+        if let endDate, endDate.timeIntervalSince(now) <= 0 {
+            self.endDate = nil
+            self.exerciseName = nil
+            self.completionFiredForCurrentEndDate = true
+            UNUserNotificationCenter.current().removeDeliveredNotifications(
+                withIdentifiers: [Self.notificationIdentifier]
+            )
+        }
+        isAppInBackground = false
+    }
+
     public func checkExpiration(at now: Date = Date(), playAlertIfExpired: Bool) {
         guard let endDate else { return }
         if endDate.timeIntervalSince(now) <= 0 {
             self.endDate = nil
             self.exerciseName = nil
-            if playAlertIfExpired && !completionFiredForCurrentEndDate {
-                completionFiredForCurrentEndDate = true
+            let shouldPlay = playAlertIfExpired && !isAppInBackground && !completionFiredForCurrentEndDate
+            completionFiredForCurrentEndDate = true
+            if shouldPlay {
+                foregroundAlertCount += 1
                 audioManager.playRestCompleteAlert()
             }
         }
     }
 
     private func handleForegroundTimerCompleted() {
-        guard !completionFiredForCurrentEndDate else { return }
+        guard !isAppInBackground, !completionFiredForCurrentEndDate else { return }
         completionFiredForCurrentEndDate = true
         endDate = nil
         exerciseName = nil
+        foregroundAlertCount += 1
         audioManager.playRestCompleteAlert()
     }
 

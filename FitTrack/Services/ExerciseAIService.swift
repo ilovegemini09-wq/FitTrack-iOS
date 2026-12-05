@@ -1,0 +1,435 @@
+import Foundation
+
+public struct ExerciseAISuggestion: Sendable, Equatable {
+    public enum Source: String, Sendable, Equatable {
+        case geminiAI
+        case offlineSmartFill
+    }
+
+    public var kind: ExerciseKind
+    public var primaryMuscle: MuscleGroup
+    public var secondaryMuscles: [MuscleGroup]
+    public var equipment: String
+    public var isUnilateral: Bool
+    public var instructions: [String]
+    public var source: Source
+    public var fallbackReason: String?
+
+    public init(
+        kind: ExerciseKind,
+        primaryMuscle: MuscleGroup,
+        secondaryMuscles: [MuscleGroup],
+        equipment: String,
+        isUnilateral: Bool,
+        instructions: [String],
+        source: Source,
+        fallbackReason: String? = nil
+    ) {
+        self.kind = kind
+        self.primaryMuscle = primaryMuscle
+        self.secondaryMuscles = secondaryMuscles
+        self.equipment = equipment
+        self.isUnilateral = isUnilateral
+        self.instructions = instructions
+        self.source = source
+        self.fallbackReason = fallbackReason
+    }
+}
+
+public enum ExerciseAIService {
+    public enum KeyStatus: Sendable, Equatable {
+        case customKeychain
+        case bundledConfig
+        case none
+
+        public var badgeText: String {
+            switch self {
+            case .customKeychain: return "Custom Key Saved"
+            case .bundledConfig: return "Built-in Key Active"
+            case .none: return "Offline Smart Fill Only"
+            }
+        }
+    }
+
+    public enum AIError: LocalizedError, Equatable {
+        case invalidEndpoint
+        case invalidHTTPResponse(Int)
+        case emptyContent
+        case invalidJSONPayload
+
+        public var errorDescription: String? {
+            switch self {
+            case .invalidEndpoint:
+                return "Invalid Gemini API endpoint."
+            case .invalidHTTPResponse(let code):
+                return "Gemini API returned HTTP \(code)."
+            case .emptyContent:
+                return "Gemini returned an empty response."
+            case .invalidJSONPayload:
+                return "Could not parse exercise details from Gemini response."
+            }
+        }
+    }
+
+    public static func activeKeyStatus() -> KeyStatus {
+        if KeychainHelper.read(account: KeychainHelper.geminiAPIKeyAccount) != nil {
+            return .customKeychain
+        }
+        if bundledAPIKey() != nil {
+            return .bundledConfig
+        }
+        return .none
+    }
+
+    public static func resolvedAPIKey() -> String? {
+        if let custom = KeychainHelper.read(account: KeychainHelper.geminiAPIKeyAccount) {
+            return custom
+        }
+        return bundledAPIKey()
+    }
+
+    public static func bundledAPIKey() -> String? {
+        guard let path = Bundle.main.path(forResource: "AIConfig", ofType: "plist"),
+              let dict = NSDictionary(contentsOfFile: path),
+              let key = dict["GEMINI_API_KEY"] as? String else {
+            return nil
+        }
+        let trimmed = key.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, !trimmed.contains("YOUR_GEMINI") else {
+            return nil
+        }
+        return trimmed
+    }
+
+    // MARK: - Main Entry Point
+
+    public static func suggest(for exerciseName: String) async -> ExerciseAISuggestion {
+        let trimmed = exerciseName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else {
+            return offlineAnalyze(exerciseName: "Custom Exercise")
+        }
+
+        guard let apiKey = resolvedAPIKey() else {
+            return offlineAnalyze(exerciseName: trimmed)
+        }
+
+        do {
+            return try await fetchFromGemini(exerciseName: trimmed, apiKey: apiKey)
+        } catch {
+            var fallback = offlineAnalyze(exerciseName: trimmed)
+            fallback.fallbackReason = error.localizedDescription
+            return fallback
+        }
+    }
+
+    // MARK: - Gemini REST Client
+
+    private static func fetchFromGemini(exerciseName: String, apiKey: String) async throws -> ExerciseAISuggestion {
+        guard let url = URL(string: "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent") else {
+            throw AIError.invalidEndpoint
+        }
+
+        let validMuscles = MuscleGroup.allFilterGroups.map(\.rawValue)
+        let promptText = """
+        Analyze the gym or fitness exercise named "\(exerciseName)".
+        Return accurate biomechanical metadata and a clear 4 to 6 step form guide.
+        Rules:
+        - "kind" must be one of: "strength" (weighted barbell/dumbbell/cable/machine/kettlebell), "reps" (bodyweight calisthenics without external load), or "cardio" (running, cycling, rowing, swimming, elliptical, etc.).
+        - "primaryMuscle" must be exactly one of: \(validMuscles.joined(separator: ", ")).
+        - "secondaryMuscles" must be 0 to 4 items from the same list, excluding "primaryMuscle".
+        - "equipment" should be a short label like "Barbell", "Dumbbell", "Cable", "Machine", "Kettlebell", "Bodyweight", "Resistance Band", "Smith Machine", or "Cardio Machine".
+        - "isUnilateral" is true only if performed one arm or one leg at a time (e.g. Bulgarian split squat, single-arm row, concentration curl, walking lunge).
+        - "instructions" must contain 4 to 6 concise, actionable form steps (without leading numbers like "1.").
+        """
+
+        let schema: [String: Any] = [
+            "type": "OBJECT",
+            "properties": [
+                "kind": [
+                    "type": "STRING",
+                    "enum": ["strength", "reps", "cardio"],
+                ],
+                "primaryMuscle": [
+                    "type": "STRING",
+                    "enum": validMuscles,
+                ],
+                "secondaryMuscles": [
+                    "type": "ARRAY",
+                    "items": [
+                        "type": "STRING",
+                        "enum": validMuscles,
+                    ],
+                ],
+                "equipment": ["type": "STRING"],
+                "isUnilateral": ["type": "BOOLEAN"],
+                "instructions": [
+                    "type": "ARRAY",
+                    "items": ["type": "STRING"],
+                ],
+            ],
+            "required": ["kind", "primaryMuscle", "secondaryMuscles", "equipment", "isUnilateral", "instructions"],
+        ]
+
+        let body: [String: Any] = [
+            "contents": [
+                [
+                    "parts": [
+                        ["text": promptText]
+                    ]
+                ]
+            ],
+            "generationConfig": [
+                "temperature": 0.2,
+                "responseMimeType": "application/json",
+                "responseSchema": schema,
+            ],
+        ]
+
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.timeoutInterval = 18
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(apiKey, forHTTPHeaderField: "x-goog-api-key")
+        request.httpBody = try JSONSerialization.data(withJSONObject: body, options: [])
+
+        let (data, response) = try await URLSession.shared.data(for: request)
+        guard let http = response as? HTTPURLResponse else {
+            throw AIError.invalidHTTPResponse(-1)
+        }
+        guard (200...299).contains(http.statusCode) else {
+            throw AIError.invalidHTTPResponse(http.statusCode)
+        }
+
+        guard let root = try JSONSerialization.jsonObject(with: data, options: []) as? [String: Any],
+              let candidates = root["candidates"] as? [[String: Any]],
+              let first = candidates.first,
+              let content = first["content"] as? [String: Any],
+              let parts = content["parts"] as? [[String: Any]],
+              let text = parts.compactMap({ $0["text"] as? String }).first,
+              !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            throw AIError.emptyContent
+        }
+
+        return try parseGeminiResponseJSON(text)
+    }
+
+    // MARK: - Defensive JSON Parser (Unit-Tested)
+
+    public static func parseGeminiResponseJSON(_ rawText: String) throws -> ExerciseAISuggestion {
+        var cleaned = rawText.trimmingCharacters(in: .whitespacesAndNewlines)
+        if cleaned.hasPrefix("```") {
+            let lines = cleaned.components(separatedBy: .newlines)
+            let stripped = lines.drop(while: { $0.trimmingCharacters(in: .whitespaces).hasPrefix("```") })
+                .reversed()
+                .drop(while: { $0.trimmingCharacters(in: .whitespaces).hasPrefix("```") })
+                .reversed()
+            cleaned = stripped.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+
+        guard let data = cleaned.data(using: .utf8),
+              let dict = try? JSONSerialization.jsonObject(with: data, options: []) as? [String: Any] else {
+            throw AIError.invalidJSONPayload
+        }
+
+        let rawKind = (dict["kind"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? "strength"
+        let kind = ExerciseKind(rawValue: rawKind) ?? .strength
+
+        let rawPrimary = (dict["primaryMuscle"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "Other"
+        let primary = normalizeMuscle(rawPrimary) ?? (kind == .cardio ? .cardio : .other)
+
+        let rawSecondary = dict["secondaryMuscles"] as? [String] ?? []
+        var seen = Set<MuscleGroup>()
+        let secondary: [MuscleGroup] = rawSecondary.compactMap { item in
+            guard let m = normalizeMuscle(item), m != primary, m != .cardio else { return nil }
+            guard seen.insert(m).inserted else { return nil }
+            return m
+        }
+
+        let rawEquipment = (dict["equipment"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let equipment = rawEquipment.isEmpty ? (kind == .reps ? "Bodyweight" : "Barbell") : rawEquipment
+        let isUnilateral = (dict["isUnilateral"] as? Bool) ?? false
+
+        let rawInstructions = dict["instructions"] as? [String] ?? []
+        let instructions = rawInstructions
+            .map { stripLeadingStepPrefix($0) }
+            .filter { !$0.isEmpty }
+
+        guard !instructions.isEmpty else {
+            throw AIError.invalidJSONPayload
+        }
+
+        return ExerciseAISuggestion(
+            kind: kind,
+            primaryMuscle: primary,
+            secondaryMuscles: Array(secondary.prefix(4)),
+            equipment: equipment,
+            isUnilateral: isUnilateral,
+            instructions: Array(instructions.prefix(6)),
+            source: .geminiAI
+        )
+    }
+
+    private static func normalizeMuscle(_ raw: String) -> MuscleGroup? {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        if let exact = MuscleGroup(rawValue: trimmed) {
+            return exact
+        }
+        if let caseInsensitive = MuscleGroup.allCases.first(where: { $0.rawValue.caseInsensitiveCompare(trimmed) == .orderedSame }) {
+            return caseInsensitive
+        }
+        let migrated = MuscleGroup.migrated(from: trimmed)
+        if migrated != .other || trimmed.caseInsensitiveCompare("Other") == .orderedSame {
+            return migrated
+        }
+        return nil
+    }
+
+    private static func stripLeadingStepPrefix(_ line: String) -> String {
+        let trimmed = line.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.replacingOccurrences(
+            of: #"^(?:step\s*\d+[:.\-\)]\s*|\d+[:.\-\)]\s*)"#,
+            with: "",
+            options: [.regularExpression, .caseInsensitive]
+        ).trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    // MARK: - Smart Offline Fallback Analyzer (Unit-Tested)
+
+    public static func offlineAnalyze(exerciseName: String) -> ExerciseAISuggestion {
+        let n = exerciseName.lowercased()
+
+        func matches(_ pattern: String) -> Bool {
+            n.range(of: pattern, options: .regularExpression) != nil
+        }
+
+        // 1. Equipment detection
+        let equipment: String = {
+            if matches(#"\b(dumbbell|db)\b"#) { return "Dumbbell" }
+            if matches(#"\b(barbell|bb|pendlay|landmine)\b"#) { return "Barbell" }
+            if matches(#"\b(ez[\s-]?bar)\b"#) { return "EZ Bar" }
+            if matches(#"\b(kettlebell|kb)\b"#) { return "Kettlebell" }
+            if matches(#"\b(cable|pulley|rope|v-bar)\b"#) { return "Cable" }
+            if matches(#"\bsmith\b"#) { return "Smith Machine" }
+            if matches(#"\b(machine|pec\s*deck|hack|leg\s*press|smith)\b"#) { return "Machine" }
+            if matches(#"\b(band|banded|resistance)\b"#) { return "Resistance Band" }
+            if matches(#"\b(treadmill|elliptical|stairmaster|bike|cycling|erg|rower|rowing\s*machine)\b"#) { return "Cardio Machine" }
+            if matches(#"\b(bodyweight|push[\s-]?up|pull[\s-]?up|chin[\s-]?up|plank|crunch|burpee|dip|pistol)\b"#) { return "Bodyweight" }
+            return "Barbell"
+        }()
+
+        // 2. Kind detection
+        let kind: ExerciseKind = {
+            if matches(#"\b(run|running|jog|sprint|cycling|cycle|bike|treadmill|elliptical|stair|swim|rowing\s*machine|erg)\b"#) {
+                return .cardio
+            }
+            if equipment == "Bodyweight" && !matches(#"\bweighted\b"#) {
+                return .reps
+            }
+            return .strength
+        }()
+
+        // 3. Unilateral detection
+        let isUnilateral = matches(#"\b(single[\s-]?arm|single[\s-]?leg|one[\s-]?arm|one[\s-]?leg|unilateral|bulgarian|split\s*squat|lunge|pistol|concentration|iso[\s-]?row|step[\s-]?up)\b"#)
+
+        // 4. Muscle group inference
+        let (primary, secondary): (MuscleGroup, [MuscleGroup]) = {
+            if kind == .cardio {
+                return (.cardio, [.quadriceps, .hamstrings, .calves])
+            }
+            if matches(#"\b(calf|calves)\b"#) {
+                return (.calves, [])
+            }
+            if matches(#"\b(hip\s*thrust|glute\s*bridge|kickback)\b"#) {
+                return (.glutes, [.hamstrings])
+            }
+            if matches(#"\b(rdl|romanian|leg\s*curl|hamstring|good\s*morning)\b"#) {
+                return (.hamstrings, [.glutes, .lowerBack])
+            }
+            if matches(#"\bdeadlift\b"#) {
+                return (.hamstrings, [.glutes, .lowerBack, .upperBack])
+            }
+            if matches(#"\b(squat|lunge|leg\s*press|leg\s*extension|split\s*squat|hack|step[\s-]?up)\b"#) {
+                return (.quadriceps, [.glutes, .hamstrings])
+            }
+            if matches(#"\b(adductor|groin)\b"#) {
+                return (.adductors, [.glutes])
+            }
+            if matches(#"\b(abductor|band\s*walk)\b"#) {
+                return (.abductors, [.glutes])
+            }
+            if matches(#"\b(crunch|plank|sit[\s-]?up|leg\s*raise|knee\s*raise|ab\s*wheel|woodchop|woodchopper|russian\s*twist|hollow)\b"#) {
+                return (.abs, [.lowerBack])
+            }
+            if matches(#"\b(back\s*extension|hyperextension)\b"#) {
+                return (.lowerBack, [.glutes, .hamstrings])
+            }
+            if matches(#"\b(pulldown|pull[\s-]?up|chin[\s-]?up|pullover)\b"#) {
+                return (.lats, [.biceps, .upperBack])
+            }
+            if matches(#"\b(pendlay|barbell\s*row|seated\s*row|t-bar|cable\s*row|chest[\s-]?supported)\b"#) {
+                return (.upperBack, [.lats, .biceps, .rearDelts])
+            }
+            if matches(#"\brow\b"#) {
+                return (.lats, [.upperBack, .biceps, .rearDelts])
+            }
+            if matches(#"\b(face\s*pull|rear\s*delt|reverse\s*fly)\b"#) {
+                return (.rearDelts, [.upperBack])
+            }
+            if matches(#"\b(lateral\s*raise|upright\s*row)\b"#) {
+                return (.middleDelts, [.upperBack, .frontDelts])
+            }
+            if matches(#"\b(overhead|shoulder\s*press|military|arnold|front\s*raise)\b"#) {
+                return (.frontDelts, [.middleDelts, .triceps])
+            }
+            if matches(#"\b(shrug|neck)\b"#) {
+                return (.upperBack, [.forearms])
+            }
+            if matches(#"\b(hammer\s*curl|wrist\s*curl|farmer)\b"#) {
+                return (.forearms, [.biceps])
+            }
+            if matches(#"\b(curl|preacher|spider)\b"#) {
+                return (.biceps, [.forearms])
+            }
+            if matches(#"\b(pushdown|tricep|skull\s*crusher|french\s*press|jm\s*press|kickback)\b"#) {
+                return (.triceps, [.frontDelts])
+            }
+            if matches(#"\bdip\b"#) {
+                return (.triceps, [.chest, .frontDelts])
+            }
+            if matches(#"\b(bench|chest|pec|fly|flye|crossover|push[\s-]?up)\b"#) {
+                return (.chest, [.triceps, .frontDelts])
+            }
+            if matches(#"\b(clean|snatch|jerk)\b"#) {
+                return (.olympic, [.quadriceps, .glutes, .upperBack])
+            }
+            if matches(#"\b(burpee|thruster|turkish|sled)\b"#) {
+                return (.fullBody, [.quadriceps, .abs])
+            }
+            return (.other, [])
+        }()
+
+        let tempDef = ExerciseDefinition(
+            id: "offline-preview",
+            name: exerciseName,
+            muscleGroup: primary,
+            secondaryMuscles: secondary.isEmpty ? nil : secondary,
+            equipment: equipment,
+            kind: kind,
+            isCustom: true,
+            isUnilateral: isUnilateral ? true : nil,
+            instructions: nil
+        )
+        let instructions = ExerciseGuides.instructions(for: tempDef)
+
+        return ExerciseAISuggestion(
+            kind: kind,
+            primaryMuscle: primary,
+            secondaryMuscles: secondary,
+            equipment: equipment,
+            isUnilateral: isUnilateral,
+            instructions: instructions,
+            source: .offlineSmartFill
+        )
+    }
+}

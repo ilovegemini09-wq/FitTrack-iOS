@@ -4,6 +4,7 @@ import SwiftUI
 public struct PulseHeroCard: View {
     @Environment(DataStore.self) private var store
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public enum HeroMode: String, CaseIterable, Identifiable {
         case volume = "Volume"
@@ -24,9 +25,13 @@ public struct PulseHeroCard: View {
     public let prevPeriodWorkouts: [WorkoutSession]
     public let weeklyVolume: [WeeklyVolumeBucket]
     public let prTimeline: [PRMilestone]
+    public let activationToken: Int
 
     @State private var mode: HeroMode = .volume
     @State private var selectedIndex: Int?
+    @State private var animProgress: Double = 0
+    @State private var revealProgress: CGFloat = 0
+    @State private var beaconPulse = false
 
     private var wUnit: WeightUnit { store.unitPreferences.weight }
 
@@ -35,13 +40,15 @@ public struct PulseHeroCard: View {
         filteredWorkouts: [WorkoutSession],
         prevPeriodWorkouts: [WorkoutSession],
         weeklyVolume: [WeeklyVolumeBucket],
-        prTimeline: [PRMilestone]
+        prTimeline: [PRMilestone],
+        activationToken: Int = 0
     ) {
         self.window = window
         self.filteredWorkouts = filteredWorkouts
         self.prevPeriodWorkouts = prevPeriodWorkouts
         self.weeklyVolume = weeklyVolume
         self.prTimeline = prTimeline
+        self.activationToken = activationToken
     }
 
     private var pulsePayload: (
@@ -147,6 +154,7 @@ public struct PulseHeroCard: View {
         let scrubbedPoint = selectedIndex.flatMap { idx in
             payload.points.first(where: { $0.id == idx })
         }
+        let maxChartY = max(1.0, payload.points.map(\.value).max() ?? 1.0) * 1.12
 
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 8) {
@@ -166,8 +174,15 @@ public struct PulseHeroCard: View {
 
             HStack(alignment: .firstTextBaseline) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(UnitConverter.formatInteger(scrubbedPoint?.value ?? payload.headlineValue))
+                    if let scrubbedPoint {
+                        Text(UnitConverter.formatInteger(scrubbedPoint.value))
+                            .roundedNumeric(size: 34, weight: .bold)
+                    } else {
+                        CountingNumberText(value: payload.headlineValue * animProgress) { val in
+                            UnitConverter.formatInteger(val)
+                        }
                         .roundedNumeric(size: 34, weight: .bold)
+                    }
                     Text(payload.unitTag)
                         .font(.system(size: 12, weight: .bold))
                         .foregroundStyle(AppTheme.tealCyan)
@@ -186,9 +201,11 @@ public struct PulseHeroCard: View {
             }
 
             Chart(payload.points) { pt in
+                let animatedValue = pt.value * animProgress
+
                 AreaMark(
                     x: .value("Index", pt.id),
-                    y: .value("Value", pt.value)
+                    y: .value("Value", animatedValue)
                 )
                 .interpolationMethod(.catmullRom)
                 .foregroundStyle(
@@ -201,7 +218,7 @@ public struct PulseHeroCard: View {
 
                 LineMark(
                     x: .value("Index", pt.id),
-                    y: .value("Value", pt.value)
+                    y: .value("Value", animatedValue)
                 )
                 .interpolationMethod(.catmullRom)
                 .foregroundStyle(
@@ -216,7 +233,14 @@ public struct PulseHeroCard: View {
                 if let last = payload.points.last, pt.id == last.id {
                     PointMark(
                         x: .value("Index", pt.id),
-                        y: .value("Value", pt.value)
+                        y: .value("Value", animatedValue)
+                    )
+                    .foregroundStyle(AppTheme.coralOrange.opacity(beaconPulse ? 0.18 : 0.45))
+                    .symbolSize(beaconPulse ? 185 : 80)
+
+                    PointMark(
+                        x: .value("Index", pt.id),
+                        y: .value("Value", animatedValue)
                     )
                     .foregroundStyle(AppTheme.coralOrange)
                     .symbolSize(60)
@@ -228,7 +252,7 @@ public struct PulseHeroCard: View {
                         .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
                     PointMark(
                         x: .value("Selected", pt.id),
-                        y: .value("Value", pt.value)
+                        y: .value("Value", animatedValue)
                     )
                     .foregroundStyle(AppTheme.electricBlue)
                     .symbolSize(70)
@@ -236,7 +260,14 @@ public struct PulseHeroCard: View {
             }
             .chartXAxis(.hidden)
             .chartYAxis(.hidden)
+            .chartYScale(domain: 0...maxChartY)
             .chartXSelection(value: $selectedIndex)
+            .mask {
+                GeometryReader { geo in
+                    Rectangle()
+                        .frame(width: max(0, geo.size.width * revealProgress))
+                }
+            }
             .frame(height: 120)
 
             Divider()
@@ -244,34 +275,72 @@ public struct PulseHeroCard: View {
             HStack(spacing: 8) {
                 miniPill(
                     title: "Top Lift",
-                    value: UnitConverter.formatNumber(pills.topLift),
+                    value: pills.topLift * animProgress,
                     unit: wUnit.rawValue.uppercased(),
-                    unitColor: AppTheme.adaptiveBlue(for: colorScheme)
+                    unitColor: AppTheme.adaptiveBlue(for: colorScheme),
+                    formatter: { UnitConverter.formatNumber($0) }
                 )
                 miniPill(
                     title: "Active Streak",
-                    value: "\(pills.activeStreakWeeks)",
+                    value: Double(pills.activeStreakWeeks) * animProgress,
                     unit: pills.activeStreakWeeks == 1 ? "WEEK" : "WEEKS",
                     unitColor: AppTheme.coralOrange,
-                    valueColor: AppTheme.coralOrange
+                    valueColor: AppTheme.coralOrange,
+                    formatter: { "\(Int($0.rounded()))" }
                 )
                 miniPill(
                     title: "Peak Session",
-                    value: UnitConverter.formatInteger(pills.peakSession),
+                    value: pills.peakSession * animProgress,
                     unit: wUnit.rawValue.uppercased(),
-                    unitColor: AppTheme.tealCyan
+                    unitColor: AppTheme.tealCyan,
+                    formatter: { UnitConverter.formatInteger($0) }
                 )
             }
         }
         .fitTrackCard(padding: 18)
+        .onAppear {
+            replayAnimation()
+            if !reduceMotion && !beaconPulse {
+                withAnimation(.easeInOut(duration: 1.3).repeatForever(autoreverses: true)) {
+                    beaconPulse = true
+                }
+            }
+        }
+        .onChange(of: activationToken) { _, _ in
+            selectedIndex = nil
+            replayAnimation()
+        }
+        .onChange(of: mode) { _, _ in
+            selectedIndex = nil
+            replayAnimation()
+        }
+        .onChange(of: window.displayLabel) { _, _ in
+            selectedIndex = nil
+            replayAnimation()
+        }
+    }
+
+    private func replayAnimation() {
+        if reduceMotion {
+            animProgress = 1.0
+            revealProgress = 1.0
+            return
+        }
+        animProgress = 0
+        revealProgress = 0.02
+        withAnimation(.timingCurve(0.22, 1.0, 0.36, 1.0, duration: 0.85)) {
+            animProgress = 1.0
+            revealProgress = 1.0
+        }
     }
 
     private func miniPill(
         title: String,
-        value: String,
+        value: Double,
         unit: String,
         unitColor: Color,
-        valueColor: Color = .primary
+        valueColor: Color = .primary,
+        formatter: @escaping @Sendable (Double) -> String
     ) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(title.uppercased())
@@ -279,7 +348,7 @@ public struct PulseHeroCard: View {
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
             HStack(alignment: .firstTextBaseline, spacing: 3) {
-                Text(value)
+                CountingNumberText(value: value, formatter: formatter)
                     .roundedNumeric(size: 15, weight: .bold)
                     .foregroundStyle(valueColor)
                     .lineLimit(1)

@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 public struct CustomExerciseSheet: View {
     @Environment(\.dismiss) private var dismiss
@@ -11,6 +12,8 @@ public struct CustomExerciseSheet: View {
     @State private var equipment = "Barbell"
     @State private var isUnilateral = false
     @State private var notesText = ""
+    @State private var isLoadingAI = false
+    @State private var aiStatus: (isGemini: Bool, text: String)?
 
     public let onCreate: (ExerciseDefinition) -> Void
 
@@ -18,16 +21,71 @@ public struct CustomExerciseSheet: View {
         self.onCreate = onCreate
     }
 
+    private var availablePrimaryMuscles: [MuscleGroup] {
+        kind == .cardio ? MuscleGroup.allFilterGroups : MuscleGroup.anatomicalGroups
+    }
+
     public var body: some View {
         NavigationStack {
             Form {
                 Section("Exercise Details") {
                     TextField("Exercise Name (e.g. Bulgarian Split Squat)", text: $name)
+                        .submitLabel(.done)
+
+                    Button {
+                        Task { await runAIAutoFill() }
+                    } label: {
+                        HStack(spacing: 8) {
+                            if isLoadingAI {
+                                ProgressView()
+                                    .controlSize(.small)
+                                    .tint(.white)
+                                Text("Searching exercise details...")
+                            } else {
+                                Image(systemName: "sparkles")
+                                Text("AI Auto-Fill Details & Guide")
+                            }
+                        }
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 40)
+                        .background(
+                            LinearGradient(
+                                colors: [AppTheme.electricBlue, AppTheme.tealCyan],
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            )
+                        )
+                        .opacity(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0.45 : 1.0)
+                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || isLoadingAI)
+
+                    if let aiStatus {
+                        HStack(spacing: 6) {
+                            Image(systemName: aiStatus.isGemini ? "sparkles" : "cpu")
+                                .foregroundStyle(aiStatus.isGemini ? AppTheme.tealCyan : AppTheme.electricBlue)
+                            Text(aiStatus.text)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+
                     Picker("Tracking Mode", selection: $kind) {
                         ForEach(ExerciseKind.allCases) { k in
                             Text(k.displayTitle).tag(k)
                         }
                     }
+                    .onChange(of: kind) { _, newKind in
+                        if newKind == .cardio {
+                            primaryMuscle = .cardio
+                        } else if primaryMuscle == .cardio {
+                            primaryMuscle = .chest
+                        }
+                    }
+
                     TextField("Equipment (Barbell, Dumbbell, Machine...)", text: $equipment)
                     Toggle(isOn: $isUnilateral) {
                         VStack(alignment: .leading, spacing: 2) {
@@ -40,10 +98,10 @@ public struct CustomExerciseSheet: View {
                     }
                 }
 
-                Section("Primary Muscle Group (21 Anatomical)") {
+                Section(kind == .cardio ? "Primary Muscle Group" : "Primary Muscle Group (21 Anatomical)") {
                     let columns = [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)]
                     LazyVGrid(columns: columns, spacing: 8) {
-                        ForEach(MuscleGroup.anatomicalGroups) { group in
+                        ForEach(availablePrimaryMuscles) { group in
                             let selected = primaryMuscle == group
                             Button {
                                 primaryMuscle = group
@@ -98,9 +156,9 @@ public struct CustomExerciseSheet: View {
                     }
                 }
 
-                Section("Form Instructions (Optional, 1 per line)") {
+                Section("Form Instructions (Step-by-Step, 1 per line)") {
                     TextEditor(text: $notesText)
-                        .frame(minHeight: 80)
+                        .frame(minHeight: 110)
                 }
             }
             .navigationTitle("Custom Exercise")
@@ -141,5 +199,34 @@ public struct CustomExerciseSheet: View {
                 }
             }
         }
+    }
+
+    private func runAIAutoFill() async {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        isLoadingAI = true
+        defer { isLoadingAI = false }
+
+        let suggestion = await ExerciseAIService.suggest(for: trimmed)
+
+        withAnimation(.easeInOut(duration: 0.25)) {
+            kind = suggestion.kind
+            primaryMuscle = suggestion.primaryMuscle
+            secondaryMuscles = Set(suggestion.secondaryMuscles.filter { $0 != suggestion.primaryMuscle })
+            equipment = suggestion.equipment
+            isUnilateral = suggestion.isUnilateral
+            notesText = suggestion.instructions.joined(separator: "\n")
+
+            if suggestion.source == .geminiAI {
+                aiStatus = (true, "Filled with Gemini AI — review & edit below")
+            } else if let reason = suggestion.fallbackReason {
+                aiStatus = (false, "Offline Smart Fill used (\(reason))")
+            } else {
+                aiStatus = (false, "Offline Smart Fill used · Add a Gemini key in Settings for full AI")
+            }
+        }
+
+        let generator = UINotificationFeedbackGenerator()
+        generator.notificationOccurred(.success)
     }
 }

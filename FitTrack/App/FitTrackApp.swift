@@ -23,6 +23,7 @@ private struct FitTrackRootView: View {
     @Bindable var store: DataStore
     @State private var selectedTab: FitTrackTab = .home
     @State private var showSettings = false
+    @State private var statsActivationToken: Int = 0
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -32,6 +33,7 @@ private struct FitTrackRootView: View {
                     onOpenSettings: { showSettings = true }
                 )
                 .opacity(selectedTab == .home ? 1 : 0)
+                .zIndex(selectedTab == .home ? 1 : 0)
                 .allowsHitTesting(selectedTab == .home)
                 .accessibilityHidden(selectedTab != .home)
 
@@ -39,14 +41,17 @@ private struct FitTrackRootView: View {
                     onOpenSettings: { showSettings = true }
                 )
                 .opacity(selectedTab == .workout ? 1 : 0)
+                .zIndex(selectedTab == .workout ? 1 : 0)
                 .allowsHitTesting(selectedTab == .workout)
                 .accessibilityHidden(selectedTab != .workout)
 
                 StatsTabView(
+                    activationToken: statsActivationToken,
                     onNavigateWorkout: { selectedTab = .workout },
                     onOpenSettings: { showSettings = true }
                 )
                 .opacity(selectedTab == .stats ? 1 : 0)
+                .zIndex(selectedTab == .stats ? 1 : 0)
                 .allowsHitTesting(selectedTab == .stats)
                 .accessibilityHidden(selectedTab != .stats)
             }
@@ -65,9 +70,16 @@ private struct FitTrackRootView: View {
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
 
-                FloatingTabIslandView(selection: $selectedTab)
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 8)
+                FloatingTabIslandView(
+                    selection: $selectedTab,
+                    onTabReselected: { tab in
+                        if tab == .stats {
+                            statsActivationToken += 1
+                        }
+                    }
+                )
+                .padding(.horizontal, 16)
+                .padding(.bottom, 8)
             }
             .ignoresSafeArea(.keyboard, edges: .bottom)
         }
@@ -77,10 +89,20 @@ private struct FitTrackRootView: View {
         .task {
             store.bootstrapCloudSync()
         }
+        .onChange(of: selectedTab) { _, newTab in
+            if newTab == .stats {
+                statsActivationToken += 1
+            }
+        }
         .onChange(of: scenePhase) { _, newPhase in
-            if newPhase == .active {
-                store.restTimer.checkExpiration(playAlertIfExpired: true)
+            switch newPhase {
+            case .background:
+                store.restTimer.markEnteredBackground()
+            case .active:
+                store.restTimer.markBecameActive()
                 store.syncRestTimerMetadataToDraft()
+            default:
+                break
             }
         }
         .sheet(isPresented: $showSettings) {

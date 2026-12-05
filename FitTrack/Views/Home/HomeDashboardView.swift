@@ -242,7 +242,7 @@ public struct HomeDashboardView: View {
                                                 endPoint: .trailing
                                             )
                                         )
-                                        .frame(width: geo.size.width * max(0.06, min(1.0, Double(progress.bodyweightPct) / 100.0)))
+                                        .frame(width: max(0, geo.size.width * max(0.06, min(1.0, Double(progress.bodyweightPct) / 100.0))))
                                 }
                             }
                             .frame(height: 8)

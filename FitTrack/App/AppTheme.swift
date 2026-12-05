@@ -82,7 +82,7 @@ public enum AppTheme {
     }
 
     // MARK: - Responsive Breakpoints
-    public static let wideSetRowThreshold: CGFloat = 560
+    public static let wideSetRowThreshold: CGFloat = 620
     public static let wideGridThreshold: CGFloat = 640
     public static let workoutMaxWidth: CGFloat = 760
     public static let dashboardMaxWidth: CGFloat = 960
@@ -137,7 +137,7 @@ public extension View {
 
     func responsiveCentered(maxWidth: CGFloat = AppTheme.dashboardMaxWidth) -> some View {
         frame(maxWidth: maxWidth)
-            .frame(maxWidth: .infinity, alignment: .center)
+            .containerRelativeFrame(.horizontal, alignment: .center)
     }
 
     func liquidGlassCapsule() -> some View {
@@ -194,7 +194,7 @@ public struct WidthReaderModifier: ViewModifier {
             GeometryReader { geo in
                 Color.clear
                     .onAppear { width = geo.size.width }
-                    .onChange(of: geo.size.width) { _, newValue in
+                    .onChange(of: geo.size.width, initial: true) { _, newValue in
                         if abs(width - newValue) > 0.5 {
                             width = newValue
                         }

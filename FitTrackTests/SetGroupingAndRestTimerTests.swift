@@ -98,4 +98,48 @@ final class SetGroupingAndRestTimerTests: XCTestCase {
         XCTAssertEqual(manager.exerciseName, "Squat")
         manager.clear()
     }
+
+    @MainActor
+    func testRestTimerDoesNotAlertWhenExpiredInBackground() {
+        let persistence = LocalPersistence()
+        let audio = AudioManager(persistence: persistence)
+        let manager = RestTimerManager(audioManager: audio)
+
+        manager.start(seconds: 30, exerciseName: "Squat")
+        manager.markEnteredBackground()
+
+        let afterExpiry = Date().addingTimeInterval(45)
+        // Even if TimelineView ticks during transition before markBecameActive, no alert fires in background.
+        manager.checkExpiration(at: afterExpiry, playAlertIfExpired: true)
+        manager.markBecameActive(at: afterExpiry)
+
+        XCTAssertFalse(manager.isActive)
+        XCTAssertNil(manager.endDate)
+        XCTAssertEqual(manager.foregroundAlertCount, 0)
+    }
+
+    @MainActor
+    func testRestTimerAlertsOnceWhenExpiredInForegroundAndWhenReturningBeforeExpiry() {
+        let persistence = LocalPersistence()
+        let audio = AudioManager(persistence: persistence)
+        let manager = RestTimerManager(audioManager: audio)
+
+        manager.start(seconds: 20, exerciseName: "Bench Press")
+        let afterExpiry = Date().addingTimeInterval(25)
+        manager.checkExpiration(at: afterExpiry, playAlertIfExpired: true)
+        manager.checkExpiration(at: afterExpiry.addingTimeInterval(5), playAlertIfExpired: true)
+
+        XCTAssertEqual(manager.foregroundAlertCount, 1)
+        XCTAssertFalse(manager.isActive)
+
+        // Start again, background briefly, return BEFORE expiry, then expire in foreground.
+        manager.start(seconds: 20, exerciseName: "Deadlift")
+        manager.markEnteredBackground()
+        manager.markBecameActive(at: Date().addingTimeInterval(5))
+        XCTAssertTrue(manager.isActive)
+
+        manager.checkExpiration(at: Date().addingTimeInterval(25), playAlertIfExpired: true)
+        XCTAssertEqual(manager.foregroundAlertCount, 2)
+        manager.clear()
+    }
 }

@@ -115,8 +115,8 @@ public struct ActiveWorkoutView: View {
                     .padding(.top, 8)
                     .padding(.bottom, store.restTimer.isActive ? 188 : 112)
                     .responsiveCentered(maxWidth: AppTheme.workoutMaxWidth)
-                    .measureWidth($contentWidth)
                 }
+                .measureWidth($contentWidth)
 
                 if store.restTimer.isActive {
                     RestTimerDockView(

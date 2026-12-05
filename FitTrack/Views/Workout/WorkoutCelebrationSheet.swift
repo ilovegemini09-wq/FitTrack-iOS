@@ -4,16 +4,32 @@ import SwiftUI
 public struct WorkoutCelebrationSheet: View {
     @Environment(DataStore.self) private var store
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public let session: WorkoutSession
     public let onDone: () -> Void
 
     @State private var weightText: String = ""
+    @State private var cachedInsights: CelebrationInsights?
+
+    // Trophy achievement animation state
+    @State private var trophyOffsetY: CGFloat = 34
+    @State private var trophyScale: CGFloat = 0.35
+    @State private var trophyOpacity: Double = 0
+    @State private var trophyRotation: Double = 0
+    @State private var sheenOffset: CGFloat = -90
+    @State private var auraScale1: CGFloat = 0.75
+    @State private var auraOpacity1: Double = 0
+    @State private var auraScale2: CGFloat = 0.75
+    @State private var auraOpacity2: Double = 0
+    @State private var sparkleVisible = false
+    @State private var statsCountProgress: Double = 0
+    @State private var statsOpacity: Double = 0
 
     private var wUnit: WeightUnit { store.unitPreferences.weight }
 
     private var insights: CelebrationInsights {
-        AnalyticsEngine.computeCelebrationInsights(
+        cachedInsights ?? AnalyticsEngine.computeCelebrationInsights(
             session: session,
             previousWorkouts: store.appData.workouts.filter { $0.id != session.id },
             exercises: store.appData.exercises,
@@ -33,48 +49,40 @@ public struct WorkoutCelebrationSheet: View {
             ZStack {
                 ScrollView {
                     VStack(spacing: 16) {
-                        // Hero Header
-                        VStack(spacing: 8) {
-                            Image(systemName: "trophy.fill")
-                                .font(.system(size: 36, weight: .bold))
-                                .foregroundStyle(.white)
-                                .frame(width: 72, height: 72)
-                                .background(
-                                    LinearGradient(
-                                        colors: [AppTheme.coralOrange, AppTheme.electricBlue],
-                                        startPoint: .topLeading,
-                                        endPoint: .bottomTrailing
-                                    )
-                                )
-                                .clipShape(Circle())
-                                .shadow(color: AppTheme.coralOrange.opacity(0.35), radius: 12, x: 0, y: 4)
-
-                            Text("Workout Complete!")
-                                .font(.title2.weight(.bold))
-                            Text("\(session.title) · \(DateKey.formatDurationMMSS(session.durationSec))")
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                        }
-                        .padding(.top, 8)
+                        // Trophy Achievement Hero
+                        trophyHeroHeader
 
                         // Key Totals
                         HStack(spacing: 10) {
+                            let displayVol = UnitConverter.displayVolume(data.totalVolumeKg, unit: wUnit)
+                            let unitLabel = wUnit.rawValue
                             statPill(
                                 label: "Volume",
-                                value: "\(UnitConverter.formatInteger(UnitConverter.displayVolume(data.totalVolumeKg, unit: wUnit))) \(wUnit.rawValue)",
-                                color: AppTheme.tealCyan
+                                value: displayVol * statsCountProgress,
+                                color: AppTheme.tealCyan,
+                                formatter: { val in
+                                    "\(UnitConverter.formatInteger(val)) \(unitLabel)"
+                                }
                             )
                             statPill(
                                 label: "Working Sets",
-                                value: "\(data.workingSetsCount)",
-                                color: AppTheme.electricBlue
+                                value: Double(data.workingSetsCount) * statsCountProgress,
+                                color: AppTheme.electricBlue,
+                                formatter: { val in
+                                    "\(Int(val.rounded()))"
+                                }
                             )
                             statPill(
                                 label: "Streak",
-                                value: "\(data.currentStreakDays)d",
-                                color: AppTheme.coralOrange
+                                value: Double(data.currentStreakDays) * statsCountProgress,
+                                color: AppTheme.coralOrange,
+                                formatter: { val in
+                                    "\(Int(val.rounded()))d"
+                                }
                             )
                         }
+                        .opacity(statsOpacity)
+                        .offset(y: statsOpacity > 0 ? 0 : 12)
 
                         // Effort & Recovery Rating
                         VStack(alignment: .leading, spacing: 4) {
@@ -177,40 +185,244 @@ public struct WorkoutCelebrationSheet: View {
                             }
                         }
                         .fitTrackCard(padding: 16)
-
-                        Button("Done") {
-                            commitWeightIfValid()
-                            onDone()
-                        }
-                        .font(.headline)
-                        .foregroundStyle(.white)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 50)
-                        .background(AppTheme.electricBlue)
-                        .clipShape(Capsule())
-                        .buttonStyle(.plain)
                     }
                     .padding(16)
+                    .padding(.bottom, 12)
                 }
 
                 ConfettiOverlayView()
                     .ignoresSafeArea()
+                    .allowsHitTesting(false)
+            }
+            .safeAreaInset(edge: .bottom) {
+                VStack(spacing: 0) {
+                    Divider()
+                    Button {
+                        dismissCelebration()
+                    } label: {
+                        Text("Done")
+                            .font(.headline)
+                            .foregroundStyle(.white)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 50)
+                            .background(AppTheme.electricBlue)
+                            .clipShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
+                }
+                .background(.ultraThinMaterial)
             }
             .background(AppTheme.canvasBackground(for: colorScheme).ignoresSafeArea())
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") {
+                        dismissCelebration()
+                    }
+                    .fontWeight(.semibold)
+                }
+            }
             .onAppear {
+                if cachedInsights == nil {
+                    cachedInsights = AnalyticsEngine.computeCelebrationInsights(
+                        session: session,
+                        previousWorkouts: store.appData.workouts.filter { $0.id != session.id },
+                        exercises: store.appData.exercises,
+                        goals: store.appData.goals
+                    )
+                }
                 let latestKg = store.appData.bodyweight.first?.weightKg ?? 75.0
                 weightText = UnitConverter.formatWeightValue(latestKg, unit: wUnit)
+            }
+            .task {
+                await runCelebrationChoreography()
             }
         }
     }
 
-    private func statPill(label: String, value: String, color: Color) -> some View {
+    // MARK: - Trophy Achievement Hero
+
+    private var trophyHeroHeader: some View {
+        VStack(spacing: 10) {
+            ZStack {
+                // Radiant Expanding Aura Rings
+                Circle()
+                    .stroke(
+                        LinearGradient(
+                            colors: [AppTheme.coralOrange, AppTheme.skyAccent],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 3
+                    )
+                    .frame(width: 82, height: 82)
+                    .scaleEffect(auraScale1)
+                    .opacity(auraOpacity1)
+
+                Circle()
+                    .stroke(
+                        Color(hex: 0xF59E0B).opacity(0.7),
+                        lineWidth: 2
+                    )
+                    .frame(width: 82, height: 82)
+                    .scaleEffect(auraScale2)
+                    .opacity(auraOpacity2)
+
+                // Orbiting Sparkles
+                sparkleCluster
+
+                // Trophy Badge with Metallic Sheen
+                ZStack {
+                    Circle()
+                        .fill(
+                            LinearGradient(
+                                colors: [Color(hex: 0xF59E0B), AppTheme.coralOrange, AppTheme.electricBlue],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                        .frame(width: 78, height: 78)
+                        .overlay(
+                            Rectangle()
+                                .fill(
+                                    LinearGradient(
+                                        colors: [.clear, .white.opacity(0.48), .clear],
+                                        startPoint: .top,
+                                        endPoint: .bottom
+                                    )
+                                )
+                                .rotationEffect(.degrees(35))
+                                .offset(x: sheenOffset)
+                                .clipShape(Circle())
+                        )
+                        .overlay(
+                            Circle()
+                                .strokeBorder(Color.white.opacity(0.45), lineWidth: 1.5)
+                        )
+                        .shadow(color: AppTheme.coralOrange.opacity(0.42), radius: 14, x: 0, y: 6)
+
+                    Image(systemName: "trophy.fill")
+                        .font(.system(size: 36, weight: .bold))
+                        .foregroundStyle(.white)
+                        .rotationEffect(.degrees(trophyRotation))
+                }
+                .scaleEffect(trophyScale)
+                .offset(y: trophyOffsetY)
+                .opacity(trophyOpacity)
+            }
+            .frame(height: 112)
+
+            Text("Workout Complete!")
+                .font(.title2.weight(.bold))
+            Text("\(session.title) · \(DateKey.formatDurationMMSS(session.durationSec))")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+        .padding(.top, 4)
+    }
+
+    private var sparkleCluster: some View {
+        let offsets: [(x: CGFloat, y: CGFloat, size: CGFloat, color: Color)] = [
+            (-52, -26, 13, Color(hex: 0xF59E0B)),
+            (54, -22, 11, AppTheme.skyAccent),
+            (-48, 28, 10, AppTheme.tealCyan),
+            (50, 26, 14, AppTheme.coralOrange),
+            (-18, -50, 11, .yellow),
+            (22, -48, 10, AppTheme.electricBlue),
+        ]
+        return ZStack {
+            ForEach(Array(offsets.enumerated()), id: \.offset) { idx, item in
+                Image(systemName: "sparkle")
+                    .font(.system(size: item.size, weight: .bold))
+                    .foregroundStyle(item.color)
+                    .offset(x: sparkleVisible ? item.x : 0, y: sparkleVisible ? item.y : 0)
+                    .scaleEffect(sparkleVisible ? 1.0 : 0.2)
+                    .opacity(sparkleVisible ? 0.95 : 0)
+                    .animation(
+                        reduceMotion
+                            ? nil
+                            : .spring(response: 0.55, dampingFraction: 0.62).delay(Double(idx) * 0.04),
+                        value: sparkleVisible
+                    )
+            }
+        }
+    }
+
+    private func runCelebrationChoreography() async {
+        if reduceMotion {
+            trophyOffsetY = 0
+            trophyScale = 1.0
+            trophyOpacity = 1.0
+            sparkleVisible = true
+            statsOpacity = 1.0
+            statsCountProgress = 1.0
+            return
+        }
+
+        // Phase 1: Trophy rises up with spring overshoot
+        withAnimation(.spring(response: 0.50, dampingFraction: 0.56)) {
+            trophyOffsetY = 0
+            trophyScale = 1.08
+            trophyOpacity = 1.0
+        }
+
+        withAnimation(.easeOut(duration: 0.95)) {
+            auraScale1 = 1.9
+            auraOpacity1 = 0
+        }
+        auraOpacity1 = 0.65
+
+        withAnimation(.easeOut(duration: 0.7)) {
+            statsOpacity = 1.0
+            statsCountProgress = 1.0
+        }
+
+        try? await Task.sleep(for: .milliseconds(220))
+        sparkleVisible = true
+        store.audioManager.impactMedium()
+
+        withAnimation(.easeOut(duration: 1.0)) {
+            auraScale2 = 1.7
+            auraOpacity2 = 0
+        }
+        auraOpacity2 = 0.55
+
+        // Phase 2: Celebratory shake sequence
+        let shakeSteps: [(angle: Double, scale: CGFloat, ms: Int)] = [
+            (-14, 1.12, 70),
+            (14, 1.12, 75),
+            (-10, 1.08, 75),
+            (8, 1.05, 70),
+            (-4, 1.02, 65),
+            (0, 1.0, 90),
+        ]
+        for step in shakeSteps {
+            withAnimation(.easeInOut(duration: Double(step.ms) / 1000.0)) {
+                trophyRotation = step.angle
+                trophyScale = step.scale
+            }
+            try? await Task.sleep(for: .milliseconds(step.ms))
+        }
+
+        // Phase 3: Diagonal metallic light sheen sweep
+        withAnimation(.easeInOut(duration: 0.65)) {
+            sheenOffset = 90
+        }
+    }
+
+    private func statPill(
+        label: String,
+        value: Double,
+        color: Color,
+        formatter: @escaping @Sendable (Double) -> String
+    ) -> some View {
         VStack(spacing: 2) {
             Text(label)
                 .font(.caption2.weight(.semibold))
                 .foregroundStyle(.secondary)
-            Text(value)
+            CountingNumberText(value: value, formatter: formatter)
                 .roundedNumeric(size: 16, weight: .bold)
                 .foregroundStyle(color)
                 .lineLimit(1)
@@ -218,6 +430,11 @@ public struct WorkoutCelebrationSheet: View {
         }
         .frame(maxWidth: .infinity)
         .fitTrackCard(padding: 12, cornerRadius: 16)
+    }
+
+    private func dismissCelebration() {
+        commitWeightIfValid()
+        onDone()
     }
 
     private func adjustWeight(_ deltaDisplay: Double) {
