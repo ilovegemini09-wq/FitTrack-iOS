@@ -85,6 +85,14 @@ jobs:
 
       - name: Build unsigned iOS archive
         run: |
+          BASE_MM=$(python3 -c "
+          import re
+          text = open('project.yml').read()
+          m = re.search(r'MARKETING_VERSION:\s*\"?(\d+\.\d+)', text)
+          print(m.group(1) if m else '2.2')
+          ")
+          ARCHIVE_MARKETING_VER="${BASE_MM}.${{ github.run_number }}"
+          echo "Archiving version $ARCHIVE_MARKETING_VER (build ${{ github.run_number }})"
           xcodebuild archive \
             -project FitTrack.xcodeproj \
             -scheme FitTrack \
@@ -92,6 +100,7 @@ jobs:
             -sdk iphoneos \
             -archivePath "$RUNNER_TEMP/FitTrack.xcarchive" \
             -clonedSourcePackagesDirPath .build/SourcePackages \
+            MARKETING_VERSION="${ARCHIVE_MARKETING_VER}" \
             CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \

@@ -483,7 +483,7 @@ public struct SettingsTabView: View {
                 }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("Choose how to install \(store.updateChecker.latestRelease?.shortLabel ?? "the latest build").")
+                Text("Choose how to install \(store.updateChecker.latestRelease?.shortLabel ?? "the latest build"). If AltStore/SideStore still shows Open, pull down on Browse or My Apps to refresh sources.")
             }
         }
     }
