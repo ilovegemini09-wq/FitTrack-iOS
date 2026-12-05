@@ -5,8 +5,11 @@ public struct StatsTabView: View {
     @Environment(DataStore.self) private var store
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.responsiveLayout) private var layout
 
     public var activationToken: Int
+    @Binding public var timeframe: StatsTimeframe
+    @Binding public var selectedExerciseID: String
     public var onNavigateWorkout: () -> Void
     public var onOpenSettings: () -> Void
 
@@ -23,15 +26,12 @@ public struct StatsTabView: View {
         public var id: String { rawValue }
     }
 
-    @State private var timeframe: StatsTimeframe = .standard(.threeMonths)
-    @State private var selectedExerciseID: String = "bench-press-barbell"
     @State private var exerciseMetric: ExerciseChartMetric = .estimated1RM
     @State private var muscleMode: MuscleMode = .sets
     @State private var showBodyModal = false
     @State private var showCustomRangeSheet = false
     @State private var customStartDate = DateKey.addDays(-29, to: Date())
     @State private var customEndDate = Date()
-    @State private var contentWidth: CGFloat = 0
     @State private var statsProgress: Double = 0
 
     private var wUnit: WeightUnit { store.unitPreferences.weight }
@@ -40,10 +40,14 @@ public struct StatsTabView: View {
 
     public init(
         activationToken: Int = 0,
+        timeframe: Binding<StatsTimeframe>,
+        selectedExerciseID: Binding<String>,
         onNavigateWorkout: @escaping () -> Void,
         onOpenSettings: @escaping () -> Void = {}
     ) {
         self.activationToken = activationToken
+        self._timeframe = timeframe
+        self._selectedExerciseID = selectedExerciseID
         self.onNavigateWorkout = onNavigateWorkout
         self.onOpenSettings = onOpenSettings
     }
@@ -64,9 +68,10 @@ public struct StatsTabView: View {
         } ?? []
 
         NavigationStack {
-            ScrollView {
+            ScrollView(.vertical) {
                 VStack(spacing: 14) {
                     timeframeBar(window: window)
+                        .frame(maxWidth: layout.isWide ? 560 : .infinity)
 
                     PulseHeroCard(
                         window: window,
@@ -85,30 +90,48 @@ public struct StatsTabView: View {
                         prCount: prTimeline.count
                     )
 
-                    // 1. Estimated 1RM Progression
-                    exerciseProgressCard(activeEx: activeEx, loggedOptions: loggedOptions, series: exSeries, window: window)
+                    if layout.statsChartColumns == 2 {
+                        HStack(alignment: .top, spacing: 14) {
+                            exerciseProgressCard(activeEx: activeEx, loggedOptions: loggedOptions, series: exSeries, window: window)
+                                .frame(maxWidth: .infinity, alignment: .topLeading)
+                            bodyweightCard(series: bwSeries, window: window)
+                                .frame(maxWidth: .infinity, alignment: .topLeading)
+                        }
 
-                    // 2. Bodyweight Trend (with 7-day moving average)
-                    bodyweightCard(series: bwSeries, window: window)
+                        HStack(alignment: .top, spacing: 14) {
+                            weeklyVolumeCard(buckets: weeklyVol)
+                                .frame(maxWidth: .infinity, alignment: .topLeading)
+                            muscleDistributionCard(split: muscleSplit, totalSets: totalCompletedSets(in: filteredWorkouts))
+                                .frame(maxWidth: .infinity, alignment: .topLeading)
+                        }
+                    } else {
+                        // 1. Estimated 1RM Progression
+                        exerciseProgressCard(activeEx: activeEx, loggedOptions: loggedOptions, series: exSeries, window: window)
 
-                    // 3. Weekly Volume Bar Chart
-                    weeklyVolumeCard(buckets: weeklyVol)
+                        // 2. Bodyweight Trend (with 7-day moving average)
+                        bodyweightCard(series: bwSeries, window: window)
 
-                    // 4. Muscle Group Distribution Donut
-                    muscleDistributionCard(split: muscleSplit, totalSets: totalCompletedSets(in: filteredWorkouts))
+                        // 3. Weekly Volume Bar Chart
+                        weeklyVolumeCard(buckets: weeklyVol)
+
+                        // 4. Muscle Group Distribution Donut
+                        muscleDistributionCard(split: muscleSplit, totalSets: totalCompletedSets(in: filteredWorkouts))
+                    }
 
                     // 5. PR Timeline
                     prTimelineCard(prs: prTimeline, window: window)
                 }
-                .padding(.horizontal, 16)
-                .padding(.top, 8)
-                .padding(.bottom, store.activeDraft != nil ? 164 : 104)
-                .responsiveCentered(maxWidth: AppTheme.dashboardMaxWidth)
+                .responsivePageContainer(
+                    layout,
+                    bottomPadding: layout.bottomScrollInset(
+                        hasOngoingBar: store.activeDraft != nil,
+                        hasRestTimer: false
+                    )
+                )
             }
-            .measureWidth($contentWidth)
             .background(AppTheme.canvasBackground(for: colorScheme).ignoresSafeArea())
             .navigationTitle("Stats")
-            .navigationBarTitleDisplayMode(.large)
+            .navigationBarTitleDisplayMode(layout.prefersInlineNavigationTitle ? .inline : .large)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     TopRightUtilityPill(onOpenSettings: onOpenSettings)
@@ -222,7 +245,7 @@ public struct StatsTabView: View {
         let latestBwAvg = bwSeries.last?.movingAvg7d ?? store.appData.bodyweight.first?.weightKg ?? 75.0
         let latestWaist = store.appData.measurements.first?.waistCm ?? 80.0
 
-        let colCount = contentWidth >= AppTheme.wideGridThreshold ? 4 : 2
+        let colCount = layout.statsBentoColumns
         let cols = Array(repeating: GridItem(.flexible(), spacing: 12), count: colCount)
         let activeWeightUnit = wUnit
         let activeLengthUnit = lUnit
@@ -572,6 +595,34 @@ public struct StatsTabView: View {
 
             if prs.isEmpty {
                 emptyChartView(title: "No personal records yet", cta: "Log Workout", action: onNavigateWorkout)
+            } else if layout.statsChartColumns == 2 {
+                let cols = Array(repeating: GridItem(.flexible(), spacing: 14), count: 2)
+                LazyVGrid(columns: cols, alignment: .leading, spacing: 10) {
+                    ForEach(Array(prs.prefix(12))) { pr in
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(pr.exerciseName)
+                                    .font(.subheadline.weight(.semibold))
+                                Text("\(pr.label) · \(pr.detail)")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            VStack(alignment: .trailing, spacing: 2) {
+                                Text(formatPRValue(pr.value, unit: pr.unit))
+                                    .roundedNumeric(size: 14, weight: .bold)
+                                if let delta = pr.delta {
+                                    Text("+\(formatPRValue(delta, unit: pr.unit)) \(pr.metric.rawValue)")
+                                        .roundedNumeric(size: 11, weight: .bold)
+                                        .foregroundStyle(AppTheme.coralOrange)
+                                }
+                            }
+                        }
+                        .padding(10)
+                        .background(AppTheme.secondarySurface(for: colorScheme))
+                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    }
+                }
             } else {
                 ForEach(Array(prs.prefix(12).enumerated()), id: \.element.id) { idx, pr in
                     HStack {

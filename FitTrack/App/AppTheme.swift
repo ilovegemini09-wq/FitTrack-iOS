@@ -81,12 +81,6 @@ public enum AppTheme {
         }
     }
 
-    // MARK: - Responsive Breakpoints
-    public static let wideSetRowThreshold: CGFloat = 620
-    public static let wideGridThreshold: CGFloat = 640
-    public static let workoutMaxWidth: CGFloat = 760
-    public static let dashboardMaxWidth: CGFloat = 960
-
     // MARK: - Typography Helpers
     public static func roundedFont(size: CGFloat, weight: Font.Weight = .bold) -> Font {
         .system(size: size, weight: weight, design: .rounded)
@@ -135,11 +129,6 @@ public extension View {
             .monospacedDigit()
     }
 
-    func responsiveCentered(maxWidth: CGFloat = AppTheme.dashboardMaxWidth) -> some View {
-        frame(maxWidth: maxWidth)
-            .containerRelativeFrame(.horizontal, alignment: .center)
-    }
-
     func liquidGlassCapsule() -> some View {
         modifier(LiquidGlassCapsuleModifier())
     }
@@ -183,29 +172,5 @@ public struct LiquidGlassCapsuleModifier: ViewModifier {
                 x: 0,
                 y: 6
             )
-    }
-}
-
-public struct WidthReaderModifier: ViewModifier {
-    @Binding var width: CGFloat
-
-    public func body(content: Content) -> some View {
-        content.background(
-            GeometryReader { geo in
-                Color.clear
-                    .onAppear { width = geo.size.width }
-                    .onChange(of: geo.size.width, initial: true) { _, newValue in
-                        if abs(width - newValue) > 0.5 {
-                            width = newValue
-                        }
-                    }
-            }
-        )
-    }
-}
-
-public extension View {
-    func measureWidth(_ width: Binding<CGFloat>) -> some View {
-        modifier(WidthReaderModifier(width: width))
     }
 }

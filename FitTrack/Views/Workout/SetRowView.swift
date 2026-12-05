@@ -1,5 +1,39 @@
 import SwiftUI
 
+public enum SetRowMetrics: Sendable {
+    public static let compactSpacing: CGFloat = 6
+    public static let wideSpacing: CGFloat = 8
+
+    public static let compactBadgeWidth: CGFloat = 30
+    public static let wideBadgeWidth: CGFloat = 34
+
+    public static let compactPreviousWidth: CGFloat = 68
+    public static let widePreviousMinWidth: CGFloat = 76
+
+    public static let wideWeightOrDistanceWidth: CGFloat = 96
+    public static let compactRepsWidth: CGFloat = 54
+    public static let compactDurationWidth: CGFloat = 64
+    public static let wideRepsOrDurationWidth: CGFloat = 74
+    public static let wideRepsOnlyWidth: CGFloat = 112
+
+    public static let wideRPEWidth: CGFloat = 82
+
+    public static let compactCompleteSize: CGFloat = 36
+    public static let wideCompleteSize: CGFloat = 38
+
+    public static let compactHorizontalPadding: CGFloat = 8
+    public static let wideHorizontalPadding: CGFloat = 10
+
+    public static let wideMinimumInnerWidth: CGFloat =
+        wideBadgeWidth
+        + widePreviousMinWidth
+        + wideWeightOrDistanceWidth
+        + wideRepsOrDurationWidth
+        + wideRPEWidth
+        + wideCompleteSize
+        + (wideSpacing * 5)
+}
+
 public struct SetRowView: View {
     @Environment(\.colorScheme) private var colorScheme
 
@@ -134,7 +168,7 @@ public struct SetRowView: View {
 
     public var body: some View {
         VStack(spacing: 8) {
-            HStack(spacing: isWide ? 10 : 6) {
+            HStack(spacing: isWide ? SetRowMetrics.wideSpacing : SetRowMetrics.compactSpacing) {
                 setTypeMenuButton
 
                 previousColumn
@@ -155,7 +189,7 @@ public struct SetRowView: View {
                 compactRPERow
             }
         }
-        .padding(.horizontal, isWide ? 10 : 8)
+        .padding(.horizontal, isWide ? SetRowMetrics.wideHorizontalPadding : SetRowMetrics.compactHorizontalPadding)
         .padding(.vertical, 8)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -198,7 +232,10 @@ public struct SetRowView: View {
             Text(badgeLabel)
                 .roundedNumeric(size: 13, weight: .bold)
                 .foregroundStyle(badgeForeground)
-                .frame(width: isWide ? 36 : 30, height: isWide ? 40 : 36)
+                .frame(
+                    width: isWide ? SetRowMetrics.wideBadgeWidth : SetRowMetrics.compactBadgeWidth,
+                    height: isWide ? 40 : 36
+                )
                 .background(badgeBackground)
                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                 .overlay(
@@ -222,8 +259,8 @@ public struct SetRowView: View {
             }
         }
         .frame(
-            minWidth: isWide ? 100 : 68,
-            maxWidth: isWide ? .infinity : 68,
+            minWidth: isWide ? SetRowMetrics.widePreviousMinWidth : SetRowMetrics.compactPreviousWidth,
+            maxWidth: isWide ? .infinity : SetRowMetrics.compactPreviousWidth,
             alignment: isWide ? .center : .leading
         )
     }
@@ -238,8 +275,8 @@ public struct SetRowView: View {
                 .focused($focusedField, equals: .distance)
                 .multilineTextAlignment(.center)
                 .roundedNumeric(size: 14, weight: .bold)
-                .frame(maxWidth: isWide ? 112 : .infinity)
-                .frame(width: isWide ? 112 : nil, height: inputHeight)
+                .frame(maxWidth: isWide ? SetRowMetrics.wideWeightOrDistanceWidth : .infinity)
+                .frame(width: isWide ? SetRowMetrics.wideWeightOrDistanceWidth : nil, height: inputHeight)
                 .background(AppTheme.secondarySurface(for: colorScheme))
                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                 .onChange(of: distanceText) { _, newVal in
@@ -256,7 +293,10 @@ public struct SetRowView: View {
                 .focused($focusedField, equals: .duration)
                 .multilineTextAlignment(.center)
                 .roundedNumeric(size: 13, weight: .bold)
-                .frame(width: isWide ? 84 : 64, height: inputHeight)
+                .frame(
+                    width: isWide ? SetRowMetrics.wideRepsOrDurationWidth : SetRowMetrics.compactDurationWidth,
+                    height: inputHeight
+                )
                 .background(AppTheme.secondarySurface(for: colorScheme))
                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                 .onChange(of: durationText) { _, newVal in
@@ -271,8 +311,8 @@ public struct SetRowView: View {
                     .focused($focusedField, equals: .weight)
                     .multilineTextAlignment(.center)
                     .roundedNumeric(size: 14, weight: .bold)
-                    .frame(maxWidth: isWide ? 112 : .infinity)
-                    .frame(width: isWide ? 112 : nil, height: inputHeight)
+                    .frame(maxWidth: isWide ? SetRowMetrics.wideWeightOrDistanceWidth : .infinity)
+                    .frame(width: isWide ? SetRowMetrics.wideWeightOrDistanceWidth : nil, height: inputHeight)
                     .background(AppTheme.secondarySurface(for: colorScheme))
                     .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .onChange(of: weightText) { _, newVal in
@@ -294,8 +334,17 @@ public struct SetRowView: View {
                 .focused($focusedField, equals: .reps)
                 .multilineTextAlignment(.center)
                 .roundedNumeric(size: 14, weight: .bold)
-                .frame(maxWidth: kind == .reps ? (isWide ? 112 : .infinity) : (isWide ? 84 : 54))
-                .frame(width: isWide ? (kind == .reps ? 112 : 84) : (kind == .reps ? nil : 54), height: inputHeight)
+                .frame(
+                    maxWidth: kind == .reps
+                        ? (isWide ? SetRowMetrics.wideRepsOnlyWidth : .infinity)
+                        : (isWide ? SetRowMetrics.wideRepsOrDurationWidth : SetRowMetrics.compactRepsWidth)
+                )
+                .frame(
+                    width: isWide
+                        ? (kind == .reps ? SetRowMetrics.wideRepsOnlyWidth : SetRowMetrics.wideRepsOrDurationWidth)
+                        : (kind == .reps ? nil : SetRowMetrics.compactRepsWidth),
+                    height: inputHeight
+                )
                 .background(AppTheme.secondarySurface(for: colorScheme))
                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                 .onChange(of: repsText) { _, newVal in
@@ -347,8 +396,8 @@ public struct SetRowView: View {
                     .font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(.secondary)
             }
-            .padding(.horizontal, 10)
-            .frame(width: 96, height: 40)
+            .padding(.horizontal, 8)
+            .frame(width: SetRowMetrics.wideRPEWidth, height: 40)
             .background(AppTheme.secondarySurface(for: colorScheme))
             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         }
@@ -356,7 +405,7 @@ public struct SetRowView: View {
     }
 
     private var completeButton: some View {
-        let size: CGFloat = isWide ? 40 : 36
+        let size: CGFloat = isWide ? SetRowMetrics.wideCompleteSize : SetRowMetrics.compactCompleteSize
         return Button {
             focusedField = nil
             onToggleComplete(!set.completed)

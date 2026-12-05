@@ -1,6 +1,8 @@
 import SwiftUI
 
 public struct OngoingWorkoutBar: View {
+    @Environment(\.responsiveLayout) private var layout
+
     public let draft: ActiveWorkoutDraft
     public let exercises: [ExerciseDefinition]
     public let onExpand: () -> Void
@@ -31,14 +33,17 @@ public struct OngoingWorkoutBar: View {
     }
 
     public var body: some View {
+        let compact = layout.isCompactHeight
+        let buttonSize: CGFloat = compact ? 28 : 32
+
         TimelineView(.periodic(from: .now, by: 1.0)) { context in
             let elapsed = max(0, Int(context.date.timeIntervalSince(draft.startedAt)))
 
-            HStack(spacing: 10) {
+            HStack(spacing: compact ? 8 : 10) {
                 Button(action: onExpand) {
                     Image(systemName: "chevron.up")
-                        .font(.system(size: 13, weight: .bold))
-                        .frame(width: 32, height: 32)
+                        .font(.system(size: compact ? 12 : 13, weight: .bold))
+                        .frame(width: buttonSize, height: buttonSize)
                         .background(Color.primary.opacity(0.08))
                         .clipShape(Circle())
                 }
@@ -46,7 +51,7 @@ public struct OngoingWorkoutBar: View {
 
                 if confirmDiscard {
                     HStack(spacing: 8) {
-                        Text("Discard workout?")
+                        Text("Discard?")
                             .font(.caption.weight(.semibold))
                             .lineLimit(1)
                         Spacer()
@@ -55,7 +60,7 @@ public struct OngoingWorkoutBar: View {
                         }
                         .font(.caption2.weight(.semibold))
                         .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
+                        .padding(.vertical, 5)
                         .background(Color.primary.opacity(0.08))
                         .clipShape(Capsule())
 
@@ -66,26 +71,28 @@ public struct OngoingWorkoutBar: View {
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(.white)
                         .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
+                        .padding(.vertical, 5)
                         .background(Color.red)
                         .clipShape(Capsule())
                     }
                 } else {
                     Button(action: onExpand) {
-                        VStack(spacing: 1) {
+                        VStack(spacing: compact ? 0 : 1) {
                             HStack(spacing: 6) {
                                 Circle()
                                     .fill(Color.green)
                                     .frame(width: 8, height: 8)
                                 Text("Workout")
-                                    .font(.subheadline.weight(.bold))
+                                    .font(compact ? .caption.weight(.bold) : .subheadline.weight(.bold))
                                 Text(DateKey.formatDurationMMSS(elapsed))
-                                    .roundedNumeric(size: 14, weight: .bold)
+                                    .roundedNumeric(size: compact ? 13 : 14, weight: .bold)
                             }
-                            Text(subtitle)
-                                .font(.caption2.weight(.medium))
-                                .foregroundStyle(.secondary)
-                                .lineLimit(1)
+                            if !compact {
+                                Text(subtitle)
+                                    .font(.caption2.weight(.medium))
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(1)
+                            }
                         }
                         .frame(maxWidth: .infinity)
                     }
@@ -96,14 +103,14 @@ public struct OngoingWorkoutBar: View {
                     confirmDiscard.toggle()
                 } label: {
                     Image(systemName: "trash")
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.system(size: compact ? 13 : 14, weight: .semibold))
                         .foregroundStyle(.red)
-                        .frame(width: 32, height: 32)
+                        .frame(width: buttonSize, height: buttonSize)
                 }
                 .buttonStyle(.plain)
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
+            .padding(.horizontal, compact ? 10 : 12)
+            .padding(.vertical, compact ? 6 : 8)
             .background(.ultraThinMaterial)
             .clipShape(Capsule())
             .overlay(

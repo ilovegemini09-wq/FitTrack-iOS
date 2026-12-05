@@ -45,207 +45,252 @@ public struct WorkoutCelebrationSheet: View {
     public var body: some View {
         let data = insights
 
-        NavigationStack {
-            ZStack {
-                ScrollView {
-                    VStack(spacing: 16) {
-                        // Trophy Achievement Hero
-                        trophyHeroHeader
+        ResponsiveLayoutReader { sheetLayout in
+            NavigationStack {
+                ZStack {
+                    ScrollView(.vertical) {
+                        Group {
+                            if sheetLayout.isWide {
+                                HStack(alignment: .top, spacing: 14) {
+                                    VStack(spacing: 12) {
+                                        trophyHeroHeader(compact: sheetLayout.isCompactHeight)
+                                        keyTotalsRow(data: data)
+                                        effortRatingCard(data: data)
+                                    }
+                                    .frame(maxWidth: .infinity)
 
-                        // Key Totals
-                        HStack(spacing: 10) {
-                            let displayVol = UnitConverter.displayVolume(data.totalVolumeKg, unit: wUnit)
-                            let unitLabel = wUnit.rawValue
-                            statPill(
-                                label: "Volume",
-                                value: displayVol * statsCountProgress,
-                                color: AppTheme.tealCyan,
-                                formatter: { val in
-                                    "\(UnitConverter.formatInteger(val)) \(unitLabel)"
-                                }
-                            )
-                            statPill(
-                                label: "Working Sets",
-                                value: Double(data.workingSetsCount) * statsCountProgress,
-                                color: AppTheme.electricBlue,
-                                formatter: { val in
-                                    "\(Int(val.rounded()))"
-                                }
-                            )
-                            statPill(
-                                label: "Streak",
-                                value: Double(data.currentStreakDays) * statsCountProgress,
-                                color: AppTheme.coralOrange,
-                                formatter: { val in
-                                    "\(Int(val.rounded()))d"
-                                }
-                            )
-                        }
-                        .opacity(statsOpacity)
-                        .offset(y: statsOpacity > 0 ? 0 : 12)
-
-                        // Effort & Recovery Rating
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(data.effortRating.title)
-                                .font(.subheadline.weight(.bold))
-                            Text(data.effortRating.subtitle)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .fitTrackCard(padding: 14)
-
-                        // Broken PRs
-                        if !data.brokenPRs.isEmpty {
-                            VStack(alignment: .leading, spacing: 10) {
-                                Label("New Personal Records", systemImage: "flame.fill")
-                                    .font(.headline)
-                                    .foregroundStyle(AppTheme.coralOrange)
-
-                                ForEach(data.brokenPRs) { pr in
-                                    HStack {
-                                        VStack(alignment: .leading, spacing: 2) {
-                                            Text(pr.exerciseName)
-                                                .font(.subheadline.weight(.bold))
-                                            Text(pr.badges.joined(separator: " · "))
-                                                .font(.caption)
-                                                .foregroundStyle(AppTheme.coralOrange)
+                                    VStack(spacing: 12) {
+                                        if !data.brokenPRs.isEmpty {
+                                            brokenPRsCard(data: data)
                                         }
-                                        Spacer()
-                                        Text("\(UnitConverter.formatWeightValue(pr.weightKg, unit: wUnit)) \(wUnit.rawValue) × \(pr.reps)")
-                                            .roundedNumeric(size: 14, weight: .bold)
+                                        if !data.sparklinePoints.isEmpty, let name = data.featuredExerciseName {
+                                            sparklineCard(data: data, name: name)
+                                        }
+                                        if !data.overloadTips.isEmpty {
+                                            overloadTipsCard(data: data)
+                                        }
+                                        bodyweightQuickLogCard
                                     }
-                                    .padding(10)
-                                    .background(AppTheme.coralOrange.opacity(0.08))
-                                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                    .frame(maxWidth: .infinity)
                                 }
-                            }
-                            .fitTrackCard(padding: 16)
-                        }
-
-                        // Featured Lift Sparkline
-                        if !data.sparklinePoints.isEmpty, let name = data.featuredExerciseName {
-                            VStack(alignment: .leading, spacing: 10) {
-                                Text("\(name) · Est. 1RM Trend")
-                                    .font(.headline)
-                                Chart(data.sparklinePoints) { pt in
-                                    let val = UnitConverter.displayWeight(pt.estimated1RM, unit: wUnit)
-                                    LineMark(
-                                        x: .value("Session", pt.label),
-                                        y: .value("1RM", val)
-                                    )
-                                    .foregroundStyle(AppTheme.electricBlue)
-                                    PointMark(
-                                        x: .value("Session", pt.label),
-                                        y: .value("1RM", val)
-                                    )
-                                    .foregroundStyle(pt.isToday ? AppTheme.coralOrange : AppTheme.electricBlue)
-                                }
-                                .frame(height: 140)
-                            }
-                            .fitTrackCard(padding: 16)
-                        }
-
-                        // Overload Recommendations
-                        if !data.overloadTips.isEmpty {
-                            VStack(alignment: .leading, spacing: 8) {
-                                Label("Next Session Targets", systemImage: "arrow.up.right.circle.fill")
-                                    .font(.headline)
-                                    .foregroundStyle(AppTheme.tealCyan)
-                                ForEach(data.overloadTips) { tip in
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(tip.exerciseName)
-                                            .font(.caption.weight(.bold))
-                                        Text(tip.tip)
-                                            .font(.caption)
-                                            .foregroundStyle(.secondary)
+                            } else {
+                                VStack(spacing: 16) {
+                                    trophyHeroHeader(compact: false)
+                                    keyTotalsRow(data: data)
+                                    effortRatingCard(data: data)
+                                    if !data.brokenPRs.isEmpty {
+                                        brokenPRsCard(data: data)
                                     }
+                                    if !data.sparklinePoints.isEmpty, let name = data.featuredExerciseName {
+                                        sparklineCard(data: data, name: name)
+                                    }
+                                    if !data.overloadTips.isEmpty {
+                                        overloadTipsCard(data: data)
+                                    }
+                                    bodyweightQuickLogCard
                                 }
                             }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .fitTrackCard(padding: 16)
                         }
+                        .responsivePageContainer(
+                            sheetLayout,
+                            topPadding: sheetLayout.isCompactHeight ? 8 : 16,
+                            bottomPadding: 16
+                        )
+                    }
 
-                        // Quick Post-Workout Bodyweight
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text("Log Today's Bodyweight (\(wUnit.rawValue))")
+                    ConfettiOverlayView()
+                        .ignoresSafeArea()
+                        .allowsHitTesting(false)
+                }
+                .safeAreaInset(edge: .bottom) {
+                    VStack(spacing: 0) {
+                        Divider()
+                        Button {
+                            dismissCelebration()
+                        } label: {
+                            Text("Done")
                                 .font(.headline)
-                            HStack(spacing: 10) {
-                                Button("-0.5") { adjustWeight(-0.5) }
-                                    .buttonStyle(.bordered)
-                                TextField("75.0", text: $weightText)
-                                    .keyboardType(.decimalPad)
-                                    .multilineTextAlignment(.center)
-                                    .roundedNumeric(size: 18, weight: .bold)
-                                    .frame(height: 40)
-                                    .background(AppTheme.secondarySurface(for: colorScheme))
-                                    .clipShape(RoundedRectangle(cornerRadius: 10))
-                                Button("+0.5") { adjustWeight(0.5) }
-                                    .buttonStyle(.bordered)
-                            }
+                                .foregroundStyle(.white)
+                                .frame(maxWidth: sheetLayout.isWide ? 340 : .infinity)
+                                .frame(height: sheetLayout.isCompactHeight ? 42 : 50)
+                                .background(AppTheme.electricBlue)
+                                .clipShape(Capsule())
                         }
-                        .fitTrackCard(padding: 16)
+                        .buttonStyle(.plain)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, sheetLayout.isCompactHeight ? 8 : 12)
                     }
-                    .padding(16)
-                    .padding(.bottom, 12)
+                    .frame(maxWidth: .infinity)
+                    .background(.ultraThinMaterial)
                 }
-
-                ConfettiOverlayView()
-                    .ignoresSafeArea()
-                    .allowsHitTesting(false)
-            }
-            .safeAreaInset(edge: .bottom) {
-                VStack(spacing: 0) {
-                    Divider()
-                    Button {
-                        dismissCelebration()
-                    } label: {
-                        Text("Done")
-                            .font(.headline)
-                            .foregroundStyle(.white)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 50)
-                            .background(AppTheme.electricBlue)
-                            .clipShape(Capsule())
+                .background(AppTheme.canvasBackground(for: colorScheme).ignoresSafeArea())
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done") {
+                            dismissCelebration()
+                        }
+                        .fontWeight(.semibold)
                     }
-                    .buttonStyle(.plain)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 12)
                 }
-                .background(.ultraThinMaterial)
-            }
-            .background(AppTheme.canvasBackground(for: colorScheme).ignoresSafeArea())
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") {
-                        dismissCelebration()
+                .onAppear {
+                    if cachedInsights == nil {
+                        cachedInsights = AnalyticsEngine.computeCelebrationInsights(
+                            session: session,
+                            previousWorkouts: store.appData.workouts.filter { $0.id != session.id },
+                            exercises: store.appData.exercises,
+                            goals: store.appData.goals
+                        )
                     }
-                    .fontWeight(.semibold)
+                    let latestKg = store.appData.bodyweight.first?.weightKg ?? 75.0
+                    weightText = UnitConverter.formatWeightValue(latestKg, unit: wUnit)
                 }
-            }
-            .onAppear {
-                if cachedInsights == nil {
-                    cachedInsights = AnalyticsEngine.computeCelebrationInsights(
-                        session: session,
-                        previousWorkouts: store.appData.workouts.filter { $0.id != session.id },
-                        exercises: store.appData.exercises,
-                        goals: store.appData.goals
-                    )
+                .task {
+                    await runCelebrationChoreography()
                 }
-                let latestKg = store.appData.bodyweight.first?.weightKg ?? 75.0
-                weightText = UnitConverter.formatWeightValue(latestKg, unit: wUnit)
-            }
-            .task {
-                await runCelebrationChoreography()
             }
         }
     }
 
+    @ViewBuilder
+    private func keyTotalsRow(data: CelebrationInsights) -> some View {
+        HStack(spacing: 10) {
+            let displayVol = UnitConverter.displayVolume(data.totalVolumeKg, unit: wUnit)
+            let unitLabel = wUnit.rawValue
+            statPill(
+                label: "Volume",
+                value: displayVol * statsCountProgress,
+                color: AppTheme.tealCyan,
+                formatter: { val in
+                    "\(UnitConverter.formatInteger(val)) \(unitLabel)"
+                }
+            )
+            statPill(
+                label: "Working Sets",
+                value: Double(data.workingSetsCount) * statsCountProgress,
+                color: AppTheme.electricBlue,
+                formatter: { val in
+                    "\(Int(val.rounded()))"
+                }
+            )
+            statPill(
+                label: "Streak",
+                value: Double(data.currentStreakDays) * statsCountProgress,
+                color: AppTheme.coralOrange,
+                formatter: { val in
+                    "\(Int(val.rounded()))d"
+                }
+            )
+        }
+        .opacity(statsOpacity)
+        .offset(y: statsOpacity > 0 ? 0 : 12)
+    }
+
+    private func effortRatingCard(data: CelebrationInsights) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(data.effortRating.title)
+                .font(.subheadline.weight(.bold))
+            Text(data.effortRating.subtitle)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .fitTrackCard(padding: 14)
+    }
+
+    private func brokenPRsCard(data: CelebrationInsights) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label("New Personal Records", systemImage: "flame.fill")
+                .font(.headline)
+                .foregroundStyle(AppTheme.coralOrange)
+
+            ForEach(data.brokenPRs) { pr in
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(pr.exerciseName)
+                            .font(.subheadline.weight(.bold))
+                        Text(pr.badges.joined(separator: " · "))
+                            .font(.caption)
+                            .foregroundStyle(AppTheme.coralOrange)
+                    }
+                    Spacer()
+                    Text("\(UnitConverter.formatWeightValue(pr.weightKg, unit: wUnit)) \(wUnit.rawValue) × \(pr.reps)")
+                        .roundedNumeric(size: 14, weight: .bold)
+                }
+                .padding(10)
+                .background(AppTheme.coralOrange.opacity(0.08))
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            }
+        }
+        .fitTrackCard(padding: 16)
+    }
+
+    private func sparklineCard(data: CelebrationInsights, name: String) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("\(name) · Est. 1RM Trend")
+                .font(.headline)
+            Chart(data.sparklinePoints) { pt in
+                let val = UnitConverter.displayWeight(pt.estimated1RM, unit: wUnit)
+                LineMark(
+                    x: .value("Session", pt.label),
+                    y: .value("1RM", val)
+                )
+                .foregroundStyle(AppTheme.electricBlue)
+                PointMark(
+                    x: .value("Session", pt.label),
+                    y: .value("1RM", val)
+                )
+                .foregroundStyle(pt.isToday ? AppTheme.coralOrange : AppTheme.electricBlue)
+            }
+            .frame(height: 140)
+        }
+        .fitTrackCard(padding: 16)
+    }
+
+    private func overloadTipsCard(data: CelebrationInsights) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label("Next Session Targets", systemImage: "arrow.up.right.circle.fill")
+                .font(.headline)
+                .foregroundStyle(AppTheme.tealCyan)
+            ForEach(data.overloadTips) { tip in
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(tip.exerciseName)
+                        .font(.caption.weight(.bold))
+                    Text(tip.tip)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .fitTrackCard(padding: 16)
+    }
+
+    private var bodyweightQuickLogCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Log Today's Bodyweight (\(wUnit.rawValue))")
+                .font(.headline)
+            HStack(spacing: 10) {
+                Button("-0.5") { adjustWeight(-0.5) }
+                    .buttonStyle(.bordered)
+                TextField("75.0", text: $weightText)
+                    .keyboardType(.decimalPad)
+                    .multilineTextAlignment(.center)
+                    .roundedNumeric(size: 18, weight: .bold)
+                    .frame(height: 40)
+                    .background(AppTheme.secondarySurface(for: colorScheme))
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                Button("+0.5") { adjustWeight(0.5) }
+                    .buttonStyle(.bordered)
+            }
+        }
+        .fitTrackCard(padding: 16)
+    }
+
     // MARK: - Trophy Achievement Hero
 
-    private var trophyHeroHeader: some View {
-        VStack(spacing: 10) {
+    private func trophyHeroHeader(compact: Bool) -> some View {
+        VStack(spacing: compact ? 6 : 10) {
             ZStack {
                 // Radiant Expanding Aura Rings
                 Circle()
@@ -308,14 +353,14 @@ public struct WorkoutCelebrationSheet: View {
                         .foregroundStyle(.white)
                         .rotationEffect(.degrees(trophyRotation))
                 }
-                .scaleEffect(trophyScale)
+                .scaleEffect(trophyScale * (compact ? 0.84 : 1.0))
                 .offset(y: trophyOffsetY)
                 .opacity(trophyOpacity)
             }
-            .frame(height: 112)
+            .frame(height: compact ? 86 : 112)
 
             Text("Workout Complete!")
-                .font(.title2.weight(.bold))
+                .font(compact ? .title3.weight(.bold) : .title2.weight(.bold))
             Text("\(session.title) · \(DateKey.formatDurationMMSS(session.durationSec))")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)

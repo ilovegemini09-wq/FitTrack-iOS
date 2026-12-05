@@ -3,8 +3,8 @@ import SwiftUI
 public struct HistoryCalendarView: View {
     @Environment(DataStore.self) private var store
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.responsiveLayout) private var layout
 
-    public var viewportWidth: CGFloat
     public var onNavigateWorkout: () -> Void
 
     public enum CalendarViewMode: String, CaseIterable, Identifiable {
@@ -25,8 +25,7 @@ public struct HistoryCalendarView: View {
     private let shortMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
     private let fullMonths = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 
-    public init(viewportWidth: CGFloat = 0, onNavigateWorkout: @escaping () -> Void) {
-        self.viewportWidth = viewportWidth
+    public init(onNavigateWorkout: @escaping () -> Void) {
         self.onNavigateWorkout = onNavigateWorkout
     }
 
@@ -54,165 +53,21 @@ public struct HistoryCalendarView: View {
         let calData = analytics
         let todayKey = DateKey.format(Date())
 
-        VStack(spacing: 14) {
-            VStack(spacing: 14) {
-                // Header & Month/Year Switcher
-                HStack {
-                    HStack(spacing: 8) {
-                        Image(systemName: "calendar")
-                            .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
-                        Text(viewMode == .month ? "\(fullMonths[viewMonth - 1]) \(String(viewYear))" : "\(String(viewYear))")
-                            .font(.system(size: 18, weight: .bold))
-                    }
+        Group {
+            if layout.usesSideBySideDashboard {
+                HStack(alignment: .top, spacing: 14) {
+                    calendarCard(calData: calData, todayKey: todayKey)
+                        .frame(width: layout.calendarPaneWidth)
 
-                    Spacer()
-
-                    Picker("Mode", selection: $viewMode) {
-                        ForEach(CalendarViewMode.allCases) { mode in
-                            Text(mode.rawValue).tag(mode)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                    .frame(width: 130)
+                    selectedDayPanel(calData: calData, todayKey: todayKey)
+                        .frame(maxWidth: .infinity, alignment: .topLeading)
                 }
-
-                // Navigation buttons
-                HStack(spacing: 8) {
-                    Button {
-                        stepPeriod(-1)
-                    } label: {
-                        Image(systemName: "chevron.left")
-                            .font(.system(size: 13, weight: .bold))
-                            .frame(width: 32, height: 32)
-                            .background(AppTheme.secondarySurface(for: colorScheme))
-                            .clipShape(Circle())
-                    }
-                    .buttonStyle(.plain)
-
-                    Button("Today") {
-                        let now = Date()
-                        viewYear = Calendar.current.component(.year, from: now)
-                        viewMonth = Calendar.current.component(.month, from: now)
-                        selectedDateKey = DateKey.format(now)
-                    }
-                    .font(.caption.weight(.semibold))
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 7)
-                    .background(AppTheme.secondarySurface(for: colorScheme))
-                    .clipShape(Capsule())
-                    .buttonStyle(.plain)
-
-                    Button {
-                        stepPeriod(1)
-                    } label: {
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: 13, weight: .bold))
-                            .frame(width: 32, height: 32)
-                            .background(AppTheme.secondarySurface(for: colorScheme))
-                            .clipShape(Circle())
-                    }
-                    .buttonStyle(.plain)
-
-                    Spacer()
-                }
-
-                // Dual Streaks Banner
-                HStack(spacing: 10) {
-                    streakCard(
-                        icon: "flame.fill",
-                        tint: AppTheme.coralOrange,
-                        value: "\(calData.activeWeekStreak) \(calData.activeWeekStreak == 1 ? "Week" : "Weeks")",
-                        subtitle: "Active streak"
-                    )
-                    streakCard(
-                        icon: "trophy.fill",
-                        tint: AppTheme.tealCyan,
-                        value: "\(calData.goalWeekStreak) \(calData.goalWeekStreak == 1 ? "Week" : "Weeks")",
-                        subtitle: "Goal streak (\(store.appData.goals.weeklyWorkouts)/wk)"
-                    )
-                }
-
-                if viewMode == .month {
-                    monthGridView(calData: calData, todayKey: todayKey)
-                } else {
-                    yearGridView(calData: calData, todayKey: todayKey)
+            } else {
+                VStack(spacing: 14) {
+                    calendarCard(calData: calData, todayKey: todayKey)
+                    selectedDayPanel(calData: calData, todayKey: todayKey)
                 }
             }
-            .fitTrackCard(padding: 18)
-
-            // Selected Day Details Card
-            VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(DateKey.formatFull(selectedDateKey))
-                            .font(.system(size: 16, weight: .bold))
-                        Text(
-                            selectedDayWorkouts.isEmpty
-                                ? "Rest day or no workout logged"
-                                : "\(selectedDayWorkouts.count) workout\(selectedDayWorkouts.count == 1 ? "" : "s") logged"
-                        )
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    }
-
-                    Spacer()
-
-                    Button {
-                        openAddWorkoutForSelectedDate()
-                    } label: {
-                        Label("Add", systemImage: "plus")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 7)
-                            .background(AppTheme.electricBlue)
-                            .clipShape(Capsule())
-                    }
-                    .buttonStyle(.plain)
-                }
-
-                if let daySummary = calData.dayMap[selectedDateKey], !daySummary.prs.isEmpty {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 8) {
-                            ForEach(daySummary.prs) { pr in
-                                HStack(spacing: 4) {
-                                    Image(systemName: "trophy.fill")
-                                        .font(.caption2)
-                                    Text("\(pr.exerciseName): \(UnitConverter.formatWeightValue(pr.weightKg, unit: wUnit)) \(wUnit.rawValue) × \(pr.reps)")
-                                        .font(.caption2.weight(.semibold))
-                                }
-                                .foregroundStyle(AppTheme.coralOrange)
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 5)
-                                .background(AppTheme.coralOrange.opacity(0.12))
-                                .clipShape(Capsule())
-                            }
-                        }
-                    }
-                }
-
-                if selectedDayWorkouts.isEmpty {
-                    VStack(spacing: 8) {
-                        Text("No sessions on this date.")
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(.secondary)
-                        if selectedDateKey == todayKey {
-                            Button("Start Live Workout") {
-                                onNavigateWorkout()
-                            }
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
-                        }
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 16)
-                } else {
-                    ForEach(selectedDayWorkouts) { session in
-                        dayWorkoutCard(session)
-                    }
-                }
-            }
-            .fitTrackCard(padding: 16)
         }
         .sheet(item: $editingSession) { session in
             WorkoutEditorSheet(session: session, isNew: isNewWorkout) { saved in
@@ -220,6 +75,170 @@ public struct HistoryCalendarView: View {
                 selectedDateKey = saved.date
             }
         }
+    }
+
+    @ViewBuilder
+    private func calendarCard(calData: CalendarAnalytics, todayKey: String) -> some View {
+        VStack(spacing: layout.isCompactHeight ? 10 : 14) {
+            // Header & Month/Year Switcher
+            HStack {
+                HStack(spacing: 8) {
+                    Image(systemName: "calendar")
+                        .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
+                    Text(viewMode == .month ? "\(fullMonths[viewMonth - 1]) \(String(viewYear))" : "\(String(viewYear))")
+                        .font(.system(size: 18, weight: .bold))
+                }
+
+                Spacer()
+
+                Picker("Mode", selection: $viewMode) {
+                    ForEach(CalendarViewMode.allCases) { mode in
+                        Text(mode.rawValue).tag(mode)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .frame(width: 130)
+            }
+
+            // Navigation buttons
+            HStack(spacing: 8) {
+                Button {
+                    stepPeriod(-1)
+                } label: {
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 13, weight: .bold))
+                        .frame(width: 32, height: 32)
+                        .background(AppTheme.secondarySurface(for: colorScheme))
+                        .clipShape(Circle())
+                }
+                .buttonStyle(.plain)
+
+                Button("Today") {
+                    let now = Date()
+                    viewYear = Calendar.current.component(.year, from: now)
+                    viewMonth = Calendar.current.component(.month, from: now)
+                    selectedDateKey = DateKey.format(now)
+                }
+                .font(.caption.weight(.semibold))
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
+                .background(AppTheme.secondarySurface(for: colorScheme))
+                .clipShape(Capsule())
+                .buttonStyle(.plain)
+
+                Button {
+                    stepPeriod(1)
+                } label: {
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 13, weight: .bold))
+                        .frame(width: 32, height: 32)
+                        .background(AppTheme.secondarySurface(for: colorScheme))
+                        .clipShape(Circle())
+                }
+                .buttonStyle(.plain)
+
+                Spacer()
+            }
+
+            // Dual Streaks Banner
+            HStack(spacing: 10) {
+                streakCard(
+                    icon: "flame.fill",
+                    tint: AppTheme.coralOrange,
+                    value: "\(calData.activeWeekStreak) \(calData.activeWeekStreak == 1 ? "Week" : "Weeks")",
+                    subtitle: "Active streak"
+                )
+                streakCard(
+                    icon: "trophy.fill",
+                    tint: AppTheme.tealCyan,
+                    value: "\(calData.goalWeekStreak) \(calData.goalWeekStreak == 1 ? "Week" : "Weeks")",
+                    subtitle: "Goal streak (\(store.appData.goals.weeklyWorkouts)/wk)"
+                )
+            }
+
+            if viewMode == .month {
+                monthGridView(calData: calData, todayKey: todayKey)
+            } else {
+                yearGridView(calData: calData, todayKey: todayKey)
+            }
+        }
+        .fitTrackCard(padding: layout.isCompactHeight ? 14 : 18)
+    }
+
+    @ViewBuilder
+    private func selectedDayPanel(calData: CalendarAnalytics, todayKey: String) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(DateKey.formatFull(selectedDateKey))
+                        .font(.system(size: 16, weight: .bold))
+                    Text(
+                        selectedDayWorkouts.isEmpty
+                            ? "Rest day or no workout logged"
+                            : "\(selectedDayWorkouts.count) workout\(selectedDayWorkouts.count == 1 ? "" : "s") logged"
+                    )
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                }
+
+                Spacer()
+
+                Button {
+                    openAddWorkoutForSelectedDate()
+                } label: {
+                    Label("Add", systemImage: "plus")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 7)
+                        .background(AppTheme.electricBlue)
+                        .clipShape(Capsule())
+                }
+                .buttonStyle(.plain)
+            }
+
+            if let daySummary = calData.dayMap[selectedDateKey], !daySummary.prs.isEmpty {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(daySummary.prs) { pr in
+                            HStack(spacing: 4) {
+                                Image(systemName: "trophy.fill")
+                                    .font(.caption2)
+                                Text("\(pr.exerciseName): \(UnitConverter.formatWeightValue(pr.weightKg, unit: wUnit)) \(wUnit.rawValue) × \(pr.reps)")
+                                    .font(.caption2.weight(.semibold))
+                            }
+                            .foregroundStyle(AppTheme.coralOrange)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 5)
+                            .background(AppTheme.coralOrange.opacity(0.12))
+                            .clipShape(Capsule())
+                        }
+                    }
+                }
+            }
+
+            if selectedDayWorkouts.isEmpty {
+                VStack(spacing: 8) {
+                    Text("No sessions on this date.")
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(.secondary)
+                    if selectedDateKey == todayKey {
+                        Button("Start Live Workout") {
+                            onNavigateWorkout()
+                        }
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 16)
+            } else {
+                ForEach(selectedDayWorkouts) { session in
+                    dayWorkoutCard(session)
+                }
+            }
+        }
+        .fitTrackCard(padding: 16)
     }
 
     private func streakCard(icon: String, tint: Color, value: String, subtitle: String) -> some View {
@@ -250,6 +269,7 @@ public struct HistoryCalendarView: View {
     private func monthGridView(calData: CalendarAnalytics, todayKey: String) -> some View {
         let cells = buildMonthCells(year: viewYear, month: viewMonth)
         let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: 7)
+        let cellHeight: CGFloat = layout.isCompactHeight ? 36 : 44
 
         VStack(spacing: 6) {
             LazyVGrid(columns: columns, spacing: 6) {
@@ -291,7 +311,7 @@ public struct HistoryCalendarView: View {
                                 .frame(height: 5)
                             }
                             .frame(maxWidth: .infinity)
-                            .frame(height: 44)
+                            .frame(height: cellHeight)
                             .foregroundStyle(
                                 isSelected ? Color.white : (isToday ? AppTheme.adaptiveBlue(for: colorScheme) : Color.primary)
                             )
@@ -306,7 +326,7 @@ public struct HistoryCalendarView: View {
                         }
                         .buttonStyle(.plain)
                     } else {
-                        Color.clear.frame(height: 44)
+                        Color.clear.frame(height: cellHeight)
                     }
                 }
             }
@@ -315,7 +335,7 @@ public struct HistoryCalendarView: View {
 
     @ViewBuilder
     private func yearGridView(calData: CalendarAnalytics, todayKey: String) -> some View {
-        let colCount = viewportWidth >= AppTheme.wideGridThreshold ? 4 : 3
+        let colCount = layout.calendarPaneWidth >= 520 ? 4 : 3
         let columns = Array(repeating: GridItem(.flexible(), spacing: 10), count: colCount)
         LazyVGrid(columns: columns, spacing: 12) {
             ForEach(1...12, id: \.self) { m in

@@ -22,66 +22,21 @@ private struct FitTrackRootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Bindable var store: DataStore
     @State private var selectedTab: FitTrackTab = .home
+    @State private var homeSubTab: HomeTabView.SubTab = .home
+    @State private var statsTimeframe: StatsTimeframe = .standard(.threeMonths)
+    @State private var statsSelectedExerciseID: String = "bench-press-barbell"
     @State private var showSettings = false
     @State private var statsActivationToken: Int = 0
 
     var body: some View {
-        ZStack(alignment: .bottom) {
-            ZStack {
-                HomeTabView(
-                    onNavigateWorkout: { selectedTab = .workout },
-                    onOpenSettings: { showSettings = true }
-                )
-                .opacity(selectedTab == .home ? 1 : 0)
-                .zIndex(selectedTab == .home ? 1 : 0)
-                .allowsHitTesting(selectedTab == .home)
-                .accessibilityHidden(selectedTab != .home)
+        ResponsiveLayoutReader { layout in
+            ZStack(alignment: .bottom) {
+                activeTabView
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-                WorkoutTabView(
-                    onOpenSettings: { showSettings = true }
-                )
-                .opacity(selectedTab == .workout ? 1 : 0)
-                .zIndex(selectedTab == .workout ? 1 : 0)
-                .allowsHitTesting(selectedTab == .workout)
-                .accessibilityHidden(selectedTab != .workout)
-
-                StatsTabView(
-                    activationToken: statsActivationToken,
-                    onNavigateWorkout: { selectedTab = .workout },
-                    onOpenSettings: { showSettings = true }
-                )
-                .opacity(selectedTab == .stats ? 1 : 0)
-                .zIndex(selectedTab == .stats ? 1 : 0)
-                .allowsHitTesting(selectedTab == .stats)
-                .accessibilityHidden(selectedTab != .stats)
+                bottomChrome(layout: layout)
+                    .ignoresSafeArea(.keyboard, edges: .bottom)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-            VStack(spacing: 10) {
-                if let draft = store.activeDraft, selectedTab != .workout {
-                    OngoingWorkoutBar(
-                        draft: draft,
-                        exercises: store.appData.exercises,
-                        onExpand: { selectedTab = .workout },
-                        onDiscard: { store.discardActiveWorkout() }
-                    )
-                    .frame(maxWidth: 440)
-                    .padding(.horizontal, 16)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
-                }
-
-                FloatingTabIslandView(
-                    selection: $selectedTab,
-                    onTabReselected: { tab in
-                        if tab == .stats {
-                            statsActivationToken += 1
-                        }
-                    }
-                )
-                .padding(.horizontal, 16)
-                .padding(.bottom, 8)
-            }
-            .ignoresSafeArea(.keyboard, edges: .bottom)
         }
         .tint(AppTheme.electricBlue)
         .environment(store)
@@ -115,6 +70,84 @@ private struct FitTrackRootView: View {
                 store.completedCelebrationSession = nil
             }
             .environment(store)
+        }
+    }
+
+    @ViewBuilder
+    private var activeTabView: some View {
+        switch selectedTab {
+        case .home:
+            HomeTabView(
+                subTab: $homeSubTab,
+                onNavigateWorkout: { selectedTab = .workout },
+                onOpenSettings: { showSettings = true }
+            )
+        case .workout:
+            WorkoutTabView(
+                onOpenSettings: { showSettings = true }
+            )
+        case .stats:
+            StatsTabView(
+                activationToken: statsActivationToken,
+                timeframe: $statsTimeframe,
+                selectedExerciseID: $statsSelectedExerciseID,
+                onNavigateWorkout: { selectedTab = .workout },
+                onOpenSettings: { showSettings = true }
+            )
+        }
+    }
+
+    @ViewBuilder
+    private func bottomChrome(layout: ResponsiveLayout) -> some View {
+        if layout.isCompactHeight {
+            HStack(spacing: 10) {
+                if let draft = store.activeDraft, selectedTab != .workout {
+                    OngoingWorkoutBar(
+                        draft: draft,
+                        exercises: store.appData.exercises,
+                        onExpand: { selectedTab = .workout },
+                        onDiscard: { store.discardActiveWorkout() }
+                    )
+                    .frame(maxWidth: 320)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+
+                FloatingTabIslandView(
+                    selection: $selectedTab,
+                    onTabReselected: { tab in
+                        if tab == .stats {
+                            statsActivationToken += 1
+                        }
+                    }
+                )
+            }
+            .padding(.horizontal, layout.horizontalPadding)
+            .padding(.bottom, 4)
+        } else {
+            VStack(spacing: 10) {
+                if let draft = store.activeDraft, selectedTab != .workout {
+                    OngoingWorkoutBar(
+                        draft: draft,
+                        exercises: store.appData.exercises,
+                        onExpand: { selectedTab = .workout },
+                        onDiscard: { store.discardActiveWorkout() }
+                    )
+                    .frame(maxWidth: 440)
+                    .padding(.horizontal, 16)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+
+                FloatingTabIslandView(
+                    selection: $selectedTab,
+                    onTabReselected: { tab in
+                        if tab == .stats {
+                            statsActivationToken += 1
+                        }
+                    }
+                )
+                .padding(.horizontal, 16)
+                .padding(.bottom, 8)
+            }
         }
     }
 }

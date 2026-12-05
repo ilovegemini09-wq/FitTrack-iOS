@@ -5,6 +5,7 @@ public struct PulseHeroCard: View {
     @Environment(DataStore.self) private var store
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.responsiveLayout) private var layout
 
     public enum HeroMode: String, CaseIterable, Identifiable {
         case volume = "Volume"
@@ -268,7 +269,7 @@ public struct PulseHeroCard: View {
                         .frame(width: max(0, geo.size.width * revealProgress))
                 }
             }
-            .frame(height: 120)
+            .frame(height: layout.isCompactHeight ? 96 : 120)
 
             Divider()
 
@@ -297,7 +298,7 @@ public struct PulseHeroCard: View {
                 )
             }
         }
-        .fitTrackCard(padding: 18)
+        .fitTrackCard(padding: layout.isCompactHeight ? 14 : 18)
         .onAppear {
             replayAnimation()
             if !reduceMotion && !beaconPulse {

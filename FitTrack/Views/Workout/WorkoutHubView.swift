@@ -3,11 +3,11 @@ import SwiftUI
 public struct WorkoutHubView: View {
     @Environment(DataStore.self) private var store
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.responsiveLayout) private var layout
 
     @State private var editingRoutine: RoutineTemplate?
     @State private var isNewRoutine = false
     @State private var expandedWorkoutIDs: Set<String> = []
-    @State private var contentWidth: CGFloat = 0
 
     private var exerciseMap: [String: ExerciseDefinition] {
         Dictionary(uniqueKeysWithValues: store.appData.exercises.map { ($0.id, $0) })
@@ -19,8 +19,8 @@ public struct WorkoutHubView: View {
     public init() {}
 
     public var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
+        ScrollView(.vertical) {
+            VStack(alignment: .leading, spacing: layout.isCompactHeight ? 14 : 18) {
                 HStack {
                     Text("Fast logging with automatic last-session pre-fill")
                         .font(.system(size: 13, weight: .medium))
@@ -39,40 +39,17 @@ public struct WorkoutHubView: View {
                     .buttonStyle(.plain)
                 }
 
-                // Start Empty Workout Card
-                Button {
-                    store.startEmptyWorkout()
-                } label: {
-                    VStack(alignment: .leading, spacing: 14) {
-                        HStack {
-                            Image(systemName: "dumbbell.fill")
-                                .font(.system(size: 20, weight: .semibold))
-                                .foregroundStyle(AppTheme.coralOrange)
-                                .frame(width: 44, height: 44)
-                                .background(AppTheme.coralOrange.opacity(0.14))
-                                .clipShape(Circle())
-                            Spacer()
-                            Image(systemName: "play.fill")
-                                .font(.system(size: 18, weight: .bold))
-                                .foregroundStyle(.white)
-                                .frame(width: 44, height: 44)
-                                .background(AppTheme.coralOrange)
-                                .clipShape(Circle())
-                                .shadow(color: AppTheme.coralOrange.opacity(0.35), radius: 6, x: 0, y: 3)
-                        }
-
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Start Empty Workout")
-                                .font(.system(size: 20, weight: .bold))
-                            Text("Open session · Add any exercises on the fly")
-                                .font(.system(size: 13, weight: .medium))
-                                .foregroundStyle(.secondary)
-                        }
+                // Start Empty Workout + Repeat Last Session
+                if layout.usesSideBySideDashboard, let last = store.appData.workouts.first {
+                    HStack(alignment: .top, spacing: 12) {
+                        startEmptyWorkoutCard
+                            .frame(maxWidth: .infinity)
+                        repeatLastSessionCard(last)
+                            .frame(maxWidth: .infinity)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .fitTrackCard(padding: 18)
+                } else {
+                    startEmptyWorkoutCard
                 }
-                .buttonStyle(.plain)
 
                 // Quick Start Routines
                 VStack(alignment: .leading, spacing: 12) {
@@ -87,41 +64,15 @@ public struct WorkoutHubView: View {
                         .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
                     }
 
-                    let colCount = contentWidth >= 860 ? 4 : (contentWidth >= AppTheme.wideGridThreshold ? 3 : 2)
-                    let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: colCount)
+                    let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: layout.routineGridColumns)
                     LazyVGrid(columns: columns, spacing: 12) {
                         ForEach(store.routines) { routine in
                             routineCard(routine)
                         }
                     }
 
-                    if let last = store.appData.workouts.first {
-                        Button {
-                            store.startRoutine(
-                                title: last.title,
-                                exerciseIDs: last.exercises.map(\.exerciseId)
-                            )
-                        } label: {
-                            HStack {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text("Repeat Last Session")
-                                        .font(.caption.weight(.semibold))
-                                        .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
-                                    Text("\(last.title) · \(DateKey.formatShort(last.date))")
-                                        .font(.system(size: 15, weight: .bold))
-                                        .lineLimit(1)
-                                }
-                                Spacer()
-                                Image(systemName: "play.fill")
-                                    .font(.system(size: 14, weight: .bold))
-                                    .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
-                                    .frame(width: 36, height: 36)
-                                    .background(AppTheme.electricBlue.opacity(0.12))
-                                    .clipShape(Circle())
-                            }
-                            .fitTrackCard(padding: 16)
-                        }
-                        .buttonStyle(.plain)
+                    if !layout.usesSideBySideDashboard, let last = store.appData.workouts.first {
+                        repeatLastSessionCard(last)
                     }
                 }
 
@@ -146,6 +97,16 @@ public struct WorkoutHubView: View {
                         }
                         .frame(maxWidth: .infinity)
                         .fitTrackCard(padding: 24)
+                    } else if layout.usesSideBySideDashboard {
+                        let recent = Array(store.appData.workouts.prefix(20))
+                        let cols = Array(repeating: GridItem(.flexible(), spacing: 12), count: 2)
+                        LazyVGrid(columns: cols, alignment: .leading, spacing: 12) {
+                            ForEach(recent) { workout in
+                                recentWorkoutRow(workout)
+                                    .frame(maxWidth: .infinity, alignment: .topLeading)
+                                    .fitTrackCard(padding: 0)
+                            }
+                        }
                     } else {
                         VStack(spacing: 0) {
                             let recent = Array(store.appData.workouts.prefix(20))
@@ -160,12 +121,11 @@ public struct WorkoutHubView: View {
                     }
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 8)
-            .padding(.bottom, 104)
-            .responsiveCentered(maxWidth: AppTheme.dashboardMaxWidth)
+            .responsivePageContainer(
+                layout,
+                bottomPadding: layout.bottomScrollInset(hasOngoingBar: false, hasRestTimer: false)
+            )
         }
-        .measureWidth($contentWidth)
         .sheet(item: $editingRoutine) { routine in
             RoutineEditorSheet(
                 routine: routine,
@@ -175,6 +135,82 @@ public struct WorkoutHubView: View {
                 onDelete: { store.deleteRoutine(id: $0) }
             )
         }
+    }
+
+    private var startEmptyWorkoutCard: some View {
+        Button {
+            store.startEmptyWorkout()
+        } label: {
+            VStack(alignment: .leading, spacing: layout.isCompactHeight ? 10 : 14) {
+                HStack {
+                    Image(systemName: "dumbbell.fill")
+                        .font(.system(size: 20, weight: .semibold))
+                        .foregroundStyle(AppTheme.coralOrange)
+                        .frame(width: 44, height: 44)
+                        .background(AppTheme.coralOrange.opacity(0.14))
+                        .clipShape(Circle())
+                    Spacer()
+                    Image(systemName: "play.fill")
+                        .font(.system(size: 18, weight: .bold))
+                        .foregroundStyle(.white)
+                        .frame(width: 44, height: 44)
+                        .background(AppTheme.coralOrange)
+                        .clipShape(Circle())
+                        .shadow(color: AppTheme.coralOrange.opacity(0.35), radius: 6, x: 0, y: 3)
+                }
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Start Empty Workout")
+                        .font(.system(size: 20, weight: .bold))
+                    Text("Open session · Add any exercises on the fly")
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .fitTrackCard(padding: layout.isCompactHeight ? 16 : 18)
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func repeatLastSessionCard(_ last: WorkoutSession) -> some View {
+        Button {
+            store.startRoutine(
+                title: last.title,
+                exerciseIDs: last.exercises.map(\.exerciseId)
+            )
+        } label: {
+            VStack(alignment: .leading, spacing: layout.isCompactHeight ? 10 : 14) {
+                HStack {
+                    Image(systemName: "arrow.counterclockwise")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
+                        .frame(width: 44, height: 44)
+                        .background(AppTheme.electricBlue.opacity(0.12))
+                        .clipShape(Circle())
+                    Spacer()
+                    Image(systemName: "play.fill")
+                        .font(.system(size: 16, weight: .bold))
+                        .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
+                        .frame(width: 40, height: 40)
+                        .background(AppTheme.electricBlue.opacity(0.12))
+                        .clipShape(Circle())
+                }
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Repeat Last Session")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
+                    Text("\(last.title) · \(DateKey.formatShort(last.date))")
+                        .font(.system(size: 16, weight: .bold))
+                        .lineLimit(1)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .fitTrackCard(padding: layout.isCompactHeight ? 16 : 18)
+        }
+        .buttonStyle(.plain)
     }
 
     private func routineCard(_ routine: RoutineTemplate) -> some View {

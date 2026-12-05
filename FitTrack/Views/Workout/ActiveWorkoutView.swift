@@ -3,13 +3,13 @@ import SwiftUI
 public struct ActiveWorkoutView: View {
     @Environment(DataStore.self) private var store
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.responsiveLayout) private var layout
 
     @State private var showExercisePicker = false
     @State private var detailExercise: ExerciseDefinition?
     @State private var openNoteIDs: Set<String> = []
     @State private var saveWarning: String?
     @State private var confirmDiscard = false
-    @State private var contentWidth: CGFloat = 0
 
     private let restOptions = [0, 60, 90, 120, 180]
 
@@ -25,7 +25,7 @@ public struct ActiveWorkoutView: View {
     public var body: some View {
         if let draft = store.activeDraft {
             ZStack(alignment: .bottom) {
-                ScrollView {
+                ScrollView(.vertical) {
                     VStack(spacing: 14) {
                         headerCard(draft: draft)
 
@@ -56,6 +56,14 @@ public struct ActiveWorkoutView: View {
                             }
                             .frame(maxWidth: .infinity)
                             .fitTrackCard(padding: 24)
+                        } else if layout.workoutExerciseColumns == 2 {
+                            let cols = Array(repeating: GridItem(.flexible(), spacing: 14), count: 2)
+                            LazyVGrid(columns: cols, alignment: .leading, spacing: 14) {
+                                ForEach(draft.exercises) { exLog in
+                                    exerciseCard(exLog: exLog)
+                                        .frame(maxWidth: .infinity, alignment: .topLeading)
+                                }
+                            }
                         } else {
                             ForEach(draft.exercises) { exLog in
                                 exerciseCard(exLog: exLog)
@@ -63,60 +71,24 @@ public struct ActiveWorkoutView: View {
                         }
 
                         // Add Exercise & Discard Buttons
-                        Button {
-                            showExercisePicker = true
-                        } label: {
-                            Label("Add Exercise", systemImage: "plus.circle.fill")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(.white)
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 48)
-                                .background(AppTheme.electricBlue)
-                                .clipShape(Capsule())
-                        }
-                        .buttonStyle(.plain)
-
-                        if confirmDiscard {
-                            HStack(spacing: 10) {
-                                Button("Keep Workout") {
-                                    confirmDiscard = false
-                                }
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 44)
-                                .background(AppTheme.secondarySurface(for: colorScheme))
-                                .clipShape(Capsule())
-
-                                Button("Confirm Discard") {
-                                    store.discardActiveWorkout()
-                                    confirmDiscard = false
-                                }
-                                .foregroundStyle(.white)
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 44)
-                                .background(Color.red)
-                                .clipShape(Capsule())
+                        if layout.isWide {
+                            HStack(spacing: 12) {
+                                addExerciseButton
+                                discardWorkoutControls
                             }
-                            .font(.subheadline.weight(.semibold))
-                            .buttonStyle(.plain)
                         } else {
-                            Button("Discard Workout") {
-                                confirmDiscard = true
-                            }
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(.red)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 44)
-                            .background(Color.red.opacity(0.10))
-                            .clipShape(Capsule())
-                            .buttonStyle(.plain)
+                            addExerciseButton
+                            discardWorkoutControls
                         }
                     }
-                    .padding(.horizontal, 16)
-                    .padding(.top, 8)
-                    .padding(.bottom, store.restTimer.isActive ? 188 : 112)
-                    .responsiveCentered(maxWidth: AppTheme.workoutMaxWidth)
+                    .responsivePageContainer(
+                        layout,
+                        bottomPadding: layout.bottomScrollInset(
+                            hasOngoingBar: false,
+                            hasRestTimer: store.restTimer.isActive
+                        )
+                    )
                 }
-                .measureWidth($contentWidth)
 
                 if store.restTimer.isActive {
                     RestTimerDockView(
@@ -130,9 +102,9 @@ public struct ActiveWorkoutView: View {
                             store.syncRestTimerMetadataToDraft()
                         }
                     )
-                    .frame(maxWidth: 440)
+                    .frame(maxWidth: layout.isWide ? 520 : 440)
                     .padding(.horizontal, 12)
-                    .padding(.bottom, 86)
+                    .padding(.bottom, layout.isCompactHeight ? 58 : 86)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
@@ -166,6 +138,59 @@ public struct ActiveWorkoutView: View {
         }
     }
 
+    private var addExerciseButton: some View {
+        Button {
+            showExercisePicker = true
+        } label: {
+            Label("Add Exercise", systemImage: "plus.circle.fill")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .frame(height: layout.isCompactHeight ? 44 : 48)
+                .background(AppTheme.electricBlue)
+                .clipShape(Capsule())
+        }
+        .buttonStyle(.plain)
+    }
+
+    @ViewBuilder
+    private var discardWorkoutControls: some View {
+        if confirmDiscard {
+            HStack(spacing: 10) {
+                Button("Keep Workout") {
+                    confirmDiscard = false
+                }
+                .frame(maxWidth: .infinity)
+                .frame(height: 44)
+                .background(AppTheme.secondarySurface(for: colorScheme))
+                .clipShape(Capsule())
+
+                Button("Confirm Discard") {
+                    store.discardActiveWorkout()
+                    confirmDiscard = false
+                }
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .frame(height: 44)
+                .background(Color.red)
+                .clipShape(Capsule())
+            }
+            .font(.subheadline.weight(.semibold))
+            .buttonStyle(.plain)
+        } else {
+            Button("Discard Workout") {
+                confirmDiscard = true
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(.red)
+            .frame(maxWidth: .infinity)
+            .frame(height: 44)
+            .background(Color.red.opacity(0.10))
+            .clipShape(Capsule())
+            .buttonStyle(.plain)
+        }
+    }
+
     @ViewBuilder
     private func headerCard(draft: ActiveWorkoutDraft) -> some View {
         let fakeSession = WorkoutSession(
@@ -179,79 +204,144 @@ public struct ActiveWorkoutView: View {
         let liveVol = AnalyticsEngine.computeWorkoutVolume(fakeSession, exercises: store.appData.exercises)
         let liveSets = AnalyticsEngine.computeWorkoutCompletedSets(fakeSession)
 
-        VStack(spacing: 12) {
-            HStack(spacing: 10) {
-                TextField(
-                    "Workout Title",
-                    text: Binding(
-                        get: { draft.title },
-                        set: { newTitle in store.updateActiveDraft { $0.title = newTitle } }
+        Group {
+            if layout.isWide {
+                HStack(spacing: 12) {
+                    TextField(
+                        "Workout Title",
+                        text: Binding(
+                            get: { draft.title },
+                            set: { newTitle in store.updateActiveDraft { $0.title = newTitle } }
+                        )
                     )
-                )
-                .font(.system(size: 18, weight: .bold))
+                    .font(.system(size: 18, weight: .bold))
+                    .frame(minWidth: 140)
 
-                Button {
-                    if store.restTimer.isActive {
-                        store.restTimer.clear()
-                    } else {
-                        store.restTimer.start(seconds: 90)
+                    TimelineView(.periodic(from: .now, by: 1.0)) { context in
+                        let elapsed = max(0, Int(context.date.timeIntervalSince(draft.startedAt)))
+                        HStack(spacing: 12) {
+                            compactMetricChip(
+                                value: DateKey.formatDurationMMSS(elapsed),
+                                label: "MIN",
+                                color: AppTheme.adaptiveBlue(for: colorScheme)
+                            )
+                            compactMetricChip(
+                                value: UnitConverter.formatInteger(UnitConverter.displayVolume(liveVol, unit: wUnit)),
+                                label: wUnit.rawValue.uppercased(),
+                                color: .primary
+                            )
+                            compactMetricChip(
+                                value: "\(liveSets)",
+                                label: "SETS",
+                                color: AppTheme.tealCyan
+                            )
+                        }
                     }
-                    store.syncRestTimerMetadataToDraft()
-                } label: {
-                    Image(systemName: "timer")
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(store.restTimer.isActive ? AppTheme.tealCyan : .primary)
-                        .frame(width: 40, height: 40)
-                        .background(store.restTimer.isActive ? AppTheme.tealCyan.opacity(0.15) : AppTheme.secondarySurface(for: colorScheme))
-                        .clipShape(Circle())
-                }
-                .buttonStyle(.plain)
 
-                Button("Finish") {
-                    if !store.finishActiveWorkout() {
-                        saveWarning = "Complete at least one set (tap the checkmark) before finishing."
-                    } else {
-                        saveWarning = nil
+                    timerToggleButton
+
+                    finishWorkoutButton
+                }
+            } else {
+                VStack(spacing: 12) {
+                    HStack(spacing: 10) {
+                        TextField(
+                            "Workout Title",
+                            text: Binding(
+                                get: { draft.title },
+                                set: { newTitle in store.updateActiveDraft { $0.title = newTitle } }
+                            )
+                        )
+                        .font(.system(size: 18, weight: .bold))
+
+                        timerToggleButton
+
+                        finishWorkoutButton
                     }
-                }
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.white)
-                .padding(.horizontal, 18)
-                .padding(.vertical, 10)
-                .background(AppTheme.electricBlue)
-                .clipShape(Capsule())
-                .buttonStyle(.plain)
-            }
 
-            Divider()
+                    Divider()
 
-            TimelineView(.periodic(from: .now, by: 1.0)) { context in
-                let elapsed = max(0, Int(context.date.timeIntervalSince(draft.startedAt)))
-                HStack(spacing: 0) {
-                    metricCell(
-                        title: "Duration",
-                        value: DateKey.formatDurationMMSS(elapsed),
-                        unit: "MIN",
-                        color: AppTheme.adaptiveBlue(for: colorScheme)
-                    )
-                    Divider().frame(height: 36)
-                    metricCell(
-                        title: "Volume",
-                        value: UnitConverter.formatInteger(UnitConverter.displayVolume(liveVol, unit: wUnit)),
-                        unit: wUnit.rawValue.uppercased(),
-                        color: .primary
-                    )
-                    Divider().frame(height: 36)
-                    metricCell(
-                        title: "Sets",
-                        value: "\(liveSets)",
-                        unit: "SETS",
-                        color: AppTheme.tealCyan
-                    )
+                    TimelineView(.periodic(from: .now, by: 1.0)) { context in
+                        let elapsed = max(0, Int(context.date.timeIntervalSince(draft.startedAt)))
+                        HStack(spacing: 0) {
+                            metricCell(
+                                title: "Duration",
+                                value: DateKey.formatDurationMMSS(elapsed),
+                                unit: "MIN",
+                                color: AppTheme.adaptiveBlue(for: colorScheme)
+                            )
+                            Divider().frame(height: 36)
+                            metricCell(
+                                title: "Volume",
+                                value: UnitConverter.formatInteger(UnitConverter.displayVolume(liveVol, unit: wUnit)),
+                                unit: wUnit.rawValue.uppercased(),
+                                color: .primary
+                            )
+                            Divider().frame(height: 36)
+                            metricCell(
+                                title: "Sets",
+                                value: "\(liveSets)",
+                                unit: "SETS",
+                                color: AppTheme.tealCyan
+                            )
+                        }
+                    }
                 }
             }
         }
-        .fitTrackCard(padding: 16)
+        .fitTrackCard(padding: layout.isCompactHeight ? 12 : 16)
+    }
+
+    private var timerToggleButton: some View {
+        Button {
+            if store.restTimer.isActive {
+                store.restTimer.clear()
+            } else {
+                store.restTimer.start(seconds: 90)
+            }
+            store.syncRestTimerMetadataToDraft()
+        } label: {
+            Image(systemName: "timer")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(store.restTimer.isActive ? AppTheme.tealCyan : .primary)
+                .frame(width: 38, height: 38)
+                .background(store.restTimer.isActive ? AppTheme.tealCyan.opacity(0.15) : AppTheme.secondarySurface(for: colorScheme))
+                .clipShape(Circle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var finishWorkoutButton: some View {
+        Button("Finish") {
+            if !store.finishActiveWorkout() {
+                saveWarning = "Complete at least one set (tap the checkmark) before finishing."
+            } else {
+                saveWarning = nil
+            }
+        }
+        .font(.subheadline.weight(.semibold))
+        .foregroundStyle(.white)
+        .padding(.horizontal, 18)
+        .padding(.vertical, 9)
+        .background(AppTheme.electricBlue)
+        .clipShape(Capsule())
+        .buttonStyle(.plain)
+    }
+
+    private func compactMetricChip(value: String, label: String, color: Color) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 3) {
+            Text(value)
+                .roundedNumeric(size: 15, weight: .bold)
+                .foregroundStyle(color)
+                .lineLimit(1)
+            Text(label)
+                .font(.system(size: 9, weight: .bold))
+                .foregroundStyle(.secondary)
+        }
+        .padding(.horizontal, 9)
+        .padding(.vertical, 6)
+        .background(AppTheme.secondarySurface(for: colorScheme))
+        .clipShape(Capsule())
     }
 
     private func metricCell(title: String, value: String, unit: String, color: Color) -> some View {
@@ -280,12 +370,12 @@ public struct ActiveWorkoutView: View {
         let kind = def?.kind ?? .strength
         let prevSets = AnalyticsEngine.getLastExerciseSets(workouts: store.appData.workouts, exerciseId: exLog.exerciseId)
         let showNote = openNoteIDs.contains(exLog.id) || !(exLog.note?.isEmpty ?? true)
-        let isWide = contentWidth >= AppTheme.wideSetRowThreshold
+        let isWide = layout.usesWideSetRow
         let groups = SetGrouping.buildGroups(from: exLog.sets)
 
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: layout.isCompactHeight ? 10 : 12) {
             // Exercise Header
-            HStack(alignment: .top, spacing: 10) {
+            HStack(alignment: .center, spacing: 10) {
                 Button {
                     if let def { detailExercise = def }
                 } label: {
@@ -316,11 +406,17 @@ public struct ActiveWorkoutView: View {
                             Text("\(def?.muscleGroup.rawValue ?? "Strength") · \(def?.equipment ?? "Gym")")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
+                                .lineLimit(1)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .buttonStyle(.plain)
+
+                if layout.isWide {
+                    restPillButton(exLog: exLog)
+                    notePillButton(exLog: exLog)
+                }
 
                 Button {
                     store.updateActiveDraft { d in
@@ -337,42 +433,11 @@ public struct ActiveWorkoutView: View {
                 .buttonStyle(.plain)
             }
 
-            // Rest & Note pills
-            HStack(spacing: 8) {
-                Button {
-                    let current = exLog.restSec ?? 0
-                    let idx = restOptions.firstIndex(of: current) ?? 0
-                    let next = restOptions[(idx + 1) % restOptions.count]
-                    store.updateActiveDraft { d in
-                        if let i = d.exercises.firstIndex(where: { $0.id == exLog.id }) {
-                            d.exercises[i].restSec = next
-                        }
-                    }
-                } label: {
-                    Label("Rest: \((exLog.restSec ?? 0) > 0 ? "\(exLog.restSec ?? 0)s" : "OFF")", systemImage: "timer")
-                        .font(.caption.weight(.semibold))
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 7)
-                        .background(AppTheme.secondarySurface(for: colorScheme))
-                        .clipShape(Capsule())
+            if !layout.isWide {
+                HStack(spacing: 8) {
+                    restPillButton(exLog: exLog)
+                    notePillButton(exLog: exLog)
                 }
-                .buttonStyle(.plain)
-
-                Button {
-                    if openNoteIDs.contains(exLog.id) {
-                        openNoteIDs.remove(exLog.id)
-                    } else {
-                        openNoteIDs.insert(exLog.id)
-                    }
-                } label: {
-                    Label("Note", systemImage: "note.text")
-                        .font(.caption.weight(.semibold))
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 7)
-                        .background(AppTheme.secondarySurface(for: colorScheme))
-                        .clipShape(Capsule())
-                }
-                .buttonStyle(.plain)
             }
 
             if showNote {
@@ -397,33 +462,41 @@ public struct ActiveWorkoutView: View {
             }
 
             // Column Header
-            HStack(spacing: isWide ? 10 : 6) {
+            HStack(spacing: isWide ? SetRowMetrics.wideSpacing : SetRowMetrics.compactSpacing) {
                 Text("Set")
-                    .frame(width: isWide ? 36 : 30)
+                    .frame(width: isWide ? SetRowMetrics.wideBadgeWidth : SetRowMetrics.compactBadgeWidth)
                 Text("Previous")
                     .frame(
-                        minWidth: isWide ? 100 : 68,
-                        maxWidth: isWide ? .infinity : 68,
+                        minWidth: isWide ? SetRowMetrics.widePreviousMinWidth : SetRowMetrics.compactPreviousWidth,
+                        maxWidth: isWide ? .infinity : SetRowMetrics.compactPreviousWidth,
                         alignment: isWide ? .center : .leading
                     )
                 if kind != .reps {
                     Text(kind == .cardio ? "Dist (\(dUnit.rawValue))" : "Weight (\(wUnit.rawValue))")
-                        .frame(maxWidth: isWide ? 112 : .infinity)
-                        .frame(width: isWide ? 112 : nil)
+                        .frame(maxWidth: isWide ? SetRowMetrics.wideWeightOrDistanceWidth : .infinity)
+                        .frame(width: isWide ? SetRowMetrics.wideWeightOrDistanceWidth : nil)
                 }
                 Text(kind == .cardio ? "Time" : "Reps")
-                    .frame(maxWidth: kind == .reps ? (isWide ? 112 : .infinity) : (isWide ? 84 : (kind == .cardio ? 64 : 54)))
-                    .frame(width: isWide ? (kind == .reps ? 112 : 84) : (kind == .reps ? nil : (kind == .cardio ? 64 : 54)))
+                    .frame(
+                        maxWidth: kind == .reps
+                            ? (isWide ? SetRowMetrics.wideRepsOnlyWidth : .infinity)
+                            : (isWide ? SetRowMetrics.wideRepsOrDurationWidth : (kind == .cardio ? SetRowMetrics.compactDurationWidth : SetRowMetrics.compactRepsWidth))
+                    )
+                    .frame(
+                        width: isWide
+                            ? (kind == .reps ? SetRowMetrics.wideRepsOnlyWidth : SetRowMetrics.wideRepsOrDurationWidth)
+                            : (kind == .reps ? nil : (kind == .cardio ? SetRowMetrics.compactDurationWidth : SetRowMetrics.compactRepsWidth))
+                    )
                 if isWide {
                     Text("RPE")
-                        .frame(width: 96)
+                        .frame(width: SetRowMetrics.wideRPEWidth)
                 }
                 Text("Done")
-                    .frame(width: isWide ? 40 : 36)
+                    .frame(width: isWide ? SetRowMetrics.wideCompleteSize : SetRowMetrics.compactCompleteSize)
             }
             .font(.system(size: 11, weight: .semibold))
             .foregroundStyle(.secondary)
-            .padding(.horizontal, isWide ? 10 : 8)
+            .padding(.horizontal, isWide ? SetRowMetrics.wideHorizontalPadding : SetRowMetrics.compactHorizontalPadding)
 
             // Grouped Set Rows
             ForEach(groups) { group in
@@ -464,6 +537,45 @@ public struct ActiveWorkoutView: View {
             .buttonStyle(.plain)
         }
         .fitTrackCard(padding: 16)
+    }
+
+    private func restPillButton(exLog: WorkoutExerciseLog) -> some View {
+        Button {
+            let current = exLog.restSec ?? 0
+            let idx = restOptions.firstIndex(of: current) ?? 0
+            let next = restOptions[(idx + 1) % restOptions.count]
+            store.updateActiveDraft { d in
+                if let i = d.exercises.firstIndex(where: { $0.id == exLog.id }) {
+                    d.exercises[i].restSec = next
+                }
+            }
+        } label: {
+            Label("Rest: \((exLog.restSec ?? 0) > 0 ? "\(exLog.restSec ?? 0)s" : "OFF")", systemImage: "timer")
+                .font(.caption.weight(.semibold))
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
+                .background(AppTheme.secondarySurface(for: colorScheme))
+                .clipShape(Capsule())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func notePillButton(exLog: WorkoutExerciseLog) -> some View {
+        Button {
+            if openNoteIDs.contains(exLog.id) {
+                openNoteIDs.remove(exLog.id)
+            } else {
+                openNoteIDs.insert(exLog.id)
+            }
+        } label: {
+            Label("Note", systemImage: "note.text")
+                .font(.caption.weight(.semibold))
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
+                .background(AppTheme.secondarySurface(for: colorScheme))
+                .clipShape(Capsule())
+        }
+        .buttonStyle(.plain)
     }
 
     @ViewBuilder

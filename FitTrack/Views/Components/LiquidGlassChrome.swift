@@ -27,6 +27,7 @@ public enum FitTrackTab: String, CaseIterable, Identifiable, Hashable, Sendable 
 
 public struct FloatingTabIslandView: View {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.responsiveLayout) private var layout
     @Binding public var selection: FitTrackTab
     public var onTabReselected: ((FitTrackTab) -> Void)?
     @Namespace private var activePillNamespace
@@ -41,6 +42,8 @@ public struct FloatingTabIslandView: View {
     }
 
     public var body: some View {
+        let isCompact = layout.isCompactHeight
+
         HStack(spacing: 2) {
             ForEach(FitTrackTab.allCases) { tab in
                 let isSelected = selection == tab
@@ -57,13 +60,26 @@ public struct FloatingTabIslandView: View {
                         onTabReselected?(tab)
                     }
                 } label: {
-                    VStack(spacing: 3) {
-                        Image(systemName: tab.iconName)
-                            .font(.system(size: 18, weight: isSelected ? .bold : .semibold))
-                            .scaleEffect(isPressed ? 0.90 : (isSelected ? 1.04 : 1.0))
-                        Text(tab.title)
-                            .font(.system(size: 10, weight: .semibold))
-                            .lineLimit(1)
+                    Group {
+                        if isCompact {
+                            HStack(spacing: 5) {
+                                Image(systemName: tab.iconName)
+                                    .font(.system(size: 14, weight: isSelected ? .bold : .semibold))
+                                    .scaleEffect(isPressed ? 0.90 : (isSelected ? 1.04 : 1.0))
+                                Text(tab.title)
+                                    .font(.system(size: 11, weight: .semibold))
+                                    .lineLimit(1)
+                            }
+                        } else {
+                            VStack(spacing: 3) {
+                                Image(systemName: tab.iconName)
+                                    .font(.system(size: 18, weight: isSelected ? .bold : .semibold))
+                                    .scaleEffect(isPressed ? 0.90 : (isSelected ? 1.04 : 1.0))
+                                Text(tab.title)
+                                    .font(.system(size: 10, weight: .semibold))
+                                    .lineLimit(1)
+                            }
+                        }
                     }
                     .foregroundStyle(
                         isSelected
@@ -71,7 +87,7 @@ public struct FloatingTabIslandView: View {
                             : Color.secondary
                     )
                     .frame(maxWidth: .infinity)
-                    .frame(height: 50)
+                    .frame(height: isCompact ? 40 : 50)
                     .background {
                         if isSelected {
                             Capsule()
@@ -108,8 +124,8 @@ public struct FloatingTabIslandView: View {
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
-        .padding(5)
-        .frame(maxWidth: 300)
+        .padding(isCompact ? 4 : 5)
+        .frame(maxWidth: isCompact ? 320 : 300)
         .liquidGlassCapsule()
     }
 }

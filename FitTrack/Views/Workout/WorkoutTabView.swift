@@ -3,6 +3,7 @@ import SwiftUI
 public struct WorkoutTabView: View {
     @Environment(DataStore.self) private var store
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.responsiveLayout) private var layout
 
     public var onOpenSettings: () -> Void
 
@@ -21,7 +22,7 @@ public struct WorkoutTabView: View {
             }
             .background(AppTheme.canvasBackground(for: colorScheme).ignoresSafeArea())
             .navigationTitle("Workout")
-            .navigationBarTitleDisplayMode(.large)
+            .navigationBarTitleDisplayMode(layout.prefersInlineNavigationTitle ? .inline : .large)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     TopRightUtilityPill(onOpenSettings: onOpenSettings)
