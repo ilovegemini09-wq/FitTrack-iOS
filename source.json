@@ -18,6 +18,16 @@
       "versions": [
         {
           "version": "2.2.0",
+          "buildVersion": "21",
+          "date": "2026-12-05T13:17:36Z",
+          "downloadURL": "https://github.com/ilovegemini09-wq/FitTrack-iOS/releases/download/v2.2.0-b21/FitTrack-unsigned.ipa",
+          "size": 6707277,
+          "sha256": "c209dd3ade7450525292d47e0bb7888dc479df60270d3cae7ed4781583892ef8",
+          "minOSVersion": "17.0",
+          "localizedDescription": "FitTrack v2.2.0 (Build 21)"
+        },
+        {
+          "version": "2.2.0",
           "buildVersion": "19",
           "date": "2026-12-05T12:03:44Z",
           "downloadURL": "https://github.com/ilovegemini09-wq/FitTrack-iOS/releases/download/v2.2.0-b19/FitTrack-unsigned.ipa",
@@ -38,11 +48,11 @@
         }
       ],
       "version": "2.2.0",
-      "buildVersion": "19",
-      "versionDate": "2026-12-05T12:03:44Z",
-      "downloadURL": "https://github.com/ilovegemini09-wq/FitTrack-iOS/releases/download/v2.2.0-b19/FitTrack-unsigned.ipa",
-      "size": 6636675,
-      "sha256": "cef210080eb637a37b3af0a06f162a618206d270255df155eb87da50bb7d6d90",
+      "buildVersion": "21",
+      "versionDate": "2026-12-05T13:17:36Z",
+      "downloadURL": "https://github.com/ilovegemini09-wq/FitTrack-iOS/releases/download/v2.2.0-b21/FitTrack-unsigned.ipa",
+      "size": 6707277,
+      "sha256": "c209dd3ade7450525292d47e0bb7888dc479df60270d3cae7ed4781583892ef8",
       "minOSVersion": "17.0"
     }
   ]
