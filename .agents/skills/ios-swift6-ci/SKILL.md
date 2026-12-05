@@ -32,11 +32,15 @@ Runner Image     | Xcode Version | `firebase-ios-sdk` in `project.yml`
   - Pass `-clonedSourcePackagesDirPath .build/SourcePackages` to `xcodebuild test` and `xcodebuild archive`.
 
 ## 3. Swift 6 Strict Concurrency & Parser Checklist
-Check every new Swift file against these 4 traps before committing:
+Check every new Swift file against these traps before committing:
 - **No stored `FileManager` in `Sendable` classes:** `FileManager` is not `Sendable`. Call `FileManager.default` inside methods instead of storing `private let fileManager: FileManager`.
 - **Keep `Canvas` helpers in a `private struct ...: Sendable`:** SwiftUI `View`s are `@MainActor`, while `Canvas` drawing closures are nonisolated. Move path/style helpers into a `Sendable` struct outside the `View`.
 - **Keep `UNUserNotificationCenterDelegate` classes `Sendable`:** Mark delegate classes `Sendable` (or `@unchecked Sendable` only if wrapping immutable state), use `@MainActor @Sendable` callbacks, and mark static identifiers `nonisolated`.
-- **Never name a stored property `set`:** In closures/computed properties like `{ set.foo }`, Swift's parser can misread `set` as a property setter unless qualified as `self.set.foo`. Name the property `workoutSet` or `item` instead.
+- **Avoid `@MainActor` Obj-C completion handlers with `@preconcurrency` frameworks:** Closures created inside `@MainActor` classes for `UNUserNotificationCenter` or Firebase listeners inherit main-actor runtime assertions (`_dispatch_assert_queue_fail`) and **crash** if the SDK delivers callbacks on a background XPC/worker queue. Use Swift's native `async` `UNUserNotificationCenter` APIs (`notificationSettings()`, `requestAuthorization`, `add`) inside a `nonisolated static` method (with `max(1, interval)` and a `.default` sound fallback if a `.wav` is missing), or isolate Obj-C listener registrations in `nonisolated static` helpers that dispatch back via `Task { @MainActor in ... }`.
+- **Never name a stored property `set`:** In computed property getters or closures like `{ set.id }`, Swift's parser misreads `set` as a property setter (`expected '{' to start setter definition`). Name the property `workoutSet` or `item` instead.
+- **Never pass `.indices` to SwiftUI `ForEach`:** On Swift 6 / iOS 18 SDK, `ForEach(items.indices, id: \.self)` collides with `Collection.indices(where:)` (`RangeSet`). Use an `Identifiable` item struct (`ForEach(items)`) or `ForEach(Array(items.enumerated()), id: \.offset)`.
+- **Keep `ForEach` closures simple & check `.frame` overloads:** Flexible `.frame(...)` uses `minHeight`/`maxHeight`, never `.frame(minWidth: ..., height: ...)` (mix-ups inside multi-statement `ForEach` closures trigger misleading `Binding<C>` inference errors). Extract row builders into `private func` helpers so the compiler pinpoints real errors.
+- **Use measured width (`GeometryReader`) for iPhone landscape responsiveness:** `horizontalSizeClass` remains `.compact` in landscape on most iPhones; measure container width (e.g. `>= 560pt`) to switch compact/wide row layouts across portrait, landscape, and iPad.
 - **Unit conversion test precision:** When testing rounded 1-decimal display-to-canonical round-trips (e.g. `100.0 cm -> 39.4 in -> 100.1 cm`), assert against the actual 1-decimal `round1` result rather than the pre-rounded input.
 
 ## 4. Inspecting CI Runs from Windows
