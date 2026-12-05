@@ -6,6 +6,7 @@ public struct StatsTabView: View {
     @Environment(\.colorScheme) private var colorScheme
 
     public var onNavigateWorkout: () -> Void
+    public var onOpenSettings: () -> Void
 
     private enum ExerciseChartMetric: String, CaseIterable, Identifiable {
         case estimated1RM = "Est. 1RM"
@@ -28,13 +29,18 @@ public struct StatsTabView: View {
     @State private var showCustomRangeSheet = false
     @State private var customStartDate = DateKey.addDays(-29, to: Date())
     @State private var customEndDate = Date()
+    @State private var contentWidth: CGFloat = 0
 
     private var wUnit: WeightUnit { store.unitPreferences.weight }
     private var dUnit: DistanceUnit { store.unitPreferences.distance }
     private var lUnit: LengthUnit { store.unitPreferences.length }
 
-    public init(onNavigateWorkout: @escaping () -> Void) {
+    public init(
+        onNavigateWorkout: @escaping () -> Void,
+        onOpenSettings: @escaping () -> Void = {}
+    ) {
         self.onNavigateWorkout = onNavigateWorkout
+        self.onOpenSettings = onOpenSettings
     }
 
     public var body: some View {
@@ -90,11 +96,18 @@ public struct StatsTabView: View {
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 8)
-                .padding(.bottom, store.activeDraft != nil ? 110 : 32)
+                .padding(.bottom, store.activeDraft != nil ? 164 : 104)
+                .responsiveCentered(maxWidth: AppTheme.dashboardMaxWidth)
+                .measureWidth($contentWidth)
             }
             .background(AppTheme.canvasBackground(for: colorScheme).ignoresSafeArea())
             .navigationTitle("Stats")
             .navigationBarTitleDisplayMode(.large)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    TopRightUtilityPill(onOpenSettings: onOpenSettings)
+                }
+            }
             .sheet(isPresented: $showBodyModal) {
                 BodyMetricsSheet()
             }
@@ -183,7 +196,8 @@ public struct StatsTabView: View {
         let latestBwAvg = bwSeries.last?.movingAvg7d ?? store.appData.bodyweight.first?.weightKg ?? 75.0
         let latestWaist = store.appData.measurements.first?.waistCm ?? 80.0
 
-        let cols = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
+        let colCount = contentWidth >= AppTheme.wideGridThreshold ? 4 : 2
+        let cols = Array(repeating: GridItem(.flexible(), spacing: 12), count: colCount)
         LazyVGrid(columns: cols, spacing: 12) {
             bentoCard(
                 title: "Workouts",

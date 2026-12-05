@@ -7,6 +7,7 @@ public struct WorkoutHubView: View {
     @State private var editingRoutine: RoutineTemplate?
     @State private var isNewRoutine = false
     @State private var expandedWorkoutIDs: Set<String> = []
+    @State private var contentWidth: CGFloat = 0
 
     private var exerciseMap: [String: ExerciseDefinition] {
         Dictionary(uniqueKeysWithValues: store.appData.exercises.map { ($0.id, $0) })
@@ -86,7 +87,8 @@ public struct WorkoutHubView: View {
                         .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
                     }
 
-                    let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
+                    let colCount = contentWidth >= 860 ? 4 : (contentWidth >= AppTheme.wideGridThreshold ? 3 : 2)
+                    let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: colCount)
                     LazyVGrid(columns: columns, spacing: 12) {
                         ForEach(store.routines) { routine in
                             routineCard(routine)
@@ -160,7 +162,9 @@ public struct WorkoutHubView: View {
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)
-            .padding(.bottom, 32)
+            .padding(.bottom, 104)
+            .responsiveCentered(maxWidth: AppTheme.dashboardMaxWidth)
+            .measureWidth($contentWidth)
         }
         .sheet(item: $editingRoutine) { routine in
             RoutineEditorSheet(

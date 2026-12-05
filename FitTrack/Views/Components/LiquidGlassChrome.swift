@@ -1,0 +1,154 @@
+import SwiftUI
+import UIKit
+
+public enum FitTrackTab: String, CaseIterable, Identifiable, Hashable, Sendable {
+    case home
+    case workout
+    case stats
+
+    public var id: String { rawValue }
+
+    public var title: String {
+        switch self {
+        case .home: return "Home"
+        case .workout: return "Workout"
+        case .stats: return "Stats"
+        }
+    }
+
+    public var iconName: String {
+        switch self {
+        case .home: return "house.fill"
+        case .workout: return "dumbbell.fill"
+        case .stats: return "chart.bar.fill"
+        }
+    }
+}
+
+public struct FloatingTabIslandView: View {
+    @Environment(\.colorScheme) private var colorScheme
+    @Binding public var selection: FitTrackTab
+    @Namespace private var activePillNamespace
+    @State private var pressedTab: FitTrackTab?
+
+    public init(selection: Binding<FitTrackTab>) {
+        self._selection = selection
+    }
+
+    public var body: some View {
+        HStack(spacing: 2) {
+            ForEach(FitTrackTab.allCases) { tab in
+                let isSelected = selection == tab
+                let isPressed = pressedTab == tab
+
+                Button {
+                    if selection != tab {
+                        let generator = UIImpactFeedbackGenerator(style: .light)
+                        generator.impactOccurred()
+                        withAnimation(.spring(response: 0.34, dampingFraction: 0.78)) {
+                            selection = tab
+                        }
+                    }
+                } label: {
+                    VStack(spacing: 3) {
+                        Image(systemName: tab.iconName)
+                            .font(.system(size: 18, weight: isSelected ? .bold : .semibold))
+                            .scaleEffect(isPressed ? 0.90 : (isSelected ? 1.04 : 1.0))
+                        Text(tab.title)
+                            .font(.system(size: 10, weight: .semibold))
+                            .lineLimit(1)
+                    }
+                    .foregroundStyle(
+                        isSelected
+                            ? AppTheme.adaptiveBlue(for: colorScheme)
+                            : Color.secondary
+                    )
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 50)
+                    .background {
+                        if isSelected {
+                            Capsule()
+                                .fill(
+                                    colorScheme == .dark
+                                        ? AppTheme.skyAccent.opacity(0.20)
+                                        : AppTheme.electricBlue.opacity(0.12)
+                                )
+                                .overlay(
+                                    Capsule()
+                                        .strokeBorder(
+                                            Color.white.opacity(colorScheme == .dark ? 0.22 : 0.78),
+                                            lineWidth: 0.8
+                                        )
+                                )
+                                .shadow(
+                                    color: AppTheme.electricBlue.opacity(colorScheme == .dark ? 0.16 : 0.10),
+                                    radius: 6,
+                                    x: 0,
+                                    y: 2
+                                )
+                                .matchedGeometryEffect(id: "ActiveTabIslandPill", in: activePillNamespace)
+                        }
+                    }
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .simultaneousGesture(
+                    DragGesture(minimumDistance: 0)
+                        .onChanged { _ in pressedTab = tab }
+                        .onEnded { _ in pressedTab = nil }
+                )
+                .accessibilityLabel(tab.title)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+            }
+        }
+        .padding(5)
+        .frame(maxWidth: 300)
+        .liquidGlassCapsule()
+    }
+}
+
+public struct TopRightUtilityPill: View {
+    @Environment(DataStore.self) private var store
+    @Environment(\.colorScheme) private var colorScheme
+
+    public let onOpenSettings: () -> Void
+
+    public init(onOpenSettings: @escaping () -> Void) {
+        self.onOpenSettings = onOpenSettings
+    }
+
+    public var body: some View {
+        HStack(spacing: 2) {
+            Button {
+                let generator = UIImpactFeedbackGenerator(style: .light)
+                generator.impactOccurred()
+                store.appearance = (colorScheme == .dark) ? .light : .dark
+            } label: {
+                Image(systemName: colorScheme == .dark ? "sun.max.fill" : "moon.fill")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(.primary)
+                    .frame(width: 32, height: 32)
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(colorScheme == .dark ? "Switch to light mode" : "Switch to dark mode")
+
+            Button {
+                let generator = UIImpactFeedbackGenerator(style: .light)
+                generator.impactOccurred()
+                onOpenSettings()
+            } label: {
+                Image(systemName: "gearshape.fill")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(.primary)
+                    .frame(width: 32, height: 32)
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Open settings")
+        }
+        .padding(.horizontal, 4)
+        .padding(.vertical, 3)
+        .liquidGlassCapsule()
+    }
+}

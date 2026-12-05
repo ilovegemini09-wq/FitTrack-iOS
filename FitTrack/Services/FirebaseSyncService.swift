@@ -37,12 +37,18 @@ public final class FirebaseSyncService {
         if let existing = authHandle {
             Auth.auth().removeStateDidChangeListener(existing)
         }
-        authHandle = Auth.auth().addStateDidChangeListener { _, user in
-            let uid = user?.uid
-            let email = user?.email
+        authHandle = Self.registerAuthListener { uid, email in
             Task { @MainActor in
                 onChange(uid, email)
             }
+        }
+    }
+
+    private nonisolated static func registerAuthListener(
+        onChange: @escaping @Sendable (String?, String?) -> Void
+    ) -> AuthStateDidChangeListenerHandle {
+        Auth.auth().addStateDidChangeListener { _, user in
+            onChange(user?.uid, user?.email)
         }
     }
 
@@ -87,20 +93,30 @@ public final class FirebaseSyncService {
         guard isConfigured else { return }
         snapshotListeners[key]?.remove()
 
+        let listener = Self.registerSnapshotListener(uid: uid, key: key) { rawValue in
+            Task { @MainActor in
+                onRemoteUpdate(rawValue)
+            }
+        }
+        snapshotListeners[key] = listener
+    }
+
+    private nonisolated static func registerSnapshotListener(
+        uid: String,
+        key: String,
+        onRemoteUpdate: @escaping @Sendable (String) -> Void
+    ) -> ListenerRegistration {
         let db = Firestore.firestore()
         let ref = db.collection("users").document(uid).collection("appData").document(key)
-        let listener = ref.addSnapshotListener { snapshot, _ in
+        return ref.addSnapshotListener { snapshot, _ in
             guard let snapshot, snapshot.exists, !snapshot.metadata.hasPendingWrites else {
                 return
             }
             guard let rawValue = snapshot.data()?["value"] as? String else {
                 return
             }
-            Task { @MainActor in
-                onRemoteUpdate(rawValue)
-            }
+            onRemoteUpdate(rawValue)
         }
-        snapshotListeners[key] = listener
     }
 
     public func stopAllSubscriptions() {

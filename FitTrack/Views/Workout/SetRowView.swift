@@ -10,6 +10,7 @@ public struct SetRowView: View {
     public let prevSet: WorkoutSet?
     public let canDropSet: Bool
     public let canDeleteSet: Bool
+    public let isWide: Bool
     public let unitPreferences: UnitPreferences
     public let onUpdate: (WorkoutSet) -> Void
     public let onToggleComplete: (Bool) -> Void
@@ -25,6 +26,9 @@ public struct SetRowView: View {
         case weight, reps, distance, duration
     }
 
+    private static let wideRPEOptions: [Double] = [5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10]
+    private static let mobileRPEPills: [Double?] = [nil, 6, 7, 8, 9, 10]
+
     public init(
         set: WorkoutSet,
         index: Int,
@@ -33,6 +37,7 @@ public struct SetRowView: View {
         prevSet: WorkoutSet?,
         canDropSet: Bool,
         canDeleteSet: Bool,
+        isWide: Bool = false,
         unitPreferences: UnitPreferences,
         onUpdate: @escaping (WorkoutSet) -> Void,
         onToggleComplete: @escaping (Bool) -> Void,
@@ -45,6 +50,7 @@ public struct SetRowView: View {
         self.prevSet = prevSet
         self.canDropSet = canDropSet
         self.canDeleteSet = canDeleteSet
+        self.isWide = isWide
         self.unitPreferences = unitPreferences
         self.onUpdate = onUpdate
         self.onToggleComplete = onToggleComplete
@@ -74,7 +80,7 @@ public struct SetRowView: View {
         case .warmup: return .orange
         case .failure: return .red
         case .drop: return AppTheme.coralOrange
-        case .superset: return AppTheme.electricBlue
+        case .superset: return AppTheme.adaptiveBlue(for: colorScheme)
         }
     }
 
@@ -85,6 +91,16 @@ public struct SetRowView: View {
         case .failure: return Color.red.opacity(0.15)
         case .drop: return AppTheme.coralOrange.opacity(0.15)
         case .superset: return AppTheme.electricBlue.opacity(0.15)
+        }
+    }
+
+    private var badgeBorder: Color {
+        switch setType {
+        case .normal: return .clear
+        case .warmup: return Color.yellow.opacity(0.45)
+        case .failure: return Color.red.opacity(0.40)
+        case .drop: return AppTheme.coralOrange.opacity(0.45)
+        case .superset: return AppTheme.electricBlue.opacity(0.40)
         }
     }
 
@@ -105,172 +121,28 @@ public struct SetRowView: View {
 
     public var body: some View {
         VStack(spacing: 8) {
-            HStack(spacing: 6) {
-                // Set Type Badge Menu
-                Menu {
-                    ForEach(SetType.allCases) { option in
-                        let disabled = (option == .drop && !canDropSet)
-                        Button {
-                            var next = set
-                            next.setType = option
-                            onUpdate(next)
-                        } label: {
-                            Label(
-                                option == .normal ? "Normal" : option.displayName,
-                                systemImage: setType == option ? "checkmark" : "circle"
-                            )
-                        }
-                        .disabled(disabled)
-                    }
+            HStack(spacing: isWide ? 10 : 6) {
+                setTypeMenuButton
 
-                    if canDeleteSet {
-                        Divider()
-                        Button("Delete Set", role: .destructive, action: onDelete)
-                    }
-                } label: {
-                    Text(badgeLabel)
-                        .roundedNumeric(size: 13, weight: .bold)
-                        .foregroundStyle(badgeForeground)
-                        .frame(width: 30, height: 36)
-                        .background(badgeBackground)
-                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                previousColumn
+
+                inputsSection
+
+                if isWide {
+                    wideRPEMenu
                 }
 
-                // Previous Column
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(previousDisplay.primary)
-                        .roundedNumeric(size: 12, weight: .semibold)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                    if let rpe = previousDisplay.rpe {
-                        Text(rpe)
-                            .font(.system(size: 10))
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .frame(width: 68, alignment: .leading)
-
-                // Inputs
-                if kind == .cardio {
-                    TextField("0", text: $distanceText)
-                        .keyboardType(.decimalPad)
-                        .focused($focusedField, equals: .distance)
-                        .multilineTextAlignment(.center)
-                        .roundedNumeric(size: 14, weight: .bold)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 38)
-                        .background(AppTheme.secondarySurface(for: colorScheme))
-                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        .onChange(of: distanceText) { _, newVal in
-                            let clean = newVal.replacingOccurrences(of: ",", with: ".")
-                            if let d = Double(clean), d.isFinite {
-                                var next = set
-                                next.distanceKm = UnitConverter.canonicalDistance(d, unit: unitPreferences.distance)
-                                onUpdate(next)
-                            }
-                        }
-
-                    TextField("mm:ss", text: $durationText)
-                        .keyboardType(.numbersAndPunctuation)
-                        .focused($focusedField, equals: .duration)
-                        .multilineTextAlignment(.center)
-                        .roundedNumeric(size: 13, weight: .bold)
-                        .frame(width: 64, height: 38)
-                        .background(AppTheme.secondarySurface(for: colorScheme))
-                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        .onChange(of: durationText) { _, newVal in
-                            var next = set
-                            next.durationSec = DateKey.parseDurationMMSS(newVal)
-                            onUpdate(next)
-                        }
-                } else {
-                    if kind == .strength {
-                        TextField("0", text: $weightText)
-                            .keyboardType(.decimalPad)
-                            .focused($focusedField, equals: .weight)
-                            .multilineTextAlignment(.center)
-                            .roundedNumeric(size: 14, weight: .bold)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 38)
-                            .background(AppTheme.secondarySurface(for: colorScheme))
-                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                            .onChange(of: weightText) { _, newVal in
-                                let clean = newVal.replacingOccurrences(of: ",", with: ".")
-                                if let w = Double(clean), w.isFinite {
-                                    var next = set
-                                    next.weightKg = UnitConverter.canonicalWeight(w, unit: unitPreferences.weight)
-                                    onUpdate(next)
-                                } else if clean.isEmpty {
-                                    var next = set
-                                    next.weightKg = 0
-                                    onUpdate(next)
-                                }
-                            }
-                    }
-
-                    TextField("0", text: $repsText)
-                        .keyboardType(.numberPad)
-                        .focused($focusedField, equals: .reps)
-                        .multilineTextAlignment(.center)
-                        .roundedNumeric(size: 14, weight: .bold)
-                        .frame(maxWidth: kind == .reps ? .infinity : 54)
-                        .frame(height: 38)
-                        .background(AppTheme.secondarySurface(for: colorScheme))
-                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        .onChange(of: repsText) { _, newVal in
-                            if let r = Int(newVal) {
-                                var next = set
-                                next.reps = max(0, r)
-                                onUpdate(next)
-                            } else if newVal.isEmpty {
-                                var next = set
-                                next.reps = 0
-                                onUpdate(next)
-                            }
-                        }
-                }
-
-                // Complete Check Button
-                Button {
-                    focusedField = nil
-                    onToggleComplete(!set.completed)
-                } label: {
-                    Image(systemName: "checkmark")
-                        .font(.system(size: 14, weight: .bold))
-                        .foregroundStyle(set.completed ? .white : .secondary)
-                        .frame(width: 38, height: 38)
-                        .background(set.completed ? AppTheme.tealCyan : AppTheme.secondarySurface(for: colorScheme))
-                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                }
-                .buttonStyle(.plain)
+                completeButton
             }
 
-            // Mobile RPE Quick Pills
-            HStack(spacing: 4) {
-                Text("RPE")
-                    .font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(.secondary)
-                ForEach([6.0, 7.0, 8.0, 9.0, 10.0], id: \.self) { val in
-                    let selected = set.rpe == val
-                    Button {
-                        var next = set
-                        next.rpe = selected ? nil : val
-                        onUpdate(next)
-                    } label: {
-                        Text("\(Int(val))")
-                            .font(.system(size: 11, weight: .bold, design: .rounded))
-                            .foregroundStyle(selected ? .white : .secondary)
-                            .frame(width: 28, height: 22)
-                            .background(selected ? AppTheme.electricBlue : AppTheme.secondarySurface(for: colorScheme))
-                            .clipShape(Capsule())
-                    }
-                    .buttonStyle(.plain)
-                }
-                Spacer()
+            if !isWide {
+                Divider()
+                    .opacity(0.6)
+
+                compactRPERow
             }
-            .padding(.leading, 36)
         }
-        .padding(.horizontal, 8)
+        .padding(.horizontal, isWide ? 10 : 8)
         .padding(.vertical, 8)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -283,6 +155,242 @@ public struct SetRowView: View {
         .onChange(of: unitPreferences) { _, newPrefs in
             weightText = UnitConverter.formatWeightValue(set.weightKg, unit: newPrefs.weight)
             distanceText = UnitConverter.formatNumber(UnitConverter.displayDistance(set.distanceKm ?? 0, unit: newPrefs.distance))
+        }
+    }
+
+    // MARK: - Subviews
+
+    private var setTypeMenuButton: some View {
+        Menu {
+            ForEach(SetType.allCases) { option in
+                let disabled = (option == .drop && !canDropSet)
+                Button {
+                    var next = set
+                    next.setType = option
+                    onUpdate(next)
+                } label: {
+                    Label(
+                        option == .normal ? "Normal" : option.displayName,
+                        systemImage: setType == option ? "checkmark" : "circle"
+                    )
+                }
+                .disabled(disabled)
+            }
+
+            if canDeleteSet {
+                Divider()
+                Button("Delete Set", role: .destructive, action: onDelete)
+            }
+        } label: {
+            Text(badgeLabel)
+                .roundedNumeric(size: 13, weight: .bold)
+                .foregroundStyle(badgeForeground)
+                .frame(width: isWide ? 36 : 30, height: isWide ? 40 : 36)
+                .background(badgeBackground)
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .stroke(badgeBorder, lineWidth: 1)
+                )
+        }
+    }
+
+    private var previousColumn: some View {
+        VStack(alignment: isWide ? .center : .leading, spacing: 1) {
+            Text(previousDisplay.primary)
+                .roundedNumeric(size: 12, weight: .semibold)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+            if let rpe = previousDisplay.rpe {
+                Text(rpe)
+                    .font(.system(size: 10))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+        }
+        .frame(
+            minWidth: isWide ? 100 : 68,
+            maxWidth: isWide ? .infinity : 68,
+            alignment: isWide ? .center : .leading
+        )
+    }
+
+    @ViewBuilder
+    private var inputsSection: some View {
+        let inputHeight: CGFloat = isWide ? 40 : 38
+
+        if kind == .cardio {
+            TextField("0", text: $distanceText)
+                .keyboardType(.decimalPad)
+                .focused($focusedField, equals: .distance)
+                .multilineTextAlignment(.center)
+                .roundedNumeric(size: 14, weight: .bold)
+                .frame(maxWidth: isWide ? 112 : .infinity)
+                .frame(width: isWide ? 112 : nil, height: inputHeight)
+                .background(AppTheme.secondarySurface(for: colorScheme))
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .onChange(of: distanceText) { _, newVal in
+                    let clean = newVal.replacingOccurrences(of: ",", with: ".")
+                    if let d = Double(clean), d.isFinite {
+                        var next = set
+                        next.distanceKm = UnitConverter.canonicalDistance(d, unit: unitPreferences.distance)
+                        onUpdate(next)
+                    }
+                }
+
+            TextField("mm:ss", text: $durationText)
+                .keyboardType(.numbersAndPunctuation)
+                .focused($focusedField, equals: .duration)
+                .multilineTextAlignment(.center)
+                .roundedNumeric(size: 13, weight: .bold)
+                .frame(width: isWide ? 84 : 64, height: inputHeight)
+                .background(AppTheme.secondarySurface(for: colorScheme))
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .onChange(of: durationText) { _, newVal in
+                    var next = set
+                    next.durationSec = DateKey.parseDurationMMSS(newVal)
+                    onUpdate(next)
+                }
+        } else {
+            if kind == .strength {
+                TextField("0", text: $weightText)
+                    .keyboardType(.decimalPad)
+                    .focused($focusedField, equals: .weight)
+                    .multilineTextAlignment(.center)
+                    .roundedNumeric(size: 14, weight: .bold)
+                    .frame(maxWidth: isWide ? 112 : .infinity)
+                    .frame(width: isWide ? 112 : nil, height: inputHeight)
+                    .background(AppTheme.secondarySurface(for: colorScheme))
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .onChange(of: weightText) { _, newVal in
+                        let clean = newVal.replacingOccurrences(of: ",", with: ".")
+                        if let w = Double(clean), w.isFinite {
+                            var next = set
+                            next.weightKg = UnitConverter.canonicalWeight(w, unit: unitPreferences.weight)
+                            onUpdate(next)
+                        } else if clean.isEmpty {
+                            var next = set
+                            next.weightKg = 0
+                            onUpdate(next)
+                        }
+                    }
+            }
+
+            TextField("0", text: $repsText)
+                .keyboardType(.numberPad)
+                .focused($focusedField, equals: .reps)
+                .multilineTextAlignment(.center)
+                .roundedNumeric(size: 14, weight: .bold)
+                .frame(maxWidth: kind == .reps ? (isWide ? 112 : .infinity) : (isWide ? 84 : 54))
+                .frame(width: isWide ? (kind == .reps ? 112 : 84) : (kind == .reps ? nil : 54), height: inputHeight)
+                .background(AppTheme.secondarySurface(for: colorScheme))
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .onChange(of: repsText) { _, newVal in
+                    if let r = Int(newVal) {
+                        var next = set
+                        next.reps = max(0, r)
+                        onUpdate(next)
+                    } else if newVal.isEmpty {
+                        var next = set
+                        next.reps = 0
+                        onUpdate(next)
+                    }
+                }
+        }
+    }
+
+    private var wideRPEMenu: some View {
+        Menu {
+            Button {
+                var next = set
+                next.rpe = nil
+                onUpdate(next)
+            } label: {
+                Label("— (Clear)", systemImage: set.rpe == nil ? "checkmark" : "circle")
+            }
+
+            Divider()
+
+            ForEach(Self.wideRPEOptions, id: \.self) { val in
+                Button {
+                    var next = set
+                    next.rpe = val
+                    onUpdate(next)
+                } label: {
+                    Label(
+                        UnitConverter.formatNumber(val),
+                        systemImage: set.rpe == val ? "checkmark" : "circle"
+                    )
+                }
+            }
+        } label: {
+            HStack(spacing: 4) {
+                Spacer(minLength: 4)
+                Text(set.rpe.map { UnitConverter.formatNumber($0) } ?? "—")
+                    .roundedNumeric(size: 13, weight: .bold)
+                    .foregroundStyle(set.rpe != nil ? Color.primary : Color.secondary)
+                Spacer(minLength: 2)
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, 10)
+            .frame(width: 96, height: 40)
+            .background(AppTheme.secondarySurface(for: colorScheme))
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        }
+        .accessibilityLabel("RPE")
+    }
+
+    private var completeButton: some View {
+        let size: CGFloat = isWide ? 40 : 36
+        return Button {
+            focusedField = nil
+            onToggleComplete(!set.completed)
+        } label: {
+            Image(systemName: "checkmark")
+                .font(.system(size: 14, weight: .bold))
+                .foregroundStyle(set.completed ? .white : .secondary)
+                .frame(width: size, height: size)
+                .background(set.completed ? AppTheme.tealCyan : AppTheme.secondarySurface(for: colorScheme))
+                .clipShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(set.completed ? "Mark set incomplete" : "Mark set complete")
+    }
+
+    private var compactRPERow: some View {
+        HStack(spacing: 5) {
+            Text("RPE")
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(.secondary)
+
+            Spacer()
+
+            ForEach(Self.mobileRPEPills.indices, id: \.self) { idx in
+                let val = Self.mobileRPEPills[idx]
+                let selected: Bool = {
+                    if let val {
+                        return set.rpe.map { Int($0.rounded()) } == Int(val)
+                    }
+                    return set.rpe == nil
+                }()
+
+                Button {
+                    var next = set
+                    next.rpe = val
+                    onUpdate(next)
+                } label: {
+                    Text(val.map { "\(Int($0))" } ?? "—")
+                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                        .foregroundStyle(selected ? .white : .primary)
+                        .frame(minWidth: 28, height: 26)
+                        .padding(.horizontal, 4)
+                        .background(selected ? AppTheme.electricBlue : AppTheme.secondarySurface(for: colorScheme))
+                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                }
+                .buttonStyle(.plain)
+            }
         }
     }
 }

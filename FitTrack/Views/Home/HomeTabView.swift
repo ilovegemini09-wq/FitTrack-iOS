@@ -13,9 +13,14 @@ public struct HomeTabView: View {
 
     @State private var subTab: SubTab = .home
     public var onNavigateWorkout: () -> Void
+    public var onOpenSettings: () -> Void
 
-    public init(onNavigateWorkout: @escaping () -> Void) {
+    public init(
+        onNavigateWorkout: @escaping () -> Void,
+        onOpenSettings: @escaping () -> Void = {}
+    ) {
         self.onNavigateWorkout = onNavigateWorkout
+        self.onOpenSettings = onOpenSettings
     }
 
     public var body: some View {
@@ -45,11 +50,17 @@ public struct HomeTabView: View {
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 8)
-                .padding(.bottom, store.activeDraft != nil ? 110 : 32)
+                .padding(.bottom, store.activeDraft != nil ? 164 : 104)
+                .responsiveCentered(maxWidth: AppTheme.dashboardMaxWidth)
             }
             .background(AppTheme.canvasBackground(for: colorScheme).ignoresSafeArea())
             .navigationTitle(subTab == .home ? "Home" : "History")
             .navigationBarTitleDisplayMode(.large)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    TopRightUtilityPill(onOpenSettings: onOpenSettings)
+                }
+            }
         }
     }
 }

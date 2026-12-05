@@ -9,6 +9,7 @@ public struct ActiveWorkoutView: View {
     @State private var openNoteIDs: Set<String> = []
     @State private var saveWarning: String?
     @State private var confirmDiscard = false
+    @State private var contentWidth: CGFloat = 0
 
     private let restOptions = [0, 60, 90, 120, 180]
 
@@ -112,7 +113,9 @@ public struct ActiveWorkoutView: View {
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 8)
-                    .padding(.bottom, store.restTimer.isActive ? 120 : 32)
+                    .padding(.bottom, store.restTimer.isActive ? 188 : 112)
+                    .responsiveCentered(maxWidth: AppTheme.workoutMaxWidth)
+                    .measureWidth($contentWidth)
                 }
 
                 if store.restTimer.isActive {
@@ -127,8 +130,9 @@ public struct ActiveWorkoutView: View {
                             store.syncRestTimerMetadataToDraft()
                         }
                     )
+                    .frame(maxWidth: 440)
                     .padding(.horizontal, 12)
-                    .padding(.bottom, 10)
+                    .padding(.bottom, 86)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
@@ -276,6 +280,8 @@ public struct ActiveWorkoutView: View {
         let kind = def?.kind ?? .strength
         let prevSets = AnalyticsEngine.getLastExerciseSets(workouts: store.appData.workouts, exerciseId: exLog.exerciseId)
         let showNote = openNoteIDs.contains(exLog.id) || !(exLog.note?.isEmpty ?? true)
+        let isWide = contentWidth >= AppTheme.wideSetRowThreshold
+        let groups = SetGrouping.buildGroups(from: exLog.sets)
 
         VStack(alignment: .leading, spacing: 12) {
             // Exercise Header
@@ -391,70 +397,43 @@ public struct ActiveWorkoutView: View {
             }
 
             // Column Header
-            HStack(spacing: 6) {
-                Text("Set").frame(width: 30)
-                Text("Previous").frame(width: 68, alignment: .leading)
+            HStack(spacing: isWide ? 10 : 6) {
+                Text("Set")
+                    .frame(width: isWide ? 36 : 30)
+                Text("Previous")
+                    .frame(
+                        minWidth: isWide ? 100 : 68,
+                        maxWidth: isWide ? .infinity : 68,
+                        alignment: isWide ? .center : .leading
+                    )
                 if kind != .reps {
                     Text(kind == .cardio ? "Dist (\(dUnit.rawValue))" : "Weight (\(wUnit.rawValue))")
-                        .frame(maxWidth: .infinity)
+                        .frame(maxWidth: isWide ? 112 : .infinity)
+                        .frame(width: isWide ? 112 : nil)
                 }
                 Text(kind == .cardio ? "Time" : "Reps")
-                    .frame(maxWidth: kind == .reps ? .infinity : (kind == .cardio ? 64 : 54))
-                Text("Done").frame(width: 38)
+                    .frame(maxWidth: kind == .reps ? (isWide ? 112 : .infinity) : (isWide ? 84 : (kind == .cardio ? 64 : 54)))
+                    .frame(width: isWide ? (kind == .reps ? 112 : 84) : (kind == .reps ? nil : (kind == .cardio ? 64 : 54)))
+                if isWide {
+                    Text("RPE")
+                        .frame(width: 96)
+                }
+                Text("Done")
+                    .frame(width: isWide ? 40 : 36)
             }
             .font(.system(size: 11, weight: .semibold))
             .foregroundStyle(.secondary)
-            .padding(.horizontal, 8)
+            .padding(.horizontal, isWide ? 10 : 8)
 
-            // Set Rows
-            let workingNumbers = computeWorkingNumbers(for: exLog.sets)
-            ForEach(Array(exLog.sets.enumerated()), id: \.element.id) { idx, set in
-                let prevType: SetType? = idx > 0 ? (exLog.sets[idx - 1].setType ?? .normal) : nil
-                let canDrop = idx > 0 && prevType != .warmup
-
-                SetRowView(
-                    set: set,
-                    index: idx,
-                    workingNumber: workingNumbers[idx],
+            // Grouped Set Rows
+            ForEach(groups) { group in
+                setGroupContainer(
+                    group: group,
+                    exLog: exLog,
+                    def: def,
                     kind: kind,
-                    prevSet: idx < prevSets.count ? prevSets[idx] : nil,
-                    canDropSet: canDrop,
-                    canDeleteSet: exLog.sets.count > 1,
-                    unitPreferences: store.unitPreferences,
-                    onUpdate: { updatedSet in
-                        store.updateActiveDraft { d in
-                            if let ei = d.exercises.firstIndex(where: { $0.id == exLog.id }),
-                               let si = d.exercises[ei].sets.firstIndex(where: { $0.id == set.id }) {
-                                d.exercises[ei].sets[si] = updatedSet
-                            }
-                        }
-                    },
-                    onToggleComplete: { completed in
-                        var updated = set
-                        updated.completed = completed
-                        store.updateActiveDraft { d in
-                            if let ei = d.exercises.firstIndex(where: { $0.id == exLog.id }),
-                               let si = d.exercises[ei].sets.firstIndex(where: { $0.id == set.id }) {
-                                d.exercises[ei].sets[si] = updated
-                            }
-                        }
-                        if completed {
-                            store.audioManager.impactLight()
-                            store.audioManager.play(.setComplete)
-                            if let rest = exLog.restSec, rest > 0 {
-                                store.restTimer.start(seconds: rest, exerciseName: def?.name)
-                                store.syncRestTimerMetadataToDraft()
-                            }
-                        }
-                        saveWarning = nil
-                    },
-                    onDelete: {
-                        store.updateActiveDraft { d in
-                            if let ei = d.exercises.firstIndex(where: { $0.id == exLog.id }) {
-                                d.exercises[ei].sets.removeAll { $0.id == set.id }
-                            }
-                        }
-                    }
+                    prevSets: prevSets,
+                    isWide: isWide
                 )
             }
 
@@ -487,14 +466,157 @@ public struct ActiveWorkoutView: View {
         .fitTrackCard(padding: 16)
     }
 
-    private func computeWorkingNumbers(for sets: [WorkoutSet]) -> [Int] {
-        var counter = 0
-        return sets.map { s in
-            let t = s.setType ?? .normal
-            if t == .normal || t == .failure || t == .superset {
-                counter += 1
+    @ViewBuilder
+    private func setGroupContainer(
+        group: SetDisplayGroup,
+        exLog: WorkoutExerciseLog,
+        def: ExerciseDefinition?,
+        kind: ExerciseKind,
+        prevSets: [WorkoutSet],
+        isWide: Bool
+    ) -> some View {
+        if group.hasDrops {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text("Drop Set · No rest")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(AppTheme.coralOrange)
+                    Spacer()
+                    if group.parentType == .failure {
+                        Text("Failure")
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundStyle(.red)
+                    } else if group.parentType == .superset {
+                        Text("Superset")
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
+                    }
+                }
+                .padding(.horizontal, 4)
+
+                ForEach(group.items) { item in
+                    makeSetRow(item: item, exLog: exLog, def: def, kind: kind, prevSets: prevSets, isWide: isWide)
+                }
             }
-            return max(1, counter)
+            .padding(8)
+            .background(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(AppTheme.coralOrange.opacity(0.07))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .stroke(AppTheme.coralOrange.opacity(0.45), lineWidth: 1)
+            )
+        } else if group.parentType == .warmup {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Warm-up")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.orange)
+                    .padding(.horizontal, 4)
+                makeSetRow(item: group.items[0], exLog: exLog, def: def, kind: kind, prevSets: prevSets, isWide: isWide)
+            }
+            .padding(8)
+            .background(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(Color.yellow.opacity(0.08))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .stroke(Color.yellow.opacity(0.45), lineWidth: 1)
+            )
+        } else if group.parentType == .failure {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Failure")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.red)
+                    .padding(.horizontal, 4)
+                makeSetRow(item: group.items[0], exLog: exLog, def: def, kind: kind, prevSets: prevSets, isWide: isWide)
+            }
+            .padding(8)
+            .background(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(Color.red.opacity(0.06))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .stroke(Color.red.opacity(0.42), lineWidth: 1)
+            )
+        } else if group.parentType == .superset {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Superset")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
+                    .padding(.horizontal, 4)
+                makeSetRow(item: group.items[0], exLog: exLog, def: def, kind: kind, prevSets: prevSets, isWide: isWide)
+            }
+            .padding(8)
+            .background(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(AppTheme.electricBlue.opacity(0.06))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .stroke(AppTheme.electricBlue.opacity(0.42), lineWidth: 1)
+            )
+        } else if let item = group.items.first {
+            makeSetRow(item: item, exLog: exLog, def: def, kind: kind, prevSets: prevSets, isWide: isWide)
         }
+    }
+
+    private func makeSetRow(
+        item: SetDisplayItem,
+        exLog: WorkoutExerciseLog,
+        def: ExerciseDefinition?,
+        kind: ExerciseKind,
+        prevSets: [WorkoutSet],
+        isWide: Bool
+    ) -> some View {
+        let set = item.set
+        let idx = item.index
+        return SetRowView(
+            set: set,
+            index: idx,
+            workingNumber: item.workingNumber,
+            kind: kind,
+            prevSet: idx < prevSets.count ? prevSets[idx] : nil,
+            canDropSet: item.canDropSet,
+            canDeleteSet: exLog.sets.count > 1,
+            isWide: isWide,
+            unitPreferences: store.unitPreferences,
+            onUpdate: { updatedSet in
+                store.updateActiveDraft { d in
+                    if let ei = d.exercises.firstIndex(where: { $0.id == exLog.id }),
+                       let si = d.exercises[ei].sets.firstIndex(where: { $0.id == set.id }) {
+                        d.exercises[ei].sets[si] = updatedSet
+                    }
+                }
+            },
+            onToggleComplete: { completed in
+                store.updateActiveDraft { d in
+                    if let ei = d.exercises.firstIndex(where: { $0.id == exLog.id }),
+                       let si = d.exercises[ei].sets.firstIndex(where: { $0.id == set.id }) {
+                        d.exercises[ei].sets[si].completed = completed
+                    }
+                }
+                if completed {
+                    store.audioManager.impactLight()
+                    store.audioManager.play(.setComplete)
+                    if let rest = exLog.restSec,
+                       rest > 0,
+                       SetGrouping.shouldAutoStartRest(in: exLog.sets, completedIndex: idx) {
+                        store.restTimer.start(seconds: rest, exerciseName: def?.name)
+                        store.syncRestTimerMetadataToDraft()
+                    }
+                }
+                saveWarning = nil
+            },
+            onDelete: {
+                store.updateActiveDraft { d in
+                    if let ei = d.exercises.firstIndex(where: { $0.id == exLog.id }) {
+                        d.exercises[ei].sets.removeAll { $0.id == set.id }
+                    }
+                }
+            }
+        )
     }
 }

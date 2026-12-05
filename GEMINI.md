@@ -6,7 +6,7 @@ Native **iOS 17+ / Swift 6 / SwiftUI** workout tracker sharing live Firestore da
 
 ## 1. Architecture Overview
 
-- **UI Framework:** SwiftUI + Swift Charts (`iOS 17+`), `@Observable` state management (`Observation` framework), native 4-tab `TabView` (`Home`, `Workout`, `Stats`, `Settings`).
+- **UI Framework:** SwiftUI + Swift Charts (`iOS 17+`), `@Observable` state management (`Observation` framework), floating 3-tab Liquid Glass capsule bar (`Home`, `Workout`, `Stats`) with a top-right Theme/Settings utility pill (`SettingsTabView` presented as a sheet), and responsive portrait/landscape/iPad layouts.
 - **Concurrency:** Swift 6 strict concurrency (`SWIFT_VERSION: 6.0`). All UI/store services (`DataStore`, `FirebaseSyncService`, `AudioManager`, `RestTimerManager`, `DiagnosticsLog`) are `@MainActor`; domain models and analytics types are `Sendable`. Firebase, AVFoundation, and UserNotifications are imported with `@preconcurrency`.
 - **Canonical Metric Storage:** All stored and in-memory domain data (`AppData`, `ActiveWorkoutDraft`) is strictly canonical metric (`weightKg`, `distanceKm`, `*Cm`). Display conversions (`kg`/`lbs`, `km`/`miles`, `cm`/`in`) happen at the presentation/input boundary via `UnitConverter`.
 - **Offline-First Persistence:**

@@ -19,6 +19,7 @@ public struct HistoryCalendarView: View {
     @State private var confirmDeleteID: String?
     @State private var editingSession: WorkoutSession?
     @State private var isNewWorkout = false
+    @State private var contentWidth: CGFloat = 0
 
     private let weekdayHeaders = ["M", "T", "W", "T", "F", "S", "S"]
     private let shortMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
@@ -212,6 +213,7 @@ public struct HistoryCalendarView: View {
             }
             .fitTrackCard(padding: 16)
         }
+        .measureWidth($contentWidth)
         .sheet(item: $editingSession) { session in
             WorkoutEditorSheet(session: session, isNew: isNewWorkout) { saved in
                 store.saveWorkout(saved)
@@ -313,7 +315,8 @@ public struct HistoryCalendarView: View {
 
     @ViewBuilder
     private func yearGridView(calData: CalendarAnalytics, todayKey: String) -> some View {
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 10), count: 3)
+        let colCount = contentWidth >= AppTheme.wideGridThreshold ? 4 : 3
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 10), count: colCount)
         LazyVGrid(columns: columns, spacing: 12) {
             ForEach(1...12, id: \.self) { m in
                 let prefix = String(format: "%04d-%02d-", viewYear, m)

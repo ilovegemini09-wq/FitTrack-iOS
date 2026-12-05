@@ -81,6 +81,12 @@ public enum AppTheme {
         }
     }
 
+    // MARK: - Responsive Breakpoints
+    public static let wideSetRowThreshold: CGFloat = 560
+    public static let wideGridThreshold: CGFloat = 640
+    public static let workoutMaxWidth: CGFloat = 760
+    public static let dashboardMaxWidth: CGFloat = 960
+
     // MARK: - Typography Helpers
     public static func roundedFont(size: CGFloat, weight: Font.Weight = .bold) -> Font {
         .system(size: size, weight: weight, design: .rounded)
@@ -127,5 +133,79 @@ public extension View {
     func roundedNumeric(size: CGFloat, weight: Font.Weight = .bold) -> some View {
         font(.system(size: size, weight: weight, design: .rounded))
             .monospacedDigit()
+    }
+
+    func responsiveCentered(maxWidth: CGFloat = AppTheme.dashboardMaxWidth) -> some View {
+        frame(maxWidth: maxWidth)
+            .frame(maxWidth: .infinity, alignment: .center)
+    }
+
+    func liquidGlassCapsule() -> some View {
+        modifier(LiquidGlassCapsuleModifier())
+    }
+}
+
+public struct LiquidGlassCapsuleModifier: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
+
+    public func body(content: Content) -> some View {
+        content
+            .background {
+                ZStack {
+                    Capsule()
+                        .fill(.ultraThinMaterial)
+                    Capsule()
+                        .fill(
+                            colorScheme == .dark
+                                ? Color(hex: 0x1C1C1E).opacity(0.55)
+                                : Color.white.opacity(0.58)
+                        )
+                }
+            }
+            .clipShape(Capsule())
+            .overlay(
+                Capsule()
+                    .strokeBorder(
+                        LinearGradient(
+                            colors: [
+                                Color.white.opacity(colorScheme == .dark ? 0.24 : 0.90),
+                                Color.white.opacity(colorScheme == .dark ? 0.06 : 0.28),
+                            ],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        ),
+                        lineWidth: 1
+                    )
+            )
+            .shadow(
+                color: Color.black.opacity(colorScheme == .dark ? 0.45 : 0.10),
+                radius: 16,
+                x: 0,
+                y: 6
+            )
+    }
+}
+
+public struct WidthReaderModifier: ViewModifier {
+    @Binding var width: CGFloat
+
+    public func body(content: Content) -> some View {
+        content.background(
+            GeometryReader { geo in
+                Color.clear
+                    .onAppear { width = geo.size.width }
+                    .onChange(of: geo.size.width) { _, newValue in
+                        if abs(width - newValue) > 0.5 {
+                            width = newValue
+                        }
+                    }
+            }
+        )
+    }
+}
+
+public extension View {
+    func measureWidth(_ width: Binding<CGFloat>) -> some View {
+        modifier(WidthReaderModifier(width: width))
     }
 }

@@ -1,0 +1,101 @@
+import XCTest
+@testable import FitTrack
+
+final class SetGroupingAndRestTimerTests: XCTestCase {
+    func testDropSetsChainOntoWorkingSetAndNumberingSkipsWarmupAndDrop() {
+        let sets: [WorkoutSet] = [
+            WorkoutSet(id: "w1", weightKg: 40, reps: 10, setType: .warmup, completed: false),
+            WorkoutSet(id: "n1", weightKg: 80, reps: 8, setType: .normal, completed: false),
+            WorkoutSet(id: "d1", weightKg: 60, reps: 10, setType: .drop, completed: false),
+            WorkoutSet(id: "d2", weightKg: 40, reps: 12, setType: .drop, completed: false),
+            WorkoutSet(id: "f1", weightKg: 80, reps: 6, setType: .failure, completed: false),
+            WorkoutSet(id: "d3", weightKg: 50, reps: 10, setType: .drop, completed: false),
+        ]
+
+        let groups = SetGrouping.buildGroups(from: sets)
+        XCTAssertEqual(groups.count, 3)
+
+        XCTAssertEqual(groups[0].parentType, .warmup)
+        XCTAssertFalse(groups[0].hasDrops)
+        XCTAssertEqual(groups[0].items.map(\.id), ["w1"])
+        XCTAssertFalse(groups[0].items[0].canDropSet)
+
+        XCTAssertEqual(groups[1].parentType, .normal)
+        XCTAssertTrue(groups[1].hasDrops)
+        XCTAssertEqual(groups[1].items.map(\.id), ["n1", "d1", "d2"])
+        XCTAssertEqual(groups[1].items[0].workingNumber, 1)
+        XCTAssertFalse(groups[1].items[0].canDropSet) // preceded by warmup
+        XCTAssertTrue(groups[1].items[1].canDropSet)
+
+        XCTAssertEqual(groups[2].parentType, .failure)
+        XCTAssertTrue(groups[2].hasDrops)
+        XCTAssertEqual(groups[2].items.map(\.id), ["f1", "d3"])
+        XCTAssertEqual(groups[2].items[0].workingNumber, 2)
+    }
+
+    func testSupersetAndStandaloneDropSetHandling() {
+        let sets: [WorkoutSet] = [
+            WorkoutSet(id: "s1", weightKg: 50, reps: 12, setType: .superset, completed: false),
+            WorkoutSet(id: "d0", weightKg: 40, reps: 12, setType: .drop, completed: false),
+        ]
+
+        let groups = SetGrouping.buildGroups(from: sets)
+        XCTAssertEqual(groups.count, 1)
+        XCTAssertEqual(groups[0].parentType, .superset)
+        XCTAssertTrue(groups[0].hasDrops)
+        XCTAssertEqual(groups[0].items.count, 2)
+        XCTAssertEqual(groups[0].items[0].workingNumber, 1)
+    }
+
+    func testShouldAutoStartRestSkipsBeforeUncompletedDropSet() {
+        let sets: [WorkoutSet] = [
+            WorkoutSet(id: "n1", weightKg: 80, reps: 8, setType: .normal, completed: true),
+            WorkoutSet(id: "d1", weightKg: 60, reps: 10, setType: .drop, completed: false),
+            WorkoutSet(id: "d2", weightKg: 40, reps: 12, setType: .drop, completed: false),
+            WorkoutSet(id: "n2", weightKg: 80, reps: 8, setType: .normal, completed: false),
+        ]
+
+        XCTAssertFalse(SetGrouping.shouldAutoStartRest(in: sets, completedIndex: 0))
+        XCTAssertFalse(SetGrouping.shouldAutoStartRest(in: sets, completedIndex: 1))
+        XCTAssertTrue(SetGrouping.shouldAutoStartRest(in: sets, completedIndex: 2))
+        XCTAssertTrue(SetGrouping.shouldAutoStartRest(in: sets, completedIndex: 3))
+    }
+
+    @MainActor
+    func testRestTimerStartAdjustClearAndRestore() {
+        let persistence = LocalPersistence()
+        let audio = AudioManager(persistence: persistence)
+        let manager = RestTimerManager(audioManager: audio)
+
+        manager.start(seconds: 90, exerciseName: "Bench Press")
+        XCTAssertTrue(manager.isActive)
+        XCTAssertEqual(manager.totalSeconds, 90)
+        XCTAssertEqual(manager.exerciseName, "Bench Press")
+        XCTAssertGreaterThan(manager.remainingSeconds(), 85)
+
+        manager.adjust(by: 15)
+        XCTAssertTrue(manager.isActive)
+        XCTAssertGreaterThan(manager.remainingSeconds(), 95)
+
+        manager.clear()
+        XCTAssertFalse(manager.isActive)
+        XCTAssertNil(manager.endDate)
+        XCTAssertEqual(manager.remainingSeconds(), 0)
+
+        manager.restore(
+            endDate: Date().addingTimeInterval(-10),
+            totalSeconds: 60,
+            exerciseName: "Squat"
+        )
+        XCTAssertFalse(manager.isActive)
+
+        manager.restore(
+            endDate: Date().addingTimeInterval(45),
+            totalSeconds: 60,
+            exerciseName: "Squat"
+        )
+        XCTAssertTrue(manager.isActive)
+        XCTAssertEqual(manager.exerciseName, "Squat")
+        manager.clear()
+    }
+}

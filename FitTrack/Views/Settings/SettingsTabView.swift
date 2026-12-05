@@ -26,6 +26,7 @@ public struct JSONBackupDocument: FileDocument {
 public struct SettingsTabView: View {
     @Environment(DataStore.self) private var store
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.dismiss) private var dismiss
 
     private enum AuthMode: String, CaseIterable, Identifiable {
         case login = "Sign In"
@@ -257,6 +258,14 @@ public struct SettingsTabView: View {
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.large)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Done") {
+                        dismiss()
+                    }
+                    .fontWeight(.semibold)
+                }
+            }
             .sheet(isPresented: $showUnitsSheet) {
                 MeasurementUnitsSheet()
             }
