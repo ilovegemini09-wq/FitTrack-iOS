@@ -25,15 +25,7 @@ targets:
     sources:
       - path: FitTrack
         excludes:
-          - "Resources/GoogleService-Info.plist"
-          - "Resources/AIConfig.plist"
           - "Resources/Info.plist"
-      - path: FitTrack/Resources/GoogleService-Info.plist
-        optional: true
-        buildPhase: resources
-      - path: FitTrack/Resources/AIConfig.plist
-        optional: true
-        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.minh.fittrack.native
