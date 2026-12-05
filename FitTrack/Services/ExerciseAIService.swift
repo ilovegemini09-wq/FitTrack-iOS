@@ -311,9 +311,9 @@ public enum ExerciseAIService {
             if matches(#"\b(kettlebell|kb)\b"#) { return "Kettlebell" }
             if matches(#"\b(cable|pulley|rope|v-bar)\b"#) { return "Cable" }
             if matches(#"\bsmith\b"#) { return "Smith Machine" }
+            if matches(#"\b(treadmill|elliptical|stairmaster|bike|cycling|erg|rower|rowing\s*machine)\b"#) { return "Cardio Machine" }
             if matches(#"\b(machine|pec\s*deck|hack|leg\s*press|smith)\b"#) { return "Machine" }
             if matches(#"\b(band|banded|resistance)\b"#) { return "Resistance Band" }
-            if matches(#"\b(treadmill|elliptical|stairmaster|bike|cycling|erg|rower|rowing\s*machine)\b"#) { return "Cardio Machine" }
             if matches(#"\b(bodyweight|push[\s-]?up|pull[\s-]?up|chin[\s-]?up|plank|crunch|burpee|dip|pistol)\b"#) { return "Bodyweight" }
             return "Barbell"
         }()
