@@ -402,7 +402,7 @@ public struct SetRowView: View {
             Text(option.label)
                 .font(.system(size: 11, weight: .bold, design: .rounded))
                 .foregroundStyle(selected ? Color.white : Color.primary)
-                .frame(minWidth: 28, height: 26)
+                .frame(minWidth: 28, minHeight: 26, maxHeight: 26)
                 .padding(.horizontal, 4)
                 .background(selected ? AppTheme.electricBlue : AppTheme.secondarySurface(for: colorScheme))
                 .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
