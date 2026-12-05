@@ -571,7 +571,7 @@ public struct ActiveWorkoutView: View {
         prevSets: [WorkoutSet],
         isWide: Bool
     ) -> some View {
-        let set = item.set
+        let set = item.workoutSet
         let idx = item.index
         return SetRowView(
             set: set,

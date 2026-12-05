@@ -1,13 +1,13 @@
 import Foundation
 
 public struct SetDisplayItem: Identifiable, Equatable, Sendable {
-    public let set: WorkoutSet
+    public let workoutSet: WorkoutSet
     public let index: Int
     public let setType: SetType
     public let workingNumber: Int
     public let prevSetType: SetType?
 
-    public var id: String { set.id }
+    public var id: String { workoutSet.id }
 
     public var canDropSet: Bool {
         index > 0 && prevSetType != .warmup
@@ -38,7 +38,7 @@ public enum SetGrouping {
             }
 
             let item = SetDisplayItem(
-                set: s,
+                workoutSet: s,
                 index: idx,
                 setType: setType,
                 workingNumber: max(1, workingCounter),
