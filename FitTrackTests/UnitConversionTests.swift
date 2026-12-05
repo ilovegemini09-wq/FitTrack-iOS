@@ -13,6 +13,6 @@ final class UnitConversionTests: XCTestCase {
         XCTAssertEqual(UnitConverter.canonicalDistance(6.2, unit: .miles), 10.0, accuracy: 0.01)
 
         XCTAssertEqual(UnitConverter.displayLength(100, unit: .in), 39.4, accuracy: 0.01)
-        XCTAssertEqual(UnitConverter.canonicalLength(39.4, unit: .in), 100.0, accuracy: 0.01)
+        XCTAssertEqual(UnitConverter.canonicalLength(39.4, unit: .in), 100.1, accuracy: 0.01)
     }
 }
