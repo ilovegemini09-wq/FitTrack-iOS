@@ -11,50 +11,19 @@ public struct MuscleAnatomyView: View {
         self.secondary = secondary
     }
 
-    private var isFullBodyPrimary: Bool {
-        [.fullBody, .olympic, .cardio].contains(primary)
-    }
-
-    private var isFullBodySecondary: Bool {
-        secondary.contains { [.fullBody, .olympic, .cardio].contains($0) }
-    }
-
-    private func style(for groups: MuscleGroup..., defaultOpacityScale: Double = 1.0) -> (Color, Double) {
-        if isFullBodyPrimary || groups.contains(primary) {
-            return (AppTheme.electricBlue, 0.95 * defaultOpacityScale)
-        }
-        if isFullBodySecondary || groups.contains(where: { secondary.contains($0) }) {
-            return (AppTheme.skyAccent, 0.6 * defaultOpacityScale)
-        }
-        if primary == .other {
-            return (Color.secondary, 0.24 * defaultOpacityScale)
-        }
-        return (Color.secondary, 0.18 * defaultOpacityScale)
-    }
-
     public var body: some View {
+        let styler = AnatomyStyler(primary: primary, secondary: secondary)
+
         HStack(spacing: 28) {
             VStack(spacing: 6) {
                 Canvas { context, size in
                     let sx = size.width / 110.0
                     let sy = size.height / 185.0
-                    var scale = CGAffineTransform(scaleX: sx, y: sy)
+                    let scale = CGAffineTransform(scaleX: sx, y: sy)
 
-                    func fill(_ path: Path, _ groups: MuscleGroup..., scaleOpacity: Double = 1.0) {
-                        let (color, op) = style(for: groups.first ?? .other, defaultOpacityScale: scaleOpacity)
-                        let resolved: (Color, Double)
-                        if groups.count > 1 {
-                            if isFullBodyPrimary || groups.contains(primary) {
-                                resolved = (AppTheme.electricBlue, 0.95 * scaleOpacity)
-                            } else if isFullBodySecondary || groups.contains(where: { secondary.contains($0) }) {
-                                resolved = (AppTheme.skyAccent, 0.6 * scaleOpacity)
-                            } else {
-                                resolved = (Color.secondary, (primary == .other ? 0.24 : 0.18) * scaleOpacity)
-                            }
-                        } else {
-                            resolved = (color, op)
-                        }
-                        context.fill(path.applying(scale), with: .color(resolved.0.opacity(resolved.1)))
+                    func fill(_ path: Path, _ group: MuscleGroup, scaleOpacity: Double = 1.0) {
+                        let (color, op) = styler.style(for: group, scale: scaleOpacity)
+                        context.fill(path.applying(scale), with: .color(color.opacity(op)))
                     }
 
                     // Head
@@ -172,7 +141,7 @@ public struct MuscleAnatomyView: View {
                     let scale = CGAffineTransform(scaleX: sx, y: sy)
 
                     func fill(_ path: Path, _ group: MuscleGroup) {
-                        let (color, op) = style(for: group)
+                        let (color, op) = styler.style(for: group)
                         context.fill(path.applying(scale), with: .color(color.opacity(op)))
                     }
 
@@ -447,5 +416,33 @@ public struct MuscleThumbnailView: View {
             }
         }
         .frame(width: 44, height: 44)
+    }
+}
+
+// MARK: - Nonisolated styling helper (safe to use inside Canvas' Sendable drawing closure)
+
+private struct AnatomyStyler: Sendable {
+    let primary: MuscleGroup
+    let secondary: [MuscleGroup]
+
+    private var isFullBodyPrimary: Bool {
+        [MuscleGroup.fullBody, .olympic, .cardio].contains(primary)
+    }
+
+    private var isFullBodySecondary: Bool {
+        secondary.contains { [MuscleGroup.fullBody, .olympic, .cardio].contains($0) }
+    }
+
+    func style(for group: MuscleGroup, scale: Double = 1.0) -> (Color, Double) {
+        if isFullBodyPrimary || group == primary {
+            return (AppTheme.electricBlue, 0.95 * scale)
+        }
+        if isFullBodySecondary || secondary.contains(group) {
+            return (AppTheme.skyAccent, 0.6 * scale)
+        }
+        if primary == .other {
+            return (Color.secondary, 0.24 * scale)
+        }
+        return (Color.secondary, 0.18 * scale)
     }
 }

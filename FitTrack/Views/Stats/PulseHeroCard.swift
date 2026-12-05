@@ -74,13 +74,14 @@ public struct PulseHeroCard: View {
                     )
                 }
             }
-            let trendPct: Int = if window.startISO == nil {
+            let trendPct: Int
+            if window.startISO == nil {
                 let mid = pts.count / 2
                 let firstHalf = pts.prefix(mid).reduce(0) { $0 + $1.value }
                 let secondHalf = pts.dropFirst(mid).reduce(0) { $0 + $1.value }
-                firstHalf > 0 ? Int(((secondHalf - firstHalf) / firstHalf * 100).rounded()) : (secondHalf > 0 ? 100 : 0)
+                trendPct = firstHalf > 0 ? Int(((secondHalf - firstHalf) / firstHalf * 100).rounded()) : (secondHalf > 0 ? 100 : 0)
             } else {
-                prevVolDisplay > 0 ? Int(((totalVolDisplay - prevVolDisplay) / prevVolDisplay * 100).rounded()) : (totalVolDisplay > 0 ? 100 : 0)
+                trendPct = prevVolDisplay > 0 ? Int(((totalVolDisplay - prevVolDisplay) / prevVolDisplay * 100).rounded()) : (totalVolDisplay > 0 ? 100 : 0)
             }
             return (pts, totalVolDisplay, wUnit.rawValue.uppercased(), "\(trendPct >= 0 ? "+" : "")\(trendPct)% vs \(window.trendPeriodTag)", window.eyebrowVolume)
 

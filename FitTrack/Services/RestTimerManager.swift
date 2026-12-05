@@ -29,7 +29,7 @@ public final class RestNotificationDelegate: NSObject, UNUserNotificationCenterD
 @MainActor
 @Observable
 public final class RestTimerManager {
-    public static let notificationIdentifier = "fittrack.rest.timer.v1"
+    public nonisolated static let notificationIdentifier = "fittrack.rest.timer.v1"
 
     public private(set) var endDate: Date?
     public private(set) var totalSeconds: Int = 90
