@@ -164,7 +164,7 @@ final class ResponsiveLayoutTests: XCTestCase {
 
     func testInvalidAndZeroViewportGuards() {
         let invalid = ResponsiveLayout.make(
-            viewportSize: CGSize(width: -100, height: .nan),
+            viewportSize: CGSize(width: CGFloat(-100), height: CGFloat.nan),
             horizontalSizeClass: .compact,
             verticalSizeClass: .regular
         )
