@@ -5,6 +5,10 @@ on:
   push:
     branches: [ main, master ]
 
+concurrency:
+  group: build-ios-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build-ipa:
     runs-on: macos-15-intel
@@ -131,8 +135,15 @@ jobs:
               --generate-notes
           fi
 
-          export MARKETING_VER BUILD_VER IPA_SIZE IPA_SHA256 DOWNLOAD_URL RELEASE_DATE TAG
-          python3 - <<'PY'
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          for attempt in 1 2 3; do
+            git fetch origin "${BRANCH_NAME}"
+            git checkout --force -B "${BRANCH_NAME}" "origin/${BRANCH_NAME}"
+
+            export MARKETING_VER BUILD_VER IPA_SIZE IPA_SHA256 DOWNLOAD_URL RELEASE_DATE TAG
+            python3 - <<'PY'
           import json, os
 
           path = "source.json"
@@ -197,13 +208,20 @@ jobs:
               f.write("\n")
           PY
 
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add source.json
-          if ! git diff --cached --quiet; then
+            git add source.json
+            if git diff --cached --quiet; then
+              echo "source.json unchanged; skipping commit."
+              break
+            fi
+
             git commit -m "chore: update source.json for ${TAG} [skip ci]"
-            git pull --rebase origin "${BRANCH_NAME}"
-            git push origin "HEAD:${BRANCH_NAME}"
-          else
-            echo "source.json unchanged; skipping commit."
-          fi
+            if git push origin "HEAD:${BRANCH_NAME}"; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "ERROR: Failed to push source.json after 3 attempts."
+              exit 1
+            fi
+            echo "Push attempt ${attempt} conflicted; retrying with latest origin/${BRANCH_NAME}..."
+            sleep 2
+          done
