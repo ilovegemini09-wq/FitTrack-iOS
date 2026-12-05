@@ -24,6 +24,7 @@ public final class DataStore {
     public let audioManager: AudioManager
     public let restTimer: RestTimerManager
     public let diagnostics: DiagnosticsLog
+    public let updateChecker: UpdateCheckerService
 
     public var isFirebaseConfigured: Bool { syncService.isConfigured }
 
@@ -46,7 +47,8 @@ public final class DataStore {
         syncService: FirebaseSyncService,
         audioManager: AudioManager? = nil,
         restTimer: RestTimerManager? = nil,
-        diagnostics: DiagnosticsLog
+        diagnostics: DiagnosticsLog,
+        updateChecker: UpdateCheckerService? = nil
     ) {
         self.persistence = persistence
         self.syncService = syncService
@@ -54,6 +56,7 @@ public final class DataStore {
         self.audioManager = audio
         self.restTimer = restTimer ?? RestTimerManager(audioManager: audio)
         self.diagnostics = diagnostics
+        self.updateChecker = updateChecker ?? UpdateCheckerService()
 
         if let saved = persistence.loadAppData() {
             self.appData = saved

@@ -54,6 +54,8 @@ public struct SettingsTabView: View {
     @State private var showDiagnostics = false
     @State private var geminiKeyInput = ""
     @State private var keyStatus: ExerciseAIService.KeyStatus = ExerciseAIService.activeKeyStatus()
+    @State private var showUpdateOptions = false
+    @State private var copiedSourceURL = false
 
     public init() {}
 
@@ -275,7 +277,112 @@ public struct SettingsTabView: View {
                     Text("On-Device Backups")
                 }
 
-                // SECTION 4: ABOUT
+                // SECTION 5: APP UPDATE
+                Section {
+                    HStack {
+                        Label("Installed", systemImage: "app.badge")
+                            .foregroundStyle(.primary)
+                        Spacer()
+                        Text(store.updateChecker.installedDisplayVersion)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                    }
+
+                    if store.updateChecker.isUpdateAvailable, let release = store.updateChecker.latestRelease {
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack {
+                                Text("Latest: \(release.shortLabel)")
+                                    .font(.subheadline.weight(.bold))
+                                    .foregroundStyle(AppTheme.coralOrange)
+                                Spacer()
+                                Text("Update Available")
+                                    .font(.caption2.weight(.bold))
+                                    .foregroundStyle(.white)
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 3)
+                                    .background(AppTheme.coralOrange)
+                                    .clipShape(Capsule())
+                            }
+
+                            if !release.releaseNotes.isEmpty {
+                                Text(release.releaseNotes)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(5)
+                            }
+                        }
+                        .padding(.vertical, 2)
+
+                        Button {
+                            showUpdateOptions = true
+                        } label: {
+                            Label("Update Now", systemImage: "arrow.down.circle.fill")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(.white)
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 40)
+                                .background(AppTheme.coralOrange)
+                                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        }
+                        .buttonStyle(.plain)
+                    }
+
+                    Button {
+                        Task {
+                            await store.updateChecker.checkForUpdates(force: true)
+                        }
+                    } label: {
+                        HStack {
+                            Label(
+                                store.updateChecker.isChecking ? "Checking..." : "Check for Updates",
+                                systemImage: "arrow.clockwise"
+                            )
+                            if store.updateChecker.isChecking {
+                                Spacer()
+                                ProgressView()
+                            }
+                        }
+                    }
+                    .disabled(store.updateChecker.isChecking)
+
+                    if let status = store.updateChecker.statusMessage {
+                        Text(status)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    Button {
+                        if store.updateChecker.isSideStoreInstalled {
+                            store.updateChecker.openInSideStore()
+                        } else if store.updateChecker.isAltStoreInstalled {
+                            store.updateChecker.openInAltStore()
+                        } else {
+                            UIPasteboard.general.string = UpdateCheckerService.sourceFeedURLString
+                            copiedSourceURL = true
+                            Task {
+                                try? await Task.sleep(for: .seconds(2))
+                                copiedSourceURL = false
+                            }
+                        }
+                    } label: {
+                        if store.updateChecker.isSideStoreInstalled {
+                            Label("Add Source in SideStore", systemImage: "plus.app.fill")
+                        } else if store.updateChecker.isAltStoreInstalled {
+                            Label("Add Source in AltStore", systemImage: "plus.app.fill")
+                        } else {
+                            Label(
+                                copiedSourceURL ? "Copied SideStore Source URL!" : "Copy SideStore / AltStore Source URL",
+                                systemImage: copiedSourceURL ? "checkmark" : "link"
+                            )
+                        }
+                    }
+                } header: {
+                    Text("App Update")
+                } footer: {
+                    Text("Updates are delivered via your SideStore / AltStore source feed or direct IPA download in Safari.")
+                }
+
+                // SECTION 6: ABOUT
                 Section("About") {
                     Button {
                         versionTapCount += 1
@@ -294,7 +401,7 @@ public struct SettingsTabView: View {
                                 Text("FitTrack Native iOS")
                                     .font(.subheadline.weight(.bold))
                                     .foregroundStyle(.primary)
-                                Text("v2.2.0 · Offline-First Fitness Analytics")
+                                Text("\(store.updateChecker.installedDisplayVersion) · Offline-First Fitness Analytics")
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                             }
@@ -351,6 +458,32 @@ public struct SettingsTabView: View {
                 }
             } message: {
                 Text("This permanently erases all locally stored workouts, weigh-ins, and measurements on this device.")
+            }
+            .confirmationDialog(
+                "Update FitTrack",
+                isPresented: $showUpdateOptions,
+                titleVisibility: .visible
+            ) {
+                if store.updateChecker.isSideStoreInstalled {
+                    Button("Open in SideStore") {
+                        store.updateChecker.openInSideStore()
+                    }
+                }
+                if store.updateChecker.isAltStoreInstalled {
+                    Button("Open in AltStore") {
+                        store.updateChecker.openInAltStore()
+                    }
+                }
+                Button("Download IPA in Safari") {
+                    store.updateChecker.openDownloadInSafari()
+                }
+                Button("Copy Source Feed URL") {
+                    UIPasteboard.general.string = UpdateCheckerService.sourceFeedURLString
+                    feedback = (false, "Copied SideStore / AltStore source URL.")
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Choose how to install \(store.updateChecker.latestRelease?.shortLabel ?? "the latest build").")
             }
         }
     }

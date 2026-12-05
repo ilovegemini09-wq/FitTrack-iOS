@@ -145,14 +145,30 @@ public struct TopRightUtilityPill: View {
                 generator.impactOccurred()
                 onOpenSettings()
             } label: {
-                Image(systemName: "gearshape.fill")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(.primary)
-                    .frame(width: 32, height: 32)
-                    .contentShape(Circle())
+                ZStack(alignment: .topTrailing) {
+                    Image(systemName: "gearshape.fill")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(.primary)
+                        .frame(width: 32, height: 32)
+                        .contentShape(Circle())
+
+                    if store.updateChecker.isUpdateAvailable {
+                        Circle()
+                            .fill(AppTheme.coralOrange)
+                            .frame(width: 8, height: 8)
+                            .overlay(
+                                Circle()
+                                    .stroke(
+                                        colorScheme == .dark ? Color(hex: 0x1C1C1E) : Color.white,
+                                        lineWidth: 1.5
+                                    )
+                            )
+                            .offset(x: -3, y: 4)
+                    }
+                }
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Open settings")
+            .accessibilityLabel(store.updateChecker.isUpdateAvailable ? "Open settings, update available" : "Open settings")
         }
         .padding(.horizontal, 4)
         .padding(.vertical, 3)

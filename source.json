@@ -1,0 +1,21 @@
+{
+  "name": "FitTrack Native iOS",
+  "identifier": "com.minh.fittrack.native.source",
+  "subtitle": "Official FitTrack Native iOS builds",
+  "description": "Offline-first SwiftUI workout tracker with live Firestore sync and AI exercise autofill.",
+  "website": "https://github.com/ilovegemini09-wq/FitTrack-iOS",
+  "sourceURL": "https://raw.githubusercontent.com/ilovegemini09-wq/FitTrack-iOS/master/source.json",
+  "apps": [
+    {
+      "name": "FitTrack",
+      "bundleIdentifier": "com.minh.fittrack.native",
+      "developerName": "Minh",
+      "subtitle": "Native iOS Workout Tracker",
+      "localizedDescription": "Native iOS 17+ / Swift 6 workout tracker with Rest Timer, Stats Pulse analytics, Cloud Sync, and AI Exercise Auto-Fill.",
+      "iconURL": "https://raw.githubusercontent.com/ilovegemini09-wq/FitTrack-iOS/master/FitTrack/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png",
+      "tintColor": "0066CC",
+      "category": "health",
+      "versions": []
+    }
+  ]
+}

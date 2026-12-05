@@ -88,6 +88,7 @@ private struct FitTrackRootView: View {
         .preferredColorScheme(store.appearance.colorScheme)
         .task {
             store.bootstrapCloudSync()
+            await store.updateChecker.checkForUpdates(force: false)
         }
         .onChange(of: selectedTab) { _, newTab in
             if newTab == .stats {
