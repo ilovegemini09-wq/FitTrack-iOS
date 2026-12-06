@@ -63,3 +63,9 @@ Because development happens on Windows, `.xcodeproj` is **gitignored** and gener
   3. Runs `xcodegen generate`.
   4. Runs `FitTrackTests` on an available iOS Simulator (`xcodebuild test ... CODE_SIGNING_ALLOWED=NO`).
   5. Archives unsigned Release build (`CODE_SIGNING_ALLOWED=NO`) and uploads `FitTrack-unsigned.ipa` as a workflow artifact (`FitTrack-unsigned-ipa`).
+
+---
+
+## 5. Firebase MCP & Deployment Safety Rule
+
+Whenever modifying Firestore sync logic, workout data schemas, or Firebase security rules in this project, use the `firebase-mcp-server` tools first to inspect the live `fittrack-987e3` project configuration, collections, or existing security rules before writing code. Never deploy changes to Firebase unless explicitly requested in the user prompt.
