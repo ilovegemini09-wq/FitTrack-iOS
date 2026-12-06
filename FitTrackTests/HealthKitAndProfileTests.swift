@@ -5,15 +5,18 @@ private actor MockHealthKitClient: HealthKitClientProtocol {
     var available: Bool
     var status: HealthKitAuthRequestStatus
     var payload: HealthKitSyncPayload
+    var authError: Error?
 
     init(
         available: Bool = true,
         status: HealthKitAuthRequestStatus = .shouldRequest,
-        payload: HealthKitSyncPayload = HealthKitSyncPayload()
+        payload: HealthKitSyncPayload = HealthKitSyncPayload(),
+        authError: Error? = nil
     ) {
         self.available = available
         self.status = status
         self.payload = payload
+        self.authError = authError
     }
 
     func setState(
@@ -28,7 +31,11 @@ private actor MockHealthKitClient: HealthKitClientProtocol {
 
     func isHealthDataAvailable() async -> Bool { available }
     func authorizationRequestStatus() async -> HealthKitAuthRequestStatus { status }
-    func requestReadAuthorization() async throws {}
+    func requestReadAuthorization() async throws {
+        if let authError {
+            throw authError
+        }
+    }
     func fetchSyncPayload(workouts: [WorkoutSession], now: Date) async -> HealthKitSyncPayload { payload }
     func fetchWorkoutMetrics(for session: WorkoutSession) async -> WorkoutHealthMetrics? {
         payload.workoutMetrics[session.id]
@@ -156,5 +163,22 @@ final class HealthKitAndProfileTests: XCTestCase {
 
         let loaded = persistence.loadUserProfile()
         XCTAssertEqual(loaded, profile)
+    }
+
+    @MainActor
+    func testMissingEntitlementErrorMapsCleanly() async {
+        let entitlementError = NSError(
+            domain: "com.apple.healthkit",
+            code: 4,
+            userInfo: [NSLocalizedDescriptionKey: "Missing com.apple.developer.healthkit entitlement."]
+        )
+        let mock = MockHealthKitClient(
+            available: true,
+            status: .shouldRequest,
+            authError: entitlementError
+        )
+        let manager = HealthKitManager(client: mock)
+        let result = await manager.requestAuthorizationAndRefresh(workouts: [])
+        XCTAssertEqual(result, .missingEntitlement)
     }
 }

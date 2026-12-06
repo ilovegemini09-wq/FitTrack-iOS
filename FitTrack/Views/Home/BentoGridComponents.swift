@@ -1,3 +1,4 @@
+import Charts
 import SwiftUI
 import UIKit
 
@@ -291,8 +292,8 @@ public struct BentoBlockCardView: View {
                 }
                 .frame(maxHeight: .infinity, alignment: .center)
             } else {
-                let ringSize: CGFloat = item.size == .large ? 136 : 86
-                let lineW: CGFloat = item.size == .large ? 15 : 10
+                let ringSize: CGFloat = item.size == .large ? 88 : 86
+                let lineW: CGFloat = item.size == .large ? 11 : 10
 
                 HStack(spacing: item.size == .large ? 20 : 16) {
                     ActivityRingView(percentage: progress.weekSessionsPct, size: ringSize, lineWidth: lineW)
@@ -338,7 +339,15 @@ public struct BentoBlockCardView: View {
                 }
 
                 if item.size == .large {
-                    Spacer(minLength: 0)
+                    let chartPayload = largeChartPayload(for: .activityRing, timeframe: .threeMonths)
+                    BentoLargeEmbeddedChartView(
+                        payload: chartPayload,
+                        accentColor: AppTheme.coralOrange,
+                        timeframeLabel: "3M",
+                        emptyMessage: "Log workouts to see weekly trend"
+                    )
+                    .frame(maxHeight: .infinity)
+
                     Divider()
                     HStack {
                         Label("\(streaks.activeWeekStreak)w active streak", systemImage: "flame.fill")
@@ -395,8 +404,19 @@ public struct BentoBlockCardView: View {
                 }
             }
 
-            Spacer(minLength: 0)
-            miniBarSparkline(days: days, maxValue: maxVol, todayISO: todayISO, tint: AppTheme.tealCyan, barHeight: item.size == .large ? 96 : 40)
+            if item.size == .large {
+                let chartPayload = largeChartPayload(for: .volume, timeframe: .sevenDays)
+                BentoLargeEmbeddedChartView(
+                    payload: chartPayload,
+                    accentColor: AppTheme.tealCyan,
+                    timeframeLabel: "7D",
+                    emptyMessage: "Log workouts to see 7-day volume"
+                )
+                .frame(maxHeight: .infinity)
+            } else {
+                Spacer(minLength: 0)
+                miniBarSparkline(days: days, maxValue: maxVol, todayISO: todayISO, tint: AppTheme.tealCyan, barHeight: 40)
+            }
         }
     }
 
@@ -429,7 +449,18 @@ public struct BentoBlockCardView: View {
                 }
             }
 
-            Spacer(minLength: 0)
+            if item.size == .large {
+                let chartPayload = largeChartPayload(for: .targetWeight, timeframe: .oneMonth)
+                BentoLargeEmbeddedChartView(
+                    payload: chartPayload,
+                    accentColor: blue,
+                    timeframeLabel: "1M",
+                    emptyMessage: "Log weigh-ins to see trend"
+                )
+                .frame(maxHeight: .infinity)
+            } else {
+                Spacer(minLength: 0)
+            }
 
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
@@ -502,17 +533,26 @@ public struct BentoBlockCardView: View {
                 }
             }
 
-            Spacer(minLength: 0)
-
             if item.size == .square {
+                Spacer(minLength: 0)
                 VStack(alignment: .leading, spacing: 4) {
                     Text("\(Int((pct * 100).rounded()))% of 10k goal")
                         .font(.system(size: 10, weight: .semibold))
                         .foregroundStyle(.secondary)
                     progressCapsule(fraction: pct, tint: AppTheme.skyAccent)
                 }
+            } else if item.size == .large {
+                let chartPayload = largeChartPayload(for: .steps, timeframe: .sevenDays)
+                BentoLargeEmbeddedChartView(
+                    payload: chartPayload,
+                    accentColor: AppTheme.skyAccent,
+                    timeframeLabel: "7D",
+                    emptyMessage: "Sync Apple Health for daily steps"
+                )
+                .frame(maxHeight: .infinity)
             } else {
-                miniBarSparkline(days: days, maxValue: maxSteps, todayISO: DateKey.format(Date()), tint: AppTheme.skyAccent, barHeight: item.size == .large ? 96 : 42)
+                Spacer(minLength: 0)
+                miniBarSparkline(days: days, maxValue: maxSteps, todayISO: DateKey.format(Date()), tint: AppTheme.skyAccent, barHeight: 42)
             }
         }
     }
@@ -544,15 +584,28 @@ public struct BentoBlockCardView: View {
                 }
             }
 
-            Spacer(minLength: 0)
-
             if item.size == .square {
+                Spacer(minLength: 0)
+                Text("7D Total: \(UnitConverter.formatNumber(weeklyTotal)) \(dUnit.rawValue)")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            } else if item.size == .large {
+                let chartPayload = largeChartPayload(for: .distance, timeframe: .sevenDays)
+                BentoLargeEmbeddedChartView(
+                    payload: chartPayload,
+                    accentColor: AppTheme.tealCyan,
+                    timeframeLabel: "7D",
+                    emptyMessage: "No distance logged this week"
+                )
+                .frame(maxHeight: .infinity)
                 Text("7D Total: \(UnitConverter.formatNumber(weeklyTotal)) \(dUnit.rawValue)")
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             } else {
-                miniBarSparkline(days: days, maxValue: maxDist, todayISO: DateKey.format(Date()), tint: AppTheme.tealCyan, barHeight: item.size == .large ? 96 : 42)
+                Spacer(minLength: 0)
+                miniBarSparkline(days: days, maxValue: maxDist, todayISO: DateKey.format(Date()), tint: AppTheme.tealCyan, barHeight: 42)
             }
         }
     }
@@ -583,15 +636,24 @@ public struct BentoBlockCardView: View {
                 }
             }
 
-            Spacer(minLength: 0)
-
             if item.size == .square {
+                Spacer(minLength: 0)
                 Text("BMR \(Int(summary.bmrKcal)) · TDEE \(Int(summary.tdeeKcal))")
                     .font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
+            } else if item.size == .large {
+                let chartPayload = largeChartPayload(for: .caloriesBurned, timeframe: .sevenDays)
+                BentoLargeEmbeddedChartView(
+                    payload: chartPayload,
+                    accentColor: AppTheme.coralOrange,
+                    timeframeLabel: "7D",
+                    emptyMessage: "Log workouts or sync Health for burn trend"
+                )
+                .frame(maxHeight: .infinity)
             } else {
-                miniBarSparkline(days: days, maxValue: maxCal, todayISO: DateKey.format(Date()), tint: AppTheme.coralOrange, barHeight: item.size == .large ? 92 : 40)
+                Spacer(minLength: 0)
+                miniBarSparkline(days: days, maxValue: maxCal, todayISO: DateKey.format(Date()), tint: AppTheme.coralOrange, barHeight: 40)
             }
         }
     }
@@ -624,7 +686,18 @@ public struct BentoBlockCardView: View {
                 }
             }
 
-            Spacer(minLength: 0)
+            if item.size == .large {
+                let chartPayload = largeChartPayload(for: .workoutStreak, timeframe: .threeMonths)
+                BentoLargeEmbeddedChartView(
+                    payload: chartPayload,
+                    accentColor: amber,
+                    timeframeLabel: "3M",
+                    emptyMessage: "Complete workouts to build your streak"
+                )
+                .frame(maxHeight: .infinity)
+            } else {
+                Spacer(minLength: 0)
+            }
 
             HStack {
                 Text("Daily: \(calData.currentDailyStreak)d")
@@ -669,7 +742,18 @@ public struct BentoBlockCardView: View {
                 }
             }
 
-            Spacer(minLength: 0)
+            if item.size == .large {
+                let chartPayload = largeChartPayload(for: .exercise1RM, timeframe: .threeMonths, exerciseId: exId)
+                BentoLargeEmbeddedChartView(
+                    payload: chartPayload,
+                    accentColor: blue,
+                    timeframeLabel: "3M",
+                    emptyMessage: "Log sets for \(exName) to chart 1RM"
+                )
+                .frame(maxHeight: .infinity)
+            } else {
+                Spacer(minLength: 0)
+            }
 
             Text("3M Peak: \(UnitConverter.formatWeightWithUnit(best1RM, unit: wUnit))")
                 .font(.system(size: 11, weight: .semibold))
@@ -698,6 +782,22 @@ public struct BentoBlockCardView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Spacer(minLength: 0)
+            } else if item.size == .large {
+                let chartPayload = largeChartPayload(for: .muscleGroupSplit, timeframe: .sevenDays)
+                BentoLargeEmbeddedChartView(
+                    payload: chartPayload,
+                    accentColor: accentColor,
+                    timeframeLabel: "7D",
+                    emptyMessage: "Log a workout to see muscle distribution"
+                )
+                .frame(maxHeight: .infinity)
+
+                if let top = topList.first {
+                    Text("Top: \(top.muscleGroup.rawValue) (\(top.sets) sets · \(Int(top.percentage.rounded()))%)")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
             } else {
                 VStack(spacing: 6) {
                     ForEach(topList) { muscleItem in
@@ -744,13 +844,42 @@ public struct BentoBlockCardView: View {
                 }
             }
 
-            Spacer(minLength: 0)
+            if item.size == .large {
+                let chartPayload = largeChartPayload(for: .sessionDuration, timeframe: .oneMonth)
+                BentoLargeEmbeddedChartView(
+                    payload: chartPayload,
+                    accentColor: accentColor,
+                    timeframeLabel: "1M",
+                    emptyMessage: "Log workouts to chart session duration"
+                )
+                .frame(maxHeight: .infinity)
+            } else {
+                Spacer(minLength: 0)
+            }
 
             Text("Last session: \(lastMin) min")
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
         }
+    }
+
+    private func largeChartPayload(
+        for kind: HomeBlockKind,
+        timeframe: DetailChartTimeframe,
+        exerciseId: String? = nil
+    ) -> HomeBlockDetailPayload {
+        HomeDetailAnalytics.buildPayload(
+            for: kind,
+            timeframe: timeframe,
+            appData: store.appData,
+            userProfile: store.userProfile,
+            healthKitDaily: store.healthKit.dailyHistoryByDateKey,
+            healthKitWorkouts: store.healthKit.workoutMetricsByID,
+            bodyMeasurements: store.healthKit.bodyMeasurements,
+            units: store.unitPreferences,
+            exerciseId: exerciseId
+        )
     }
 
     // MARK: - Shared Sparkline & Progress Helpers
@@ -841,5 +970,118 @@ public struct BentoBlockCardView: View {
             )
             return (formatter.string(from: d), iso, summary.activeKcal)
         }
+    }
+}
+
+// MARK: - Embedded Swift Chart for Large (2x2) Bento Cards
+
+private struct BentoLargeEmbeddedChartView: View {
+    let payload: HomeBlockDetailPayload
+    let accentColor: Color
+    let timeframeLabel: String
+    let emptyMessage: String
+
+    var body: some View {
+        let points = payload.points
+        VStack(alignment: .trailing, spacing: 4) {
+            Text(timeframeLabel)
+                .font(.system(size: 10, weight: .bold, design: .rounded))
+                .foregroundStyle(accentColor)
+                .padding(.horizontal, 7)
+                .padding(.vertical, 2)
+                .background(accentColor.opacity(0.12))
+                .clipShape(Capsule())
+
+            if points.isEmpty {
+                VStack(spacing: 4) {
+                    Image(systemName: "chart.xyaxis.line")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                    Text(emptyMessage)
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                Chart {
+                    ForEach(points) { pt in
+                        if payload.chartStyle == .bar {
+                            BarMark(
+                                x: .value("Period", pt.id),
+                                y: .value("Value", pt.value)
+                            )
+                            .foregroundStyle(accentColor.gradient)
+                            .cornerRadius(points.count <= 14 ? 4 : 2)
+                        } else {
+                            AreaMark(
+                                x: .value("Period", pt.id),
+                                y: .value("Value", pt.value)
+                            )
+                            .foregroundStyle(
+                                LinearGradient(
+                                    colors: [accentColor.opacity(0.26), accentColor.opacity(0.02)],
+                                    startPoint: .top,
+                                    endPoint: .bottom
+                                )
+                            )
+                            .interpolationMethod(.catmullRom)
+
+                            LineMark(
+                                x: .value("Period", pt.id),
+                                y: .value("Value", pt.value)
+                            )
+                            .foregroundStyle(accentColor)
+                            .lineStyle(StrokeStyle(lineWidth: 2.2, lineCap: .round))
+                            .interpolationMethod(.catmullRom)
+
+                            if points.count <= 16 {
+                                PointMark(
+                                    x: .value("Period", pt.id),
+                                    y: .value("Value", pt.value)
+                                )
+                                .foregroundStyle(accentColor)
+                                .symbolSize(20)
+                            }
+                        }
+                    }
+
+                    if let refVal = payload.referenceValue, refVal > 0 {
+                        RuleMark(y: .value("Target", refVal))
+                            .foregroundStyle(Color.secondary.opacity(0.5))
+                            .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                    }
+                }
+                .chartXAxis {
+                    let strideCount = max(1, points.count / 4)
+                    let visibleIDs = Set(
+                        points.enumerated().compactMap { idx, pt in
+                            (idx == 0 || idx == points.count - 1 || idx % strideCount == 0) ? pt.id : nil
+                        }
+                    )
+                    AxisMarks(values: points.map(\.id)) { value in
+                        if let id = value.as(String.self),
+                           visibleIDs.contains(id),
+                           let match = points.first(where: { $0.id == id }) {
+                            AxisValueLabel {
+                                Text(match.label)
+                                    .font(.system(size: 9, weight: .medium))
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                }
+                .chartYAxis {
+                    AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) { _ in
+                        AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5, dash: [3, 3]))
+                            .foregroundStyle(Color.secondary.opacity(0.2))
+                        AxisValueLabel()
+                            .font(.system(size: 9, weight: .medium))
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+        }
+        .allowsHitTesting(false)
     }
 }

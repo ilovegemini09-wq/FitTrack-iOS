@@ -116,6 +116,12 @@ jobs:
         run: |
           mkdir -p Payload
           cp -r "$RUNNER_TEMP/FitTrack.xcarchive/Products/Applications/FitTrack.app" Payload/
+          codesign --force --sign - \
+            --entitlements FitTrack/Resources/FitTrack.entitlements \
+            --timestamp=none \
+            Payload/FitTrack.app
+          echo "Verified embedded entitlements:"
+          codesign -d --entitlements :- Payload/FitTrack.app
           zip -r FitTrack-unsigned.ipa Payload
 
       - name: Upload unsigned IPA artifact

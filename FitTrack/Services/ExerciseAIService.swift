@@ -1,7 +1,7 @@
 import Foundation
 
-public struct ExerciseAISuggestion: Sendable, Equatable {
-    public enum Source: String, Sendable, Equatable {
+public struct ExerciseAISuggestion: Codable, Sendable, Equatable {
+    public enum Source: String, Codable, Sendable, Equatable {
         case geminiAI
         case offlineSmartFill
     }
@@ -37,9 +37,19 @@ public struct ExerciseAISuggestion: Sendable, Equatable {
 }
 
 public enum ExerciseAIService {
-    public enum AIError: LocalizedError, Equatable {
+    public struct ModelSpec: Sendable, Equatable {
+        public let model: String
+        public let thinkingLevel: String
+
+        public init(model: String, thinkingLevel: String) {
+            self.model = model
+            self.thinkingLevel = thinkingLevel
+        }
+    }
+
+    public enum AIError: LocalizedError, Equatable, Sendable {
         case invalidEndpoint
-        case invalidHTTPResponse(Int)
+        case invalidHTTPResponse(Int, String? = nil)
         case emptyContent
         case invalidJSONPayload
 
@@ -47,7 +57,10 @@ public enum ExerciseAIService {
             switch self {
             case .invalidEndpoint:
                 return "Invalid AI endpoint."
-            case .invalidHTTPResponse(let code):
+            case .invalidHTTPResponse(let code, let detail):
+                if let detail, !detail.isEmpty {
+                    return detail
+                }
                 return "AI service returned HTTP \(code)."
             case .emptyContent:
                 return "AI service returned an empty response."
@@ -55,6 +68,81 @@ public enum ExerciseAIService {
                 return "Could not parse exercise details from AI response."
             }
         }
+    }
+
+    public static let primaryModels: [ModelSpec] = [
+        ModelSpec(model: "gemini-3.5-flash-lite", thinkingLevel: "MINIMAL"),
+        ModelSpec(model: "gemini-3.1-flash-lite", thinkingLevel: "MINIMAL"),
+    ]
+
+    public static let backupModels: [ModelSpec] = [
+        ModelSpec(model: "gemini-3.6-flash", thinkingLevel: "MINIMAL"),
+        ModelSpec(model: "gemini-3.8-flash", thinkingLevel: "LOW"),
+    ]
+
+    public static let hedgeDelaySeconds: TimeInterval = 3.5
+    public static let requestTimeoutSeconds: TimeInterval = 35
+    private static let cacheDefaultsKey = "fittrack_ai_exercise_cache_v1"
+
+    private static var urlSession: URLSession {
+        let config = URLSessionConfiguration.default
+        config.timeoutIntervalForRequest = requestTimeoutSeconds
+        config.timeoutIntervalForResource = requestTimeoutSeconds + 10
+        config.waitsForConnectivity = false
+        return URLSession(configuration: config)
+    }
+
+    public static func clearCache() {
+        UserDefaults.standard.removeObject(forKey: cacheDefaultsKey)
+    }
+
+    private static func cachedSuggestion(for exerciseName: String) -> ExerciseAISuggestion? {
+        guard let data = UserDefaults.standard.data(forKey: cacheDefaultsKey),
+              let cache = try? JSONDecoder().decode([String: ExerciseAISuggestion].self, from: data) else {
+            return nil
+        }
+        return cache[exerciseName.lowercased()]
+    }
+
+    private static func saveCachedSuggestion(_ suggestion: ExerciseAISuggestion, for exerciseName: String) {
+        var cache: [String: ExerciseAISuggestion] = [:]
+        if let data = UserDefaults.standard.data(forKey: cacheDefaultsKey),
+           let existing = try? JSONDecoder().decode([String: ExerciseAISuggestion].self, from: data) {
+            cache = existing
+        }
+        cache[exerciseName.lowercased()] = suggestion
+        if let encoded = try? JSONEncoder().encode(cache) {
+            UserDefaults.standard.set(encoded, forKey: cacheDefaultsKey)
+        }
+    }
+
+    public static func friendlyErrorMessage(for error: Error) -> String {
+        if let urlError = error as? URLError {
+            switch urlError.code {
+            case .notConnectedToInternet, .networkConnectionLost, .dataNotAllowed:
+                return "No internet connection"
+            case .timedOut:
+                return "AI request timed out"
+            case .cannotFindHost, .cannotConnectToHost, .dnsLookupFailed:
+                return "AI server unreachable"
+            default:
+                return urlError.localizedDescription
+            }
+        }
+        let nsError = error as NSError
+        if nsError.domain == NSURLErrorDomain {
+            switch nsError.code {
+            case NSURLErrorNotConnectedToInternet, NSURLErrorNetworkConnectionLost, NSURLErrorDataNotAllowed:
+                return "No internet connection"
+            case NSURLErrorTimedOut:
+                return "AI request timed out"
+            case NSURLErrorCannotFindHost, NSURLErrorCannotConnectToHost, NSURLErrorDNSLookupFailed:
+                return "AI server unreachable"
+            default:
+                break
+            }
+        }
+        return error.localizedDescription
     }
 
     public static func resolvedProxyURL() -> URL? {
@@ -91,44 +179,59 @@ public enum ExerciseAIService {
             return offlineAnalyze(exerciseName: "Custom Exercise")
         }
 
+        if let cached = cachedSuggestion(for: trimmed) {
+            return cached
+        }
+
+        var lastError: Error?
+
         if let proxyURL = resolvedProxyURL() {
             do {
-                return try await fetchFromProxy(exerciseName: trimmed, url: proxyURL)
+                let suggestion = try await fetchFromProxy(exerciseName: trimmed, url: proxyURL)
+                saveCachedSuggestion(suggestion, for: trimmed)
+                return suggestion
             } catch {
-                var fallback = offlineAnalyze(exerciseName: trimmed)
-                fallback.fallbackReason = error.localizedDescription
-                return fallback
+                lastError = error
             }
         }
 
         if let apiKey = bundledAPIKey() {
             do {
-                return try await fetchFromGemini(exerciseName: trimmed, apiKey: apiKey)
+                let suggestion = try await raceGeminiModels(exerciseName: trimmed, apiKey: apiKey)
+                saveCachedSuggestion(suggestion, for: trimmed)
+                return suggestion
             } catch {
-                var fallback = offlineAnalyze(exerciseName: trimmed)
-                fallback.fallbackReason = error.localizedDescription
-                return fallback
+                lastError = error
             }
         }
 
-        return offlineAnalyze(exerciseName: trimmed)
+        var fallback = offlineAnalyze(exerciseName: trimmed)
+        if let lastError {
+            fallback.fallbackReason = friendlyErrorMessage(for: lastError)
+        }
+        return fallback
     }
 
-    // MARK: - Firebase Proxy Client
+    // MARK: - Proxy Client
 
-    private static func fetchFromProxy(exerciseName: String, url: URL) async throws -> ExerciseAISuggestion {
+    public static func makeProxyRequest(exerciseName: String, url: URL) throws -> URLRequest {
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
-        request.timeoutInterval = 20
+        request.timeoutInterval = requestTimeoutSeconds
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try JSONSerialization.data(withJSONObject: ["exerciseName": exerciseName], options: [])
+        return request
+    }
 
-        let (data, response) = try await URLSession.shared.data(for: request)
+    private static func fetchFromProxy(exerciseName: String, url: URL) async throws -> ExerciseAISuggestion {
+        let request = try makeProxyRequest(exerciseName: exerciseName, url: url)
+        let (data, response) = try await urlSession.data(for: request)
         guard let http = response as? HTTPURLResponse else {
             throw AIError.invalidHTTPResponse(-1)
         }
         guard (200...299).contains(http.statusCode) else {
-            throw AIError.invalidHTTPResponse(http.statusCode)
+            let detail = extractAPIErrorMessage(from: data)
+            throw AIError.invalidHTTPResponse(http.statusCode, detail)
         }
 
         guard let text = String(data: data, encoding: .utf8),
@@ -139,82 +242,151 @@ public enum ExerciseAIService {
         return try parseGeminiResponseJSON(text)
     }
 
-    // MARK: - Gemini REST Client
+    // MARK: - Gemini 3 Staggered Parallel Race (simplefittrack parity)
 
-    private static func fetchFromGemini(exerciseName: String, apiKey: String) async throws -> ExerciseAISuggestion {
-        guard let url = URL(string: "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent") else {
+    private enum RaceEvent: Sendable {
+        case suggestion(ExerciseAISuggestion)
+        case primaryFailed(String)
+        case backupFailed(String)
+        case hedgeTick
+    }
+
+    private static func raceGeminiModels(exerciseName: String, apiKey: String) async throws -> ExerciseAISuggestion {
+        return try await withTaskGroup(of: RaceEvent.self) { group in
+            for spec in primaryModels {
+                group.addTask {
+                    do {
+                        let result = try await fetchSingleGeminiModel(
+                            exerciseName: exerciseName,
+                            spec: spec,
+                            apiKey: apiKey
+                        )
+                        return .suggestion(result)
+                    } catch {
+                        return .primaryFailed(friendlyErrorMessage(for: error))
+                    }
+                }
+            }
+
+            group.addTask {
+                try? await Task.sleep(for: .seconds(hedgeDelaySeconds))
+                return .hedgeTick
+            }
+
+            var hedgeStarted = false
+            var primaryFailures = 0
+            var backupFailures = 0
+            var lastErrorMessage: String?
+
+            func launchBackups(_ taskGroup: inout TaskGroup<RaceEvent>) {
+                for spec in backupModels {
+                    taskGroup.addTask {
+                        do {
+                            let result = try await fetchSingleGeminiModel(
+                                exerciseName: exerciseName,
+                                spec: spec,
+                                apiKey: apiKey
+                            )
+                            return .suggestion(result)
+                        } catch {
+                            return .backupFailed(friendlyErrorMessage(for: error))
+                        }
+                    }
+                }
+            }
+
+            while let event = await group.next() {
+                switch event {
+                case .suggestion(let suggestion):
+                    group.cancelAll()
+                    return suggestion
+                case .primaryFailed(let msg):
+                    primaryFailures += 1
+                    lastErrorMessage = msg
+                    if !hedgeStarted && primaryFailures >= primaryModels.count {
+                        hedgeStarted = true
+                        launchBackups(&group)
+                    }
+                case .hedgeTick:
+                    if !hedgeStarted {
+                        hedgeStarted = true
+                        launchBackups(&group)
+                    }
+                case .backupFailed(let msg):
+                    backupFailures += 1
+                    lastErrorMessage = msg
+                }
+
+                if primaryFailures >= primaryModels.count && hedgeStarted && backupFailures >= backupModels.count {
+                    group.cancelAll()
+                    throw AIError.invalidHTTPResponse(-1, lastErrorMessage ?? "All AI models timed out.")
+                }
+            }
+
+            throw AIError.invalidHTTPResponse(-1, lastErrorMessage ?? "All AI models timed out.")
+        }
+    }
+
+    public static func makeGeminiRequest(
+        exerciseName: String,
+        spec: ModelSpec = primaryModels[0],
+        apiKey: String
+    ) throws -> URLRequest {
+        guard let url = URL(string: "https://generativelanguage.googleapis.com/v1beta/models/\(spec.model):generateContent") else {
             throw AIError.invalidEndpoint
         }
 
         let validMuscles = MuscleGroup.allFilterGroups.map(\.rawValue)
         let promptText = """
-        Analyze the gym or fitness exercise named "\(exerciseName)".
-        Return accurate biomechanical metadata and a clear 4 to 6 step form guide.
-        Rules:
-        - "kind" must be one of: "strength" (weighted barbell/dumbbell/cable/machine/kettlebell), "reps" (bodyweight calisthenics without external load), or "cardio" (running, cycling, rowing, swimming, elliptical, etc.).
-        - "primaryMuscle" must be exactly one of: \(validMuscles.joined(separator: ", ")).
-        - "secondaryMuscles" must be 0 to 4 items from the same list, excluding "primaryMuscle".
-        - "equipment" should be a short label like "Barbell", "Dumbbell", "Cable", "Machine", "Kettlebell", "Bodyweight", "Resistance Band", "Smith Machine", or "Cardio Machine".
-        - "isUnilateral" is true only if performed one arm or one leg at a time (e.g. Bulgarian split squat, single-arm row, concentration curl, walking lunge).
-        - "instructions" must contain 4 to 6 concise, actionable form steps (without leading numbers like "1.").
+        Return ONLY valid JSON for the exercise "\(exerciseName)" with these exact keys:
+        - "muscleGroup": one string from [\(validMuscles.joined(separator: ", "))]
+        - "secondaryMuscles": array of 0 to 3 strings from [\(validMuscles.joined(separator: ", "))] (do not repeat muscleGroup)
+        - "kind": "cardio" for endurance/distance/time cardio, "reps" for pure bodyweight/calisthenics exercises (e.g., pull-ups, push-ups, dips, crunches), or "strength" for weighted exercises
+        - "equipment": short equipment name (e.g. "Dumbbell", "Barbell", "Cable", "Machine", "Bodyweight")
+        - "isUnilateral": boolean (true if performed one arm or one leg at a time, e.g., Single Arm Row, Bulgarian Split Squat, Concentration Curl; otherwise false)
+        - "instructions": array of 4 concise step-by-step form instructions (without leading numbers like "1.").
         """
-
-        let schema: [String: Any] = [
-            "type": "OBJECT",
-            "properties": [
-                "kind": [
-                    "type": "STRING",
-                    "enum": ["strength", "reps", "cardio"],
-                ],
-                "primaryMuscle": [
-                    "type": "STRING",
-                    "enum": validMuscles,
-                ],
-                "secondaryMuscles": [
-                    "type": "ARRAY",
-                    "items": [
-                        "type": "STRING",
-                        "enum": validMuscles,
-                    ],
-                ],
-                "equipment": ["type": "STRING"],
-                "isUnilateral": ["type": "BOOLEAN"],
-                "instructions": [
-                    "type": "ARRAY",
-                    "items": ["type": "STRING"],
-                ],
-            ],
-            "required": ["kind", "primaryMuscle", "secondaryMuscles", "equipment", "isUnilateral", "instructions"],
-        ]
 
         let body: [String: Any] = [
             "contents": [
                 [
+                    "role": "user",
                     "parts": [
                         ["text": promptText]
                     ]
                 ]
             ],
             "generationConfig": [
-                "temperature": 0.2,
                 "responseMimeType": "application/json",
-                "responseSchema": schema,
-            ],
+                "thinkingConfig": [
+                    "thinkingLevel": spec.thinkingLevel
+                ]
+            ]
         ]
 
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
-        request.timeoutInterval = 18
+        request.timeoutInterval = requestTimeoutSeconds
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue(apiKey, forHTTPHeaderField: "x-goog-api-key")
         request.httpBody = try JSONSerialization.data(withJSONObject: body, options: [])
+        return request
+    }
 
-        let (data, response) = try await URLSession.shared.data(for: request)
+    private static func fetchSingleGeminiModel(
+        exerciseName: String,
+        spec: ModelSpec,
+        apiKey: String
+    ) async throws -> ExerciseAISuggestion {
+        let request = try makeGeminiRequest(exerciseName: exerciseName, spec: spec, apiKey: apiKey)
+
+        let (data, response) = try await urlSession.data(for: request)
         guard let http = response as? HTTPURLResponse else {
             throw AIError.invalidHTTPResponse(-1)
         }
         guard (200...299).contains(http.statusCode) else {
-            throw AIError.invalidHTTPResponse(http.statusCode)
+            let detail = extractAPIErrorMessage(from: data)
+            throw AIError.invalidHTTPResponse(http.statusCode, detail)
         }
 
         guard let root = try JSONSerialization.jsonObject(with: data, options: []) as? [String: Any],
@@ -228,6 +400,22 @@ public enum ExerciseAIService {
         }
 
         return try parseGeminiResponseJSON(text)
+    }
+
+    private static func extractAPIErrorMessage(from data: Data) -> String? {
+        guard let dict = try? JSONSerialization.jsonObject(with: data, options: []) as? [String: Any] else {
+            return nil
+        }
+        if let err = dict["error"] as? [String: Any],
+           let msg = err["message"] as? String,
+           !msg.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            return msg.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        if let msg = dict["message"] as? String,
+           !msg.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            return msg.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        return nil
     }
 
     // MARK: - Defensive JSON Parser (Unit-Tested)
@@ -251,7 +439,10 @@ public enum ExerciseAIService {
         let rawKind = (dict["kind"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? "strength"
         let kind = ExerciseKind(rawValue: rawKind) ?? .strength
 
-        let rawPrimary = (dict["primaryMuscle"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "Other"
+        let rawPrimary = (
+            (dict["primaryMuscle"] as? String)
+            ?? (dict["muscleGroup"] as? String)
+        )?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "Other"
         let primary = normalizeMuscle(rawPrimary) ?? (kind == .cardio ? .cardio : .other)
 
         let rawSecondary = dict["secondaryMuscles"] as? [String] ?? []

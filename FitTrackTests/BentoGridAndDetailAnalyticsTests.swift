@@ -82,9 +82,33 @@ final class BentoGridAndDetailAnalyticsTests: XCTestCase {
         let targetIdx = BentoGridLayoutEngine.targetIndex(
             forDragCenter: targetCenter,
             draggingID: items[1].id,
-            placements: layout.placements
+            placements: layout.placements,
+            containerWidth: 360
         )
         XCTAssertEqual(targetIdx, 2)
+
+        // Drag center inside own slot must return nil (prevents ping-pong)
+        let ownCenter = CGPoint(x: layout.placements[1].frame.midX, y: layout.placements[1].frame.midY)
+        XCTAssertNil(
+            BentoGridLayoutEngine.targetIndex(
+                forDragCenter: ownCenter,
+                draggingID: items[1].id,
+                placements: layout.placements,
+                containerWidth: 360
+            )
+        )
+
+        // Live resize frame from right-column square expanding right should slide minX left within gridWidth
+        let rightSquare = layout.placements[2].frame
+        let widened = BentoGridLayoutEngine.liveResizeFrame(
+            startFrame: rightSquare,
+            translation: CGSize(width: 140, height: 150),
+            cellWidth: cellWidth,
+            unitRowHeight: rowHeight,
+            containerWidth: 360
+        )
+        XCTAssertLessThanOrEqual(widened.maxX, 360.5)
+        XCTAssertGreaterThanOrEqual(widened.minX, 0)
     }
 
     func testBentoLayoutPersistenceRoundTrip() {

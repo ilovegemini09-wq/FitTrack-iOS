@@ -80,4 +80,64 @@ final class ExerciseAIServiceTests: XCTestCase {
         XCTAssertEqual(kneeRaise.primaryMuscle, .abs)
         XCTAssertGreaterThanOrEqual(kneeRaise.instructions.count, 4)
     }
+
+    func testParseSimpleFitTrackMuscleGroupKey() throws {
+        let json = """
+        {
+          "muscleGroup": "Chest",
+          "secondaryMuscles": ["Triceps", "Front delts"],
+          "kind": "strength",
+          "equipment": "Dumbbell",
+          "isUnilateral": false,
+          "instructions": [
+            "Set the bench to 30 degrees.",
+            "Lower dumbbells to chest level.",
+            "Press up smoothly."
+          ]
+        }
+        """
+
+        let suggestion = try ExerciseAIService.parseGeminiResponseJSON(json)
+        XCTAssertEqual(suggestion.primaryMuscle, .chest)
+        XCTAssertEqual(suggestion.secondaryMuscles, [.triceps, .frontDelts])
+        XCTAssertEqual(suggestion.kind, .strength)
+        XCTAssertEqual(suggestion.equipment, "Dumbbell")
+        XCTAssertEqual(suggestion.source, .geminiAI)
+    }
+
+    func testGemini3RequestConfigurationAndTimeout() throws {
+        let spec = ExerciseAIService.primaryModels[0]
+        let req = try ExerciseAIService.makeGeminiRequest(
+            exerciseName: "Cable Face Pull",
+            spec: spec,
+            apiKey: "test-key"
+        )
+        XCTAssertGreaterThanOrEqual(req.timeoutInterval, 30)
+        XCTAssertTrue(req.url?.absoluteString.contains("gemini-3.5-flash-lite:generateContent") == true)
+        XCTAssertEqual(req.value(forHTTPHeaderField: "x-goog-api-key"), "test-key")
+
+        let bodyData = try XCTUnwrap(req.httpBody)
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: bodyData) as? [String: Any])
+        let genConfig = try XCTUnwrap(json["generationConfig"] as? [String: Any])
+        XCTAssertEqual(genConfig["responseMimeType"] as? String, "application/json")
+        XCTAssertNil(genConfig["responseSchema"])
+        XCTAssertNil(genConfig["temperature"])
+
+        let thinking = try XCTUnwrap(genConfig["thinkingConfig"] as? [String: Any])
+        XCTAssertEqual(thinking["thinkingLevel"] as? String, "MINIMAL")
+
+        let proxyReq = try ExerciseAIService.makeProxyRequest(
+            exerciseName: "Cable Face Pull",
+            url: URL(string: "https://example.com/ai")!
+        )
+        XCTAssertGreaterThanOrEqual(proxyReq.timeoutInterval, 30)
+    }
+
+    func testFriendlyOfflineAndTimeoutErrorMessages() {
+        let offline = URLError(.notConnectedToInternet)
+        XCTAssertEqual(ExerciseAIService.friendlyErrorMessage(for: offline), "No internet connection")
+
+        let timedOut = URLError(.timedOut)
+        XCTAssertEqual(ExerciseAIService.friendlyErrorMessage(for: timedOut), "AI request timed out")
+    }
 }

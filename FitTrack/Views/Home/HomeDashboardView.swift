@@ -15,9 +15,13 @@ public struct HomeDashboardView: View {
     @State private var draggingID: UUID?
     @State private var dragTranslation: CGSize = .zero
     @State private var dragStartFrame: CGRect?
+    @State private var lastSwapPoint: CGPoint?
+    @State private var lastEnteredEditModeAt: Date = .distantPast
 
-    // Corner-handle resize state
+    // Corner-handle resize state (live finger-tracking)
     @State private var resizingID: UUID?
+    @State private var resizeStartFrame: CGRect?
+    @State private var liveResizeRect: CGRect?
     @State private var resizePreviewSize: HomeBlockSize?
 
     public init(isEditingBento: Binding<Bool> = .constant(false)) {
@@ -34,11 +38,42 @@ public struct HomeDashboardView: View {
                 emptyBentoState
             } else {
                 ZStack(alignment: .topLeading) {
+                    if let resizingID,
+                       let resizePreviewSize {
+                        let previewItems = items.map { item in
+                            var copy = item
+                            if copy.id == resizingID {
+                                copy.size = resizePreviewSize
+                            }
+                            return copy
+                        }
+                        let previewLayout = BentoGridLayoutEngine.computeLayout(
+                            items: previewItems,
+                            containerWidth: gridWidth
+                        )
+                        if let targetPlacement = previewLayout.placements.first(where: { $0.id == resizingID }) {
+                            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                                .fill(AppTheme.adaptiveBlue(for: colorScheme).opacity(0.08))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 22, style: .continuous)
+                                        .stroke(
+                                            AppTheme.adaptiveBlue(for: colorScheme).opacity(0.45),
+                                            style: StrokeStyle(lineWidth: 2, dash: [6, 5])
+                                        )
+                                )
+                                .frame(width: targetPlacement.frame.width, height: targetPlacement.frame.height)
+                                .offset(x: targetPlacement.frame.minX, y: targetPlacement.frame.minY)
+                                .animation(.spring(response: 0.24, dampingFraction: 0.82), value: resizePreviewSize)
+                                .zIndex(0)
+                        }
+                    }
+
                     ForEach(Array(gridLayout.placements.enumerated()), id: \.element.id) { index, placement in
                         bentoBlockSlot(
                             index: index,
                             placement: placement,
-                            gridLayout: gridLayout
+                            gridLayout: gridLayout,
+                            gridWidth: gridWidth
                         )
                     }
                 }
@@ -82,12 +117,28 @@ public struct HomeDashboardView: View {
     private func bentoBlockSlot(
         index: Int,
         placement: BentoPlacedRect,
-        gridLayout: BentoGridLayoutResult
+        gridLayout: BentoGridLayoutResult,
+        gridWidth: CGFloat
     ) -> some View {
         let item = placement.item
         let isDraggingThis = draggingID == item.id
         let isResizingThis = resizingID == item.id
-        let activeOffset = isDraggingThis ? dragTranslation : .zero
+
+        let displayRect: CGRect = {
+            if isResizingThis, let liveResizeRect {
+                return liveResizeRect
+            }
+            if isDraggingThis {
+                let origin = dragStartFrame ?? placement.frame
+                return CGRect(
+                    x: origin.minX + dragTranslation.width,
+                    y: origin.minY + dragTranslation.height,
+                    width: origin.width,
+                    height: origin.height
+                )
+            }
+            return placement.frame
+        }()
 
         let cardView = BentoBlockCardView(
             item: item,
@@ -110,31 +161,35 @@ public struct HomeDashboardView: View {
                     item: item,
                     baseFrame: placement.frame,
                     translation: translation,
-                    gridLayout: gridLayout
+                    gridLayout: gridLayout,
+                    gridWidth: gridWidth
                 )
             },
             onResizeDragEnded: {
                 handleResizeDragEnded(item: item)
             }
         )
-        .bentoJiggle(isEditing: isEditingBento, isDragging: isDraggingThis, index: index)
-        .frame(width: placement.frame.width, height: placement.frame.height)
-        .offset(
-            x: placement.frame.minX + activeOffset.width,
-            y: placement.frame.minY + activeOffset.height
-        )
+        .bentoJiggle(isEditing: isEditingBento, isDragging: isDraggingThis || isResizingThis, index: index)
+        .frame(width: displayRect.width, height: displayRect.height)
+        .offset(x: displayRect.minX, y: displayRect.minY)
+        .transaction { tx in
+            if isDraggingThis || isResizingThis {
+                tx.animation = nil
+            }
+        }
         .zIndex(isDraggingThis || isResizingThis ? 100 : 1)
 
         if isEditingBento {
             cardView
                 .gesture(
-                    DragGesture(minimumDistance: 4, coordinateSpace: .named("bentoGrid"))
+                    DragGesture(minimumDistance: 6, coordinateSpace: .named("bentoGrid"))
                         .onChanged { value in
                             handleReorderDragChanged(
                                 item: item,
                                 baseFrame: placement.frame,
                                 translation: value.translation,
-                                gridLayout: gridLayout
+                                gridLayout: gridLayout,
+                                gridWidth: gridWidth
                             )
                         }
                         .onEnded { _ in
@@ -144,41 +199,20 @@ public struct HomeDashboardView: View {
         } else {
             cardView
                 .onTapGesture {
+                    guard !isEditingBento,
+                          Date().timeIntervalSince(lastEnteredEditModeAt) > 0.6 else { return }
                     let generator = UIImpactFeedbackGenerator(style: .light)
                     generator.impactOccurred()
                     selectedDetailItem = item
                 }
-                .gesture(
-                    LongPressGesture(minimumDuration: 0.38)
-                        .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .named("bentoGrid")))
-                        .onChanged { value in
-                            switch value {
-                            case .first(true):
-                                break
-                            case .second(true, let drag):
-                                if !isEditingBento {
-                                    let generator = UIImpactFeedbackGenerator(style: .medium)
-                                    generator.impactOccurred()
-                                    withAnimation(.spring(response: 0.26, dampingFraction: 0.80)) {
-                                        isEditingBento = true
-                                    }
-                                }
-                                if let drag {
-                                    handleReorderDragChanged(
-                                        item: item,
-                                        baseFrame: placement.frame,
-                                        translation: drag.translation,
-                                        gridLayout: gridLayout
-                                    )
-                                }
-                            default:
-                                break
-                            }
-                        }
-                        .onEnded { _ in
-                            endReorderDrag()
-                        }
-                )
+                .onLongPressGesture(minimumDuration: 0.42, maximumDistance: 12) {
+                    lastEnteredEditModeAt = Date()
+                    let generator = UIImpactFeedbackGenerator(style: .medium)
+                    generator.impactOccurred()
+                    withAnimation(.spring(response: 0.26, dampingFraction: 0.80)) {
+                        isEditingBento = true
+                    }
+                }
         }
     }
 
@@ -186,11 +220,15 @@ public struct HomeDashboardView: View {
         item: HomeBentoItem,
         baseFrame: CGRect,
         translation: CGSize,
-        gridLayout: BentoGridLayoutResult
+        gridLayout: BentoGridLayoutResult,
+        gridWidth: CGFloat
     ) {
+        guard resizingID == nil else { return }
+
         if draggingID != item.id {
             draggingID = item.id
             dragStartFrame = baseFrame
+            lastSwapPoint = nil
         }
         dragTranslation = translation
 
@@ -200,14 +238,21 @@ public struct HomeDashboardView: View {
             y: originFrame.midY + translation.height
         )
 
+        if let lastSwapPoint {
+            let movedDistance = hypot(dragCenter.x - lastSwapPoint.x, dragCenter.y - lastSwapPoint.y)
+            if movedDistance < 20 {
+                return
+            }
+        }
+
         if let targetIdx = BentoGridLayoutEngine.targetIndex(
             forDragCenter: dragCenter,
             draggingID: item.id,
-            placements: gridLayout.placements
+            placements: gridLayout.placements,
+            containerWidth: gridWidth
         ) {
-            let generator = UIImpactFeedbackGenerator(style: .light)
-            generator.impactOccurred()
-            withAnimation(.spring(response: 0.26, dampingFraction: 0.80)) {
+            lastSwapPoint = dragCenter
+            withAnimation(.spring(response: 0.26, dampingFraction: 0.82)) {
                 store.moveHomeBentoBlock(id: item.id, toIndex: targetIdx)
             }
         }
@@ -218,6 +263,7 @@ public struct HomeDashboardView: View {
             draggingID = nil
             dragTranslation = .zero
             dragStartFrame = nil
+            lastSwapPoint = nil
         }
     }
 
@@ -225,18 +271,26 @@ public struct HomeDashboardView: View {
         item: HomeBentoItem,
         baseFrame: CGRect,
         translation: CGSize,
-        gridLayout: BentoGridLayoutResult
+        gridLayout: BentoGridLayoutResult,
+        gridWidth: CGFloat
     ) {
         if resizingID != item.id {
             resizingID = item.id
+            resizeStartFrame = baseFrame
             resizePreviewSize = item.size
         }
-        let candidateSize = CGSize(
-            width: max(80, baseFrame.width + translation.width),
-            height: max(80, baseFrame.height + translation.height)
+        let startFrame = resizeStartFrame ?? baseFrame
+        let liveRect = BentoGridLayoutEngine.liveResizeFrame(
+            startFrame: startFrame,
+            translation: translation,
+            cellWidth: gridLayout.cellWidth,
+            unitRowHeight: gridLayout.unitRowHeight,
+            containerWidth: gridWidth
         )
+        liveResizeRect = liveRect
+
         let snapped = BentoGridLayoutEngine.snappedSize(
-            forPreviewSize: candidateSize,
+            forPreviewSize: liveRect.size,
             cellWidth: gridLayout.cellWidth,
             unitRowHeight: gridLayout.unitRowHeight
         )
@@ -244,17 +298,17 @@ public struct HomeDashboardView: View {
             resizePreviewSize = snapped
             let generator = UIImpactFeedbackGenerator(style: .light)
             generator.impactOccurred()
-            withAnimation(.spring(response: 0.26, dampingFraction: 0.82)) {
-                store.resizeHomeBentoBlock(id: item.id, to: snapped)
-            }
         }
     }
 
     private func handleResizeDragEnded(item: HomeBentoItem) {
-        if let finalSize = resizePreviewSize {
+        let finalSize = resizePreviewSize ?? item.size
+        withAnimation(.spring(response: 0.30, dampingFraction: 0.78)) {
             store.resizeHomeBentoBlock(id: item.id, to: finalSize)
+            resizingID = nil
+            resizeStartFrame = nil
+            liveResizeRect = nil
+            resizePreviewSize = nil
         }
-        resizingID = nil
-        resizePreviewSize = nil
     }
 }

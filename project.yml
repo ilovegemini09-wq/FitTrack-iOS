@@ -31,6 +31,7 @@ targets:
       path: FitTrack/Resources/FitTrack.entitlements
       properties:
         com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.minh.fittrack.native

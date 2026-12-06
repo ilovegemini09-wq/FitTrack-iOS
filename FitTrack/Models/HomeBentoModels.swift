@@ -310,34 +310,89 @@ public enum BentoGridLayoutEngine: Sendable {
     public static func targetIndex(
         forDragCenter center: CGPoint,
         draggingID: UUID,
-        placements: [BentoPlacedRect]
+        placements: [BentoPlacedRect],
+        containerWidth: CGFloat? = nil
     ) -> Int? {
         guard let currentIndex = placements.firstIndex(where: { $0.id == draggingID }) else {
             return nil
         }
 
+        let currentPlacement = placements[currentIndex]
+        if currentPlacement.frame.contains(center) {
+            return nil
+        }
+
+        let inferredWidth = containerWidth ?? max(240, placements.map(\.frame.maxX).max() ?? 361)
+        let items = placements.map(\.item)
+        let rowHeight: CGFloat? = placements.first(where: { $0.item.size.rowSpan == 1 })?.frame.height
+
         for (index, placement) in placements.enumerated() where placement.id != draggingID {
-            let frame = placement.frame
-            if frame.contains(center) {
-                return index
+            let insetX = min(14, placement.frame.width * 0.12)
+            let insetY = min(14, placement.frame.height * 0.12)
+            let hitRect = placement.frame.insetBy(dx: insetX, dy: insetY)
+            guard hitRect.contains(center) else { continue }
+
+            // Simulate post-swap layout to ensure the dragged card won't immediately ping-pong back
+            var simulatedItems = items
+            let moved = simulatedItems.remove(at: currentIndex)
+            let clampedTarget = max(0, min(simulatedItems.count, index))
+            simulatedItems.insert(moved, at: clampedTarget)
+
+            let simulatedLayout = computeLayout(
+                items: simulatedItems,
+                containerWidth: inferredWidth,
+                spacing: spacing,
+                unitRowHeight: rowHeight
+            )
+            if let simulatedPlacement = simulatedLayout.placements.first(where: { $0.id == draggingID }) {
+                if simulatedPlacement.frame.contains(center) {
+                    return index
+                }
+                let oldDx = center.x - currentPlacement.frame.midX
+                let oldDy = center.y - currentPlacement.frame.midY
+                let newDx = center.x - simulatedPlacement.frame.midX
+                let newDy = center.y - simulatedPlacement.frame.midY
+                if (newDx * newDx + newDy * newDy) < (oldDx * oldDx + oldDy * oldDy) {
+                    return index
+                }
             }
         }
 
-        // Fallback to nearest placement center when dragging over inter-card spacing
-        var bestIndex: Int?
-        var bestDistance = CGFloat.greatestFiniteMagnitude
-        for (index, placement) in placements.enumerated() where placement.id != draggingID {
-            let dx = center.x - placement.frame.midX
-            let dy = center.y - placement.frame.midY
-            let dist = dx * dx + dy * dy
-            if dist < bestDistance {
-                bestDistance = dist
-                bestIndex = index
-            }
+        return nil
+    }
+
+    public static func liveResizeFrame(
+        startFrame: CGRect,
+        translation: CGSize,
+        cellWidth: CGFloat,
+        unitRowHeight: CGFloat,
+        containerWidth: CGFloat,
+        spacing: CGFloat = BentoGridLayoutEngine.spacing
+    ) -> CGRect {
+        let minWidth = cellWidth * 0.85
+        let minHeight = unitRowHeight * 0.85
+        let maxWidth = max(cellWidth * 2.0 + spacing, containerWidth)
+        let maxHeight = unitRowHeight * 2.0 + spacing
+
+        let rawWidth = startFrame.width + translation.width
+        let rawHeight = startFrame.height + translation.height
+
+        let clampedWidth = min(maxWidth, max(minWidth, rawWidth))
+        let clampedHeight = min(maxHeight, max(minHeight, rawHeight))
+
+        let originX: CGFloat
+        if startFrame.minX + clampedWidth > containerWidth {
+            originX = max(0, containerWidth - clampedWidth)
+        } else {
+            originX = startFrame.minX
         }
 
-        guard let bestIndex, bestIndex != currentIndex else { return nil }
-        return bestIndex
+        return CGRect(
+            x: originX,
+            y: startFrame.minY,
+            width: clampedWidth,
+            height: clampedHeight
+        )
     }
 
     public static func snappedSize(

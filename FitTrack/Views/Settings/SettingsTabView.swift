@@ -44,6 +44,7 @@ public struct SettingsTabView: View {
     @State private var showProfileSheet = false
     @State private var showCloudAuthForm = false
     @State private var showHealthPermissionAlert = false
+    @State private var showHealthEntitlementAlert = false
     @State private var showExportSheet = false
     @State private var showImportPicker = false
     @State private var showPasteSheet = false
@@ -470,6 +471,11 @@ public struct SettingsTabView: View {
             } message: {
                 Text("No readable Apple Health data was found. Enable read access in Settings → Health → Data Access & Devices → FitTrack, then return to FitTrack.")
             }
+            .alert("Apple Health Unavailable in This Signature", isPresented: $showHealthEntitlementAlert) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("FitTrack's IPA includes the HealthKit entitlement, which works with TrollStore or a paid Apple Developer account. Free Apple ID sideloading (SideStore / AltStore) strips HealthKit during signing. Manual logs and the 3-tier calorie engine continue to work normally.")
+            }
             .alert("Clear All Local Data?", isPresented: $confirmResetAlert) {
                 Button("Cancel", role: .cancel) {}
                 Button("Confirm Clear", role: .destructive) {
@@ -563,6 +569,8 @@ public struct SettingsTabView: View {
             feedback = (false, "Synced profile and activity data from Apple Health.")
         case .needsSettingsPermission:
             showHealthPermissionAlert = true
+        case .missingEntitlement:
+            showHealthEntitlementAlert = true
         case .unavailable:
             feedback = (true, "Apple Health is not available on this device.")
         case .failed(let message):

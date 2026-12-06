@@ -100,6 +100,7 @@ public struct HealthKitSyncPayload: Equatable, Sendable {
 public enum HealthKitSyncAttemptResult: Equatable, Sendable {
     case synced
     case needsSettingsPermission
+    case missingEntitlement
     case unavailable
     case failed(String)
 }
@@ -590,6 +591,9 @@ public final class HealthKitManager: Sendable {
         do {
             try await client.requestReadAuthorization()
         } catch {
+            if Self.isEntitlementError(error) {
+                return .missingEntitlement
+            }
             return .failed(error.localizedDescription)
         }
 
@@ -600,6 +604,11 @@ public final class HealthKitManager: Sendable {
             return .synced
         }
         return .needsSettingsPermission
+    }
+
+    public static func isEntitlementError(_ error: Error) -> Bool {
+        let message = "\(error.localizedDescription) \(String(describing: error))".lowercased()
+        return message.contains("com.apple.developer.healthkit") || message.contains("entitlement")
     }
 
     public func refreshWorkoutMetrics(for session: WorkoutSession) async -> WorkoutHealthMetrics? {
