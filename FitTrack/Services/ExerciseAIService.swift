@@ -252,7 +252,7 @@ public enum ExerciseAIService {
     }
 
     private static func raceGeminiModels(exerciseName: String, apiKey: String) async throws -> ExerciseAISuggestion {
-        return try await withTaskGroup(of: RaceEvent.self) { group in
+        return try await withThrowingTaskGroup(of: RaceEvent.self) { group in
             for spec in primaryModels {
                 group.addTask {
                     do {
@@ -278,7 +278,7 @@ public enum ExerciseAIService {
             var backupFailures = 0
             var lastErrorMessage: String?
 
-            func launchBackups(_ taskGroup: inout TaskGroup<RaceEvent>) {
+            func launchBackups(_ taskGroup: inout ThrowingTaskGroup<RaceEvent, Error>) {
                 for spec in backupModels {
                     taskGroup.addTask {
                         do {
@@ -295,7 +295,7 @@ public enum ExerciseAIService {
                 }
             }
 
-            while let event = await group.next() {
+            while let event = try await group.next() {
                 switch event {
                 case .suggestion(let suggestion):
                     group.cancelAll()
