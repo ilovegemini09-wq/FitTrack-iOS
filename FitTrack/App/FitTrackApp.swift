@@ -100,7 +100,7 @@ private struct FitTrackRootView: View {
 
     @ViewBuilder
     private func unifiedPager(layout: ResponsiveLayout) -> some View {
-        let pageWidth = max(1, layout.containerSize.width)
+        let pageWidth = max(1, layout.viewportWidth)
 
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 0) {
