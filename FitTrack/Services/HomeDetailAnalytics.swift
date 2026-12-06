@@ -277,8 +277,6 @@ public enum HomeDetailAnalytics: Sendable {
     ) -> HomeBlockDetailPayload {
         let wUnit = units.weight
         let keys = dateKeys(for: timeframe, workouts: appData.workouts, now: now)
-        let windowWorkouts = appData.workouts.filter { keys.first.map { $0 <= $0 } ?? true }
-        _ = windowWorkouts
 
         var volumeByDate: [String: Double] = [:]
         for w in appData.workouts {
@@ -662,8 +660,7 @@ public enum HomeDetailAnalytics: Sendable {
         let calData = AnalyticsEngine.computeCalendarAnalytics(
             workouts: appData.workouts,
             exercises: appData.exercises,
-            weeklyWorkoutGoal: appData.goals.weeklyWorkouts,
-            now: now
+            weeklyWorkoutGoal: appData.goals.weeklyWorkouts
         )
         let window = timeframe.resolvedWindow(now: now)
         let weekly = AnalyticsEngine.computeWeeklyVolume(appData.workouts, exercises: appData.exercises, window: window)
