@@ -127,7 +127,11 @@ final class CalorieEngineTests: XCTestCase {
         XCTAssertEqual(est.averageHeartRateBpm, 140)
 
         // Expected male Keytel: (-55.0969 + 0.6309*140 + 0.1988*80 + 0.2017*30) / 4.184 * 60
-        let expected = ((-55.0969 + 0.6309 * 140 + 0.1988 * 80 + 0.2017 * 30) / 4.184 * 60.0).rounded()
+        let hrTerm: Double = 0.6309 * 140.0
+        let weightTerm: Double = 0.1988 * 80.0
+        let ageTerm: Double = 0.2017 * 30.0
+        let kcalPerMin: Double = (-55.0969 + hrTerm + weightTerm + ageTerm) / 4.184
+        let expected: Double = (kcalPerMin * 60.0).rounded()
         XCTAssertEqual(est.caloriesKcal, expected)
 
         // Female Keytel should differ from Male Keytel
