@@ -14,6 +14,7 @@ public final class DataStore {
     }
     public private(set) var routines: [RoutineTemplate]
     public private(set) var userProfile: UserProfile
+    public private(set) var homeBentoItems: [HomeBentoItem]
 
     public private(set) var cloudUserUID: String?
     public private(set) var cloudUserEmail: String?
@@ -74,6 +75,7 @@ public final class DataStore {
         self.appearance = persistence.loadAppearance()
         self.routines = persistence.loadRoutines()
         self.userProfile = persistence.loadUserProfile()
+        self.homeBentoItems = persistence.loadHomeBentoLayout()
         let restoredDraft = persistence.loadActiveDraft()
         self.activeDraft = restoredDraft
         if let restoredDraft {
@@ -527,5 +529,55 @@ public final class DataStore {
             biometrics: resolvedBiometrics(),
             healthMetrics: healthKit.workoutMetricsByID[session.id]
         )
+    }
+
+    // MARK: - Home Bento Grid Layout
+
+    public func updateHomeBentoItems(_ next: [HomeBentoItem]) {
+        homeBentoItems = next
+        persistence.saveHomeBentoLayout(next)
+    }
+
+    public func addHomeBentoBlock(_ kind: HomeBlockKind, size: HomeBlockSize? = nil) {
+        let defaultExId: String? = (kind == .exercise1RM)
+            ? (appData.workouts.first?.exercises.first?.exerciseId ?? appData.exercises.first?.id ?? "bench-press-barbell")
+            : nil
+        let newItem = HomeBentoItem(kind: kind, size: size ?? kind.defaultSize, exerciseId: defaultExId)
+        var next = homeBentoItems
+        next.append(newItem)
+        updateHomeBentoItems(next)
+    }
+
+    public func removeHomeBentoBlock(id: UUID) {
+        let next = homeBentoItems.filter { $0.id != id }
+        updateHomeBentoItems(next)
+    }
+
+    public func resizeHomeBentoBlock(id: UUID, to size: HomeBlockSize) {
+        var next = homeBentoItems
+        guard let idx = next.firstIndex(where: { $0.id == id }), next[idx].size != size else { return }
+        next[idx].size = size
+        updateHomeBentoItems(next)
+    }
+
+    public func moveHomeBentoBlock(id: UUID, toIndex: Int) {
+        var next = homeBentoItems
+        guard let fromIndex = next.firstIndex(where: { $0.id == id }) else { return }
+        let clamped = max(0, min(next.count - 1, toIndex))
+        guard fromIndex != clamped else { return }
+        let moved = next.remove(at: fromIndex)
+        next.insert(moved, at: clamped)
+        updateHomeBentoItems(next)
+    }
+
+    public func updateExercise1RMBlock(id: UUID, exerciseId: String) {
+        var next = homeBentoItems
+        guard let idx = next.firstIndex(where: { $0.id == id }) else { return }
+        next[idx].exerciseId = exerciseId
+        updateHomeBentoItems(next)
+    }
+
+    public func resetHomeBentoLayout() {
+        updateHomeBentoItems(HomeBentoItem.defaultLayout)
     }
 }

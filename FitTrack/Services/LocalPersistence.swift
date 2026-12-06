@@ -8,6 +8,7 @@ public enum StorageKeys {
     public static let routines = "fittrack_routines_v1"
     public static let activeDraft = "active_workout_draft_v1"
     public static let userProfile = "fittrack_user_profile_v1"
+    public static let homeBentoLayout = "fittrack_home_bento_layout_v1"
 }
 
 public final class LocalPersistence: Sendable {
@@ -151,5 +152,22 @@ public final class LocalPersistence: Sendable {
 
     public func saveUISoundEnabled(_ enabled: Bool) {
         UserDefaults.standard.set(enabled, forKey: StorageKeys.uiSoundEnabled)
+    }
+
+    // MARK: - Home Bento Layout
+
+    public func loadHomeBentoLayout() -> [HomeBentoItem] {
+        guard let data = UserDefaults.standard.data(forKey: StorageKeys.homeBentoLayout),
+              let decoded = try? JSONDecoder().decode([HomeBentoItem].self, from: data),
+              !decoded.isEmpty else {
+            return HomeBentoItem.defaultLayout
+        }
+        return decoded
+    }
+
+    public func saveHomeBentoLayout(_ items: [HomeBentoItem]) {
+        if let data = try? JSONEncoder().encode(items) {
+            UserDefaults.standard.set(data, forKey: StorageKeys.homeBentoLayout)
+        }
     }
 }

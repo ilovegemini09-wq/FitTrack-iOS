@@ -112,6 +112,7 @@ public protocol HealthKitClientProtocol: Sendable {
     func requestReadAuthorization() async throws
     func fetchSyncPayload(workouts: [WorkoutSession], now: Date) async -> HealthKitSyncPayload
     func fetchWorkoutMetrics(for session: WorkoutSession) async -> WorkoutHealthMetrics?
+    func fetchDailyHistory(daysBack: Int, now: Date) async -> [HealthKitDailySnapshot]
 }
 
 // MARK: - Live Off-MainActor HealthKit Client
@@ -260,6 +261,90 @@ public actor LiveHealthKitClient: HealthKitClientProtocol {
     public func fetchWorkoutMetrics(for session: WorkoutSession) async -> WorkoutHealthMetrics? {
         guard let store = getStore() else { return nil }
         return await queryWorkoutMetrics(store: store, session: session)
+    }
+
+    public func fetchDailyHistory(daysBack: Int, now: Date) async -> [HealthKitDailySnapshot] {
+        guard let store = getStore() else { return [] }
+        let clampedDays = max(1, min(730, daysBack))
+        let cal = Calendar(identifier: .gregorian)
+        let todayStart = cal.startOfDay(for: now)
+        let startDate = cal.date(byAdding: .day, value: -(clampedDays - 1), to: todayStart) ?? todayStart
+
+        async let stepsTask = queryDailyCollection(
+            store: store,
+            identifier: .stepCount,
+            unit: .count(),
+            anchorDate: todayStart,
+            start: startDate,
+            end: now
+        )
+        async let distMetersTask = queryDailyCollection(
+            store: store,
+            identifier: .distanceWalkingRunning,
+            unit: .meter(),
+            anchorDate: todayStart,
+            start: startDate,
+            end: now
+        )
+        async let activeTask = queryDailyCollection(
+            store: store,
+            identifier: .activeEnergyBurned,
+            unit: .kilocalorie(),
+            anchorDate: todayStart,
+            start: startDate,
+            end: now
+        )
+
+        let stepsMap = await stepsTask
+        let distMap = await distMetersTask
+        let activeMap = await activeTask
+
+        var result: [HealthKitDailySnapshot] = []
+        result.reserveCapacity(clampedDays)
+        for offset in 0..<clampedDays {
+            guard let day = cal.date(byAdding: .day, value: offset, to: startDate) else { continue }
+            let key = DateKey.format(day)
+            let distKm = distMap[key].map { ($0 / 1000.0 * 100.0).rounded() / 100.0 }
+            result.append(
+                HealthKitDailySnapshot(
+                    dateKey: key,
+                    steps: stepsMap[key],
+                    walkingRunningDistanceKm: distKm,
+                    activeEnergyKcal: activeMap[key]
+                )
+            )
+        }
+        return result
+    }
+
+    private func queryDailyCollection(
+        store: HKHealthStore,
+        identifier: HKQuantityTypeIdentifier,
+        unit: HKUnit,
+        anchorDate: Date,
+        start: Date,
+        end: Date
+    ) async -> [String: Double] {
+        guard let qType = HKQuantityType.quantityType(forIdentifier: identifier) else { return [:] }
+        let predicate = HKQuery.predicateForSamples(withStart: start, end: end, options: .strictStartDate)
+        let descriptor = HKStatisticsCollectionQueryDescriptor(
+            predicate: .quantitySample(type: qType, predicate: predicate),
+            options: .cumulativeSum,
+            anchorDate: anchorDate,
+            intervalComponents: DateComponents(day: 1)
+        )
+        do {
+            let collection = try await descriptor.result(for: store)
+            var map: [String: Double] = [:]
+            collection.enumerateStatistics(from: start, to: end) { stats, _ in
+                if let val = stats.sumQuantity()?.doubleValue(for: unit) {
+                    map[DateKey.format(stats.startDate)] = val
+                }
+            }
+            return map
+        } catch {
+            return [:]
+        }
     }
 
     // MARK: - Private Query Helpers
@@ -441,10 +526,12 @@ public final class HealthKitManager: Sendable {
     public private(set) var authorizationRequestStatus: HealthKitAuthRequestStatus = .unknown
     public private(set) var hasReadableHealthData: Bool = false
     public private(set) var todaySnapshot: HealthKitDailySnapshot = HealthKitDailySnapshot()
+    public private(set) var dailyHistoryByDateKey: [String: HealthKitDailySnapshot] = [:]
     public private(set) var bodyMeasurements: HealthKitBodyMeasurements = HealthKitBodyMeasurements()
     public private(set) var workoutMetricsByID: [String: WorkoutHealthMetrics] = [:]
     public private(set) var isSyncing: Bool = false
     public private(set) var lastRefreshedAt: Date?
+    private var loadedHistoryDays: Int = 0
 
     private let client: any HealthKitClientProtocol
 
@@ -528,17 +615,41 @@ public final class HealthKitManager: Sendable {
         return nil
     }
 
+    public func ensureDailyHistory(daysBack: Int, now: Date = Date()) async {
+        guard isHealthDataAvailable, authorizationRequestStatus == .unnecessary else { return }
+        let targetDays = max(7, daysBack)
+        guard targetDays > loadedHistoryDays || dailyHistoryByDateKey.isEmpty else { return }
+
+        let history = await client.fetchDailyHistory(daysBack: targetDays, now: now)
+        for snap in history {
+            dailyHistoryByDateKey[snap.dateKey] = snap
+        }
+        if !history.isEmpty {
+            loadedHistoryDays = max(loadedHistoryDays, targetDays)
+        }
+    }
+
     private func performDataRefresh(workouts: [WorkoutSession], now: Date) async {
         isSyncing = true
         defer { isSyncing = false }
 
         let payload = await client.fetchSyncPayload(workouts: workouts, now: now)
         todaySnapshot = payload.todaySnapshot
+        dailyHistoryByDateKey[payload.todaySnapshot.dateKey] = payload.todaySnapshot
         bodyMeasurements = payload.bodyMeasurements
         for (id, metrics) in payload.workoutMetrics {
             workoutMetricsByID[id] = metrics
         }
         hasReadableHealthData = payload.hasReadableData
         lastRefreshedAt = now
+
+        let daysToFetch = max(7, loadedHistoryDays)
+        let recentHistory = await client.fetchDailyHistory(daysBack: daysToFetch, now: now)
+        for snap in recentHistory {
+            dailyHistoryByDateKey[snap.dateKey] = snap
+        }
+        if !recentHistory.isEmpty {
+            loadedHistoryDays = max(loadedHistoryDays, daysToFetch)
+        }
     }
 }

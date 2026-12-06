@@ -191,3 +191,53 @@ public struct TopRightUtilityPill: View {
         .liquidGlassCapsule()
     }
 }
+
+public struct BentoEditUtilityPill: View {
+    @Environment(\.colorScheme) private var colorScheme
+
+    public let onAdd: () -> Void
+    public let onDone: () -> Void
+
+    public init(onAdd: @escaping () -> Void, onDone: @escaping () -> Void) {
+        self.onAdd = onAdd
+        self.onDone = onDone
+    }
+
+    public var body: some View {
+        HStack(spacing: 4) {
+            Button {
+                let generator = UIImpactFeedbackGenerator(style: .light)
+                generator.impactOccurred()
+                onAdd()
+            } label: {
+                Label("Add", systemImage: "plus")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
+                    .padding(.horizontal, 10)
+                    .frame(height: 30)
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Add Bento block")
+
+            Button {
+                let generator = UIImpactFeedbackGenerator(style: .light)
+                generator.impactOccurred()
+                onDone()
+            } label: {
+                Text("Done")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 12)
+                    .frame(height: 30)
+                    .background(AppTheme.electricBlue)
+                    .clipShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Done editing Home layout")
+        }
+        .padding(.horizontal, 4)
+        .padding(.vertical, 3)
+        .liquidGlassCapsule()
+    }
+}

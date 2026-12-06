@@ -33,6 +33,9 @@ private actor MockHealthKitClient: HealthKitClientProtocol {
     func fetchWorkoutMetrics(for session: WorkoutSession) async -> WorkoutHealthMetrics? {
         payload.workoutMetrics[session.id]
     }
+    func fetchDailyHistory(daysBack: Int, now: Date) async -> [HealthKitDailySnapshot] {
+        [payload.todaySnapshot]
+    }
 }
 
 final class HealthKitAndProfileTests: XCTestCase {
