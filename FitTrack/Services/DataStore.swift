@@ -13,6 +13,7 @@ public final class DataStore {
         didSet { persistence.saveActiveDraft(activeDraft) }
     }
     public private(set) var routines: [RoutineTemplate]
+    public private(set) var userProfile: UserProfile
 
     public private(set) var cloudUserUID: String?
     public private(set) var cloudUserEmail: String?
@@ -25,6 +26,7 @@ public final class DataStore {
     public let restTimer: RestTimerManager
     public let diagnostics: DiagnosticsLog
     public let updateChecker: UpdateCheckerService
+    public let healthKit: HealthKitManager
 
     public var isFirebaseConfigured: Bool { syncService.isConfigured }
 
@@ -48,7 +50,8 @@ public final class DataStore {
         audioManager: AudioManager? = nil,
         restTimer: RestTimerManager? = nil,
         diagnostics: DiagnosticsLog,
-        updateChecker: UpdateCheckerService? = nil
+        updateChecker: UpdateCheckerService? = nil,
+        healthKit: HealthKitManager? = nil
     ) {
         self.persistence = persistence
         self.syncService = syncService
@@ -57,6 +60,7 @@ public final class DataStore {
         self.restTimer = restTimer ?? RestTimerManager(audioManager: audio)
         self.diagnostics = diagnostics
         self.updateChecker = updateChecker ?? UpdateCheckerService()
+        self.healthKit = healthKit ?? HealthKitManager()
 
         if let saved = persistence.loadAppData() {
             self.appData = saved
@@ -69,6 +73,7 @@ public final class DataStore {
         self.unitPreferences = persistence.loadUnitPreferences()
         self.appearance = persistence.loadAppearance()
         self.routines = persistence.loadRoutines()
+        self.userProfile = persistence.loadUserProfile()
         let restoredDraft = persistence.loadActiveDraft()
         self.activeDraft = restoredDraft
         if let restoredDraft {
@@ -375,7 +380,7 @@ public final class DataStore {
         )
 
         saveWorkout(session)
-        let latestBw = appData.bodyweight.first?.weightKg ?? 75.0
+        let latestBw = userProfile.currentWeightKg ?? appData.bodyweight.first?.weightKg ?? 75.0
         addBodyweight(BodyweightEntry(id: "bw_\(Int(now.timeIntervalSince1970 * 1000))", date: DateKey.format(now), weightKg: latestBw))
 
         activeDraft = nil
@@ -383,6 +388,11 @@ public final class DataStore {
         audioManager.notifySuccess()
         audioManager.play(.workoutComplete)
         completedCelebrationSession = session
+
+        Task { [weak self] in
+            guard let self else { return }
+            _ = await self.healthKit.refreshWorkoutMetrics(for: session)
+        }
         return true
     }
 
@@ -407,5 +417,115 @@ public final class DataStore {
         let next = filtered.isEmpty ? RoutineTemplate.defaults : filtered
         routines = next
         persistence.saveRoutines(next)
+    }
+
+    // MARK: - Personal Profile, HealthKit & 3-Tier Calorie Engine
+
+    public func updateUserProfile(
+        _ next: UserProfile,
+        targetWeightKg: Double? = nil,
+        syncBodyweightToLog: Bool = false
+    ) {
+        userProfile = next
+        persistence.saveUserProfile(next)
+
+        if let targetWeightKg, targetWeightKg > 0, targetWeightKg != appData.goals.targetBodyweightKg {
+            var updatedGoals = appData.goals
+            updatedGoals.targetBodyweightKg = targetWeightKg
+            updateGoals(updatedGoals)
+        }
+
+        if syncBodyweightToLog, let weightKg = next.currentWeightKg, weightKg > 0 {
+            addBodyweight(
+                BodyweightEntry(
+                    id: "bw_\(Int(Date().timeIntervalSince1970 * 1000))",
+                    date: DateKey.format(Date()),
+                    weightKg: weightKg
+                )
+            )
+        }
+    }
+
+    public func applyHealthKitBodyMeasurementsIfUnoverridden() {
+        let hk = healthKit.bodyMeasurements
+        var next = userProfile
+        var changed = false
+
+        if !next.overrides.genderOverridden || next.gender == .notSpecified,
+           let hkGender = hk.gender,
+           hkGender != .notSpecified,
+           next.gender != hkGender {
+            next.gender = hkGender
+            changed = true
+        }
+
+        if !next.overrides.dateOfBirthOverridden || next.dateOfBirth == nil,
+           let hkDOB = hk.dateOfBirth,
+           next.dateOfBirth != hkDOB {
+            next.dateOfBirth = hkDOB
+            changed = true
+        }
+
+        if !next.overrides.heightOverridden || next.heightCm == nil,
+           let hkHeight = hk.heightCm,
+           hkHeight > 0,
+           next.heightCm != hkHeight {
+            next.heightCm = hkHeight
+            changed = true
+        }
+
+        if !next.overrides.weightOverridden || next.currentWeightKg == nil,
+           let hkWeight = hk.weightKg,
+           hkWeight > 0,
+           next.currentWeightKg != hkWeight {
+            next.currentWeightKg = hkWeight
+            changed = true
+        }
+
+        if changed {
+            userProfile = next
+            persistence.saveUserProfile(next)
+        }
+    }
+
+    public func refreshHealthKitOnLaunchOrForeground() async {
+        await healthKit.refreshIfAuthorized(workouts: appData.workouts)
+        applyHealthKitBodyMeasurementsIfUnoverridden()
+    }
+
+    @discardableResult
+    public func syncFromAppleHealth() async -> HealthKitSyncAttemptResult {
+        let result = await healthKit.requestAuthorizationAndRefresh(workouts: appData.workouts)
+        applyHealthKitBodyMeasurementsIfUnoverridden()
+        return result
+    }
+
+    public func resolvedBiometrics(asOf date: Date = Date()) -> BiometricProfileInput {
+        BiometricProfileInput.resolve(
+            profile: userProfile,
+            bodyweightEntries: appData.bodyweight,
+            healthMetrics: healthKit.bodyMeasurements,
+            asOf: date
+        )
+    }
+
+    public func todayCalorieSummary(now: Date = Date()) -> DailyCalorieSummary {
+        CalorieEngine.computeDailySummary(
+            dateKey: DateKey.format(now),
+            workouts: appData.workouts,
+            exercises: appData.exercises,
+            biometrics: resolvedBiometrics(asOf: now),
+            dailySnapshot: healthKit.todaySnapshot,
+            workoutMetricsByID: healthKit.workoutMetricsByID
+        )
+    }
+
+    public func workoutCalorieEstimate(for session: WorkoutSession) -> WorkoutCalorieEstimate {
+        CalorieEngine.estimateWorkoutBurn(
+            session: session,
+            exercises: appData.exercises,
+            biometrics: resolvedBiometrics(),
+            healthMetrics: healthKit.workoutMetricsByID[session.id]
+        )
     }
 }

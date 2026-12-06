@@ -26,6 +26,11 @@ targets:
       - path: FitTrack
         excludes:
           - "Resources/Info.plist"
+          - "Resources/FitTrack.entitlements"
+    entitlements:
+      path: FitTrack/Resources/FitTrack.entitlements
+      properties:
+        com.apple.developer.healthkit: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.minh.fittrack.native
@@ -45,6 +50,7 @@ targets:
         product: FirebaseAuth
       - package: Firebase
         product: FirebaseFirestore
+      - sdk: HealthKit.framework
 
   FitTrackTests:
     type: bundle.unit-test

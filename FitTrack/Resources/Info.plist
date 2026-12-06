@@ -7,5 +7,7 @@
 		<string>sidestore</string>
 		<string>altstore</string>
 	</array>
+	<key>NSHealthShareUsageDescription</key>
+	<string>FitTrack reads your steps, walking and running distance, active energy burned, workout heart rate, and body measurements from Apple Health to calculate accurate calories burned and keep your profile up to date.</string>
 </dict>
 </plist>

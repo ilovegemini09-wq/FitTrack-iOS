@@ -43,6 +43,7 @@ private struct FitTrackRootView: View {
         .preferredColorScheme(store.appearance.colorScheme)
         .task {
             store.bootstrapCloudSync()
+            await store.refreshHealthKitOnLaunchOrForeground()
             await store.updateChecker.checkForUpdates(force: false)
         }
         .onChange(of: selectedTab) { _, newTab in
@@ -57,6 +58,9 @@ private struct FitTrackRootView: View {
             case .active:
                 store.restTimer.markBecameActive()
                 store.syncRestTimerMetadataToDraft()
+                Task {
+                    await store.refreshHealthKitOnLaunchOrForeground()
+                }
             default:
                 break
             }

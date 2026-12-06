@@ -41,6 +41,9 @@ public struct SettingsTabView: View {
     @State private var syncBusy = false
 
     @State private var showUnitsSheet = false
+    @State private var showProfileSheet = false
+    @State private var showCloudAuthForm = false
+    @State private var showHealthPermissionAlert = false
     @State private var showExportSheet = false
     @State private var showImportPicker = false
     @State private var showPasteSheet = false
@@ -71,7 +74,136 @@ public struct SettingsTabView: View {
                     }
                 }
 
-                // SECTION 1: PREFERENCES
+                // SECTION 1: PROFILE & SYNC BLOCK
+                Section {
+                    Button {
+                        showProfileSheet = true
+                    } label: {
+                        HStack(spacing: 14) {
+                            ProfileAvatarView(
+                                config: store.userProfile.avatar,
+                                initials: store.userProfile.initials(email: store.cloudUserEmail),
+                                size: 54
+                            )
+
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(store.userProfile.resolvedDisplayName(email: store.cloudUserEmail))
+                                    .font(.headline.weight(.bold))
+                                    .foregroundStyle(.primary)
+
+                                Text(biometricSummaryLine)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(1)
+
+                                HStack(spacing: 5) {
+                                    Image(systemName: store.cloudUserUID != nil ? "icloud.fill" : "icloud.slash")
+                                        .font(.caption2)
+                                        .foregroundStyle(store.cloudUserUID != nil ? AppTheme.tealCyan : .secondary)
+                                    Text(store.cloudUserUID != nil ? (store.cloudUserEmail ?? "Cloud Sync Connected") : "Local Only")
+                                        .font(.caption2.weight(.semibold))
+                                        .foregroundStyle(store.cloudUserUID != nil ? AppTheme.tealCyan : .secondary)
+                                        .lineLimit(1)
+                                }
+                            }
+
+                            Spacer()
+
+                            Image(systemName: "chevron.right")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.tertiary)
+                        }
+                        .padding(.vertical, 4)
+                    }
+                    .buttonStyle(.plain)
+
+                    if store.healthKit.shouldShowSyncButton {
+                        Button {
+                            Task { await handleAppleHealthSyncTap() }
+                        } label: {
+                            HStack(spacing: 10) {
+                                Label(
+                                    store.healthKit.isSyncing ? "Syncing Apple Health..." : "Sync from Apple Health",
+                                    systemImage: "heart.fill"
+                                )
+                                .foregroundStyle(AppTheme.coralOrange)
+                                .font(.subheadline.weight(.semibold))
+
+                                Spacer()
+
+                                if store.healthKit.isSyncing {
+                                    ProgressView()
+                                }
+                            }
+                        }
+                        .disabled(store.healthKit.isSyncing)
+                    }
+
+                    if !store.isFirebaseConfigured {
+                        Text("Firebase is not configured in this build. Workouts are saved safely on this device.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    } else if store.cloudUserEmail != nil {
+                        Button {
+                            Task { await performManualSync() }
+                        } label: {
+                            HStack {
+                                Label(syncBusy ? "Syncing..." : "Sync Now", systemImage: "arrow.triangle.2.circlepath")
+                                if syncBusy {
+                                    Spacer()
+                                    ProgressView()
+                                }
+                            }
+                        }
+                        .disabled(syncBusy)
+
+                        Button("Sign Out", role: .destructive) {
+                            do {
+                                try store.signOut()
+                                feedback = (false, "Signed out. Local data remains on this device.")
+                            } catch {
+                                feedback = (true, "Failed to sign out.")
+                            }
+                        }
+                    } else {
+                        DisclosureGroup("Sign In / Cloud Sync", isExpanded: $showCloudAuthForm) {
+                            Picker("Auth Mode", selection: $authMode) {
+                                ForEach(AuthMode.allCases) { m in
+                                    Text(m.rawValue).tag(m)
+                                }
+                            }
+                            .pickerStyle(.segmented)
+                            .padding(.top, 4)
+
+                            TextField("Email address", text: $email)
+                                .keyboardType(.emailAddress)
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled()
+
+                            SecureField("Password (min 6 chars)", text: $password)
+
+                            Button {
+                                Task { await performCloudAuth() }
+                            } label: {
+                                HStack {
+                                    Spacer()
+                                    if authBusy {
+                                        ProgressView()
+                                    } else {
+                                        Text(authMode == .login ? "Sign In & Sync" : "Create Account & Upload")
+                                            .fontWeight(.semibold)
+                                    }
+                                    Spacer()
+                                }
+                            }
+                            .disabled(authBusy || email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || password.count < 6)
+                        }
+                    }
+                } header: {
+                    Text("Profile & Sync")
+                }
+
+                // SECTION 2: PREFERENCES
                 Section("Preferences") {
                     Picker("Appearance", selection: Binding(
                         get: { store.appearance },
@@ -109,83 +241,6 @@ public struct SettingsTabView: View {
                                 .foregroundStyle(.tertiary)
                         }
                     }
-                }
-
-                // SECTION 2: CLOUD SYNC
-                Section {
-                    HStack {
-                        Label("Cloud Sync", systemImage: store.cloudUserUID != nil ? "icloud.fill" : "icloud.slash")
-                            .foregroundStyle(.primary)
-                        Spacer()
-                        Text(store.cloudUserUID != nil ? "Connected" : "Local Only")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(store.cloudUserUID != nil ? AppTheme.tealCyan : .secondary)
-                    }
-
-                    if !store.isFirebaseConfigured {
-                        Text("Firebase is not configured in this build (GoogleService-Info.plist missing). Workouts are saved safely on this device.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    } else if let userEmail = store.cloudUserEmail {
-                        Text("Signed in as \(userEmail)")
-                            .font(.caption.weight(.semibold))
-
-                        Button {
-                            Task { await performManualSync() }
-                        } label: {
-                            HStack {
-                                Label(syncBusy ? "Syncing..." : "Sync Now", systemImage: "arrow.triangle.2.circlepath")
-                                if syncBusy {
-                                    Spacer()
-                                    ProgressView()
-                                }
-                            }
-                        }
-                        .disabled(syncBusy)
-
-                        Button("Sign Out", role: .destructive) {
-                            do {
-                                try store.signOut()
-                                feedback = (false, "Signed out. Local data remains on this device.")
-                            } catch {
-                                feedback = (true, "Failed to sign out.")
-                            }
-                        }
-                    } else {
-                        Picker("Auth Mode", selection: $authMode) {
-                            ForEach(AuthMode.allCases) { m in
-                                Text(m.rawValue).tag(m)
-                            }
-                        }
-                        .pickerStyle(.segmented)
-
-                        TextField("Email address", text: $email)
-                            .keyboardType(.emailAddress)
-                            .textInputAutocapitalization(.never)
-                            .autocorrectionDisabled()
-
-                        SecureField("Password (min 6 chars)", text: $password)
-
-                        Button {
-                            Task { await performCloudAuth() }
-                        } label: {
-                            HStack {
-                                Spacer()
-                                if authBusy {
-                                    ProgressView()
-                                } else {
-                                    Text(authMode == .login ? "Sign In & Sync" : "Create Account & Upload")
-                                        .fontWeight(.semibold)
-                                }
-                                Spacer()
-                            }
-                        }
-                        .disabled(authBusy || email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || password.count < 6)
-                    }
-                } header: {
-                    Text("Cloud Sync")
-                } footer: {
-                    Text("Sign in with the same account on iOS, Android, and Web to sync workouts automatically.")
                 }
 
                 // SECTION 3: ON-DEVICE BACKUPS & RESET
@@ -373,6 +428,9 @@ public struct SettingsTabView: View {
                     .fontWeight(.semibold)
                 }
             }
+            .sheet(isPresented: $showProfileSheet) {
+                PersonalProfileSheet()
+            }
             .sheet(isPresented: $showUnitsSheet) {
                 MeasurementUnitsSheet()
             }
@@ -401,6 +459,16 @@ public struct SettingsTabView: View {
                 allowsMultipleSelection: false
             ) { result in
                 handleFileImport(result)
+            }
+            .alert("Apple Health Access Needed", isPresented: $showHealthPermissionAlert) {
+                Button("Open Settings") {
+                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                        UIApplication.shared.open(url)
+                    }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("No readable Apple Health data was found. Enable read access in Settings → Health → Data Access & Devices → FitTrack, then return to FitTrack.")
             }
             .alert("Clear All Local Data?", isPresented: $confirmResetAlert) {
                 Button("Cancel", role: .cancel) {}
@@ -470,6 +538,35 @@ public struct SettingsTabView: View {
                     .fontWeight(.semibold)
                 }
             }
+        }
+    }
+
+    private var biometricSummaryLine: String {
+        var parts: [String] = []
+        if let age = store.userProfile.effectiveAge() {
+            parts.append("\(age) yrs")
+        }
+        if let height = store.userProfile.heightCm, height > 0 {
+            parts.append(UnitConverter.formatHeight(height, unit: store.unitPreferences.length))
+        }
+        let weight = store.userProfile.currentWeightKg ?? store.appData.bodyweight.first?.weightKg
+        if let weight, weight > 0 {
+            parts.append(UnitConverter.formatWeightWithUnit(weight, unit: store.unitPreferences.weight))
+        }
+        return parts.isEmpty ? "Tap to set gender, age, height & weight" : parts.joined(separator: " · ")
+    }
+
+    private func handleAppleHealthSyncTap() async {
+        let result = await store.syncFromAppleHealth()
+        switch result {
+        case .synced:
+            feedback = (false, "Synced profile and activity data from Apple Health.")
+        case .needsSettingsPermission:
+            showHealthPermissionAlert = true
+        case .unavailable:
+            feedback = (true, "Apple Health is not available on this device.")
+        case .failed(let message):
+            feedback = (true, message)
         }
     }
 

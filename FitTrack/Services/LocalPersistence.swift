@@ -7,6 +7,7 @@ public enum StorageKeys {
     public static let uiSoundEnabled = "fittrack_ui_sound_enabled"
     public static let routines = "fittrack_routines_v1"
     public static let activeDraft = "active_workout_draft_v1"
+    public static let userProfile = "fittrack_user_profile_v1"
 }
 
 public final class LocalPersistence: Sendable {
@@ -87,6 +88,27 @@ public final class LocalPersistence: Sendable {
         ensureDirectory()
         if let data = try? JSONEncoder().encode(routines) {
             try? data.write(to: fileURL(for: StorageKeys.routines), options: .atomic)
+        }
+    }
+
+    // MARK: - UserProfile
+
+    public func loadUserProfile() -> UserProfile {
+        let url = fileURL(for: StorageKeys.userProfile)
+        guard let data = try? Data(contentsOf: url) else {
+            return .default
+        }
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return (try? decoder.decode(UserProfile.self, from: data)) ?? .default
+    }
+
+    public func saveUserProfile(_ profile: UserProfile) {
+        ensureDirectory()
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        if let data = try? encoder.encode(profile) {
+            try? data.write(to: fileURL(for: StorageKeys.userProfile), options: .atomic)
         }
     }
 

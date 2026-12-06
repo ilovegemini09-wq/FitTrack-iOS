@@ -149,4 +149,28 @@ public enum UnitConverter {
     public static func formatLengthWithUnit(_ cm: Double, unit: LengthUnit) -> String {
         "\(formatNumber(displayLength(cm, unit: unit))) \(unit.rawValue)"
     }
+
+    // MARK: - Height
+
+    public static func heightToFeetInches(_ cm: Double) -> (feet: Int, inches: Int) {
+        guard cm.isFinite, cm > 0 else { return (0, 0) }
+        let totalInches = Int((cm / 2.54).rounded())
+        return (totalInches / 12, totalInches % 12)
+    }
+
+    public static func feetInchesToCm(feet: Int, inches: Int) -> Double {
+        let totalInches = max(0, feet) * 12 + max(0, inches)
+        return round1(Double(totalInches) * 2.54)
+    }
+
+    public static func formatHeight(_ cm: Double, unit: LengthUnit) -> String {
+        guard cm.isFinite, cm > 0 else { return "—" }
+        switch unit {
+        case .cm:
+            return "\(Int(cm.rounded())) cm"
+        case .in:
+            let parts = heightToFeetInches(cm)
+            return "\(parts.feet)'\(parts.inches)\""
+        }
+    }
 }
