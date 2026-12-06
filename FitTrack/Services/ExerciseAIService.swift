@@ -37,20 +37,6 @@ public struct ExerciseAISuggestion: Sendable, Equatable {
 }
 
 public enum ExerciseAIService {
-    public enum KeyStatus: Sendable, Equatable {
-        case customKeychain
-        case bundledConfig
-        case none
-
-        public var badgeText: String {
-            switch self {
-            case .customKeychain: return "Custom Key Saved"
-            case .bundledConfig: return "Built-in Key Active"
-            case .none: return "Offline Smart Fill Only"
-            }
-        }
-    }
-
     public enum AIError: LocalizedError, Equatable {
         case invalidEndpoint
         case invalidHTTPResponse(Int)
@@ -60,32 +46,28 @@ public enum ExerciseAIService {
         public var errorDescription: String? {
             switch self {
             case .invalidEndpoint:
-                return "Invalid Gemini API endpoint."
+                return "Invalid AI endpoint."
             case .invalidHTTPResponse(let code):
-                return "Gemini API returned HTTP \(code)."
+                return "AI service returned HTTP \(code)."
             case .emptyContent:
-                return "Gemini returned an empty response."
+                return "AI service returned an empty response."
             case .invalidJSONPayload:
-                return "Could not parse exercise details from Gemini response."
+                return "Could not parse exercise details from AI response."
             }
         }
     }
 
-    public static func activeKeyStatus() -> KeyStatus {
-        if KeychainHelper.read(account: KeychainHelper.geminiAPIKeyAccount) != nil {
-            return .customKeychain
+    public static func resolvedProxyURL() -> URL? {
+        guard let path = Bundle.main.path(forResource: "AIConfig", ofType: "plist"),
+              let dict = NSDictionary(contentsOfFile: path),
+              let rawURL = dict["AI_PROXY_URL"] as? String else {
+            return nil
         }
-        if bundledAPIKey() != nil {
-            return .bundledConfig
+        let trimmed = rawURL.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, let url = URL(string: trimmed) else {
+            return nil
         }
-        return .none
-    }
-
-    public static func resolvedAPIKey() -> String? {
-        if let custom = KeychainHelper.read(account: KeychainHelper.geminiAPIKeyAccount) {
-            return custom
-        }
-        return bundledAPIKey()
+        return url
     }
 
     public static func bundledAPIKey() -> String? {
@@ -109,17 +91,52 @@ public enum ExerciseAIService {
             return offlineAnalyze(exerciseName: "Custom Exercise")
         }
 
-        guard let apiKey = resolvedAPIKey() else {
-            return offlineAnalyze(exerciseName: trimmed)
+        if let proxyURL = resolvedProxyURL() {
+            do {
+                return try await fetchFromProxy(exerciseName: trimmed, url: proxyURL)
+            } catch {
+                var fallback = offlineAnalyze(exerciseName: trimmed)
+                fallback.fallbackReason = error.localizedDescription
+                return fallback
+            }
         }
 
-        do {
-            return try await fetchFromGemini(exerciseName: trimmed, apiKey: apiKey)
-        } catch {
-            var fallback = offlineAnalyze(exerciseName: trimmed)
-            fallback.fallbackReason = error.localizedDescription
-            return fallback
+        if let apiKey = bundledAPIKey() {
+            do {
+                return try await fetchFromGemini(exerciseName: trimmed, apiKey: apiKey)
+            } catch {
+                var fallback = offlineAnalyze(exerciseName: trimmed)
+                fallback.fallbackReason = error.localizedDescription
+                return fallback
+            }
         }
+
+        return offlineAnalyze(exerciseName: trimmed)
+    }
+
+    // MARK: - Firebase Proxy Client
+
+    private static func fetchFromProxy(exerciseName: String, url: URL) async throws -> ExerciseAISuggestion {
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.timeoutInterval = 20
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONSerialization.data(withJSONObject: ["exerciseName": exerciseName], options: [])
+
+        let (data, response) = try await URLSession.shared.data(for: request)
+        guard let http = response as? HTTPURLResponse else {
+            throw AIError.invalidHTTPResponse(-1)
+        }
+        guard (200...299).contains(http.statusCode) else {
+            throw AIError.invalidHTTPResponse(http.statusCode)
+        }
+
+        guard let text = String(data: data, encoding: .utf8),
+              !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            throw AIError.emptyContent
+        }
+
+        return try parseGeminiResponseJSON(text)
     }
 
     // MARK: - Gemini REST Client

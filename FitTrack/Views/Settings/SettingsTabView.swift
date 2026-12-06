@@ -52,8 +52,6 @@ public struct SettingsTabView: View {
 
     @State private var versionTapCount = 0
     @State private var showDiagnostics = false
-    @State private var geminiKeyInput = ""
-    @State private var keyStatus: ExerciseAIService.KeyStatus = ExerciseAIService.activeKeyStatus()
     @State private var showUpdateOptions = false
     @State private var copiedSourceURL = false
 
@@ -113,53 +111,7 @@ public struct SettingsTabView: View {
                     }
                 }
 
-                // SECTION 2: AI ASSISTANT
-                Section {
-                    HStack {
-                        Label("AI Auto-Fill", systemImage: "sparkles")
-                            .foregroundStyle(.primary)
-                        Spacer()
-                        Text(keyStatus.badgeText)
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(keyStatus == .none ? .secondary : AppTheme.tealCyan)
-                    }
-
-                    SecureField("Paste Gemini API Key (optional)", text: $geminiKeyInput)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-
-                    HStack(spacing: 12) {
-                        Button("Save Key") {
-                            let saved = KeychainHelper.save(
-                                account: KeychainHelper.geminiAPIKeyAccount,
-                                value: geminiKeyInput
-                            )
-                            keyStatus = ExerciseAIService.activeKeyStatus()
-                            geminiKeyInput = ""
-                            feedback = saved
-                                ? (false, "Gemini API key saved securely in iOS Keychain.")
-                                : (true, "Could not save Gemini API key to Keychain.")
-                        }
-                        .font(.subheadline.weight(.semibold))
-                        .disabled(geminiKeyInput.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-
-                        if keyStatus == .customKeychain {
-                            Spacer()
-                            Button("Clear Saved Key", role: .destructive) {
-                                KeychainHelper.delete(account: KeychainHelper.geminiAPIKeyAccount)
-                                keyStatus = ExerciseAIService.activeKeyStatus()
-                                feedback = (false, "Cleared custom Gemini API key.")
-                            }
-                            .font(.subheadline.weight(.semibold))
-                        }
-                    }
-                } header: {
-                    Text("AI Assistant")
-                } footer: {
-                    Text("Used to auto-fill custom exercise muscles, equipment, and step-by-step guides. Stored in your device Keychain. Without a key, FitTrack uses its built-in Offline Smart Fill.")
-                }
-
-                // SECTION 3: CLOUD SYNC
+                // SECTION 2: CLOUD SYNC
                 Section {
                     HStack {
                         Label("Cloud Sync", systemImage: store.cloudUserUID != nil ? "icloud.fill" : "icloud.slash")

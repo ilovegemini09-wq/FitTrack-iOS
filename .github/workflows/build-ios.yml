@@ -35,18 +35,24 @@ jobs:
 
       - name: Generate AIConfig.plist from GitHub Secret
         env:
+          AI_PROXY_URL: ${{ secrets.AI_PROXY_URL }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          if [ -n "$GEMINI_API_KEY" ]; then
+          if [ -n "$AI_PROXY_URL" ] || [ -n "$GEMINI_API_KEY" ]; then
             mkdir -p FitTrack/Resources
             python3 -c '
           import os, plistlib
+          config = {}
+          if os.environ.get("AI_PROXY_URL"):
+              config["AI_PROXY_URL"] = os.environ["AI_PROXY_URL"].strip()
+          if os.environ.get("GEMINI_API_KEY"):
+              config["GEMINI_API_KEY"] = os.environ["GEMINI_API_KEY"].strip()
           with open("FitTrack/Resources/AIConfig.plist", "wb") as f:
-              plistlib.dump({"GEMINI_API_KEY": os.environ["GEMINI_API_KEY"]}, f)
+              plistlib.dump(config, f)
           '
             echo "Generated AIConfig.plist successfully."
           else
-            echo "INFO: GEMINI_API_KEY secret is not set. Custom Exercise AI will use Settings Keychain or Offline Smart Fill."
+            echo "INFO: AI_PROXY_URL secret is not set. Custom Exercise AI will use Offline Smart Fill."
           fi
 
       - name: Generate Xcode project with XcodeGen

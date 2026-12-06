@@ -222,7 +222,7 @@ public struct CustomExerciseSheet: View {
             } else if let reason = suggestion.fallbackReason {
                 aiStatus = (false, "Offline Smart Fill used (\(reason))")
             } else {
-                aiStatus = (false, "Offline Smart Fill used · Add a Gemini key in Settings for full AI")
+                aiStatus = (false, "Offline Smart Fill used")
             }
         }
 
