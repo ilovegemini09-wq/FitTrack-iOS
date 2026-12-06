@@ -225,4 +225,20 @@ final class BentoGridAndDetailAnalyticsTests: XCTestCase {
         XCTAssertEqual(oneRMAll.points.count, 1)
         XCTAssertEqual(oneRMAll.chartStyle, .lineArea)
     }
+
+    func testRootPagerTabIndicatorProgressAndLiquidStretch() {
+        XCTAssertEqual(RootPagerPage.tabIndicatorProgress(forPageProgress: 0.0), 0.0, accuracy: 0.001)
+        XCTAssertEqual(RootPagerPage.tabIndicatorProgress(forPageProgress: 0.5), 0.0, accuracy: 0.001)
+        XCTAssertEqual(RootPagerPage.tabIndicatorProgress(forPageProgress: 1.0), 0.0, accuracy: 0.001)
+        XCTAssertEqual(RootPagerPage.tabIndicatorProgress(forPageProgress: 1.5), 0.5, accuracy: 0.001)
+        XCTAssertEqual(RootPagerPage.tabIndicatorProgress(forPageProgress: 2.0), 1.0, accuracy: 0.001)
+        XCTAssertEqual(RootPagerPage.tabIndicatorProgress(forPageProgress: 2.5), 1.5, accuracy: 0.001)
+        XCTAssertEqual(RootPagerPage.tabIndicatorProgress(forPageProgress: 3.0), 2.0, accuracy: 0.001)
+        XCTAssertEqual(RootPagerPage.tabIndicatorProgress(forPageProgress: 5.0), 2.0, accuracy: 0.001)
+
+        XCTAssertEqual(RootPagerPage.liquidStretchScale(forTabProgress: 0.0), 1.0, accuracy: 0.001)
+        XCTAssertEqual(RootPagerPage.liquidStretchScale(forTabProgress: 1.0), 1.0, accuracy: 0.001)
+        XCTAssertGreaterThan(RootPagerPage.liquidStretchScale(forTabProgress: 0.5), 1.15)
+        XCTAssertGreaterThan(RootPagerPage.liquidStretchScale(forTabProgress: 1.5), 1.15)
+    }
 }

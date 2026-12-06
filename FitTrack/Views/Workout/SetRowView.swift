@@ -54,6 +54,7 @@ public struct SetRowView: View {
     @State private var repsText: String
     @State private var distanceText: String
     @State private var durationText: String
+    @State private var completionBurst: Bool = false
     @FocusState private var focusedField: Field?
 
     private enum Field {
@@ -199,6 +200,7 @@ public struct SetRowView: View {
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .stroke(set.completed ? AppTheme.tealCyan.opacity(0.35) : Color.primary.opacity(0.05), lineWidth: 1)
         )
+        .animation(.spring(response: 0.28, dampingFraction: 0.78), value: set.completed)
         .onChange(of: unitPreferences) { _, newPrefs in
             weightText = UnitConverter.formatWeightValue(set.weightKg, unit: newPrefs.weight)
             distanceText = UnitConverter.formatNumber(UnitConverter.displayDistance(set.distanceKm ?? 0, unit: newPrefs.distance))
@@ -408,16 +410,35 @@ public struct SetRowView: View {
         let size: CGFloat = isWide ? SetRowMetrics.wideCompleteSize : SetRowMetrics.compactCompleteSize
         return Button {
             focusedField = nil
-            onToggleComplete(!set.completed)
+            let nextCompleted = !set.completed
+            if nextCompleted {
+                completionBurst = false
+                withAnimation(.spring(response: 0.34, dampingFraction: 0.62)) {
+                    completionBurst = true
+                }
+            }
+            withAnimation(.spring(response: 0.28, dampingFraction: 0.74)) {
+                onToggleComplete(nextCompleted)
+            }
         } label: {
-            Image(systemName: "checkmark")
-                .font(.system(size: 14, weight: .bold))
-                .foregroundStyle(set.completed ? Color.white : Color.secondary)
-                .frame(width: size, height: size)
-                .background(set.completed ? AppTheme.tealCyan : AppTheme.secondarySurface(for: colorScheme))
-                .clipShape(Circle())
+            ZStack {
+                if completionBurst {
+                    Circle()
+                        .stroke(AppTheme.tealCyan.opacity(0.0), lineWidth: 2)
+                        .frame(width: size * 1.45, height: size * 1.45)
+                        .transition(.scale(scale: 0.7).combined(with: .opacity))
+                }
+                Image(systemName: "checkmark")
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(set.completed ? Color.white : Color.secondary)
+                    .symbolEffect(.bounce, value: set.completed)
+                    .frame(width: size, height: size)
+                    .background(set.completed ? AppTheme.tealCyan : AppTheme.secondarySurface(for: colorScheme))
+                    .clipShape(Circle())
+                    .scaleEffect(set.completed ? 1.04 : 1.0)
+            }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.liquidGlassIcon)
         .accessibilityLabel(set.completed ? "Mark set incomplete" : "Mark set complete")
     }
 
@@ -456,6 +477,6 @@ public struct SetRowView: View {
                 .background(selected ? AppTheme.electricBlue : AppTheme.secondarySurface(for: colorScheme))
                 .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.liquidGlassPill)
     }
 }

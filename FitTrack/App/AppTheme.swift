@@ -146,8 +146,19 @@ public struct LiquidGlassCapsuleModifier: ViewModifier {
                     Capsule()
                         .fill(
                             colorScheme == .dark
-                                ? Color(hex: 0x1C1C1E).opacity(0.55)
-                                : Color.white.opacity(0.58)
+                                ? Color(hex: 0x1C1C1E).opacity(0.58)
+                                : Color.white.opacity(0.64)
+                        )
+                    Capsule()
+                        .fill(
+                            LinearGradient(
+                                colors: [
+                                    Color.white.opacity(colorScheme == .dark ? 0.14 : 0.48),
+                                    Color.clear
+                                ],
+                                startPoint: .top,
+                                endPoint: .center
+                            )
                         )
                 }
             }
@@ -157,8 +168,8 @@ public struct LiquidGlassCapsuleModifier: ViewModifier {
                     .strokeBorder(
                         LinearGradient(
                             colors: [
-                                Color.white.opacity(colorScheme == .dark ? 0.24 : 0.90),
-                                Color.white.opacity(colorScheme == .dark ? 0.06 : 0.28),
+                                Color.white.opacity(colorScheme == .dark ? 0.30 : 0.95),
+                                Color.white.opacity(colorScheme == .dark ? 0.08 : 0.32),
                             ],
                             startPoint: .top,
                             endPoint: .bottom
@@ -167,10 +178,10 @@ public struct LiquidGlassCapsuleModifier: ViewModifier {
                     )
             )
             .shadow(
-                color: Color.black.opacity(colorScheme == .dark ? 0.45 : 0.10),
-                radius: 16,
+                color: Color.black.opacity(colorScheme == .dark ? 0.50 : 0.12),
+                radius: 18,
                 x: 0,
-                y: 6
+                y: 7
             )
     }
 }

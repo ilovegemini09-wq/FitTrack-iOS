@@ -6,10 +6,14 @@ public struct HomeDashboardView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.responsiveLayout) private var layout
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     @Binding public var isEditingBento: Bool
+    public var activationToken: Int
 
     @State private var selectedDetailItem: HomeBentoItem?
     @State private var showAddBlockSheet = false
+    @State private var appearProgress: Double = 0
 
     // Drag-to-reorder state
     @State private var draggingID: UUID?
@@ -24,8 +28,9 @@ public struct HomeDashboardView: View {
     @State private var liveResizeRect: CGRect?
     @State private var resizePreviewSize: HomeBlockSize?
 
-    public init(isEditingBento: Binding<Bool> = .constant(false)) {
+    public init(isEditingBento: Binding<Bool> = .constant(false), activationToken: Int = 0) {
         self._isEditingBento = isEditingBento
+        self.activationToken = activationToken
     }
 
     public var body: some View {
@@ -88,6 +93,23 @@ public struct HomeDashboardView: View {
         .sheet(isPresented: $showAddBlockSheet) {
             AddBentoBlockSheet()
         }
+        .onAppear {
+            replayHomeAnimations()
+        }
+        .onChange(of: activationToken) { _, _ in
+            replayHomeAnimations()
+        }
+    }
+
+    private func replayHomeAnimations() {
+        if reduceMotion {
+            appearProgress = 1.0
+            return
+        }
+        appearProgress = 0
+        withAnimation(.timingCurve(0.22, 1.0, 0.36, 1.0, duration: 0.75)) {
+            appearProgress = 1.0
+        }
     }
 
     private var emptyBentoState: some View {
@@ -146,6 +168,8 @@ public struct HomeDashboardView: View {
             isDragging: isDraggingThis,
             isResizing: isResizingThis,
             previewSizeLabel: isResizingThis ? resizePreviewSize?.shortCode : nil,
+            animProgress: appearProgress,
+            activationToken: activationToken,
             onRemove: {
                 withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
                     store.removeHomeBentoBlock(id: item.id)

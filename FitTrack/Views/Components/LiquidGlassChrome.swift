@@ -28,44 +28,83 @@ public enum FitTrackTab: String, CaseIterable, Identifiable, Hashable, Sendable 
 public struct FloatingTabIslandView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.responsiveLayout) private var layout
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     @Binding public var selection: FitTrackTab
+    public var tabIndicatorProgress: CGFloat?
+    public var onSelectTab: ((FitTrackTab) -> Void)?
     public var onTabReselected: ((FitTrackTab) -> Void)?
-    @Namespace private var activePillNamespace
+
     @State private var pressedTab: FitTrackTab?
+    @State private var scrubProgress: CGFloat?
+    @State private var lastHapticIndex: Int?
+    @State private var bounceCountByTab: [FitTrackTab: Int] = [:]
 
     public init(
         selection: Binding<FitTrackTab>,
+        tabIndicatorProgress: CGFloat? = nil,
+        onSelectTab: ((FitTrackTab) -> Void)? = nil,
         onTabReselected: ((FitTrackTab) -> Void)? = nil
     ) {
         self._selection = selection
+        self.tabIndicatorProgress = tabIndicatorProgress
+        self.onSelectTab = onSelectTab
         self.onTabReselected = onTabReselected
+    }
+
+    private static func defaultProgress(for tab: FitTrackTab) -> CGFloat {
+        switch tab {
+        case .home: return 0
+        case .workout: return 1
+        case .stats: return 2
+        }
+    }
+
+    private func triggerBounce(for tab: FitTrackTab) {
+        bounceCountByTab[tab, default: 0] += 1
+    }
+
+    private func commitTabSelection(_ tab: FitTrackTab) {
+        triggerBounce(for: tab)
+        if selection != tab {
+            let generator = UIImpactFeedbackGenerator(style: .light)
+            generator.impactOccurred()
+            if let onSelectTab {
+                onSelectTab(tab)
+            } else {
+                withAnimation(.spring(response: 0.34, dampingFraction: 0.78)) {
+                    selection = tab
+                }
+            }
+        } else {
+            onTabReselected?(tab)
+        }
     }
 
     public var body: some View {
         let isCompact = layout.isCompactHeight
+        let tabs = FitTrackTab.allCases
+        let baseProgress = tabIndicatorProgress ?? Self.defaultProgress(for: selection)
+        let activeProgress = max(0, min(2, scrubProgress ?? baseProgress))
+        let isScrubbing = scrubProgress != nil
 
         HStack(spacing: 2) {
-            ForEach(FitTrackTab.allCases) { tab in
-                let isSelected = selection == tab
+            ForEach(Array(tabs.enumerated()), id: \.element.id) { idx, tab in
+                let distance = abs(activeProgress - CGFloat(idx))
+                let isHighlighted = distance < 0.55
                 let isPressed = pressedTab == tab
+                let bounceVal = bounceCountByTab[tab, default: 0]
 
                 Button {
-                    if selection != tab {
-                        let generator = UIImpactFeedbackGenerator(style: .light)
-                        generator.impactOccurred()
-                        withAnimation(.spring(response: 0.34, dampingFraction: 0.78)) {
-                            selection = tab
-                        }
-                    } else {
-                        onTabReselected?(tab)
-                    }
+                    commitTabSelection(tab)
                 } label: {
                     Group {
                         if isCompact {
                             HStack(spacing: 5) {
                                 Image(systemName: tab.iconName)
-                                    .font(.system(size: 14, weight: isSelected ? .bold : .semibold))
-                                    .scaleEffect(isPressed ? 0.90 : (isSelected ? 1.04 : 1.0))
+                                    .font(.system(size: 14, weight: isHighlighted ? .bold : .semibold))
+                                    .symbolEffect(.bounce, value: bounceVal)
+                                    .scaleEffect(isPressed ? 0.88 : (isHighlighted ? 1.06 : 1.0))
                                 Text(tab.title)
                                     .font(.system(size: 11, weight: .semibold))
                                     .lineLimit(1)
@@ -73,8 +112,9 @@ public struct FloatingTabIslandView: View {
                         } else {
                             VStack(spacing: 3) {
                                 Image(systemName: tab.iconName)
-                                    .font(.system(size: 18, weight: isSelected ? .bold : .semibold))
-                                    .scaleEffect(isPressed ? 0.90 : (isSelected ? 1.04 : 1.0))
+                                    .font(.system(size: 18, weight: isHighlighted ? .bold : .semibold))
+                                    .symbolEffect(.bounce, value: bounceVal)
+                                    .scaleEffect(isPressed ? 0.88 : (isHighlighted ? 1.06 : 1.0))
                                 Text(tab.title)
                                     .font(.system(size: 10, weight: .semibold))
                                     .lineLimit(1)
@@ -82,36 +122,12 @@ public struct FloatingTabIslandView: View {
                         }
                     }
                     .foregroundStyle(
-                        isSelected
+                        isHighlighted
                             ? AppTheme.adaptiveBlue(for: colorScheme)
                             : Color.secondary
                     )
                     .frame(maxWidth: .infinity)
                     .frame(height: isCompact ? 40 : 50)
-                    .background {
-                        if isSelected {
-                            Capsule()
-                                .fill(
-                                    colorScheme == .dark
-                                        ? AppTheme.skyAccent.opacity(0.20)
-                                        : AppTheme.electricBlue.opacity(0.12)
-                                )
-                                .overlay(
-                                    Capsule()
-                                        .strokeBorder(
-                                            Color.white.opacity(colorScheme == .dark ? 0.22 : 0.78),
-                                            lineWidth: 0.8
-                                        )
-                                )
-                                .shadow(
-                                    color: AppTheme.electricBlue.opacity(colorScheme == .dark ? 0.16 : 0.10),
-                                    radius: 6,
-                                    x: 0,
-                                    y: 2
-                                )
-                                .matchedGeometryEffect(id: "ActiveTabIslandPill", in: activePillNamespace)
-                        }
-                    }
                     .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
@@ -121,20 +137,134 @@ public struct FloatingTabIslandView: View {
                         .onEnded { _ in pressedTab = nil }
                 )
                 .accessibilityLabel(tab.title)
-                .accessibilityAddTraits(isSelected ? .isSelected : [])
+                .accessibilityAddTraits(selection == tab ? .isSelected : [])
+            }
+        }
+        .background {
+            GeometryReader { geo in
+                let count = max(1, tabs.count)
+                let slotWidth = geo.size.width / CGFloat(count)
+                let stretch = reduceMotion ? 1.0 : RootPagerPage.liquidStretchScale(forTabProgress: activeProgress)
+                let lensWidth = max(44, slotWidth * (isScrubbing ? 1.08 : stretch))
+                let centerX = (activeProgress + 0.5) * slotWidth
+                let clampedX = min(max(lensWidth / 2, centerX), max(lensWidth / 2, geo.size.width - lensWidth / 2))
+
+                Capsule()
+                    .fill(
+                        colorScheme == .dark
+                            ? AppTheme.skyAccent.opacity(isScrubbing ? 0.28 : 0.22)
+                            : AppTheme.electricBlue.opacity(isScrubbing ? 0.17 : 0.13)
+                    )
+                    .overlay(
+                        Capsule()
+                            .fill(
+                                LinearGradient(
+                                    colors: [
+                                        Color.white.opacity(colorScheme == .dark ? 0.16 : 0.55),
+                                        Color.clear
+                                    ],
+                                    startPoint: .top,
+                                    endPoint: .center
+                                )
+                            )
+                    )
+                    .overlay(
+                        Capsule()
+                            .strokeBorder(
+                                Color.white.opacity(colorScheme == .dark ? 0.26 : 0.84),
+                                lineWidth: 0.9
+                            )
+                    )
+                    .shadow(
+                        color: AppTheme.electricBlue.opacity(colorScheme == .dark ? 0.22 : 0.12),
+                        radius: isScrubbing ? 10 : 6,
+                        x: 0,
+                        y: 2
+                    )
+                    .frame(width: lensWidth, height: geo.size.height)
+                    .position(x: clampedX, y: geo.size.height / 2)
+                    .animation(
+                        isScrubbing ? .interactiveSpring(response: 0.18, dampingFraction: 0.86) : .spring(response: 0.34, dampingFraction: 0.78),
+                        value: activeProgress
+                    )
             }
         }
         .padding(isCompact ? 4 : 5)
         .frame(maxWidth: isCompact ? 320 : 300)
         .liquidGlassCapsule()
+        .overlay {
+            GeometryReader { geo in
+                Color.clear
+                    .contentShape(Capsule())
+                    .gesture(
+                        DragGesture(minimumDistance: 10)
+                            .onChanged { value in
+                                pressedTab = nil
+                                let width = max(120, geo.size.width)
+                                let slot = width / 3.0
+                                let rawIdx = (value.location.x / slot) - 0.5
+                                let clamped = max(0, min(2, rawIdx))
+                                scrubProgress = clamped
+
+                                let nearest = Int(clamped.rounded())
+                                if nearest != lastHapticIndex {
+                                    lastHapticIndex = nearest
+                                    UISelectionFeedbackGenerator().selectionChanged()
+                                }
+                            }
+                            .onEnded { _ in
+                                let finalIdx = Int((scrubProgress ?? baseProgress).rounded())
+                                let safeIdx = max(0, min(tabs.count - 1, finalIdx))
+                                let targetTab = tabs[safeIdx]
+                                scrubProgress = nil
+                                lastHapticIndex = nil
+                                commitTabSelection(targetTab)
+                            }
+                    )
+            }
+            .allowsHitTesting(false)
+        }
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 12)
+                .onChanged { value in
+                    // Direct thumb-scrub across the floating bar
+                    guard abs(value.translation.width) > abs(value.translation.height) else { return }
+                    pressedTab = nil
+                    let barWidth: CGFloat = isCompact ? 310 : 290
+                    let delta = value.translation.width / (barWidth / 3.0)
+                    let clamped = max(0, min(2, baseProgress + delta))
+                    scrubProgress = clamped
+
+                    let nearest = Int(clamped.rounded())
+                    if nearest != lastHapticIndex {
+                        lastHapticIndex = nearest
+                        UISelectionFeedbackGenerator().selectionChanged()
+                    }
+                }
+                .onEnded { _ in
+                    guard let scrub = scrubProgress else { return }
+                    let finalIdx = max(0, min(tabs.count - 1, Int(scrub.rounded())))
+                    let targetTab = tabs[finalIdx]
+                    scrubProgress = nil
+                    lastHapticIndex = nil
+                    commitTabSelection(targetTab)
+                }
+        )
+        .onChange(of: selection) { _, newTab in
+            triggerBounce(for: newTab)
+        }
     }
 }
 
 public struct TopRightUtilityPill: View {
     @Environment(DataStore.self) private var store
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public let onOpenSettings: () -> Void
+
+    @State private var gearRotation: Double = 0
+    @State private var updatePulse: Bool = false
 
     public init(onOpenSettings: @escaping () -> Void) {
         self.onOpenSettings = onOpenSettings
@@ -145,45 +275,67 @@ public struct TopRightUtilityPill: View {
             Button {
                 let generator = UIImpactFeedbackGenerator(style: .light)
                 generator.impactOccurred()
-                store.appearance = (colorScheme == .dark) ? .light : .dark
+                withAnimation(.spring(response: 0.34, dampingFraction: 0.80)) {
+                    store.appearance = (colorScheme == .dark) ? .light : .dark
+                }
             } label: {
                 Image(systemName: colorScheme == .dark ? "sun.max.fill" : "moon.fill")
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(.primary)
+                    .contentTransition(.symbolEffect(.replace.downUp))
                     .frame(width: 32, height: 32)
                     .contentShape(Circle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.liquidGlassIcon)
             .accessibilityLabel(colorScheme == .dark ? "Switch to light mode" : "Switch to dark mode")
 
             Button {
                 let generator = UIImpactFeedbackGenerator(style: .light)
                 generator.impactOccurred()
+                if !reduceMotion {
+                    withAnimation(.spring(response: 0.38, dampingFraction: 0.68)) {
+                        gearRotation += 90
+                    }
+                }
                 onOpenSettings()
             } label: {
                 ZStack(alignment: .topTrailing) {
                     Image(systemName: "gearshape.fill")
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(.primary)
+                        .rotationEffect(.degrees(gearRotation))
                         .frame(width: 32, height: 32)
                         .contentShape(Circle())
 
                     if store.updateChecker.isUpdateAvailable {
-                        Circle()
-                            .fill(AppTheme.coralOrange)
-                            .frame(width: 8, height: 8)
-                            .overlay(
+                        ZStack {
+                            if !reduceMotion {
                                 Circle()
-                                    .stroke(
-                                        colorScheme == .dark ? Color(hex: 0x1C1C1E) : Color.white,
-                                        lineWidth: 1.5
-                                    )
-                            )
-                            .offset(x: -3, y: 4)
+                                    .fill(AppTheme.coralOrange.opacity(updatePulse ? 0.0 : 0.45))
+                                    .frame(width: updatePulse ? 16 : 8, height: updatePulse ? 16 : 8)
+                            }
+                            Circle()
+                                .fill(AppTheme.coralOrange)
+                                .frame(width: 8, height: 8)
+                                .overlay(
+                                    Circle()
+                                        .stroke(
+                                            colorScheme == .dark ? Color(hex: 0x1C1C1E) : Color.white,
+                                            lineWidth: 1.5
+                                        )
+                                )
+                        }
+                        .offset(x: -3, y: 4)
+                        .onAppear {
+                            guard !reduceMotion, !updatePulse else { return }
+                            withAnimation(.easeOut(duration: 1.4).repeatForever(autoreverses: false)) {
+                                updatePulse = true
+                            }
+                        }
                     }
                 }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.liquidGlassIcon)
             .accessibilityLabel(store.updateChecker.isUpdateAvailable ? "Open settings, update available" : "Open settings")
         }
         .padding(.horizontal, 4)
@@ -217,7 +369,7 @@ public struct BentoEditUtilityPill: View {
                     .frame(height: 30)
                     .contentShape(Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.liquidGlassPill)
             .accessibilityLabel("Add Bento block")
 
             Button {
@@ -233,7 +385,7 @@ public struct BentoEditUtilityPill: View {
                     .background(AppTheme.electricBlue)
                     .clipShape(Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.liquidGlassPill)
             .accessibilityLabel("Done editing Home layout")
         }
         .padding(.horizontal, 4)

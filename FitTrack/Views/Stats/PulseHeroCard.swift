@@ -27,12 +27,14 @@ public struct PulseHeroCard: View {
     public let weeklyVolume: [WeeklyVolumeBucket]
     public let prTimeline: [PRMilestone]
     public let activationToken: Int
+    @Binding public var isScrubbingChart: Bool
 
     @State private var mode: HeroMode = .volume
     @State private var selectedIndex: Int?
     @State private var animProgress: Double = 0
     @State private var revealProgress: CGFloat = 0
     @State private var beaconPulse = false
+    @Namespace private var heroModeNamespace
 
     private var wUnit: WeightUnit { store.unitPreferences.weight }
 
@@ -42,7 +44,8 @@ public struct PulseHeroCard: View {
         prevPeriodWorkouts: [WorkoutSession],
         weeklyVolume: [WeeklyVolumeBucket],
         prTimeline: [PRMilestone],
-        activationToken: Int = 0
+        activationToken: Int = 0,
+        isScrubbingChart: Binding<Bool> = .constant(false)
     ) {
         self.window = window
         self.filteredWorkouts = filteredWorkouts
@@ -50,6 +53,7 @@ public struct PulseHeroCard: View {
         self.weeklyVolume = weeklyVolume
         self.prTimeline = prTimeline
         self.activationToken = activationToken
+        self._isScrubbingChart = isScrubbingChart
     }
 
     private var pulsePayload: (
@@ -164,13 +168,37 @@ public struct PulseHeroCard: View {
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                 Spacer()
-                Picker("Hero Mode", selection: $mode) {
+                HStack(spacing: 2) {
                     ForEach(HeroMode.allCases) { m in
-                        Text(m.rawValue).tag(m)
+                        let isSelected = mode == m
+                        Button {
+                            guard mode != m else { return }
+                            let generator = UIImpactFeedbackGenerator(style: .light)
+                            generator.impactOccurred()
+                            withAnimation(.spring(response: 0.30, dampingFraction: 0.80)) {
+                                mode = m
+                            }
+                        } label: {
+                            Text(m.rawValue)
+                                .font(.system(size: 11, weight: .bold))
+                                .foregroundStyle(isSelected ? Color.primary : Color.secondary)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 5)
+                                .background {
+                                    if isSelected {
+                                        Capsule()
+                                            .fill(AppTheme.cardBackground(for: colorScheme))
+                                            .shadow(color: Color.black.opacity(0.08), radius: 3, x: 0, y: 1)
+                                            .matchedGeometryEffect(id: "PulseHeroModePill", in: heroModeNamespace)
+                                    }
+                                }
+                        }
+                        .buttonStyle(.liquidGlassPill)
                     }
                 }
-                .pickerStyle(.segmented)
-                .frame(width: 210)
+                .padding(3)
+                .background(AppTheme.secondarySurface(for: colorScheme))
+                .clipShape(Capsule())
             }
 
             HStack(alignment: .firstTextBaseline) {
@@ -318,6 +346,9 @@ public struct PulseHeroCard: View {
         .onChange(of: window.displayLabel) { _, _ in
             selectedIndex = nil
             replayAnimation()
+        }
+        .onChange(of: selectedIndex) { _, newVal in
+            isScrubbingChart = (newVal != nil)
         }
     }
 

@@ -22,16 +22,21 @@ private struct FitTrackRootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Bindable var store: DataStore
     @State private var selectedTab: FitTrackTab = .home
-    @State private var homeSubTab: HomeTabView.SubTab = .home
+    @State private var activePage: RootPagerPage? = .home
+    @State private var lastHomeSubTab: HomeTabView.SubTab = .home
+    @State private var pageProgress: CGFloat = 0
+    @State private var isEditingBento: Bool = false
+    @State private var isScrubbingChart: Bool = false
     @State private var statsTimeframe: StatsTimeframe = .standard(.threeMonths)
     @State private var statsSelectedExerciseID: String = "bench-press-barbell"
     @State private var showSettings = false
+    @State private var homeActivationToken: Int = 1
     @State private var statsActivationToken: Int = 0
 
     var body: some View {
         ResponsiveLayoutReader { layout in
             ZStack(alignment: .bottom) {
-                activeTabView
+                unifiedPager(layout: layout)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
 
                 bottomChrome(layout: layout)
@@ -46,8 +51,24 @@ private struct FitTrackRootView: View {
             await store.refreshHealthKitOnLaunchOrForeground()
             await store.updateChecker.checkForUpdates(force: false)
         }
-        .onChange(of: selectedTab) { _, newTab in
-            if newTab == .stats {
+        .onChange(of: activePage) { _, newPage in
+            guard let newPage else { return }
+            let newTab = newPage.rootTab
+            if selectedTab != newTab {
+                withAnimation(.spring(response: 0.30, dampingFraction: 0.84)) {
+                    selectedTab = newTab
+                }
+            }
+            if newPage == .home {
+                lastHomeSubTab = .home
+                homeActivationToken += 1
+            } else if newPage == .history {
+                lastHomeSubTab = .history
+            }
+            if newPage != .home && isEditingBento {
+                isEditingBento = false
+            }
+            if newPage == .stats {
                 statsActivationToken += 1
             }
         }
@@ -78,38 +99,122 @@ private struct FitTrackRootView: View {
     }
 
     @ViewBuilder
-    private var activeTabView: some View {
-        switch selectedTab {
+    private func unifiedPager(layout: ResponsiveLayout) -> some View {
+        let pageWidth = max(1, layout.containerSize.width)
+
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 0) {
+                HomeSubPageView(
+                    subTab: .home,
+                    isEditingBento: $isEditingBento,
+                    activationToken: homeActivationToken,
+                    onSelectSubTab: { target in
+                        navigateToPage(target == .home ? .home : .history)
+                    },
+                    onNavigateWorkout: { navigateToPage(.workout) },
+                    onOpenSettings: { showSettings = true }
+                )
+                .background(
+                    GeometryReader { geo in
+                        let minX = geo.frame(in: .named("rootPager")).minX
+                        Color.clear.preference(
+                            key: RootPagerOffsetPreferenceKey.self,
+                            value: max(0, min(3, -minX / pageWidth))
+                        )
+                    }
+                )
+                .containerRelativeFrame(.horizontal)
+                .id(RootPagerPage.home)
+
+                HomeSubPageView(
+                    subTab: .history,
+                    isEditingBento: $isEditingBento,
+                    activationToken: homeActivationToken,
+                    onSelectSubTab: { target in
+                        navigateToPage(target == .home ? .home : .history)
+                    },
+                    onNavigateWorkout: { navigateToPage(.workout) },
+                    onOpenSettings: { showSettings = true }
+                )
+                .containerRelativeFrame(.horizontal)
+                .id(RootPagerPage.history)
+
+                WorkoutTabView(
+                    onOpenSettings: { showSettings = true }
+                )
+                .containerRelativeFrame(.horizontal)
+                .id(RootPagerPage.workout)
+
+                StatsTabView(
+                    activationToken: statsActivationToken,
+                    timeframe: $statsTimeframe,
+                    selectedExerciseID: $statsSelectedExerciseID,
+                    isScrubbingChart: $isScrubbingChart,
+                    onNavigateWorkout: { navigateToPage(.workout) },
+                    onOpenSettings: { showSettings = true }
+                )
+                .containerRelativeFrame(.horizontal)
+                .id(RootPagerPage.stats)
+            }
+            .scrollTargetLayout()
+        }
+        .coordinateSpace(name: "rootPager")
+        .scrollTargetBehavior(.paging)
+        .scrollPosition(id: $activePage)
+        .scrollDisabled(isEditingBento || isScrubbingChart)
+        .onPreferenceChange(RootPagerOffsetPreferenceKey.self) { newProgress in
+            pageProgress = newProgress
+        }
+    }
+
+    private func navigateToPage(_ page: RootPagerPage) {
+        if isEditingBento && page != .home {
+            isEditingBento = false
+        }
+        withAnimation(.spring(response: 0.36, dampingFraction: 0.86)) {
+            activePage = page
+            selectedTab = page.rootTab
+        }
+    }
+
+    private func handleBottomTabSelect(_ tab: FitTrackTab) {
+        switch tab {
         case .home:
-            HomeTabView(
-                subTab: $homeSubTab,
-                onNavigateWorkout: { selectedTab = .workout },
-                onOpenSettings: { showSettings = true }
-            )
+            let target: RootPagerPage = (lastHomeSubTab == .history) ? .history : .home
+            navigateToPage(target)
         case .workout:
-            WorkoutTabView(
-                onOpenSettings: { showSettings = true }
-            )
+            navigateToPage(.workout)
         case .stats:
-            StatsTabView(
-                activationToken: statsActivationToken,
-                timeframe: $statsTimeframe,
-                selectedExerciseID: $statsSelectedExerciseID,
-                onNavigateWorkout: { selectedTab = .workout },
-                onOpenSettings: { showSettings = true }
-            )
+            navigateToPage(.stats)
+        }
+    }
+
+    private func handleBottomTabReselect(_ tab: FitTrackTab) {
+        switch tab {
+        case .home:
+            if activePage == .history {
+                navigateToPage(.home)
+            } else {
+                homeActivationToken += 1
+            }
+        case .workout:
+            break
+        case .stats:
+            statsActivationToken += 1
         }
     }
 
     @ViewBuilder
     private func bottomChrome(layout: ResponsiveLayout) -> some View {
+        let indicatorProgress = RootPagerPage.tabIndicatorProgress(forPageProgress: pageProgress)
+
         if layout.isCompactHeight {
             HStack(spacing: 10) {
                 if let draft = store.activeDraft, selectedTab != .workout {
                     OngoingWorkoutBar(
                         draft: draft,
                         exercises: store.appData.exercises,
-                        onExpand: { selectedTab = .workout },
+                        onExpand: { navigateToPage(.workout) },
                         onDiscard: { store.discardActiveWorkout() }
                     )
                     .frame(maxWidth: 320)
@@ -118,11 +223,9 @@ private struct FitTrackRootView: View {
 
                 FloatingTabIslandView(
                     selection: $selectedTab,
-                    onTabReselected: { tab in
-                        if tab == .stats {
-                            statsActivationToken += 1
-                        }
-                    }
+                    tabIndicatorProgress: indicatorProgress,
+                    onSelectTab: handleBottomTabSelect,
+                    onTabReselected: handleBottomTabReselect
                 )
             }
             .padding(.horizontal, layout.horizontalPadding)
@@ -133,7 +236,7 @@ private struct FitTrackRootView: View {
                     OngoingWorkoutBar(
                         draft: draft,
                         exercises: store.appData.exercises,
-                        onExpand: { selectedTab = .workout },
+                        onExpand: { navigateToPage(.workout) },
                         onDiscard: { store.discardActiveWorkout() }
                     )
                     .frame(maxWidth: 440)
@@ -143,11 +246,9 @@ private struct FitTrackRootView: View {
 
                 FloatingTabIslandView(
                     selection: $selectedTab,
-                    onTabReselected: { tab in
-                        if tab == .stats {
-                            statsActivationToken += 1
-                        }
-                    }
+                    tabIndicatorProgress: indicatorProgress,
+                    onSelectTab: handleBottomTabSelect,
+                    onTabReselected: handleBottomTabReselect
                 )
                 .padding(.horizontal, 16)
                 .padding(.bottom, 8)

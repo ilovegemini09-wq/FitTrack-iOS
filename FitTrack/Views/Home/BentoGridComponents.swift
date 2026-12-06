@@ -84,6 +84,8 @@ public struct BentoBlockCardView: View {
     public let isDragging: Bool
     public let isResizing: Bool
     public let previewSizeLabel: String?
+    public let animProgress: Double
+    public let activationToken: Int
     public let onRemove: () -> Void
     public let onCycleSize: () -> Void
     public let onResizeDragChanged: (CGSize) -> Void
@@ -95,6 +97,8 @@ public struct BentoBlockCardView: View {
         isDragging: Bool,
         isResizing: Bool,
         previewSizeLabel: String?,
+        animProgress: Double = 1.0,
+        activationToken: Int = 0,
         onRemove: @escaping () -> Void,
         onCycleSize: @escaping () -> Void,
         onResizeDragChanged: @escaping (CGSize) -> Void,
@@ -105,6 +109,8 @@ public struct BentoBlockCardView: View {
         self.isDragging = isDragging
         self.isResizing = isResizing
         self.previewSizeLabel = previewSizeLabel
+        self.animProgress = animProgress
+        self.activationToken = activationToken
         self.onRemove = onRemove
         self.onCycleSize = onCycleSize
         self.onResizeDragChanged = onResizeDragChanged
@@ -280,11 +286,14 @@ public struct BentoBlockCardView: View {
 
             if item.size == .square {
                 HStack(spacing: 10) {
-                    ActivityRingView(percentage: progress.weekSessionsPct, size: 74, lineWidth: 9)
+                    ActivityRingView(percentage: progress.weekSessionsPct, size: 74, lineWidth: 9, activationToken: activationToken)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("\(progress.weekSessionsDone)/\(progress.weekSessionsTarget)")
-                            .roundedNumeric(size: 20, weight: .bold)
-                            .foregroundStyle(AppTheme.coralOrange)
+                        let targetSessions = progress.weekSessionsTarget
+                        CountingNumberText(value: Double(progress.weekSessionsDone) * animProgress) { val in
+                            "\(Int(val.rounded()))/\(targetSessions)"
+                        }
+                        .roundedNumeric(size: 20, weight: .bold)
+                        .foregroundStyle(AppTheme.coralOrange)
                         Text("SESSIONS")
                             .font(.system(size: 10, weight: .bold))
                             .foregroundStyle(.secondary)
@@ -294,9 +303,10 @@ public struct BentoBlockCardView: View {
             } else {
                 let ringSize: CGFloat = item.size == .large ? 88 : 86
                 let lineW: CGFloat = item.size == .large ? 11 : 10
+                let unit = wUnit
 
                 HStack(spacing: item.size == .large ? 20 : 16) {
-                    ActivityRingView(percentage: progress.weekSessionsPct, size: ringSize, lineWidth: lineW)
+                    ActivityRingView(percentage: progress.weekSessionsPct, size: ringSize, lineWidth: lineW, activationToken: activationToken)
 
                     VStack(alignment: .leading, spacing: item.size == .large ? 12 : 6) {
                         VStack(alignment: .leading, spacing: 2) {
@@ -304,9 +314,12 @@ public struct BentoBlockCardView: View {
                                 .font(.system(size: 12, weight: .medium))
                                 .foregroundStyle(.secondary)
                             HStack(alignment: .firstTextBaseline, spacing: 4) {
-                                Text("\(progress.weekSessionsDone)/\(progress.weekSessionsTarget)")
-                                    .roundedNumeric(size: item.size == .large ? 26 : 22, weight: .bold)
-                                    .foregroundStyle(AppTheme.coralOrange)
+                                let targetSessions = progress.weekSessionsTarget
+                                CountingNumberText(value: Double(progress.weekSessionsDone) * animProgress) { val in
+                                    "\(Int(val.rounded()))/\(targetSessions)"
+                                }
+                                .roundedNumeric(size: item.size == .large ? 26 : 22, weight: .bold)
+                                .foregroundStyle(AppTheme.coralOrange)
                                 Text("SESSIONS")
                                     .font(.system(size: 10, weight: .bold))
                                     .foregroundStyle(AppTheme.coralOrange)
@@ -318,12 +331,15 @@ public struct BentoBlockCardView: View {
                                 .font(.system(size: 12, weight: .medium))
                                 .foregroundStyle(.secondary)
                             HStack(alignment: .firstTextBaseline, spacing: 4) {
-                                Text(UnitConverter.formatInteger(UnitConverter.displayVolume(progress.weekVolumeKg, unit: wUnit)))
-                                    .roundedNumeric(size: item.size == .large ? 22 : 18, weight: .bold)
-                                    .foregroundStyle(AppTheme.tealCyan)
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.75)
-                                Text(wUnit.rawValue.uppercased())
+                                let displayVol = UnitConverter.displayVolume(progress.weekVolumeKg, unit: unit)
+                                CountingNumberText(value: displayVol * animProgress) { val in
+                                    UnitConverter.formatInteger(val)
+                                }
+                                .roundedNumeric(size: item.size == .large ? 22 : 18, weight: .bold)
+                                .foregroundStyle(AppTheme.tealCyan)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.75)
+                                Text(unit.rawValue.uppercased())
                                     .font(.system(size: 10, weight: .bold))
                                     .foregroundStyle(AppTheme.tealCyan)
                             }
@@ -344,7 +360,8 @@ public struct BentoBlockCardView: View {
                         payload: chartPayload,
                         accentColor: AppTheme.coralOrange,
                         timeframeLabel: "3M",
-                        emptyMessage: "Log workouts to see weekly trend"
+                        emptyMessage: "Log workouts to see weekly trend",
+                        animProgress: animProgress
                     )
                     .frame(maxHeight: .infinity)
 
@@ -393,11 +410,14 @@ public struct BentoBlockCardView: View {
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(UnitConverter.formatInteger(UnitConverter.displayVolume(progress.weekVolumeKg, unit: wUnit)))
-                        .roundedNumeric(size: item.size == .large ? 28 : 22, weight: .bold)
-                        .foregroundStyle(AppTheme.tealCyan)
-                        .minimumScaleFactor(0.7)
-                        .lineLimit(1)
+                    let displayVol = UnitConverter.displayVolume(progress.weekVolumeKg, unit: wUnit)
+                    CountingNumberText(value: displayVol * animProgress) { val in
+                        UnitConverter.formatInteger(val)
+                    }
+                    .roundedNumeric(size: item.size == .large ? 28 : 22, weight: .bold)
+                    .foregroundStyle(AppTheme.tealCyan)
+                    .minimumScaleFactor(0.7)
+                    .lineLimit(1)
                     Text(wUnit.rawValue.uppercased())
                         .font(.system(size: 10, weight: .bold))
                         .foregroundStyle(AppTheme.tealCyan)
@@ -410,7 +430,8 @@ public struct BentoBlockCardView: View {
                     payload: chartPayload,
                     accentColor: AppTheme.tealCyan,
                     timeframeLabel: "7D",
-                    emptyMessage: "Log workouts to see 7-day volume"
+                    emptyMessage: "Log workouts to see 7-day volume",
+                    animProgress: animProgress
                 )
                 .frame(maxHeight: .infinity)
             } else {
@@ -440,10 +461,14 @@ public struct BentoBlockCardView: View {
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(UnitConverter.formatWeightValue(progress.targetBodyweightKg, unit: wUnit))
-                        .roundedNumeric(size: item.size == .large ? 28 : 22, weight: .bold)
-                        .foregroundStyle(blue)
-                    Text(wUnit.rawValue.uppercased())
+                    let unit = wUnit
+                    let targetDisp = UnitConverter.displayWeight(progress.targetBodyweightKg, unit: unit)
+                    CountingNumberText(value: targetDisp * animProgress) { val in
+                        UnitConverter.formatNumber(val)
+                    }
+                    .roundedNumeric(size: item.size == .large ? 28 : 22, weight: .bold)
+                    .foregroundStyle(blue)
+                    Text(unit.rawValue.uppercased())
                         .font(.system(size: 10, weight: .bold))
                         .foregroundStyle(blue)
                 }
@@ -455,7 +480,8 @@ public struct BentoBlockCardView: View {
                     payload: chartPayload,
                     accentColor: blue,
                     timeframeLabel: "1M",
-                    emptyMessage: "Log weigh-ins to see trend"
+                    emptyMessage: "Log weigh-ins to see trend",
+                    animProgress: animProgress
                 )
                 .frame(maxHeight: .infinity)
             } else {
@@ -490,7 +516,7 @@ public struct BentoBlockCardView: View {
                                     endPoint: .trailing
                                 )
                             )
-                            .frame(width: max(0, geo.size.width * max(0.06, min(1.0, Double(progress.bodyweightPct) / 100.0))))
+                            .frame(width: max(0, geo.size.width * max(0.06, min(1.0, (Double(progress.bodyweightPct) / 100.0) * animProgress))))
                     }
                 }
                 .frame(height: 8)
@@ -522,11 +548,13 @@ public struct BentoBlockCardView: View {
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(UnitConverter.formatInteger(todaySteps))
-                        .roundedNumeric(size: item.size == .large ? 28 : 22, weight: .bold)
-                        .foregroundStyle(AppTheme.skyAccent)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                    CountingNumberText(value: todaySteps * animProgress) { val in
+                        UnitConverter.formatInteger(val)
+                    }
+                    .roundedNumeric(size: item.size == .large ? 28 : 22, weight: .bold)
+                    .foregroundStyle(AppTheme.skyAccent)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                     Text("STEPS")
                         .font(.system(size: 10, weight: .bold))
                         .foregroundStyle(AppTheme.skyAccent)
@@ -547,7 +575,8 @@ public struct BentoBlockCardView: View {
                     payload: chartPayload,
                     accentColor: AppTheme.skyAccent,
                     timeframeLabel: "7D",
-                    emptyMessage: "Sync Apple Health for daily steps"
+                    emptyMessage: "Sync Apple Health for daily steps",
+                    animProgress: animProgress
                 )
                 .frame(maxHeight: .infinity)
             } else {
@@ -575,9 +604,11 @@ public struct BentoBlockCardView: View {
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(UnitConverter.formatNumber(todayDisplay))
-                        .roundedNumeric(size: item.size == .large ? 28 : 22, weight: .bold)
-                        .foregroundStyle(AppTheme.tealCyan)
+                    CountingNumberText(value: todayDisplay * animProgress) { val in
+                        UnitConverter.formatNumber(val)
+                    }
+                    .roundedNumeric(size: item.size == .large ? 28 : 22, weight: .bold)
+                    .foregroundStyle(AppTheme.tealCyan)
                     Text(dUnit.rawValue.uppercased())
                         .font(.system(size: 10, weight: .bold))
                         .foregroundStyle(AppTheme.tealCyan)
@@ -596,7 +627,8 @@ public struct BentoBlockCardView: View {
                     payload: chartPayload,
                     accentColor: AppTheme.tealCyan,
                     timeframeLabel: "7D",
-                    emptyMessage: "No distance logged this week"
+                    emptyMessage: "No distance logged this week",
+                    animProgress: animProgress
                 )
                 .frame(maxHeight: .infinity)
                 Text("7D Total: \(UnitConverter.formatNumber(weeklyTotal)) \(dUnit.rawValue)")
@@ -627,9 +659,11 @@ public struct BentoBlockCardView: View {
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(UnitConverter.formatInteger(summary.activeKcal))
-                        .roundedNumeric(size: item.size == .large ? 28 : 22, weight: .bold)
-                        .foregroundStyle(AppTheme.coralOrange)
+                    CountingNumberText(value: summary.activeKcal * animProgress) { val in
+                        UnitConverter.formatInteger(val)
+                    }
+                    .roundedNumeric(size: item.size == .large ? 28 : 22, weight: .bold)
+                    .foregroundStyle(AppTheme.coralOrange)
                     Text("KCAL")
                         .font(.system(size: 10, weight: .bold))
                         .foregroundStyle(AppTheme.coralOrange)
@@ -648,7 +682,8 @@ public struct BentoBlockCardView: View {
                     payload: chartPayload,
                     accentColor: AppTheme.coralOrange,
                     timeframeLabel: "7D",
-                    emptyMessage: "Log workouts or sync Health for burn trend"
+                    emptyMessage: "Log workouts or sync Health for burn trend",
+                    animProgress: animProgress
                 )
                 .frame(maxHeight: .infinity)
             } else {
@@ -677,9 +712,11 @@ public struct BentoBlockCardView: View {
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text("\(calData.activeWeekStreak)")
-                        .roundedNumeric(size: item.size == .large ? 28 : 22, weight: .bold)
-                        .foregroundStyle(amber)
+                    CountingNumberText(value: Double(calData.activeWeekStreak) * animProgress) { val in
+                        "\(Int(val.rounded()))"
+                    }
+                    .roundedNumeric(size: item.size == .large ? 28 : 22, weight: .bold)
+                    .foregroundStyle(amber)
                     Text("WEEKS")
                         .font(.system(size: 10, weight: .bold))
                         .foregroundStyle(amber)
@@ -692,7 +729,8 @@ public struct BentoBlockCardView: View {
                     payload: chartPayload,
                     accentColor: amber,
                     timeframeLabel: "3M",
-                    emptyMessage: "Complete workouts to build your streak"
+                    emptyMessage: "Complete workouts to build your streak",
+                    animProgress: animProgress
                 )
                 .frame(maxHeight: .infinity)
             } else {
@@ -733,10 +771,14 @@ public struct BentoBlockCardView: View {
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(UnitConverter.formatWeightValue(latest1RM, unit: wUnit))
-                        .roundedNumeric(size: item.size == .large ? 28 : 22, weight: .bold)
-                        .foregroundStyle(blue)
-                    Text(wUnit.rawValue.uppercased())
+                    let unit = wUnit
+                    let disp1RM = UnitConverter.displayWeight(latest1RM, unit: unit)
+                    CountingNumberText(value: disp1RM * animProgress) { val in
+                        UnitConverter.formatNumber(val)
+                    }
+                    .roundedNumeric(size: item.size == .large ? 28 : 22, weight: .bold)
+                    .foregroundStyle(blue)
+                    Text(unit.rawValue.uppercased())
                         .font(.system(size: 10, weight: .bold))
                         .foregroundStyle(blue)
                 }
@@ -748,7 +790,8 @@ public struct BentoBlockCardView: View {
                     payload: chartPayload,
                     accentColor: blue,
                     timeframeLabel: "3M",
-                    emptyMessage: "Log sets for \(exName) to chart 1RM"
+                    emptyMessage: "Log sets for \(exName) to chart 1RM",
+                    animProgress: animProgress
                 )
                 .frame(maxHeight: .infinity)
             } else {
@@ -788,7 +831,8 @@ public struct BentoBlockCardView: View {
                     payload: chartPayload,
                     accentColor: accentColor,
                     timeframeLabel: "7D",
-                    emptyMessage: "Log a workout to see muscle distribution"
+                    emptyMessage: "Log a workout to see muscle distribution",
+                    animProgress: animProgress
                 )
                 .frame(maxHeight: .infinity)
 
@@ -835,9 +879,11 @@ public struct BentoBlockCardView: View {
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text("\(avgMin)")
-                        .roundedNumeric(size: item.size == .large ? 28 : 22, weight: .bold)
-                        .foregroundStyle(accentColor)
+                    CountingNumberText(value: Double(avgMin) * animProgress) { val in
+                        "\(Int(val.rounded()))"
+                    }
+                    .roundedNumeric(size: item.size == .large ? 28 : 22, weight: .bold)
+                    .foregroundStyle(accentColor)
                     Text("MIN")
                         .font(.system(size: 10, weight: .bold))
                         .foregroundStyle(accentColor)
@@ -850,7 +896,8 @@ public struct BentoBlockCardView: View {
                     payload: chartPayload,
                     accentColor: accentColor,
                     timeframeLabel: "1M",
-                    emptyMessage: "Log workouts to chart session duration"
+                    emptyMessage: "Log workouts to chart session duration",
+                    animProgress: animProgress
                 )
                 .frame(maxHeight: .infinity)
             } else {
@@ -890,7 +937,7 @@ public struct BentoBlockCardView: View {
                 Capsule().fill(Color.primary.opacity(0.08))
                 Capsule()
                     .fill(tint)
-                    .frame(width: max(0, geo.size.width * max(0.05, min(1.0, fraction))))
+                    .frame(width: max(0, geo.size.width * max(0.05, min(1.0, fraction * animProgress))))
             }
         }
         .frame(height: 7)
@@ -913,7 +960,7 @@ public struct BentoBlockCardView: View {
                             Capsule().fill(Color.primary.opacity(0.05))
                             Capsule()
                                 .fill(day.val > 0 ? tint : (isToday ? tint.opacity(0.35) : Color.clear))
-                                .frame(height: geo.size.height * pct)
+                                .frame(height: geo.size.height * pct * animProgress)
                         }
                     }
                     .frame(height: barHeight)
@@ -976,10 +1023,31 @@ public struct BentoBlockCardView: View {
 // MARK: - Embedded Swift Chart for Large (2x2) Bento Cards
 
 private struct BentoLargeEmbeddedChartView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     let payload: HomeBlockDetailPayload
     let accentColor: Color
     let timeframeLabel: String
     let emptyMessage: String
+    let animProgress: Double
+
+    @State private var beaconPulse = false
+
+    private var yBounds: ClosedRange<Double> {
+        let values = payload.points.map(\.value)
+        let ref = payload.referenceValue ?? 0
+        if payload.chartStyle == .bar {
+            let maxVal = max(1.0, max(values.max() ?? 1.0, ref))
+            return 0...(maxVal * 1.12)
+        } else {
+            let minPoint = min(values.min() ?? 0, ref > 0 ? ref : (values.min() ?? 0))
+            let maxPoint = max(values.max() ?? 1.0, ref)
+            let span = max(1.0, maxPoint - minPoint)
+            let lower = max(0, minPoint - span * 0.15)
+            let upper = maxPoint + span * 0.15
+            return lower...max(lower + 1.0, upper)
+        }
+    }
 
     var body: some View {
         let points = payload.points
@@ -1004,12 +1072,12 @@ private struct BentoLargeEmbeddedChartView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                Chart {
+                let chart = Chart {
                     ForEach(points) { pt in
                         if payload.chartStyle == .bar {
                             BarMark(
                                 x: .value("Period", pt.id),
-                                y: .value("Value", pt.value)
+                                y: .value("Value", pt.value * animProgress)
                             )
                             .foregroundStyle(accentColor.gradient)
                             .cornerRadius(points.count <= 14 ? 4 : 2)
@@ -1035,13 +1103,27 @@ private struct BentoLargeEmbeddedChartView: View {
                             .lineStyle(StrokeStyle(lineWidth: 2.2, lineCap: .round))
                             .interpolationMethod(.catmullRom)
 
-                            if points.count <= 16 {
+                            if let last = points.last, pt.id == last.id {
+                                PointMark(
+                                    x: .value("Period", pt.id),
+                                    y: .value("Value", pt.value)
+                                )
+                                .foregroundStyle(accentColor.opacity(beaconPulse ? 0.16 : 0.42))
+                                .symbolSize(beaconPulse ? 140 : 60)
+
                                 PointMark(
                                     x: .value("Period", pt.id),
                                     y: .value("Value", pt.value)
                                 )
                                 .foregroundStyle(accentColor)
-                                .symbolSize(20)
+                                .symbolSize(36)
+                            } else if points.count <= 16 {
+                                PointMark(
+                                    x: .value("Period", pt.id),
+                                    y: .value("Value", pt.value)
+                                )
+                                .foregroundStyle(accentColor)
+                                .symbolSize(18)
                             }
                         }
                     }
@@ -1052,6 +1134,7 @@ private struct BentoLargeEmbeddedChartView: View {
                             .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
                     }
                 }
+                .chartYScale(domain: yBounds)
                 .chartXAxis {
                     let strideCount = max(1, points.count / 4)
                     let visibleIDs = Set(
@@ -1079,6 +1162,25 @@ private struct BentoLargeEmbeddedChartView: View {
                             .font(.system(size: 9, weight: .medium))
                             .foregroundStyle(.secondary)
                     }
+                }
+
+                if payload.chartStyle == .lineArea {
+                    chart
+                        .mask {
+                            GeometryReader { geo in
+                                Rectangle()
+                                    .frame(width: max(0, geo.size.width * animProgress))
+                            }
+                        }
+                        .onAppear {
+                            if !reduceMotion && !beaconPulse {
+                                withAnimation(.easeInOut(duration: 1.3).repeatForever(autoreverses: true)) {
+                                    beaconPulse = true
+                                }
+                            }
+                        }
+                } else {
+                    chart
                 }
             }
         }

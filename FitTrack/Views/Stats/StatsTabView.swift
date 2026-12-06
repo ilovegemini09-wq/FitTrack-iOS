@@ -10,6 +10,7 @@ public struct StatsTabView: View {
     public var activationToken: Int
     @Binding public var timeframe: StatsTimeframe
     @Binding public var selectedExerciseID: String
+    @Binding public var isScrubbingChart: Bool
     public var onNavigateWorkout: () -> Void
     public var onOpenSettings: () -> Void
 
@@ -33,6 +34,7 @@ public struct StatsTabView: View {
     @State private var customStartDate = DateKey.addDays(-29, to: Date())
     @State private var customEndDate = Date()
     @State private var statsProgress: Double = 0
+    @Namespace private var timeframePillNamespace
 
     private var wUnit: WeightUnit { store.unitPreferences.weight }
     private var dUnit: DistanceUnit { store.unitPreferences.distance }
@@ -42,12 +44,14 @@ public struct StatsTabView: View {
         activationToken: Int = 0,
         timeframe: Binding<StatsTimeframe>,
         selectedExerciseID: Binding<String>,
+        isScrubbingChart: Binding<Bool> = .constant(false),
         onNavigateWorkout: @escaping () -> Void,
         onOpenSettings: @escaping () -> Void = {}
     ) {
         self.activationToken = activationToken
         self._timeframe = timeframe
         self._selectedExerciseID = selectedExerciseID
+        self._isScrubbingChart = isScrubbingChart
         self.onNavigateWorkout = onNavigateWorkout
         self.onOpenSettings = onOpenSettings
     }
@@ -79,7 +83,8 @@ public struct StatsTabView: View {
                         prevPeriodWorkouts: prevWorkouts,
                         weeklyVolume: weeklyVol,
                         prTimeline: prTimeline,
-                        activationToken: activationToken
+                        activationToken: activationToken,
+                        isScrubbingChart: $isScrubbingChart
                     )
 
                     bentoSummaryGrid(
@@ -192,21 +197,33 @@ public struct StatsTabView: View {
             ForEach(TimeRangePreset.allCases) { preset in
                 let active = timeframe == .standard(preset)
                 Button(preset.rawValue) {
-                    timeframe = .standard(preset)
+                    let generator = UIImpactFeedbackGenerator(style: .light)
+                    generator.impactOccurred()
+                    withAnimation(.spring(response: 0.30, dampingFraction: 0.82)) {
+                        timeframe = .standard(preset)
+                    }
                 }
                 .font(.caption.weight(.bold))
                 .foregroundStyle(active ? .white : .secondary)
                 .frame(maxWidth: .infinity)
                 .frame(height: 32)
-                .background(active ? AppTheme.electricBlue : Color.clear)
-                .clipShape(Capsule())
-                .buttonStyle(.plain)
+                .background {
+                    if active {
+                        Capsule()
+                            .fill(AppTheme.electricBlue)
+                            .matchedGeometryEffect(id: "StatsTimeframePill", in: timeframePillNamespace)
+                    }
+                }
+                .contentShape(Capsule())
+                .buttonStyle(.liquidGlassPill)
             }
 
             Menu {
                 ForEach(QuickRangePreset.allCases) { quick in
                     Button(quick.label) {
-                        timeframe = .quick(quick)
+                        withAnimation(.spring(response: 0.30, dampingFraction: 0.82)) {
+                            timeframe = .quick(quick)
+                        }
                     }
                 }
                 Divider()
@@ -223,8 +240,14 @@ public struct StatsTabView: View {
                     .foregroundStyle(isCustom ? .white : .secondary)
                     .frame(maxWidth: .infinity)
                     .frame(height: 32)
-                    .background(isCustom ? AppTheme.electricBlue : Color.clear)
-                    .clipShape(Capsule())
+                    .background {
+                        if isCustom {
+                            Capsule()
+                                .fill(AppTheme.electricBlue)
+                                .matchedGeometryEffect(id: "StatsTimeframePill", in: timeframePillNamespace)
+                        }
+                    }
+                    .contentShape(Capsule())
             }
         }
         .padding(4)
@@ -277,7 +300,7 @@ public struct StatsTabView: View {
                     formatter: { UnitConverter.formatNumber($0) }
                 )
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.liquidGlassCard)
 
             Button { showBodyModal = true } label: {
                 let targetWaist = UnitConverter.displayLength(latestWaist, unit: activeLengthUnit)
@@ -290,7 +313,7 @@ public struct StatsTabView: View {
                     formatter: { UnitConverter.formatNumber($0) }
                 )
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.liquidGlassCard)
         }
     }
 
@@ -393,6 +416,12 @@ public struct StatsTabView: View {
                     PointMark(x: .value("Date", pt.label), y: .value("Value", yVal))
                         .foregroundStyle(AppTheme.electricBlue)
                 }
+                .mask {
+                    GeometryReader { geo in
+                        Rectangle()
+                            .frame(width: max(0, geo.size.width * statsProgress))
+                    }
+                }
                 .frame(height: 190)
 
                 if activeEx?.kind != .cardio {
@@ -466,6 +495,12 @@ public struct StatsTabView: View {
                     }
                 }
                 .chartYScale(domain: minW...maxW)
+                .mask {
+                    GeometryReader { geo in
+                        Rectangle()
+                            .frame(width: max(0, geo.size.width * statsProgress))
+                    }
+                }
                 .frame(height: 190)
             }
         }
@@ -490,7 +525,7 @@ public struct StatsTabView: View {
                         x: .value("Week", b.label),
                         y: .value("Volume", UnitConverter.displayVolume(b.volumeKg, unit: wUnit) * statsProgress)
                     )
-                    .foregroundStyle(AppTheme.tealCyan)
+                    .foregroundStyle(AppTheme.tealCyan.gradient)
                     .cornerRadius(6)
                 }
                 .chartYScale(domain: 0...maxVol)
@@ -529,7 +564,7 @@ public struct StatsTabView: View {
                         SectorMark(
                             angle: .value(
                                 muscleMode.rawValue,
-                                muscleMode == .sets ? Double(item.sets) : UnitConverter.displayVolume(item.volumeKg, unit: wUnit)
+                                (muscleMode == .sets ? Double(item.sets) : UnitConverter.displayVolume(item.volumeKg, unit: wUnit)) * max(0.001, statsProgress)
                             ),
                             innerRadius: .ratio(0.62),
                             angularInset: 1.5
@@ -537,6 +572,8 @@ public struct StatsTabView: View {
                         .foregroundStyle(AppTheme.muscleColor(for: item.muscleGroup))
                         .cornerRadius(4)
                     }
+                    .rotationEffect(.degrees((1.0 - statsProgress) * -28))
+                    .scaleEffect(0.90 + 0.10 * statsProgress)
                     .frame(height: 190)
 
                     VStack(spacing: 1) {

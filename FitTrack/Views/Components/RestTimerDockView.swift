@@ -42,6 +42,8 @@ public struct RestTimerDockView: View {
                                 .foregroundStyle(.secondary)
                             Text(DateKey.formatDurationMMSS(remaining))
                                 .roundedNumeric(size: compact ? 18 : 20, weight: .bold)
+                                .foregroundStyle(remaining <= 5 ? AppTheme.coralOrange : Color.primary)
+                                .contentTransition(.numericText(countsDown: true))
                         }
 
                         Spacer()
@@ -53,6 +55,7 @@ public struct RestTimerDockView: View {
                                 .padding(.vertical, compact ? 5 : 7)
                                 .background(Color.primary.opacity(0.08))
                                 .clipShape(Capsule())
+                                .buttonStyle(.liquidGlassPill)
 
                             Button("+15s") { onAdjust(15) }
                                 .font(.system(size: 12, weight: .bold, design: .rounded))
@@ -60,6 +63,7 @@ public struct RestTimerDockView: View {
                                 .padding(.vertical, compact ? 5 : 7)
                                 .background(Color.primary.opacity(0.08))
                                 .clipShape(Capsule())
+                                .buttonStyle(.liquidGlassPill)
 
                             Button("Skip") { onSkip() }
                                 .font(.system(size: 12, weight: .semibold))
@@ -68,8 +72,8 @@ public struct RestTimerDockView: View {
                                 .padding(.vertical, compact ? 5 : 7)
                                 .background(AppTheme.electricBlue)
                                 .clipShape(Capsule())
+                                .buttonStyle(.liquidGlassPill)
                         }
-                        .buttonStyle(.plain)
                     }
 
                     GeometryReader { geo in

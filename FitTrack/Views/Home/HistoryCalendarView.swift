@@ -20,6 +20,7 @@ public struct HistoryCalendarView: View {
     @State private var confirmDeleteID: String?
     @State private var editingSession: WorkoutSession?
     @State private var isNewWorkout = false
+    @Namespace private var selectedDayNamespace
 
     private let weekdayHeaders = ["M", "T", "W", "T", "F", "S", "S"]
     private let shortMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
@@ -103,7 +104,9 @@ public struct HistoryCalendarView: View {
             // Navigation buttons
             HStack(spacing: 8) {
                 Button {
-                    stepPeriod(-1)
+                    withAnimation(.spring(response: 0.30, dampingFraction: 0.84)) {
+                        stepPeriod(-1)
+                    }
                 } label: {
                     Image(systemName: "chevron.left")
                         .font(.system(size: 13, weight: .bold))
@@ -111,23 +114,27 @@ public struct HistoryCalendarView: View {
                         .background(AppTheme.secondarySurface(for: colorScheme))
                         .clipShape(Circle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.liquidGlassIcon)
 
                 Button("Today") {
                     let now = Date()
-                    viewYear = Calendar.current.component(.year, from: now)
-                    viewMonth = Calendar.current.component(.month, from: now)
-                    selectedDateKey = DateKey.format(now)
+                    withAnimation(.spring(response: 0.30, dampingFraction: 0.84)) {
+                        viewYear = Calendar.current.component(.year, from: now)
+                        viewMonth = Calendar.current.component(.month, from: now)
+                        selectedDateKey = DateKey.format(now)
+                    }
                 }
                 .font(.caption.weight(.semibold))
                 .padding(.horizontal, 12)
                 .padding(.vertical, 7)
                 .background(AppTheme.secondarySurface(for: colorScheme))
                 .clipShape(Capsule())
-                .buttonStyle(.plain)
+                .buttonStyle(.liquidGlassPill)
 
                 Button {
-                    stepPeriod(1)
+                    withAnimation(.spring(response: 0.30, dampingFraction: 0.84)) {
+                        stepPeriod(1)
+                    }
                 } label: {
                     Image(systemName: "chevron.right")
                         .font(.system(size: 13, weight: .bold))
@@ -135,7 +142,7 @@ public struct HistoryCalendarView: View {
                         .background(AppTheme.secondarySurface(for: colorScheme))
                         .clipShape(Circle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.liquidGlassIcon)
 
                 Spacer()
             }
@@ -194,7 +201,7 @@ public struct HistoryCalendarView: View {
                         .background(AppTheme.electricBlue)
                         .clipShape(Capsule())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.liquidGlassPill)
             }
 
             if let daySummary = calData.dayMap[selectedDateKey], !daySummary.prs.isEmpty {
@@ -290,8 +297,10 @@ public struct HistoryCalendarView: View {
                         let isToday = iso == todayKey
 
                         Button {
-                            selectedDateKey = iso
-                            confirmDeleteID = nil
+                            withAnimation(.spring(response: 0.28, dampingFraction: 0.78)) {
+                                selectedDateKey = iso
+                                confirmDeleteID = nil
+                            }
                         } label: {
                             VStack(spacing: 2) {
                                 Text("\(day)")
@@ -315,16 +324,24 @@ public struct HistoryCalendarView: View {
                             .foregroundStyle(
                                 isSelected ? Color.white : (isToday ? AppTheme.adaptiveBlue(for: colorScheme) : Color.primary)
                             )
-                            .background(
-                                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                    .fill(
-                                        isSelected
-                                            ? AppTheme.electricBlue
-                                            : (isToday ? AppTheme.electricBlue.opacity(0.12) : (hasWorkout ? AppTheme.tealCyan.opacity(0.12) : Color.clear))
-                                    )
-                            )
+                            .background {
+                                ZStack {
+                                    if hasWorkout && !isSelected {
+                                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                            .fill(AppTheme.tealCyan.opacity(0.12))
+                                    } else if isToday && !isSelected {
+                                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                            .fill(AppTheme.electricBlue.opacity(0.12))
+                                    }
+                                    if isSelected {
+                                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                            .fill(AppTheme.electricBlue)
+                                            .matchedGeometryEffect(id: "SelectedCalendarDay", in: selectedDayNamespace)
+                                    }
+                                }
+                            }
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.liquidGlassIcon)
                     } else {
                         Color.clear.frame(height: cellHeight)
                     }

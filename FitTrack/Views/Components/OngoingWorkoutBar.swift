@@ -2,6 +2,7 @@ import SwiftUI
 
 public struct OngoingWorkoutBar: View {
     @Environment(\.responsiveLayout) private var layout
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public let draft: ActiveWorkoutDraft
     public let exercises: [ExerciseDefinition]
@@ -9,6 +10,7 @@ public struct OngoingWorkoutBar: View {
     public let onDiscard: () -> Void
 
     @State private var confirmDiscard = false
+    @State private var livePulse = false
 
     public init(
         draft: ActiveWorkoutDraft,
@@ -47,7 +49,7 @@ public struct OngoingWorkoutBar: View {
                         .background(Color.primary.opacity(0.08))
                         .clipShape(Circle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.liquidGlassIcon)
 
                 if confirmDiscard {
                     HStack(spacing: 8) {
@@ -79,13 +81,27 @@ public struct OngoingWorkoutBar: View {
                     Button(action: onExpand) {
                         VStack(spacing: compact ? 0 : 1) {
                             HStack(spacing: 6) {
-                                Circle()
-                                    .fill(Color.green)
-                                    .frame(width: 8, height: 8)
+                                ZStack {
+                                    if !reduceMotion {
+                                        Circle()
+                                            .fill(Color.green.opacity(livePulse ? 0.0 : 0.45))
+                                            .frame(width: livePulse ? 16 : 8, height: livePulse ? 16 : 8)
+                                    }
+                                    Circle()
+                                        .fill(Color.green)
+                                        .frame(width: 8, height: 8)
+                                }
+                                .onAppear {
+                                    guard !reduceMotion, !livePulse else { return }
+                                    withAnimation(.easeOut(duration: 1.4).repeatForever(autoreverses: false)) {
+                                        livePulse = true
+                                    }
+                                }
                                 Text("Workout")
                                     .font(compact ? .caption.weight(.bold) : .subheadline.weight(.bold))
                                 Text(DateKey.formatDurationMMSS(elapsed))
                                     .roundedNumeric(size: compact ? 13 : 14, weight: .bold)
+                                    .contentTransition(.numericText())
                             }
                             if !compact {
                                 Text(subtitle)
@@ -96,28 +112,24 @@ public struct OngoingWorkoutBar: View {
                         }
                         .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.liquidGlassPill)
                 }
 
                 Button {
-                    confirmDiscard.toggle()
+                    withAnimation(.spring(response: 0.28, dampingFraction: 0.80)) {
+                        confirmDiscard.toggle()
+                    }
                 } label: {
                     Image(systemName: "trash")
                         .font(.system(size: compact ? 13 : 14, weight: .semibold))
                         .foregroundStyle(.red)
                         .frame(width: buttonSize, height: buttonSize)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.liquidGlassIcon)
             }
             .padding(.horizontal, compact ? 10 : 12)
             .padding(.vertical, compact ? 6 : 8)
-            .background(.ultraThinMaterial)
-            .clipShape(Capsule())
-            .overlay(
-                Capsule()
-                    .stroke(Color.primary.opacity(0.08), lineWidth: 1)
-            )
-            .shadow(color: Color.black.opacity(0.12), radius: 10, x: 0, y: 4)
+            .liquidGlassCapsule()
         }
     }
 }

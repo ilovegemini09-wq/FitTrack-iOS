@@ -13,6 +13,7 @@ public struct HomeMetricDetailSheet: View {
     @State private var selectedPointID: String?
     @State private var showGoalEditor = false
     @State private var selectedExerciseID: String = ""
+    @Namespace private var durationPillNamespace
 
     public init(item: HomeBentoItem) {
         self.item = item
@@ -124,10 +125,16 @@ public struct HomeMetricDetailSheet: View {
                         .foregroundStyle(isSelected ? .white : .secondary)
                         .frame(maxWidth: .infinity)
                         .frame(height: 32)
-                        .background(isSelected ? accentColor : Color.clear)
-                        .clipShape(Capsule())
+                        .background {
+                            if isSelected {
+                                Capsule()
+                                    .fill(accentColor)
+                                    .matchedGeometryEffect(id: "DetailDurationPill", in: durationPillNamespace)
+                            }
+                        }
+                        .contentShape(Capsule())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.liquidGlassPill)
             }
         }
         .padding(4)

@@ -1,14 +1,26 @@
 import SwiftUI
 
 public struct ActivityRingView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     public let percentage: Int
     public var size: CGFloat = 148
     public var lineWidth: CGFloat = 16
+    public var activationToken: Int = 0
 
-    public init(percentage: Int, size: CGFloat = 148, lineWidth: CGFloat = 16) {
+    @State private var animatedFraction: Double = 0
+    @State private var animatedPercent: Double = 0
+
+    public init(
+        percentage: Int,
+        size: CGFloat = 148,
+        lineWidth: CGFloat = 16,
+        activationToken: Int = 0
+    ) {
         self.percentage = percentage
         self.size = size
         self.lineWidth = lineWidth
+        self.activationToken = activationToken
     }
 
     private var clampedFraction: Double {
@@ -24,7 +36,7 @@ public struct ActivityRingView: View {
                 )
 
             Circle()
-                .trim(from: 0, to: clampedFraction)
+                .trim(from: 0, to: animatedFraction)
                 .stroke(
                     AngularGradient(
                         gradient: Gradient(colors: [AppTheme.coralOrange, AppTheme.tealCyan]),
@@ -35,26 +47,59 @@ public struct ActivityRingView: View {
                     style: StrokeStyle(lineWidth: lineWidth, lineCap: .round)
                 )
                 .rotationEffect(.degrees(-90))
-                .animation(.spring(response: 0.65, dampingFraction: 0.85), value: clampedFraction)
 
             VStack(spacing: 2) {
                 if percentage >= 100 {
                     Image(systemName: "checkmark")
-                        .font(.system(size: 22, weight: .bold))
+                        .font(.system(size: size >= 100 ? 22 : 16, weight: .bold))
                         .foregroundStyle(AppTheme.tealCyan)
-                    Text("\(percentage)%")
-                        .roundedNumeric(size: 15, weight: .bold)
+                        .symbolEffect(.bounce, value: activationToken)
+                    CountingNumberText(value: animatedPercent) { val in
+                        "\(Int(val.rounded()))%"
+                    }
+                    .roundedNumeric(size: size >= 100 ? 15 : 12, weight: .bold)
                 } else {
-                    Text("\(percentage)%")
-                        .roundedNumeric(size: 24, weight: .bold)
-                    Text("Weekly Goal")
-                        .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(.secondary)
+                    CountingNumberText(value: animatedPercent) { val in
+                        "\(Int(val.rounded()))%"
+                    }
+                    .roundedNumeric(size: size >= 100 ? 24 : 18, weight: .bold)
+                    if size >= 80 {
+                        Text("Weekly Goal")
+                            .font(.system(size: size >= 100 ? 11 : 9, weight: .medium))
+                            .foregroundStyle(.secondary)
+                    }
                 }
             }
         }
         .frame(width: size, height: size)
+        .onAppear {
+            replayRing(fromZero: true)
+        }
+        .onChange(of: activationToken) { _, _ in
+            replayRing(fromZero: true)
+        }
+        .onChange(of: percentage) { _, _ in
+            replayRing(fromZero: false)
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Weekly activity goal \(percentage) percent")
+    }
+
+    private func replayRing(fromZero: Bool) {
+        let targetFraction = clampedFraction
+        let targetPct = Double(percentage)
+        if reduceMotion {
+            animatedFraction = targetFraction
+            animatedPercent = targetPct
+            return
+        }
+        if fromZero {
+            animatedFraction = 0
+            animatedPercent = 0
+        }
+        withAnimation(.timingCurve(0.22, 1.0, 0.36, 1.0, duration: 0.78)) {
+            animatedFraction = targetFraction
+            animatedPercent = targetPct
+        }
     }
 }

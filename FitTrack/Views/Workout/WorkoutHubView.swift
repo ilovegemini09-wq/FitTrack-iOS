@@ -36,7 +36,7 @@ public struct WorkoutHubView: View {
                             .background(AppTheme.secondarySurface(for: colorScheme))
                             .clipShape(Capsule())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.liquidGlassPill)
                 }
 
                 // Start Empty Workout + Repeat Last Session
@@ -171,7 +171,7 @@ public struct WorkoutHubView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .fitTrackCard(padding: layout.isCompactHeight ? 16 : 18)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.liquidGlassCard)
     }
 
     private func repeatLastSessionCard(_ last: WorkoutSession) -> some View {
@@ -210,7 +210,7 @@ public struct WorkoutHubView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .fitTrackCard(padding: layout.isCompactHeight ? 16 : 18)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.liquidGlassCard)
     }
 
     private func routineCard(_ routine: RoutineTemplate) -> some View {
@@ -237,7 +237,7 @@ public struct WorkoutHubView: View {
                         .background(AppTheme.coralOrange)
                         .clipShape(Circle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.liquidGlassIcon)
             }
 
             VStack(alignment: .leading, spacing: 2) {
@@ -305,7 +305,7 @@ public struct WorkoutHubView: View {
                 .buttonStyle(.plain)
 
                 Button {
-                    withAnimation(.easeInOut(duration: 0.2)) {
+                    withAnimation(.spring(response: 0.30, dampingFraction: 0.82)) {
                         if expanded {
                             expandedWorkoutIDs.remove(w.id)
                         } else {
@@ -313,17 +313,20 @@ public struct WorkoutHubView: View {
                         }
                     }
                 } label: {
-                    Image(systemName: expanded ? "chevron.up" : "chevron.down")
+                    Image(systemName: "chevron.down")
                         .font(.system(size: 12, weight: .bold))
                         .foregroundStyle(.secondary)
+                        .rotationEffect(.degrees(expanded ? 180 : 0))
                         .frame(width: 32, height: 32)
                         .background(AppTheme.secondarySurface(for: colorScheme))
                         .clipShape(Circle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.liquidGlassIcon)
 
                 Button {
-                    store.deleteWorkout(id: w.id)
+                    withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
+                        store.deleteWorkout(id: w.id)
+                    }
                 } label: {
                     Image(systemName: "trash")
                         .font(.system(size: 12, weight: .semibold))
@@ -332,7 +335,7 @@ public struct WorkoutHubView: View {
                         .background(Color.red.opacity(0.1))
                         .clipShape(Circle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.liquidGlassIcon)
             }
 
             if expanded {
