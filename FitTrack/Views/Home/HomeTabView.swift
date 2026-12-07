@@ -127,29 +127,39 @@ public struct HomeTabView: View {
 
                 Spacer(minLength: 8)
 
-                Group {
-                    if isEditingBento && subTab == .home {
-                        BentoEditUtilityPill(
-                            onAdd: { showAddBlockSheet = true },
-                            onDone: {
-                                withAnimation(.spring(response: 0.32, dampingFraction: 0.82)) {
-                                    isEditingBento = false
-                                }
-                            }
-                        )
-                        .transition(.scale(scale: 0.92).combined(with: .opacity))
-                    } else {
-                        TopRightUtilityPill(onOpenSettings: onOpenSettings)
-                            .transition(.scale(scale: 0.92).combined(with: .opacity))
+                if #available(iOS 26.0, *) {
+                    GlassEffectContainer(spacing: 8) {
+                        utilityPillView
                     }
+                    .animation(.spring(response: 0.28, dampingFraction: 0.82), value: isEditingBento)
+                } else {
+                    utilityPillView
+                        .animation(.spring(response: 0.28, dampingFraction: 0.82), value: isEditingBento)
                 }
-                .animation(.spring(response: 0.28, dampingFraction: 0.82), value: isEditingBento)
             }
 
             Text(subtitleText)
                 .font(.system(size: 13, weight: .medium))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
+        }
+    }
+
+    @ViewBuilder
+    private var utilityPillView: some View {
+        if isEditingBento && subTab == .home {
+            BentoEditUtilityPill(
+                onAdd: { showAddBlockSheet = true },
+                onDone: {
+                    withAnimation(.spring(response: 0.32, dampingFraction: 0.82)) {
+                        isEditingBento = false
+                    }
+                }
+            )
+            .transition(.scale(scale: 0.92).combined(with: .opacity))
+        } else {
+            TopRightUtilityPill(onOpenSettings: onOpenSettings)
+                .transition(.scale(scale: 0.92).combined(with: .opacity))
         }
     }
 
@@ -161,7 +171,8 @@ public struct HomeTabView: View {
                     topPadding: 6,
                     bottomPadding: layout.bottomScrollInset(
                         hasOngoingBar: store.activeDraft != nil,
-                        hasRestTimer: false
+                        hasRestTimer: false,
+                        usesNativeTabBar: true
                     )
                 )
         }
@@ -175,7 +186,8 @@ public struct HomeTabView: View {
                     topPadding: 6,
                     bottomPadding: layout.bottomScrollInset(
                         hasOngoingBar: store.activeDraft != nil,
-                        hasRestTimer: false
+                        hasRestTimer: false,
+                        usesNativeTabBar: true
                     )
                 )
         }

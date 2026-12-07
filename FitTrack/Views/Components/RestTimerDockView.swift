@@ -49,30 +49,45 @@ public struct RestTimerDockView: View {
                         Spacer()
 
                         HStack(spacing: 6) {
-                            Button("-15s") { onAdjust(-15) }
-                                .font(.system(size: 12, weight: .bold, design: .rounded))
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, compact ? 5 : 7)
-                                .background(Color.primary.opacity(0.08))
-                                .clipShape(Capsule())
-                                .buttonStyle(.liquidGlassPill)
+                            if #available(iOS 26.0, *) {
+                                Button("-15s") { onAdjust(-15) }
+                                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                                    .buttonStyle(.glass)
 
-                            Button("+15s") { onAdjust(15) }
-                                .font(.system(size: 12, weight: .bold, design: .rounded))
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, compact ? 5 : 7)
-                                .background(Color.primary.opacity(0.08))
-                                .clipShape(Capsule())
-                                .buttonStyle(.liquidGlassPill)
+                                Button("+15s") { onAdjust(15) }
+                                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                                    .buttonStyle(.glass)
 
-                            Button("Skip") { onSkip() }
-                                .font(.system(size: 12, weight: .semibold))
-                                .foregroundStyle(.white)
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, compact ? 5 : 7)
-                                .background(AppTheme.electricBlue)
-                                .clipShape(Capsule())
-                                .buttonStyle(.liquidGlassPill)
+                                Button("Skip") { onSkip() }
+                                    .font(.system(size: 12, weight: .semibold))
+                                    .buttonStyle(.glassProminent)
+                                    .tint(AppTheme.electricBlue)
+                            } else {
+                                Button("-15s") { onAdjust(-15) }
+                                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, compact ? 5 : 7)
+                                    .background(Color.primary.opacity(0.08))
+                                    .clipShape(Capsule())
+                                    .buttonStyle(.liquidGlassPill)
+
+                                Button("+15s") { onAdjust(15) }
+                                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, compact ? 5 : 7)
+                                    .background(Color.primary.opacity(0.08))
+                                    .clipShape(Capsule())
+                                    .buttonStyle(.liquidGlassPill)
+
+                                Button("Skip") { onSkip() }
+                                    .font(.system(size: 12, weight: .semibold))
+                                    .foregroundStyle(.white)
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, compact ? 5 : 7)
+                                    .background(AppTheme.electricBlue)
+                                    .clipShape(Capsule())
+                                    .buttonStyle(.liquidGlassPill)
+                            }
                         }
                     }
 
@@ -95,13 +110,7 @@ public struct RestTimerDockView: View {
                 }
                 .padding(.horizontal, compact ? 14 : 16)
                 .padding(.vertical, compact ? 8 : 12)
-                .background(.ultraThinMaterial)
-                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 24, style: .continuous)
-                        .stroke(Color.primary.opacity(0.08), lineWidth: 1)
-                )
-                .shadow(color: Color.black.opacity(0.14), radius: 12, x: 0, y: 4)
+                .liquidGlassRoundedRect(cornerRadius: 24, interactive: true)
                 .onChange(of: remaining) { _, newValue in
                     if newValue <= 0 {
                         restTimer.checkExpiration(at: context.date, playAlertIfExpired: true)

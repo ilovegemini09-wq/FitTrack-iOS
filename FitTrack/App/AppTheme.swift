@@ -132,56 +132,94 @@ public extension View {
     func liquidGlassCapsule() -> some View {
         modifier(LiquidGlassCapsuleModifier())
     }
+
+    func liquidGlassRoundedRect(cornerRadius: CGFloat = 24, interactive: Bool = true) -> some View {
+        modifier(LiquidGlassRoundedRectModifier(cornerRadius: cornerRadius, interactive: interactive))
+    }
+}
+
+public struct LiquidGlassRoundedRectModifier: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
+    public let cornerRadius: CGFloat
+    public let interactive: Bool
+
+    public func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+            if interactive {
+                content.glassEffect(.regular.interactive(), in: shape)
+            } else {
+                content.glassEffect(.regular, in: shape)
+            }
+        } else {
+            content
+                .background(.ultraThinMaterial)
+                .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                        .stroke(
+                            colorScheme == .dark ? Color.white.opacity(0.14) : Color.primary.opacity(0.08),
+                            lineWidth: 1
+                        )
+                )
+                .shadow(color: Color.black.opacity(0.14), radius: 12, x: 0, y: 4)
+        }
+    }
 }
 
 public struct LiquidGlassCapsuleModifier: ViewModifier {
     @Environment(\.colorScheme) private var colorScheme
 
     public func body(content: Content) -> some View {
-        content
-            .background {
-                ZStack {
+        if #available(iOS 26.0, *) {
+            content
+                .glassEffect(.regular.interactive(), in: Capsule())
+        } else {
+            content
+                .background {
+                    ZStack {
+                        Capsule()
+                            .fill(.ultraThinMaterial)
+                        Capsule()
+                            .fill(
+                                colorScheme == .dark
+                                    ? Color(hex: 0x1C1C1E).opacity(0.58)
+                                    : Color.white.opacity(0.64)
+                            )
+                        Capsule()
+                            .fill(
+                                LinearGradient(
+                                    colors: [
+                                        Color.white.opacity(colorScheme == .dark ? 0.14 : 0.48),
+                                        Color.clear
+                                    ],
+                                    startPoint: .top,
+                                    endPoint: .center
+                                )
+                            )
+                    }
+                }
+                .clipShape(Capsule())
+                .overlay(
                     Capsule()
-                        .fill(.ultraThinMaterial)
-                    Capsule()
-                        .fill(
-                            colorScheme == .dark
-                                ? Color(hex: 0x1C1C1E).opacity(0.58)
-                                : Color.white.opacity(0.64)
-                        )
-                    Capsule()
-                        .fill(
+                        .strokeBorder(
                             LinearGradient(
                                 colors: [
-                                    Color.white.opacity(colorScheme == .dark ? 0.14 : 0.48),
-                                    Color.clear
+                                    Color.white.opacity(colorScheme == .dark ? 0.30 : 0.95),
+                                    Color.white.opacity(colorScheme == .dark ? 0.08 : 0.32),
                                 ],
                                 startPoint: .top,
-                                endPoint: .center
-                            )
+                                endPoint: .bottom
+                            ),
+                            lineWidth: 1
                         )
-                }
-            }
-            .clipShape(Capsule())
-            .overlay(
-                Capsule()
-                    .strokeBorder(
-                        LinearGradient(
-                            colors: [
-                                Color.white.opacity(colorScheme == .dark ? 0.30 : 0.95),
-                                Color.white.opacity(colorScheme == .dark ? 0.08 : 0.32),
-                            ],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        ),
-                        lineWidth: 1
-                    )
-            )
-            .shadow(
-                color: Color.black.opacity(colorScheme == .dark ? 0.50 : 0.12),
-                radius: 18,
-                x: 0,
-                y: 7
-            )
+                )
+                .shadow(
+                    color: Color.black.opacity(colorScheme == .dark ? 0.50 : 0.12),
+                    radius: 18,
+                    x: 0,
+                    y: 7
+                )
+        }
     }
 }

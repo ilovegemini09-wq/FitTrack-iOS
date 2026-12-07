@@ -27,6 +27,7 @@ public struct PulseHeroCard: View {
     public let weeklyVolume: [WeeklyVolumeBucket]
     public let prTimeline: [PRMilestone]
     public let activationToken: Int
+    public var precomputedActiveWeekStreak: Int?
     @Binding public var isScrubbingChart: Bool
 
     @State private var mode: HeroMode = .volume
@@ -34,6 +35,7 @@ public struct PulseHeroCard: View {
     @State private var animProgress: Double = 0
     @State private var revealProgress: CGFloat = 0
     @State private var beaconPulse = false
+    @State private var hasAppeared = false
     @Namespace private var heroModeNamespace
 
     private var wUnit: WeightUnit { store.unitPreferences.weight }
@@ -45,6 +47,7 @@ public struct PulseHeroCard: View {
         weeklyVolume: [WeeklyVolumeBucket],
         prTimeline: [PRMilestone],
         activationToken: Int = 0,
+        precomputedActiveWeekStreak: Int? = nil,
         isScrubbingChart: Binding<Bool> = .constant(false)
     ) {
         self.window = window
@@ -53,6 +56,7 @@ public struct PulseHeroCard: View {
         self.weeklyVolume = weeklyVolume
         self.prTimeline = prTimeline
         self.activationToken = activationToken
+        self.precomputedActiveWeekStreak = precomputedActiveWeekStreak
         self._isScrubbingChart = isScrubbingChart
     }
 
@@ -141,14 +145,20 @@ public struct PulseHeroCard: View {
                 }
             }
         }
-        let cal = AnalyticsEngine.computeCalendarAnalytics(
-            workouts: store.appData.workouts,
-            exercises: store.appData.exercises,
-            weeklyWorkoutGoal: store.appData.goals.weeklyWorkouts
-        )
+        let streak: Int
+        if let precomputedActiveWeekStreak {
+            streak = precomputedActiveWeekStreak
+        } else {
+            let cal = AnalyticsEngine.computeCalendarAnalytics(
+                workouts: store.appData.workouts,
+                exercises: store.appData.exercises,
+                weeklyWorkoutGoal: store.appData.goals.weeklyWorkouts
+            )
+            streak = cal.activeWeekStreak
+        }
         return (
             UnitConverter.displayWeight(maxWeightKg, unit: wUnit),
-            cal.activeWeekStreak,
+            streak,
             UnitConverter.displayVolume(peakVolKg, unit: wUnit)
         )
     }
@@ -310,14 +320,21 @@ public struct PulseHeroCard: View {
         }
         .fitTrackCard(padding: layout.isCompactHeight ? 14 : 18)
         .onAppear {
-            replayAnimation()
+            if !hasAppeared {
+                hasAppeared = true
+                replayAnimation()
+            } else {
+                animProgress = 1.0
+                revealProgress = 1.0
+            }
             if !reduceMotion && !beaconPulse {
                 withAnimation(.easeInOut(duration: 1.3).repeatForever(autoreverses: true)) {
                     beaconPulse = true
                 }
             }
         }
-        .onChange(of: activationToken) { _, _ in
+        .onChange(of: activationToken) { _, newToken in
+            guard newToken > 0 else { return }
             selectedIndex = nil
             replayAnimation()
         }

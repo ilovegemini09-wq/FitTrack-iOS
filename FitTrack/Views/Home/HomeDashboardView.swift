@@ -14,6 +14,7 @@ public struct HomeDashboardView: View {
     @State private var selectedDetailItem: HomeBentoItem?
     @State private var showAddBlockSheet = false
     @State private var appearProgress: Double = 0
+    @State private var hasAppeared = false
 
     // Drag-to-reorder state
     @State private var draggingID: UUID?
@@ -94,9 +95,15 @@ public struct HomeDashboardView: View {
             AddBentoBlockSheet()
         }
         .onAppear {
+            guard !hasAppeared else {
+                appearProgress = 1.0
+                return
+            }
+            hasAppeared = true
             replayHomeAnimations()
         }
         .onChange(of: activationToken) { _, _ in
+            guard activationToken > 0 else { return }
             replayHomeAnimations()
         }
     }

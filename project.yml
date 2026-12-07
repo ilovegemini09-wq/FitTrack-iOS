@@ -8,7 +8,7 @@ options:
 packages:
   Firebase:
     url: https://github.com/firebase/firebase-ios-sdk
-    from: "11.0.0"
+    from: "13.0.0"
 
 settings:
   base:
@@ -52,6 +52,7 @@ targets:
       - package: Firebase
         product: FirebaseFirestore
       - sdk: HealthKit.framework
+      - sdk: WebKit.framework
 
   FitTrackTests:
     type: bundle.unit-test

@@ -24,7 +24,8 @@ public enum ExerciseGuides {
         guard let components = URLComponents(string: normalized),
               let host = components.host?.lowercased()
                 .replacingOccurrences(of: "www.", with: "")
-                .replacingOccurrences(of: "m.", with: "") else {
+                .replacingOccurrences(of: "m.", with: "")
+                .replacingOccurrences(of: "music.", with: "") else {
             return nil
         }
 
@@ -34,7 +35,7 @@ public enum ExerciseGuides {
         if host == "youtu.be" {
             candidate = pathParts.first
         } else if host == "youtube.com" || host == "youtube-nocookie.com" {
-            if components.path == "/watch" {
+            if pathParts.first == "watch" {
                 candidate = components.queryItems?.first(where: { $0.name == "v" })?.value
             } else if pathParts.count >= 2,
                       ["embed", "shorts", "live"].contains(pathParts[0]) {
@@ -60,6 +61,47 @@ public enum ExerciseGuides {
 
     public static func youtubeWatchURL(videoID: String) -> URL? {
         URL(string: "https://www.youtube.com/watch?v=\(videoID)")
+    }
+
+    public static func youtubeEmbedURL(videoID: String) -> URL? {
+        URL(string: "https://www.youtube.com/embed/\(videoID)?playsinline=1&rel=0")
+    }
+
+    public static func youtubeEmbedHTML(videoID: String) -> String {
+        let src = youtubeEmbedURL(videoID: videoID)?.absoluteString ?? "https://www.youtube.com/embed/\(videoID)?playsinline=1&rel=0"
+        return """
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+            <meta name="referrer" content="strict-origin-when-cross-origin">
+            <style>
+                html, body {
+                    margin: 0;
+                    padding: 0;
+                    width: 100%;
+                    height: 100%;
+                    background: #000;
+                    overflow: hidden;
+                }
+                iframe {
+                    width: 100%;
+                    height: 100%;
+                    border: 0;
+                    display: block;
+                }
+            </style>
+        </head>
+        <body>
+            <iframe
+                src="\(src)"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                allowfullscreen>
+            </iframe>
+        </body>
+        </html>
+        """
     }
 
     // MARK: - Pattern Fallback

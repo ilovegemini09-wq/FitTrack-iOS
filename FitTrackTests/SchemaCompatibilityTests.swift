@@ -70,4 +70,34 @@ final class SchemaCompatibilityTests: XCTestCase {
         XCTAssertEqual(restored.measurements.count, sample.measurements.count)
         XCTAssertEqual(restored.goals, sample.goals)
     }
+
+    func testYouTubeVideoIDExtractionAndEmbedHelpers() {
+        let validURLs = [
+            "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+            "https://m.youtube.com/watch?v=dQw4w9WgXcQ&t=30s",
+            "https://music.youtube.com/watch?v=dQw4w9WgXcQ",
+            "https://www.youtube.com/watch/?v=dQw4w9WgXcQ",
+            "https://youtu.be/dQw4w9WgXcQ",
+            "https://www.youtube.com/shorts/dQw4w9WgXcQ",
+            "https://www.youtube.com/embed/dQw4w9WgXcQ",
+            "https://www.youtube.com/live/dQw4w9WgXcQ",
+        ]
+
+        for raw in validURLs {
+            XCTAssertEqual(ExerciseGuides.extractYouTubeVideoID(from: raw), "dQw4w9WgXcQ", "Failed for \(raw)")
+        }
+
+        XCTAssertNil(ExerciseGuides.extractYouTubeVideoID(from: nil))
+        XCTAssertNil(ExerciseGuides.extractYouTubeVideoID(from: ""))
+        XCTAssertNil(ExerciseGuides.extractYouTubeVideoID(from: "https://example.com/video"))
+        XCTAssertNil(ExerciseGuides.extractYouTubeVideoID(from: "https://youtu.be/short"))
+
+        let embedURL = ExerciseGuides.youtubeEmbedURL(videoID: "dQw4w9WgXcQ")?.absoluteString
+        XCTAssertEqual(embedURL, "https://www.youtube.com/embed/dQw4w9WgXcQ?playsinline=1&rel=0")
+
+        let html = ExerciseGuides.youtubeEmbedHTML(videoID: "dQw4w9WgXcQ")
+        XCTAssertTrue(html.contains("strict-origin-when-cross-origin"))
+        XCTAssertTrue(html.contains("playsinline=1"))
+        XCTAssertTrue(html.contains("dQw4w9WgXcQ"))
+    }
 }

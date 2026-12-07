@@ -11,12 +11,15 @@ concurrency:
 
 jobs:
   build-ipa:
-    runs-on: macos-15-intel
+    runs-on: macos-26
     permissions:
       contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Verify Xcode version
+        run: xcodebuild -version
 
       - name: Install XcodeGen
         run: brew install xcodegen
@@ -62,9 +65,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .build/SourcePackages
-          key: ${{ runner.os }}-spm-${{ hashFiles('project.yml') }}
+          key: macos-26-spm-${{ hashFiles('project.yml') }}
           restore-keys: |
-            ${{ runner.os }}-spm-
+            macos-26-spm-
 
       - name: Run FitTrackTests on iOS Simulator
         run: |

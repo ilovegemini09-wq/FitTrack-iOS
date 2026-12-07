@@ -25,8 +25,12 @@ public struct ExerciseDetailSheet: View {
     @State private var activeTab: DetailTab = .summary
     @State private var metric: StrengthMetric = .heaviest
     @State private var youtubeInput: String
-    @State private var urlSaved = false
+    @State private var urlStatusMessage: String?
     @State private var urlError: String?
+
+    private var liveExercise: ExerciseDefinition {
+        store.appData.exercises.first(where: { $0.id == exercise.id }) ?? exercise
+    }
 
     private var wUnit: WeightUnit { store.unitPreferences.weight }
     private var dUnit: DistanceUnit { store.unitPreferences.distance }
@@ -39,7 +43,7 @@ public struct ExerciseDetailSheet: View {
     private var progressSeries: [ExerciseProgressPoint] {
         AnalyticsEngine.computeExerciseProgressSeries(
             store.appData.workouts,
-            exerciseId: exercise.id,
+            exerciseId: liveExercise.id,
             exercises: store.appData.exercises,
             window: StatsTimeframe.standard(.all).resolve()
         )
@@ -49,7 +53,7 @@ public struct ExerciseDetailSheet: View {
         store.appData.workouts
             .sorted { $0.date > $1.date }
             .compactMap { w in
-                let logs = w.exercises.filter { $0.exerciseId == exercise.id }
+                let logs = w.exercises.filter { $0.exerciseId == liveExercise.id }
                 let completed = logs.flatMap { $0.sets.filter(\.completed) }
                 guard !completed.isEmpty else { return nil }
                 return (w, completed, logs.compactMap(\.note).first)
@@ -79,7 +83,7 @@ public struct ExerciseDetailSheet: View {
                 .padding(16)
             }
             .background(AppTheme.canvasBackground(for: colorScheme).ignoresSafeArea())
-            .navigationTitle(exercise.name)
+            .navigationTitle(liveExercise.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -91,26 +95,32 @@ public struct ExerciseDetailSheet: View {
 
     @ViewBuilder
     private var summarySection: some View {
+        let current = liveExercise
+
         // Target Muscles Visual
         VStack(alignment: .leading, spacing: 10) {
             Text("Target Muscles")
                 .font(.headline)
-            Text("Primary: \(exercise.muscleGroup.rawValue)\(exercise.secondaryMuscles.map { " · Secondary: \($0.map(\.rawValue).joined(separator: ", "))" } ?? "")")
+            Text("Primary: \(current.muscleGroup.rawValue)\(current.secondaryMuscles.map { " · Secondary: \($0.map(\.rawValue).joined(separator: ", "))" } ?? "")")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             MuscleAnatomyView(
-                primary: exercise.muscleGroup,
-                secondary: exercise.secondaryMuscles ?? []
+                primary: current.muscleGroup,
+                secondary: current.secondaryMuscles ?? []
             )
         }
         .fitTrackCard(padding: 16)
+
+        if let videoID = ExerciseGuides.extractYouTubeVideoID(from: current.youtubeUrl) {
+            YouTubeTutorialCardView(videoID: videoID)
+        }
 
         // Progress Chart
         VStack(alignment: .leading, spacing: 12) {
             Text("Progression")
                 .font(.headline)
 
-            if exercise.kind == .strength {
+            if current.kind == .strength {
                 Picker("Metric", selection: $metric) {
                     ForEach(StrengthMetric.allCases) { m in
                         Text(m.rawValue).tag(m)
@@ -163,7 +173,7 @@ public struct ExerciseDetailSheet: View {
             ContentUnavailableView(
                 "No History Yet",
                 systemImage: "clock",
-                description: Text("Complete a workout with \(exercise.name) to see your past sets here.")
+                description: Text("Complete a workout with \(liveExercise.name) to see your past sets here.")
             )
         } else {
             ForEach(historySessions, id: \.workout.id) { item in
@@ -208,7 +218,8 @@ public struct ExerciseDetailSheet: View {
 
     @ViewBuilder
     private var howToSection: some View {
-        let steps = ExerciseGuides.instructions(for: exercise)
+        let current = liveExercise
+        let steps = ExerciseGuides.instructions(for: current)
         VStack(alignment: .leading, spacing: 12) {
             Text("Form & Technique")
                 .font(.headline)
@@ -244,20 +255,21 @@ public struct ExerciseDetailSheet: View {
                 Button("Save") {
                     let trimmed = youtubeInput.trimmingCharacters(in: .whitespacesAndNewlines)
                     if trimmed.isEmpty {
-                        var updated = exercise
+                        var updated = current
                         updated.youtubeUrl = nil
                         store.updateExercise(updated)
+                        youtubeInput = ""
                         urlError = nil
-                        urlSaved = true
+                        urlStatusMessage = "Removed video link."
                     } else if ExerciseGuides.extractYouTubeVideoID(from: trimmed) != nil {
-                        var updated = exercise
+                        var updated = current
                         updated.youtubeUrl = trimmed
                         store.updateExercise(updated)
                         urlError = nil
-                        urlSaved = true
+                        urlStatusMessage = "Saved video link."
                     } else {
                         urlError = "Please enter a valid YouTube URL."
-                        urlSaved = false
+                        urlStatusMessage = nil
                     }
                 }
                 .font(.caption.weight(.semibold))
@@ -270,11 +282,11 @@ public struct ExerciseDetailSheet: View {
 
             if let urlError {
                 Text(urlError).font(.caption).foregroundStyle(.red)
-            } else if urlSaved {
-                Text("Saved video link.").font(.caption).foregroundStyle(AppTheme.tealCyan)
+            } else if let urlStatusMessage {
+                Text(urlStatusMessage).font(.caption).foregroundStyle(AppTheme.tealCyan)
             }
 
-            if let vid = ExerciseGuides.extractYouTubeVideoID(from: exercise.youtubeUrl),
+            if let vid = ExerciseGuides.extractYouTubeVideoID(from: current.youtubeUrl),
                let watchURL = ExerciseGuides.youtubeWatchURL(videoID: vid) {
                 Link(destination: watchURL) {
                     Label("Watch Saved Video on YouTube", systemImage: "play.rectangle.fill")
@@ -283,7 +295,7 @@ public struct ExerciseDetailSheet: View {
                 }
             }
 
-            if let searchURL = ExerciseGuides.youtubeSearchURL(for: exercise.name) {
+            if let searchURL = ExerciseGuides.youtubeSearchURL(for: current.name) {
                 Link(destination: searchURL) {
                     Label("Search Form Tutorials on YouTube", systemImage: "magnifyingglass")
                         .font(.subheadline.weight(.semibold))
@@ -295,7 +307,7 @@ public struct ExerciseDetailSheet: View {
     }
 
     private func chartValue(for p: ExerciseProgressPoint) -> Double {
-        switch exercise.kind {
+        switch liveExercise.kind {
         case .cardio:
             return UnitConverter.displayDistance(p.distanceKm, unit: dUnit)
         case .reps:
@@ -310,7 +322,7 @@ public struct ExerciseDetailSheet: View {
     }
 
     private func formatSet(_ s: WorkoutSet) -> String {
-        switch exercise.kind {
+        switch liveExercise.kind {
         case .cardio:
             return "\(UnitConverter.formatDistanceWithUnit(s.distanceKm ?? 0, unit: dUnit)) · \(DateKey.formatDurationMMSS(s.durationSec ?? 0))"
         case .reps:

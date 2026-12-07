@@ -27,6 +27,30 @@ public struct StatsTabView: View {
         public var id: String { rawValue }
     }
 
+    private struct StatsCacheKey: Equatable {
+        let workouts: [WorkoutSession]
+        let bodyweight: [BodyweightEntry]
+        let exercises: [ExerciseDefinition]
+        let weeklyWorkoutGoal: Int
+        let timeframe: StatsTimeframe
+        let selectedExerciseID: String
+    }
+
+    private struct StatsSnapshot {
+        let window: StatsTimeframe.ResolvedWindow
+        let filteredWorkouts: [WorkoutSession]
+        let prevWorkouts: [WorkoutSession]
+        let weeklyVol: [WeeklyVolumeBucket]
+        let bwSeries: [BodyweightPoint]
+        let muscleSplit: [MuscleGroupSlice]
+        let prTimeline: [PRMilestone]
+        let loggedOptions: [ExerciseDefinition]
+        let activeEx: ExerciseDefinition?
+        let exSeries: [ExerciseProgressPoint]
+        let totalCompletedSets: Int
+        let activeWeekStreak: Int
+    }
+
     @State private var exerciseMetric: ExerciseChartMetric = .estimated1RM
     @State private var muscleMode: MuscleMode = .sets
     @State private var showBodyModal = false
@@ -34,6 +58,9 @@ public struct StatsTabView: View {
     @State private var customStartDate = DateKey.addDays(-29, to: Date())
     @State private var customEndDate = Date()
     @State private var statsProgress: Double = 0
+    @State private var hasAppeared = false
+    @State private var cachedKey: StatsCacheKey?
+    @State private var cachedSnapshot: StatsSnapshot?
     @Namespace private var timeframePillNamespace
 
     private var wUnit: WeightUnit { store.unitPreferences.weight }
@@ -56,20 +83,69 @@ public struct StatsTabView: View {
         self.onOpenSettings = onOpenSettings
     }
 
-    public var body: some View {
-        let window = timeframe.resolve()
+    private var currentCacheKey: StatsCacheKey {
+        StatsCacheKey(
+            workouts: store.appData.workouts,
+            bodyweight: store.appData.bodyweight,
+            exercises: store.appData.exercises,
+            weeklyWorkoutGoal: store.appData.goals.weeklyWorkouts,
+            timeframe: timeframe,
+            selectedExerciseID: selectedExerciseID
+        )
+    }
+
+    private func buildSnapshot(for key: StatsCacheKey) -> StatsSnapshot {
+        let window = key.timeframe.resolve()
         let filteredWorkouts = filterWorkouts(window: window)
         let prevWorkouts = filterPrevWorkouts(window: window)
-        let weeklyVol = AnalyticsEngine.computeWeeklyVolume(store.appData.workouts, exercises: store.appData.exercises, window: window)
-        let bwSeries = AnalyticsEngine.computeBodyweightSeries(store.appData.bodyweight, window: window)
-        let muscleSplit = AnalyticsEngine.computeMuscleGroupSplit(store.appData.workouts, exercises: store.appData.exercises, window: window)
-        let prTimeline = AnalyticsEngine.computePRTimeline(store.appData.workouts, exercises: store.appData.exercises, window: window)
+        let weeklyVol = AnalyticsEngine.computeWeeklyVolume(key.workouts, exercises: key.exercises, window: window)
+        let bwSeries = AnalyticsEngine.computeBodyweightSeries(key.bodyweight, window: window)
+        let muscleSplit = AnalyticsEngine.computeMuscleGroupSplit(key.workouts, exercises: key.exercises, window: window)
+        let prTimeline = AnalyticsEngine.computePRTimeline(key.workouts, exercises: key.exercises, window: window)
 
-        let loggedOptions = loggedExerciseOptions
-        let activeEx = store.appData.exercises.first(where: { $0.id == selectedExerciseID }) ?? loggedOptions.first
+        let usedIDs = Set(key.workouts.flatMap { $0.exercises.map(\.exerciseId) })
+        let used = key.exercises.filter { usedIDs.contains($0.id) }
+        let loggedOptions = used.isEmpty ? key.exercises : used
+        let activeEx = key.exercises.first(where: { $0.id == key.selectedExerciseID }) ?? loggedOptions.first
         let exSeries = activeEx.map {
-            AnalyticsEngine.computeExerciseProgressSeries(store.appData.workouts, exerciseId: $0.id, exercises: store.appData.exercises, window: window)
+            AnalyticsEngine.computeExerciseProgressSeries(key.workouts, exerciseId: $0.id, exercises: key.exercises, window: window)
         } ?? []
+        let totalSets = totalCompletedSets(in: filteredWorkouts)
+        let cal = AnalyticsEngine.computeCalendarAnalytics(
+            workouts: key.workouts,
+            exercises: key.exercises,
+            weeklyWorkoutGoal: key.weeklyWorkoutGoal
+        )
+
+        return StatsSnapshot(
+            window: window,
+            filteredWorkouts: filteredWorkouts,
+            prevWorkouts: prevWorkouts,
+            weeklyVol: weeklyVol,
+            bwSeries: bwSeries,
+            muscleSplit: muscleSplit,
+            prTimeline: prTimeline,
+            loggedOptions: loggedOptions,
+            activeEx: activeEx,
+            exSeries: exSeries,
+            totalCompletedSets: totalSets,
+            activeWeekStreak: cal.activeWeekStreak
+        )
+    }
+
+    public var body: some View {
+        let cacheKey = currentCacheKey
+        let snapshot = (cachedKey == cacheKey ? cachedSnapshot : nil) ?? buildSnapshot(for: cacheKey)
+        let window = snapshot.window
+        let filteredWorkouts = snapshot.filteredWorkouts
+        let prevWorkouts = snapshot.prevWorkouts
+        let weeklyVol = snapshot.weeklyVol
+        let bwSeries = snapshot.bwSeries
+        let muscleSplit = snapshot.muscleSplit
+        let prTimeline = snapshot.prTimeline
+        let loggedOptions = snapshot.loggedOptions
+        let activeEx = snapshot.activeEx
+        let exSeries = snapshot.exSeries
 
         NavigationStack {
             ScrollView(.vertical) {
@@ -84,6 +160,7 @@ public struct StatsTabView: View {
                         weeklyVolume: weeklyVol,
                         prTimeline: prTimeline,
                         activationToken: activationToken,
+                        precomputedActiveWeekStreak: snapshot.activeWeekStreak,
                         isScrubbingChart: $isScrubbingChart
                     )
 
@@ -106,7 +183,7 @@ public struct StatsTabView: View {
                         HStack(alignment: .top, spacing: 14) {
                             weeklyVolumeCard(buckets: weeklyVol)
                                 .frame(maxWidth: .infinity, alignment: .topLeading)
-                            muscleDistributionCard(split: muscleSplit, totalSets: totalCompletedSets(in: filteredWorkouts))
+                            muscleDistributionCard(split: muscleSplit, totalSets: snapshot.totalCompletedSets)
                                 .frame(maxWidth: .infinity, alignment: .topLeading)
                         }
                     } else {
@@ -120,7 +197,7 @@ public struct StatsTabView: View {
                         weeklyVolumeCard(buckets: weeklyVol)
 
                         // 4. Muscle Group Distribution Donut
-                        muscleDistributionCard(split: muscleSplit, totalSets: totalCompletedSets(in: filteredWorkouts))
+                        muscleDistributionCard(split: muscleSplit, totalSets: snapshot.totalCompletedSets)
                     }
 
                     // 5. PR Timeline
@@ -130,7 +207,8 @@ public struct StatsTabView: View {
                     layout,
                     bottomPadding: layout.bottomScrollInset(
                         hasOngoingBar: store.activeDraft != nil,
-                        hasRestTimer: false
+                        hasRestTimer: false,
+                        usesNativeTabBar: true
                     )
                 )
             }
@@ -138,8 +216,14 @@ public struct StatsTabView: View {
             .navigationTitle("Stats")
             .navigationBarTitleDisplayMode(layout.prefersInlineNavigationTitle ? .inline : .large)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    TopRightUtilityPill(onOpenSettings: onOpenSettings)
+                if #available(iOS 26.0, *) {
+                    ToolbarItemGroup(placement: .topBarTrailing) {
+                        TopRightUtilityToolbarButtons(onOpenSettings: onOpenSettings)
+                    }
+                } else {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        TopRightUtilityPill(onOpenSettings: onOpenSettings)
+                    }
                 }
             }
             .sheet(isPresented: $showBodyModal) {
@@ -149,9 +233,23 @@ public struct StatsTabView: View {
                 customDateRangeSheet
             }
             .onAppear {
-                replayStatsAnimations()
+                if cachedKey != cacheKey || cachedSnapshot == nil {
+                    cachedKey = cacheKey
+                    cachedSnapshot = snapshot
+                }
+                if !hasAppeared {
+                    hasAppeared = true
+                    replayStatsAnimations()
+                } else {
+                    statsProgress = 1.0
+                }
             }
-            .onChange(of: activationToken) { _, _ in
+            .onChange(of: cacheKey) { _, newKey in
+                cachedKey = newKey
+                cachedSnapshot = buildSnapshot(for: newKey)
+            }
+            .onChange(of: activationToken) { _, newToken in
+                guard newToken > 0 else { return }
                 replayStatsAnimations()
             }
             .onChange(of: timeframe) { _, _ in

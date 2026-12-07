@@ -62,29 +62,38 @@ public struct LiquidGlassPressStyle: ButtonStyle {
 
     public func makeBody(configuration: Configuration) -> some View {
         let isPressed = configuration.isPressed
-        configuration.label
-            .overlay {
-                if showSheen {
-                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                        .fill(
-                            LinearGradient(
-                                colors: [
-                                    Color.white.opacity(isPressed ? 0.22 : 0),
-                                    Color.white.opacity(0)
-                                ],
-                                startPoint: .top,
-                                endPoint: .center
+        if #available(iOS 26.0, *) {
+            configuration.label
+                .scaleEffect(isPressed ? (reduceMotion ? 0.98 : pressedScale) : 1.0)
+                .animation(
+                    reduceMotion ? nil : .spring(response: 0.22, dampingFraction: 0.72),
+                    value: isPressed
+                )
+        } else {
+            configuration.label
+                .overlay {
+                    if showSheen {
+                        RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                            .fill(
+                                LinearGradient(
+                                    colors: [
+                                        Color.white.opacity(isPressed ? 0.22 : 0),
+                                        Color.white.opacity(0)
+                                    ],
+                                    startPoint: .top,
+                                    endPoint: .center
+                                )
                             )
-                        )
-                        .allowsHitTesting(false)
+                            .allowsHitTesting(false)
+                    }
                 }
-            }
-            .scaleEffect(isPressed ? (reduceMotion ? 0.98 : pressedScale) : 1.0)
-            .brightness(isPressed ? 0.02 : 0)
-            .animation(
-                reduceMotion ? nil : .spring(response: 0.22, dampingFraction: 0.72),
-                value: isPressed
-            )
+                .scaleEffect(isPressed ? (reduceMotion ? 0.98 : pressedScale) : 1.0)
+                .brightness(isPressed ? 0.02 : 0)
+                .animation(
+                    reduceMotion ? nil : .spring(response: 0.22, dampingFraction: 0.72),
+                    value: isPressed
+                )
+        }
     }
 }
 

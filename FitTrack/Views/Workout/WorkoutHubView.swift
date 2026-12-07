@@ -123,7 +123,7 @@ public struct WorkoutHubView: View {
             }
             .responsivePageContainer(
                 layout,
-                bottomPadding: layout.bottomScrollInset(hasOngoingBar: false, hasRestTimer: false)
+                bottomPadding: layout.bottomScrollInset(hasOngoingBar: false, hasRestTimer: false, usesNativeTabBar: true)
             )
         }
         .sheet(item: $editingRoutine) { routine in

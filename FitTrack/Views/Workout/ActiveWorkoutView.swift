@@ -85,7 +85,8 @@ public struct ActiveWorkoutView: View {
                         layout,
                         bottomPadding: layout.bottomScrollInset(
                             hasOngoingBar: false,
-                            hasRestTimer: store.restTimer.isActive
+                            hasRestTimer: store.restTimer.isActive,
+                            usesNativeTabBar: true
                         )
                     )
                 }
@@ -104,7 +105,7 @@ public struct ActiveWorkoutView: View {
                     )
                     .frame(maxWidth: layout.isWide ? 520 : 440)
                     .padding(.horizontal, 12)
-                    .padding(.bottom, layout.isCompactHeight ? 58 : 86)
+                    .padding(.bottom, 12)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }

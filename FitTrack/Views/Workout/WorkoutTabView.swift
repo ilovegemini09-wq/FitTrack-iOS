@@ -24,8 +24,14 @@ public struct WorkoutTabView: View {
             .navigationTitle("Workout")
             .navigationBarTitleDisplayMode(layout.prefersInlineNavigationTitle ? .inline : .large)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    TopRightUtilityPill(onOpenSettings: onOpenSettings)
+                if #available(iOS 26.0, *) {
+                    ToolbarItemGroup(placement: .topBarTrailing) {
+                        TopRightUtilityToolbarButtons(onOpenSettings: onOpenSettings)
+                    }
+                } else {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        TopRightUtilityPill(onOpenSettings: onOpenSettings)
+                    }
                 }
             }
         }

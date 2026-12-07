@@ -145,7 +145,10 @@ public struct ResponsiveLayout: Equatable, Sendable {
         isCompactHeight
     }
 
-    public func bottomScrollInset(hasOngoingBar: Bool, hasRestTimer: Bool) -> CGFloat {
+    public func bottomScrollInset(hasOngoingBar: Bool, hasRestTimer: Bool, usesNativeTabBar: Bool = false) -> CGFloat {
+        if usesNativeTabBar {
+            return hasRestTimer ? (isCompactHeight ? 96 : 112) : 20
+        }
         if isCompactHeight {
             return hasRestTimer ? 148 : 76
         }

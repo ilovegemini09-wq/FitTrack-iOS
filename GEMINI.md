@@ -49,16 +49,16 @@ To stay 100% compatible with the existing React/Capacitor app on Firebase projec
 
 ---
 
-## 4. XcodeGen & GitHub Actions CI/CD (`macos-15-intel`)
+## 4. XcodeGen & GitHub Actions CI/CD (`macos-26`)
 
 Because development happens on Windows, `.xcodeproj` is **gitignored** and generated on macOS in CI:
 
 - **`project.yml`:**
   - Bundle ID: `com.minh.fittrack.native` (runs side-by-side with `com.minh.fittrack` Capacitor app)
-  - SPM: `https://github.com/firebase/firebase-ios-sdk` (`from: "11.0.0"`, compatible with Xcode 16.4 on `macos-15-intel`; bump to `"13.0.0"` when using `macos-26` / Xcode 26.2+) linking `FirebaseAuth` and `FirebaseFirestore`
+  - SPM: `https://github.com/firebase/firebase-ios-sdk` (`from: "13.0.0"`, compatible with Xcode 26.2+ on `macos-26`) linking `FirebaseAuth` and `FirebaseFirestore`
   - `GoogleService-Info.plist` marked `optional: true` so offline builds succeed even without the secret.
 - **`.github/workflows/build-ios.yml`:**
-  1. Runs on `macos-15-intel`, installs `xcodegen` via Homebrew.
+  1. Runs on `macos-26`, installs `xcodegen` via Homebrew.
   2. Decodes `GOOGLE_SERVICE_INFO_PLIST_BASE64` secret into `FitTrack/Resources/GoogleService-Info.plist` (if present).
   3. Runs `xcodegen generate`.
   4. Runs `FitTrackTests` on an available iOS Simulator (`xcodebuild test ... CODE_SIGNING_ALLOWED=NO`).

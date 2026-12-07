@@ -256,7 +256,7 @@ public struct FloatingTabIslandView: View {
     }
 }
 
-public struct TopRightUtilityPill: View {
+public struct TopRightUtilityToolbarButtons: View {
     @Environment(DataStore.self) private var store
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -271,72 +271,83 @@ public struct TopRightUtilityPill: View {
     }
 
     public var body: some View {
-        HStack(spacing: 2) {
-            Button {
-                let generator = UIImpactFeedbackGenerator(style: .light)
-                generator.impactOccurred()
-                withAnimation(.spring(response: 0.34, dampingFraction: 0.80)) {
-                    store.appearance = (colorScheme == .dark) ? .light : .dark
+        Button {
+            let generator = UIImpactFeedbackGenerator(style: .light)
+            generator.impactOccurred()
+            withAnimation(.spring(response: 0.34, dampingFraction: 0.80)) {
+                store.appearance = (colorScheme == .dark) ? .light : .dark
+            }
+        } label: {
+            Image(systemName: colorScheme == .dark ? "sun.max.fill" : "moon.fill")
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(.primary)
+                .contentTransition(.symbolEffect(.replace.downUp))
+                .frame(width: 32, height: 32)
+                .contentShape(Circle())
+        }
+        .accessibilityLabel(colorScheme == .dark ? "Switch to light mode" : "Switch to dark mode")
+
+        Button {
+            let generator = UIImpactFeedbackGenerator(style: .light)
+            generator.impactOccurred()
+            if !reduceMotion {
+                withAnimation(.spring(response: 0.38, dampingFraction: 0.68)) {
+                    gearRotation += 90
                 }
-            } label: {
-                Image(systemName: colorScheme == .dark ? "sun.max.fill" : "moon.fill")
+            }
+            onOpenSettings()
+        } label: {
+            ZStack(alignment: .topTrailing) {
+                Image(systemName: "gearshape.fill")
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(.primary)
-                    .contentTransition(.symbolEffect(.replace.downUp))
+                    .rotationEffect(.degrees(gearRotation))
                     .frame(width: 32, height: 32)
                     .contentShape(Circle())
-            }
-            .buttonStyle(.liquidGlassIcon)
-            .accessibilityLabel(colorScheme == .dark ? "Switch to light mode" : "Switch to dark mode")
 
-            Button {
-                let generator = UIImpactFeedbackGenerator(style: .light)
-                generator.impactOccurred()
-                if !reduceMotion {
-                    withAnimation(.spring(response: 0.38, dampingFraction: 0.68)) {
-                        gearRotation += 90
-                    }
-                }
-                onOpenSettings()
-            } label: {
-                ZStack(alignment: .topTrailing) {
-                    Image(systemName: "gearshape.fill")
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(.primary)
-                        .rotationEffect(.degrees(gearRotation))
-                        .frame(width: 32, height: 32)
-                        .contentShape(Circle())
-
-                    if store.updateChecker.isUpdateAvailable {
-                        ZStack {
-                            if !reduceMotion {
-                                Circle()
-                                    .fill(AppTheme.coralOrange.opacity(updatePulse ? 0.0 : 0.45))
-                                    .frame(width: updatePulse ? 16 : 8, height: updatePulse ? 16 : 8)
-                            }
+                if store.updateChecker.isUpdateAvailable {
+                    ZStack {
+                        if !reduceMotion {
                             Circle()
-                                .fill(AppTheme.coralOrange)
-                                .frame(width: 8, height: 8)
-                                .overlay(
-                                    Circle()
-                                        .stroke(
-                                            colorScheme == .dark ? Color(hex: 0x1C1C1E) : Color.white,
-                                            lineWidth: 1.5
-                                        )
-                                )
+                                .fill(AppTheme.coralOrange.opacity(updatePulse ? 0.0 : 0.45))
+                                .frame(width: updatePulse ? 16 : 8, height: updatePulse ? 16 : 8)
                         }
-                        .offset(x: -3, y: 4)
-                        .onAppear {
-                            guard !reduceMotion, !updatePulse else { return }
-                            withAnimation(.easeOut(duration: 1.4).repeatForever(autoreverses: false)) {
-                                updatePulse = true
-                            }
+                        Circle()
+                            .fill(AppTheme.coralOrange)
+                            .frame(width: 8, height: 8)
+                            .overlay(
+                                Circle()
+                                    .stroke(
+                                        colorScheme == .dark ? Color(hex: 0x1C1C1E) : Color.white,
+                                        lineWidth: 1.5
+                                    )
+                            )
+                    }
+                    .offset(x: -3, y: 4)
+                    .onAppear {
+                        guard !reduceMotion, !updatePulse else { return }
+                        withAnimation(.easeOut(duration: 1.4).repeatForever(autoreverses: false)) {
+                            updatePulse = true
                         }
                     }
                 }
             }
-            .buttonStyle(.liquidGlassIcon)
-            .accessibilityLabel(store.updateChecker.isUpdateAvailable ? "Open settings, update available" : "Open settings")
+        }
+        .accessibilityLabel(store.updateChecker.isUpdateAvailable ? "Open settings, update available" : "Open settings")
+    }
+}
+
+public struct TopRightUtilityPill: View {
+    public let onOpenSettings: () -> Void
+
+    public init(onOpenSettings: @escaping () -> Void) {
+        self.onOpenSettings = onOpenSettings
+    }
+
+    public var body: some View {
+        HStack(spacing: 2) {
+            TopRightUtilityToolbarButtons(onOpenSettings: onOpenSettings)
+                .buttonStyle(.liquidGlassIcon)
         }
         .padding(.horizontal, 4)
         .padding(.vertical, 3)
