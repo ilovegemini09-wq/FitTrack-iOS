@@ -7,9 +7,9 @@ workflows:
       xcode: 26
       groups:
         - fittrack_secrets
-      cache:
-        cache_paths:
-          - $CM_BUILD_DIR/.build/SourcePackages
+    cache:
+      cache_paths:
+        - $CM_BUILD_DIR/.build/SourcePackages
     triggering:
       events:
         - push
