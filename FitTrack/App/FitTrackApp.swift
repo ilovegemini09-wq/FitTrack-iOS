@@ -54,9 +54,11 @@ private struct FitTrackRootView: View {
         .onChange(of: activePage) { _, newPage in
             guard let newPage else { return }
             let newTab = newPage.rootTab
-            if selectedTab != newTab {
+            let targetProgress = CGFloat(newPage.rawValue)
+            if selectedTab != newTab || pageProgress != targetProgress {
                 withAnimation(.spring(response: 0.30, dampingFraction: 0.84)) {
                     selectedTab = newTab
+                    pageProgress = targetProgress
                 }
             }
             if newPage == .home {
@@ -114,15 +116,6 @@ private struct FitTrackRootView: View {
                     onNavigateWorkout: { navigateToPage(.workout) },
                     onOpenSettings: { showSettings = true }
                 )
-                .background(
-                    GeometryReader { geo in
-                        let minX = geo.frame(in: .named("rootPager")).minX
-                        Color.clear.preference(
-                            key: RootPagerOffsetPreferenceKey.self,
-                            value: max(0, min(3, -minX / pageWidth))
-                        )
-                    }
-                )
                 .containerRelativeFrame(.horizontal)
                 .id(RootPagerPage.home)
 
@@ -157,14 +150,23 @@ private struct FitTrackRootView: View {
                 .id(RootPagerPage.stats)
             }
             .scrollTargetLayout()
+            .background {
+                if #unavailable(iOS 18.0) {
+                    GeometryReader { geo in
+                        let minX = geo.frame(in: .named("rootPager")).minX
+                        Color.clear.preference(
+                            key: RootPagerOffsetPreferenceKey.self,
+                            value: max(0, min(3, -minX / pageWidth))
+                        )
+                    }
+                }
+            }
         }
         .coordinateSpace(name: "rootPager")
         .scrollTargetBehavior(.paging)
         .scrollPosition(id: $activePage)
         .scrollDisabled(isEditingBento || isScrubbingChart)
-        .onPreferenceChange(RootPagerOffsetPreferenceKey.self) { newProgress in
-            pageProgress = newProgress
-        }
+        .modifier(RootPagerScrollProgressModifier(pageProgress: $pageProgress))
     }
 
     private func navigateToPage(_ page: RootPagerPage) {
@@ -174,6 +176,7 @@ private struct FitTrackRootView: View {
         withAnimation(.spring(response: 0.36, dampingFraction: 0.86)) {
             activePage = page
             selectedTab = page.rootTab
+            pageProgress = CGFloat(page.rawValue)
         }
     }
 
@@ -253,6 +256,27 @@ private struct FitTrackRootView: View {
                 .padding(.horizontal, 16)
                 .padding(.bottom, 8)
             }
+        }
+    }
+}
+
+private struct RootPagerScrollProgressModifier: ViewModifier {
+    @Binding var pageProgress: CGFloat
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *) {
+            content
+                .onScrollGeometryChange(for: CGFloat.self) { geo in
+                    let width = max(1, geo.containerSize.width)
+                    return max(0, min(3, geo.contentOffset.x / width))
+                } action: { _, newProgress in
+                    pageProgress = newProgress
+                }
+        } else {
+            content
+                .onPreferenceChange(RootPagerOffsetPreferenceKey.self) { newProgress in
+                    pageProgress = newProgress
+                }
         }
     }
 }

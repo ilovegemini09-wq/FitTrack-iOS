@@ -162,43 +162,25 @@ public struct PulseHeroCard: View {
         let maxChartY = max(1.0, payload.points.map(\.value).max() ?? 1.0) * 1.12
 
         VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 8) {
-                Text(scrubbedPoint?.label ?? payload.caption)
-                    .font(.system(size: 11, weight: .bold))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                Spacer()
-                HStack(spacing: 2) {
-                    ForEach(HeroMode.allCases) { m in
-                        let isSelected = mode == m
-                        Button {
-                            guard mode != m else { return }
-                            let generator = UIImpactFeedbackGenerator(style: .light)
-                            generator.impactOccurred()
-                            withAnimation(.spring(response: 0.30, dampingFraction: 0.80)) {
-                                mode = m
-                            }
-                        } label: {
-                            Text(m.rawValue)
-                                .font(.system(size: 11, weight: .bold))
-                                .foregroundStyle(isSelected ? Color.primary : Color.secondary)
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 5)
-                                .background {
-                                    if isSelected {
-                                        Capsule()
-                                            .fill(AppTheme.cardBackground(for: colorScheme))
-                                            .shadow(color: Color.black.opacity(0.08), radius: 3, x: 0, y: 1)
-                                            .matchedGeometryEffect(id: "PulseHeroModePill", in: heroModeNamespace)
-                                    }
-                                }
-                        }
-                        .buttonStyle(.liquidGlassPill)
-                    }
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) {
+                    Text(scrubbedPoint?.label ?? payload.caption)
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
+                    Spacer(minLength: 8)
+                    heroModePill
                 }
-                .padding(3)
-                .background(AppTheme.secondarySurface(for: colorScheme))
-                .clipShape(Capsule())
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(scrubbedPoint?.label ?? payload.caption)
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                    heroModePill
+                }
             }
 
             HStack(alignment: .firstTextBaseline) {
@@ -395,5 +377,42 @@ public struct PulseHeroCard: View {
         .padding(.vertical, 8)
         .background(AppTheme.secondarySurface(for: colorScheme))
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    private var heroModePill: some View {
+        HStack(spacing: 2) {
+            ForEach(HeroMode.allCases) { m in
+                let isSelected = mode == m
+                Button {
+                    guard mode != m else { return }
+                    let generator = UIImpactFeedbackGenerator(style: .light)
+                    generator.impactOccurred()
+                    withAnimation(.spring(response: 0.30, dampingFraction: 0.80)) {
+                        mode = m
+                    }
+                } label: {
+                    Text(m.rawValue)
+                        .font(.system(size: 11, weight: .bold))
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
+                        .foregroundStyle(isSelected ? Color.primary : Color.secondary)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background {
+                            if isSelected {
+                                Capsule()
+                                    .fill(AppTheme.cardBackground(for: colorScheme))
+                                    .shadow(color: Color.black.opacity(0.08), radius: 3, x: 0, y: 1)
+                                    .matchedGeometryEffect(id: "PulseHeroModePill", in: heroModeNamespace)
+                            }
+                        }
+                }
+                .buttonStyle(.liquidGlassPill)
+            }
+        }
+        .padding(3)
+        .background(AppTheme.secondarySurface(for: colorScheme))
+        .clipShape(Capsule())
+        .fixedSize(horizontal: true, vertical: false)
     }
 }
