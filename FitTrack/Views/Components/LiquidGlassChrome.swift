@@ -285,6 +285,7 @@ public struct TopRightUtilityToolbarButtons: View {
                 .frame(width: 32, height: 32)
                 .contentShape(Circle())
         }
+        .tint(.primary)
         .accessibilityLabel(colorScheme == .dark ? "Switch to light mode" : "Switch to dark mode")
 
         Button {
@@ -333,6 +334,7 @@ public struct TopRightUtilityToolbarButtons: View {
                 }
             }
         }
+        .tint(.primary)
         .accessibilityLabel(store.updateChecker.isUpdateAvailable ? "Open settings, update available" : "Open settings")
     }
 }
@@ -402,5 +404,111 @@ public struct BentoEditUtilityPill: View {
         .padding(.horizontal, 4)
         .padding(.vertical, 3)
         .liquidGlassCapsule()
+    }
+}
+
+public struct FloatingTabHeaderBar<Leading: View, Trailing: View>: View {
+    @Environment(\.responsiveLayout) private var layout
+
+    private let leading: Leading
+    private let trailing: Trailing
+
+    public init(
+        @ViewBuilder leading: () -> Leading,
+        @ViewBuilder trailing: () -> Trailing
+    ) {
+        self.leading = leading()
+        self.trailing = trailing()
+    }
+
+    public var body: some View {
+        HStack(alignment: .center, spacing: 12) {
+            leading
+            Spacer(minLength: 8)
+            if #available(iOS 26.0, *) {
+                GlassEffectContainer(spacing: 8) {
+                    trailing
+                }
+            } else {
+                trailing
+            }
+        }
+        .padding(.horizontal, layout.horizontalPadding)
+        .padding(.top, layout.isCompactHeight ? 4 : 6)
+        .padding(.bottom, 8)
+        .frame(maxWidth: layout.contentWidth > 0 ? layout.contentWidth : .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: .center)
+    }
+}
+
+public struct SoftTopScrollEdgeModifier: ViewModifier {
+    public init() {}
+
+    public func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content.scrollEdgeEffectStyle(.soft, for: .top)
+        } else {
+            content
+        }
+    }
+}
+
+public struct FloatingTabHeaderModifier<Leading: View, Trailing: View>: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
+
+    private let leading: Leading
+    private let trailing: Trailing
+
+    public init(
+        @ViewBuilder leading: () -> Leading,
+        @ViewBuilder trailing: () -> Trailing
+    ) {
+        self.leading = leading()
+        self.trailing = trailing()
+    }
+
+    public func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content.safeAreaBar(edge: .top, spacing: 0) {
+                FloatingTabHeaderBar {
+                    leading
+                } trailing: {
+                    trailing
+                }
+            }
+        } else {
+            content.safeAreaInset(edge: .top, spacing: 0) {
+                FloatingTabHeaderBar {
+                    leading
+                } trailing: {
+                    trailing
+                }
+                .background(
+                    LinearGradient(
+                        colors: [
+                            AppTheme.canvasBackground(for: colorScheme),
+                            AppTheme.canvasBackground(for: colorScheme).opacity(0.92),
+                            AppTheme.canvasBackground(for: colorScheme).opacity(0.0)
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                    .ignoresSafeArea(edges: .top)
+                )
+            }
+        }
+    }
+}
+
+public extension View {
+    func softTopScrollEdgeEffect() -> some View {
+        modifier(SoftTopScrollEdgeModifier())
+    }
+
+    func floatingTabHeader<Leading: View, Trailing: View>(
+        @ViewBuilder leading: () -> Leading,
+        @ViewBuilder trailing: () -> Trailing
+    ) -> some View {
+        modifier(FloatingTabHeaderModifier(leading: leading, trailing: trailing))
     }
 }

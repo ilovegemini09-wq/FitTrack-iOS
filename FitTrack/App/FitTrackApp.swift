@@ -23,7 +23,7 @@ private struct FitTrackRootView: View {
     @Bindable var store: DataStore
 
     @State private var selectedTab: FitTrackTab = .home
-    @State private var homeSubTab: HomeTabView.SubTab = .home
+    @State private var statsSubTab: StatsTabView.SubTab = .stats
     @State private var statsTimeframe: StatsTimeframe = .standard(.threeMonths)
     @State private var statsSelectedExerciseID: String = "bench-press-barbell"
     @State private var showSettings = false
@@ -74,8 +74,6 @@ private struct FitTrackRootView: View {
             TabView(selection: $selectedTab) {
                 Tab(FitTrackTab.home.title, systemImage: FitTrackTab.home.iconName, value: FitTrackTab.home) {
                     HomeTabView(
-                        subTab: $homeSubTab,
-                        onNavigateWorkout: { selectedTab = .workout },
                         onOpenSettings: { showSettings = true }
                     )
                 }
@@ -88,6 +86,7 @@ private struct FitTrackRootView: View {
 
                 Tab(FitTrackTab.stats.title, systemImage: FitTrackTab.stats.iconName, value: FitTrackTab.stats) {
                     StatsTabView(
+                        subTab: $statsSubTab,
                         timeframe: $statsTimeframe,
                         selectedExerciseID: $statsSelectedExerciseID,
                         onNavigateWorkout: { selectedTab = .workout },
@@ -108,8 +107,6 @@ private struct FitTrackRootView: View {
         } else {
             TabView(selection: $selectedTab) {
                 HomeTabView(
-                    subTab: $homeSubTab,
-                    onNavigateWorkout: { selectedTab = .workout },
                     onOpenSettings: { showSettings = true }
                 )
                 .tabItem {
@@ -126,6 +123,7 @@ private struct FitTrackRootView: View {
                 .tag(FitTrackTab.workout)
 
                 StatsTabView(
+                    subTab: $statsSubTab,
                     timeframe: $statsTimeframe,
                     selectedExerciseID: $statsSelectedExerciseID,
                     onNavigateWorkout: { selectedTab = .workout },

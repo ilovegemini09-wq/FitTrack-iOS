@@ -83,6 +83,7 @@ public struct ActiveWorkoutView: View {
                     }
                     .responsivePageContainer(
                         layout,
+                        topPadding: 4,
                         bottomPadding: layout.bottomScrollInset(
                             hasOngoingBar: false,
                             hasRestTimer: store.restTimer.isActive,
@@ -90,6 +91,7 @@ public struct ActiveWorkoutView: View {
                         )
                     )
                 }
+                .softTopScrollEdgeEffect()
 
                 if store.restTimer.isActive {
                     RestTimerDockView(

@@ -181,4 +181,10 @@ final class ResponsiveLayoutTests: XCTestCase {
         let availableInnerWidth = ResponsiveLayout.wideSetRowCardThreshold - overhead
         XCTAssertGreaterThanOrEqual(availableInnerWidth, SetRowMetrics.wideMinimumInnerWidth)
     }
+
+    func testStatsSubTabsOrderPlacesHistoryToRightOfStats() {
+        XCTAssertEqual(StatsTabView.SubTab.allCases, [.stats, .history])
+        XCTAssertEqual(StatsTabView.SubTab.stats.rawValue, "Stats")
+        XCTAssertEqual(StatsTabView.SubTab.history.rawValue, "History")
+    }
 }

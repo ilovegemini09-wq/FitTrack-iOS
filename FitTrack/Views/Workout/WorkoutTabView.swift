@@ -20,20 +20,15 @@ public struct WorkoutTabView: View {
                     WorkoutHubView()
                 }
             }
-            .background(AppTheme.canvasBackground(for: colorScheme).ignoresSafeArea())
-            .navigationTitle("Workout")
-            .navigationBarTitleDisplayMode(layout.prefersInlineNavigationTitle ? .inline : .large)
-            .toolbar {
-                if #available(iOS 26.0, *) {
-                    ToolbarItemGroup(placement: .topBarTrailing) {
-                        TopRightUtilityToolbarButtons(onOpenSettings: onOpenSettings)
-                    }
-                } else {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        TopRightUtilityPill(onOpenSettings: onOpenSettings)
-                    }
-                }
+            .floatingTabHeader {
+                Text("Workout")
+                    .font(.system(size: layout.isCompactHeight ? 24 : 32, weight: .bold, design: .rounded))
+                    .foregroundStyle(.primary)
+            } trailing: {
+                TopRightUtilityPill(onOpenSettings: onOpenSettings)
             }
+            .background(AppTheme.canvasBackground(for: colorScheme).ignoresSafeArea())
+            .toolbar(.hidden, for: .navigationBar)
         }
     }
 }

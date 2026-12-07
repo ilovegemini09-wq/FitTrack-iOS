@@ -178,6 +178,8 @@ public struct ResponsiveLayoutReader<Content: View>: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
+    @State private var viewportSize: CGSize = .zero
+
     private let content: (ResponsiveLayout) -> Content
 
     public init(@ViewBuilder content: @escaping (ResponsiveLayout) -> Content) {
@@ -185,16 +187,21 @@ public struct ResponsiveLayoutReader<Content: View>: View {
     }
 
     public var body: some View {
-        GeometryReader { proxy in
-            let layout = ResponsiveLayout.make(
-                viewportSize: proxy.size,
-                horizontalSizeClass: horizontalSizeClass,
-                verticalSizeClass: verticalSizeClass
-            )
-            content(layout)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .environment(\.responsiveLayout, layout)
-        }
+        let layout = ResponsiveLayout.make(
+            viewportSize: viewportSize,
+            horizontalSizeClass: horizontalSizeClass,
+            verticalSizeClass: verticalSizeClass
+        )
+        content(layout)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .environment(\.responsiveLayout, layout)
+            .onGeometryChange(for: CGSize.self) { proxy in
+                proxy.size
+            } action: { newSize in
+                if viewportSize != newSize {
+                    viewportSize = newSize
+                }
+            }
     }
 }
 

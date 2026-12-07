@@ -1,12 +1,21 @@
 import Charts
 import SwiftUI
+import UIKit
 
 public struct StatsTabView: View {
+    public enum SubTab: String, CaseIterable, Identifiable, Hashable, Sendable {
+        case stats = "Stats"
+        case history = "History"
+
+        public var id: String { rawValue }
+    }
+
     @Environment(DataStore.self) private var store
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.responsiveLayout) private var layout
 
+    @Binding public var subTab: SubTab
     public var activationToken: Int
     @Binding public var timeframe: StatsTimeframe
     @Binding public var selectedExerciseID: String
@@ -61,6 +70,7 @@ public struct StatsTabView: View {
     @State private var hasAppeared = false
     @State private var cachedKey: StatsCacheKey?
     @State private var cachedSnapshot: StatsSnapshot?
+    @State private var internalIsScrubbingChart = false
     @Namespace private var timeframePillNamespace
 
     private var wUnit: WeightUnit { store.unitPreferences.weight }
@@ -68,6 +78,7 @@ public struct StatsTabView: View {
     private var lUnit: LengthUnit { store.unitPreferences.length }
 
     public init(
+        subTab: Binding<SubTab> = .constant(.stats),
         activationToken: Int = 0,
         timeframe: Binding<StatsTimeframe>,
         selectedExerciseID: Binding<String>,
@@ -75,12 +86,23 @@ public struct StatsTabView: View {
         onNavigateWorkout: @escaping () -> Void,
         onOpenSettings: @escaping () -> Void = {}
     ) {
+        self._subTab = subTab
         self.activationToken = activationToken
         self._timeframe = timeframe
         self._selectedExerciseID = selectedExerciseID
         self._isScrubbingChart = isScrubbingChart
         self.onNavigateWorkout = onNavigateWorkout
         self.onOpenSettings = onOpenSettings
+    }
+
+    private var chartScrubbingBinding: Binding<Bool> {
+        Binding(
+            get: { internalIsScrubbingChart || isScrubbingChart },
+            set: { newValue in
+                internalIsScrubbingChart = newValue
+                isScrubbingChart = newValue
+            }
+        )
     }
 
     private var currentCacheKey: StatsCacheKey {
@@ -136,96 +158,73 @@ public struct StatsTabView: View {
     public var body: some View {
         let cacheKey = currentCacheKey
         let snapshot = (cachedKey == cacheKey ? cachedSnapshot : nil) ?? buildSnapshot(for: cacheKey)
-        let window = snapshot.window
-        let filteredWorkouts = snapshot.filteredWorkouts
-        let prevWorkouts = snapshot.prevWorkouts
-        let weeklyVol = snapshot.weeklyVol
-        let bwSeries = snapshot.bwSeries
-        let muscleSplit = snapshot.muscleSplit
-        let prTimeline = snapshot.prTimeline
-        let loggedOptions = snapshot.loggedOptions
-        let activeEx = snapshot.activeEx
-        let exSeries = snapshot.exSeries
 
         NavigationStack {
-            ScrollView(.vertical) {
-                VStack(spacing: 14) {
-                    timeframeBar(window: window)
-                        .frame(maxWidth: layout.isWide ? 560 : .infinity)
-
-                    PulseHeroCard(
-                        window: window,
-                        filteredWorkouts: filteredWorkouts,
-                        prevPeriodWorkouts: prevWorkouts,
-                        weeklyVolume: weeklyVol,
-                        prTimeline: prTimeline,
-                        activationToken: activationToken,
-                        precomputedActiveWeekStreak: snapshot.activeWeekStreak,
-                        isScrubbingChart: $isScrubbingChart
-                    )
-
-                    bentoSummaryGrid(
-                        window: window,
-                        filteredWorkouts: filteredWorkouts,
-                        weeklyVol: weeklyVol,
-                        bwSeries: bwSeries,
-                        prCount: prTimeline.count
-                    )
-
-                    if layout.statsChartColumns == 2 {
-                        HStack(alignment: .top, spacing: 14) {
-                            exerciseProgressCard(activeEx: activeEx, loggedOptions: loggedOptions, series: exSeries, window: window)
-                                .frame(maxWidth: .infinity, alignment: .topLeading)
-                            bodyweightCard(series: bwSeries, window: window)
-                                .frame(maxWidth: .infinity, alignment: .topLeading)
-                        }
-
-                        HStack(alignment: .top, spacing: 14) {
-                            weeklyVolumeCard(buckets: weeklyVol)
-                                .frame(maxWidth: .infinity, alignment: .topLeading)
-                            muscleDistributionCard(split: muscleSplit, totalSets: snapshot.totalCompletedSets)
-                                .frame(maxWidth: .infinity, alignment: .topLeading)
-                        }
-                    } else {
-                        // 1. Estimated 1RM Progression
-                        exerciseProgressCard(activeEx: activeEx, loggedOptions: loggedOptions, series: exSeries, window: window)
-
-                        // 2. Bodyweight Trend (with 7-day moving average)
-                        bodyweightCard(series: bwSeries, window: window)
-
-                        // 3. Weekly Volume Bar Chart
-                        weeklyVolumeCard(buckets: weeklyVol)
-
-                        // 4. Muscle Group Distribution Donut
-                        muscleDistributionCard(split: muscleSplit, totalSets: snapshot.totalCompletedSets)
-                    }
-
-                    // 5. PR Timeline
-                    prTimelineCard(prs: prTimeline, window: window)
+            ZStack {
+                if subTab == .stats {
+                    statsPage(snapshot: snapshot)
+                        .transition(
+                            .asymmetric(
+                                insertion: .move(edge: .leading).combined(with: .opacity),
+                                removal: .move(edge: .leading).combined(with: .opacity)
+                            )
+                        )
+                } else {
+                    historyPage
+                        .transition(
+                            .asymmetric(
+                                insertion: .move(edge: .trailing).combined(with: .opacity),
+                                removal: .move(edge: .trailing).combined(with: .opacity)
+                            )
+                        )
                 }
-                .responsivePageContainer(
-                    layout,
-                    bottomPadding: layout.bottomScrollInset(
-                        hasOngoingBar: store.activeDraft != nil,
-                        hasRestTimer: false,
-                        usesNativeTabBar: true
-                    )
-                )
+            }
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 24)
+                    .onEnded { value in
+                        guard !internalIsScrubbingChart && !isScrubbingChart else { return }
+                        let dx = value.translation.width
+                        let dy = value.translation.height
+                        guard abs(dx) > abs(dy) * 1.6, abs(dx) > 56 else { return }
+
+                        if dx < 0 && subTab == .stats {
+                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            withAnimation(.spring(response: 0.34, dampingFraction: 0.86)) {
+                                subTab = .history
+                            }
+                        } else if dx > 0 && subTab == .history {
+                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            withAnimation(.spring(response: 0.34, dampingFraction: 0.86)) {
+                                subTab = .stats
+                            }
+                        }
+                    }
+            )
+            .floatingTabHeader {
+                HStack(alignment: .firstTextBaseline, spacing: 16) {
+                    ForEach(SubTab.allCases) { tab in
+                        let isActive = subTab == tab
+                        Button {
+                            guard subTab != tab else { return }
+                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            withAnimation(.spring(response: 0.34, dampingFraction: 0.86)) {
+                                subTab = tab
+                            }
+                        } label: {
+                            Text(tab.rawValue)
+                                .font(.system(size: layout.isCompactHeight ? 24 : 32, weight: .bold, design: .rounded))
+                                .foregroundStyle(isActive ? Color.primary : Color.secondary.opacity(0.55))
+                                .contentTransition(.interpolate)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(isActive ? .isSelected : [])
+                    }
+                }
+            } trailing: {
+                TopRightUtilityPill(onOpenSettings: onOpenSettings)
             }
             .background(AppTheme.canvasBackground(for: colorScheme).ignoresSafeArea())
-            .navigationTitle("Stats")
-            .navigationBarTitleDisplayMode(layout.prefersInlineNavigationTitle ? .inline : .large)
-            .toolbar {
-                if #available(iOS 26.0, *) {
-                    ToolbarItemGroup(placement: .topBarTrailing) {
-                        TopRightUtilityToolbarButtons(onOpenSettings: onOpenSettings)
-                    }
-                } else {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        TopRightUtilityPill(onOpenSettings: onOpenSettings)
-                    }
-                }
-            }
+            .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showBodyModal) {
                 BodyMetricsSheet()
             }
@@ -256,6 +255,110 @@ public struct StatsTabView: View {
                 replayStatsAnimations()
             }
         }
+    }
+
+    @ViewBuilder
+    private func statsPage(snapshot: StatsSnapshot) -> some View {
+        let window = snapshot.window
+        let filteredWorkouts = snapshot.filteredWorkouts
+        let prevWorkouts = snapshot.prevWorkouts
+        let weeklyVol = snapshot.weeklyVol
+        let bwSeries = snapshot.bwSeries
+        let muscleSplit = snapshot.muscleSplit
+        let prTimeline = snapshot.prTimeline
+        let loggedOptions = snapshot.loggedOptions
+        let activeEx = snapshot.activeEx
+        let exSeries = snapshot.exSeries
+
+        ScrollView(.vertical) {
+            VStack(spacing: 14) {
+                timeframeBar(window: window)
+                    .frame(maxWidth: layout.isWide ? 560 : .infinity)
+
+                PulseHeroCard(
+                    window: window,
+                    filteredWorkouts: filteredWorkouts,
+                    prevPeriodWorkouts: prevWorkouts,
+                    weeklyVolume: weeklyVol,
+                    prTimeline: prTimeline,
+                    activationToken: activationToken,
+                    precomputedActiveWeekStreak: snapshot.activeWeekStreak,
+                    isScrubbingChart: chartScrubbingBinding
+                )
+
+                bentoSummaryGrid(
+                    window: window,
+                    filteredWorkouts: filteredWorkouts,
+                    weeklyVol: weeklyVol,
+                    bwSeries: bwSeries,
+                    prCount: prTimeline.count
+                )
+
+                if layout.statsChartColumns == 2 {
+                    HStack(alignment: .top, spacing: 14) {
+                        exerciseProgressCard(activeEx: activeEx, loggedOptions: loggedOptions, series: exSeries, window: window)
+                            .frame(maxWidth: .infinity, alignment: .topLeading)
+                        bodyweightCard(series: bwSeries, window: window)
+                            .frame(maxWidth: .infinity, alignment: .topLeading)
+                    }
+
+                    HStack(alignment: .top, spacing: 14) {
+                        weeklyVolumeCard(buckets: weeklyVol)
+                            .frame(maxWidth: .infinity, alignment: .topLeading)
+                        muscleDistributionCard(split: muscleSplit, totalSets: snapshot.totalCompletedSets)
+                            .frame(maxWidth: .infinity, alignment: .topLeading)
+                    }
+                } else {
+                    // 1. Estimated 1RM Progression
+                    exerciseProgressCard(activeEx: activeEx, loggedOptions: loggedOptions, series: exSeries, window: window)
+
+                    // 2. Bodyweight Trend (with 7-day moving average)
+                    bodyweightCard(series: bwSeries, window: window)
+
+                    // 3. Weekly Volume Bar Chart
+                    weeklyVolumeCard(buckets: weeklyVol)
+
+                    // 4. Muscle Group Distribution Donut
+                    muscleDistributionCard(split: muscleSplit, totalSets: snapshot.totalCompletedSets)
+                }
+
+                // 5. PR Timeline
+                prTimelineCard(prs: prTimeline, window: window)
+            }
+            .responsivePageContainer(
+                layout,
+                topPadding: 4,
+                bottomPadding: layout.bottomScrollInset(
+                    hasOngoingBar: store.activeDraft != nil,
+                    hasRestTimer: false,
+                    usesNativeTabBar: true
+                )
+            )
+        }
+        .softTopScrollEdgeEffect()
+    }
+
+    private var historyPage: some View {
+        ScrollView(.vertical) {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Select any day to view, add, edit, or delete workouts")
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+
+                HistoryCalendarView(onNavigateWorkout: onNavigateWorkout)
+            }
+            .responsivePageContainer(
+                layout,
+                topPadding: 4,
+                bottomPadding: layout.bottomScrollInset(
+                    hasOngoingBar: store.activeDraft != nil,
+                    hasRestTimer: false,
+                    usesNativeTabBar: true
+                )
+            )
+        }
+        .softTopScrollEdgeEffect()
     }
 
     private func replayStatsAnimations() {
