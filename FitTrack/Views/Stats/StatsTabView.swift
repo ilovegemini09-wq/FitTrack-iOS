@@ -42,7 +42,7 @@ public struct StatsTabView: View {
         let prevWorkouts: [WorkoutSession]
         let weeklyVol: [WeeklyVolumeBucket]
         let bwSeries: [BodyweightPoint]
-        let muscleSplit: [MuscleGroupSlice]
+        let muscleSplit: [MuscleSplitItem]
         let prTimeline: [PRMilestone]
         let loggedOptions: [ExerciseDefinition]
         let activeEx: ExerciseDefinition?
