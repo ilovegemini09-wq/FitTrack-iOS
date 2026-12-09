@@ -10,6 +10,8 @@ public struct ActiveWorkoutView: View {
     @State private var openNoteIDs: Set<String> = []
     @State private var saveWarning: String?
     @State private var confirmDiscard = false
+    @Namespace private var exerciseDetailNamespace
+    @Namespace private var workoutActionsNamespace
 
     private let restOptions = [0, 60, 90, 120, 180]
 
@@ -24,75 +26,74 @@ public struct ActiveWorkoutView: View {
 
     public var body: some View {
         if let draft = store.activeDraft {
-            ZStack(alignment: .bottom) {
-                ScrollView(.vertical) {
-                    VStack(spacing: 14) {
-                        headerCard(draft: draft)
+            ScrollView(.vertical) {
+                VStack(spacing: 14) {
+                    headerCard(draft: draft)
 
-                        if let saveWarning {
-                            Text(saveWarning)
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(.orange)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(12)
-                                .background(Color.orange.opacity(0.12))
-                                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    if let saveWarning {
+                        Text(saveWarning)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.orange)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(12)
+                            .background(Color.orange.opacity(0.12))
+                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    }
+
+                    if draft.exercises.isEmpty {
+                        VStack(spacing: 10) {
+                            Image(systemName: "dumbbell.fill")
+                                .font(.system(size: 26))
+                                .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
+                                .frame(width: 52, height: 52)
+                                .background(AppTheme.electricBlue.opacity(0.12))
+                                .clipShape(Circle())
+                            Text("Ready to train")
+                                .font(.headline)
+                            Text("Add your first exercise below. Your previous weights and reps will pre-fill automatically.")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .multilineTextAlignment(.center)
                         }
-
-                        if draft.exercises.isEmpty {
-                            VStack(spacing: 10) {
-                                Image(systemName: "dumbbell.fill")
-                                    .font(.system(size: 26))
-                                    .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
-                                    .frame(width: 52, height: 52)
-                                    .background(AppTheme.electricBlue.opacity(0.12))
-                                    .clipShape(Circle())
-                                Text("Ready to train")
-                                    .font(.headline)
-                                Text("Add your first exercise below. Your previous weights and reps will pre-fill automatically.")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                                    .multilineTextAlignment(.center)
-                            }
-                            .frame(maxWidth: .infinity)
-                            .fitTrackCard(padding: 24)
-                        } else if layout.workoutExerciseColumns == 2 {
-                            let cols = Array(repeating: GridItem(.flexible(), spacing: 14), count: 2)
-                            LazyVGrid(columns: cols, alignment: .leading, spacing: 14) {
-                                ForEach(draft.exercises) { exLog in
-                                    exerciseCard(exLog: exLog)
-                                        .frame(maxWidth: .infinity, alignment: .topLeading)
-                                }
-                            }
-                        } else {
+                        .frame(maxWidth: .infinity)
+                        .fitTrackCard(padding: 24)
+                    } else if layout.workoutExerciseColumns == 2 {
+                        let cols = Array(repeating: GridItem(.flexible(), spacing: 14), count: 2)
+                        LazyVGrid(columns: cols, alignment: .leading, spacing: 14) {
                             ForEach(draft.exercises) { exLog in
                                 exerciseCard(exLog: exLog)
+                                    .frame(maxWidth: .infinity, alignment: .topLeading)
                             }
                         }
+                    } else {
+                        ForEach(draft.exercises) { exLog in
+                            exerciseCard(exLog: exLog)
+                        }
+                    }
 
-                        // Add Exercise & Discard Buttons
-                        if layout.isWide {
-                            HStack(spacing: 12) {
-                                addExerciseButton
-                                discardWorkoutControls
-                            }
-                        } else {
+                    // Add Exercise & Discard Buttons
+                    if layout.isWide {
+                        HStack(spacing: 12) {
                             addExerciseButton
                             discardWorkoutControls
                         }
+                    } else {
+                        addExerciseButton
+                        discardWorkoutControls
                     }
-                    .responsivePageContainer(
-                        layout,
-                        topPadding: 12,
-                        bottomPadding: layout.bottomScrollInset(
-                            hasOngoingBar: false,
-                            hasRestTimer: store.restTimer.isActive,
-                            usesNativeTabBar: true
-                        )
-                    )
                 }
-                .softTopScrollEdgeEffect()
-
+                .responsivePageContainer(
+                    layout,
+                    topPadding: 4,
+                    bottomPadding: layout.bottomScrollInset(
+                        hasOngoingBar: false,
+                        hasRestTimer: store.restTimer.isActive,
+                        usesNativeTabBar: true
+                    )
+                )
+            }
+            .softTopScrollEdgeEffect()
+            .overlay(alignment: .bottom) {
                 if store.restTimer.isActive {
                     RestTimerDockView(
                         restTimer: store.restTimer,
@@ -137,28 +138,90 @@ public struct ActiveWorkoutView: View {
             }
             .sheet(item: $detailExercise) { ex in
                 ExerciseDetailSheet(exercise: ex)
+                    .zoomSheetTransitionIfAvailable(sourceID: ex.id, in: exerciseDetailNamespace)
             }
         }
     }
 
+    @ViewBuilder
     private var addExerciseButton: some View {
-        Button {
-            showExercisePicker = true
-        } label: {
-            Label("Add Exercise", systemImage: "plus.circle.fill")
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity)
-                .frame(height: layout.isCompactHeight ? 44 : 48)
-                .background(AppTheme.electricBlue)
-                .clipShape(Capsule())
+        if #available(iOS 26.0, *) {
+            Button {
+                showExercisePicker = true
+            } label: {
+                Label("Add Exercise", systemImage: "plus.circle.fill")
+                    .font(.subheadline.weight(.semibold))
+                    .frame(maxWidth: .infinity)
+                    .frame(height: layout.isCompactHeight ? 34 : 38)
+            }
+            .buttonStyle(.glassProminent)
+            .tint(AppTheme.electricBlue)
+        } else {
+            Button {
+                showExercisePicker = true
+            } label: {
+                Label("Add Exercise", systemImage: "plus.circle.fill")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: layout.isCompactHeight ? 44 : 48)
+                    .background(AppTheme.electricBlue)
+                    .clipShape(Capsule())
+            }
+            .buttonStyle(.plain)
         }
-        .buttonStyle(.plain)
     }
 
     @ViewBuilder
     private var discardWorkoutControls: some View {
-        if confirmDiscard {
+        if #available(iOS 26.0, *) {
+            GlassEffectContainer(spacing: 10) {
+                if confirmDiscard {
+                    HStack(spacing: 10) {
+                        Button {
+                            withAnimation(.spring(response: 0.32, dampingFraction: 0.80)) {
+                                confirmDiscard = false
+                            }
+                        } label: {
+                            Text("Keep Workout")
+                                .font(.subheadline.weight(.semibold))
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 34)
+                        }
+                        .buttonStyle(.glass)
+                        .glassEffectID("keepWorkout", in: workoutActionsNamespace)
+
+                        Button {
+                            store.discardActiveWorkout()
+                            confirmDiscard = false
+                        } label: {
+                            Text("Confirm Discard")
+                                .font(.subheadline.weight(.semibold))
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 34)
+                        }
+                        .buttonStyle(.glassProminent)
+                        .tint(.red)
+                        .glassEffectID("discardWorkout", in: workoutActionsNamespace)
+                    }
+                } else {
+                    Button {
+                        withAnimation(.spring(response: 0.32, dampingFraction: 0.80)) {
+                            confirmDiscard = true
+                        }
+                    } label: {
+                        Text("Discard Workout")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.red)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 34)
+                    }
+                    .buttonStyle(.glass)
+                    .tint(.red)
+                    .glassEffectID("discardWorkout", in: workoutActionsNamespace)
+                }
+            }
+        } else if confirmDiscard {
             HStack(spacing: 10) {
                 Button("Keep Workout") {
                     confirmDiscard = false
@@ -415,6 +478,7 @@ public struct ActiveWorkoutView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .buttonStyle(.plain)
+                .matchedZoomSourceIfAvailable(id: exLog.exerciseId, in: exerciseDetailNamespace)
 
                 if layout.isWide {
                     restPillButton(exLog: exLog)
@@ -434,6 +498,7 @@ public struct ActiveWorkoutView: View {
                         .clipShape(Circle())
                 }
                 .buttonStyle(.plain)
+                .matchedZoomSourceIfAvailable(id: exLog.exerciseId, in: exerciseDetailNamespace)
             }
 
             if !layout.isWide {

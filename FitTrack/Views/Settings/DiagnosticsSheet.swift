@@ -47,7 +47,7 @@ public struct DiagnosticsSheet: View {
                     Button("Clear") { store.diagnostics.clear() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
+                    ModalCloseButton("Done") { dismiss() }
                 }
             }
         }

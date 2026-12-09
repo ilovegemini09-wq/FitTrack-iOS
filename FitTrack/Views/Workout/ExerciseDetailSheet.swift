@@ -82,12 +82,13 @@ public struct ExerciseDetailSheet: View {
                 }
                 .padding(16)
             }
+            .softTopScrollEdgeEffect()
             .background(AppTheme.canvasBackground(for: colorScheme).ignoresSafeArea())
             .navigationTitle(liveExercise.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
+                    ModalCloseButton("Done") { dismiss() }
                 }
             }
         }

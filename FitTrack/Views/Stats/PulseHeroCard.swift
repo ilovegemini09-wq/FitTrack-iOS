@@ -38,7 +38,6 @@ public struct PulseHeroCard: View {
     @State private var hasAppeared = false
     @State private var lastAnimatedToken: Int = -1
     @State private var replayTask: Task<Void, Never>?
-    @Namespace private var heroModeNamespace
 
     private var wUnit: WeightUnit { store.unitPreferences.weight }
 
@@ -346,6 +345,7 @@ public struct PulseHeroCard: View {
             replayAnimation()
         }
         .onChange(of: mode) { _, _ in
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
             selectedIndex = nil
             replayAnimation()
         }
@@ -428,39 +428,12 @@ public struct PulseHeroCard: View {
     }
 
     private var heroModePill: some View {
-        HStack(spacing: 2) {
+        Picker("Mode", selection: $mode) {
             ForEach(HeroMode.allCases) { m in
-                let isSelected = mode == m
-                Button {
-                    guard mode != m else { return }
-                    let generator = UIImpactFeedbackGenerator(style: .light)
-                    generator.impactOccurred()
-                    withAnimation(.spring(response: 0.30, dampingFraction: 0.80)) {
-                        mode = m
-                    }
-                } label: {
-                    Text(m.rawValue)
-                        .font(.system(size: 11, weight: .bold))
-                        .lineLimit(1)
-                        .fixedSize(horizontal: true, vertical: false)
-                        .foregroundStyle(isSelected ? Color.primary : Color.secondary)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 5)
-                        .background {
-                            if isSelected {
-                                Capsule()
-                                    .fill(AppTheme.cardBackground(for: colorScheme))
-                                    .shadow(color: Color.black.opacity(0.08), radius: 3, x: 0, y: 1)
-                                    .matchedGeometryEffect(id: "PulseHeroModePill", in: heroModeNamespace)
-                            }
-                        }
-                }
-                .buttonStyle(.liquidGlassPill)
+                Text(m.rawValue).tag(m)
             }
         }
-        .padding(3)
-        .background(AppTheme.secondarySurface(for: colorScheme))
-        .clipShape(Capsule())
-        .fixedSize(horizontal: true, vertical: false)
+        .pickerStyle(.segmented)
+        .frame(maxWidth: 230)
     }
 }

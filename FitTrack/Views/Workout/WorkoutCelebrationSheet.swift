@@ -123,14 +123,14 @@ public struct WorkoutCelebrationSheet: View {
                     .frame(maxWidth: .infinity)
                     .background(.ultraThinMaterial)
                 }
+                .softTopScrollEdgeEffect()
                 .background(AppTheme.canvasBackground(for: colorScheme).ignoresSafeArea())
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Done") {
+                        ModalCloseButton("Done") {
                             dismissCelebration()
                         }
-                        .fontWeight(.semibold)
                     }
                 }
                 .onAppear {

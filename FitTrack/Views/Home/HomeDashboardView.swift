@@ -17,6 +17,7 @@ public struct HomeDashboardView: View {
     @State private var hasAppeared = false
     @State private var lastAnimatedToken: Int = -1
     @State private var replayTask: Task<Void, Never>?
+    @Namespace private var bentoZoomNamespace
 
     // Drag-to-reorder state
     @State private var draggingID: UUID?
@@ -92,6 +93,7 @@ public struct HomeDashboardView: View {
         }
         .sheet(item: $selectedDetailItem) { item in
             HomeMetricDetailSheet(item: item)
+                .zoomSheetTransitionIfAvailable(sourceID: item.id, in: bentoZoomNamespace)
         }
         .sheet(isPresented: $showAddBlockSheet) {
             AddBentoBlockSheet()
@@ -259,6 +261,7 @@ public struct HomeDashboardView: View {
                 )
         } else {
             cardView
+                .matchedZoomSourceIfAvailable(id: item.id, in: bentoZoomNamespace)
                 .onTapGesture {
                     guard !isEditingBento,
                           Date().timeIntervalSince(lastEnteredEditModeAt) > 0.6 else { return }

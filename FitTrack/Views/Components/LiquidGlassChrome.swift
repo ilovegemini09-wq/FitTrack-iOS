@@ -407,123 +407,74 @@ public struct BentoEditUtilityPill: View {
     }
 }
 
-public struct FloatingTabHeaderBar<Leading: View, Trailing: View>: View {
-    @Environment(\.responsiveLayout) private var layout
-
-    private let leading: Leading
-    private let trailing: Trailing
-
-    public init(
-        @ViewBuilder leading: () -> Leading,
-        @ViewBuilder trailing: () -> Trailing
-    ) {
-        self.leading = leading()
-        self.trailing = trailing()
-    }
-
-    public var body: some View {
-        HStack(alignment: .center, spacing: 12) {
-            leading
-            Spacer(minLength: 8)
-            if #available(iOS 26.0, *) {
-                GlassEffectContainer(spacing: 8) {
-                    trailing
-                }
-            } else {
-                trailing
-            }
-        }
-        .padding(.horizontal, layout.horizontalPadding)
-        .padding(.top, layout.isCompactHeight ? 4 : 6)
-        .padding(.bottom, 8)
-        .frame(maxWidth: layout.contentWidth > 0 ? layout.contentWidth : .infinity, alignment: .leading)
-        .frame(maxWidth: .infinity, alignment: .center)
-    }
-}
-
 public struct SoftTopScrollEdgeModifier: ViewModifier {
     public init() {}
 
     public func body(content: Content) -> some View {
         if #available(iOS 26.0, *) {
-            content.scrollEdgeEffectHidden(true, for: .top)
+            content.scrollEdgeEffectStyle(.soft, for: .top)
         } else {
             content
         }
     }
 }
 
-private struct TopBarFrostedBackdrop: View {
-    @Environment(\.colorScheme) private var colorScheme
-
-    var body: some View {
-        ZStack {
-            Rectangle()
-                .fill(.thinMaterial)
-                .mask(
-                    LinearGradient(
-                        stops: [
-                            .init(color: .black.opacity(0.94), location: 0.0),
-                            .init(color: .black.opacity(0.92), location: 0.80),
-                            .init(color: .black.opacity(0.45), location: 0.90),
-                            .init(color: .black.opacity(0.0), location: 1.0)
-                        ],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                )
-                .compositingGroup()
-
-            LinearGradient(
-                stops: [
-                    .init(color: AppTheme.canvasBackground(for: colorScheme).opacity(colorScheme == .dark ? 0.24 : 0.20), location: 0.0),
-                    .init(color: AppTheme.canvasBackground(for: colorScheme).opacity(colorScheme == .dark ? 0.20 : 0.16), location: 0.80),
-                    .init(color: AppTheme.canvasBackground(for: colorScheme).opacity(0.0), location: 1.0)
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-        }
-        .padding(.bottom, -16)
-        .ignoresSafeArea(edges: .top)
-        .allowsHitTesting(false)
-    }
-}
-
-public struct FloatingTabHeaderModifier<Leading: View, Trailing: View>: ViewModifier {
-    private let leading: Leading
-    private let trailing: Trailing
-
-    public init(
-        @ViewBuilder leading: () -> Leading,
-        @ViewBuilder trailing: () -> Trailing
-    ) {
-        self.leading = leading()
-        self.trailing = trailing()
-    }
+public struct SoftTopAndBottomScrollEdgeModifier: ViewModifier {
+    public init() {}
 
     public func body(content: Content) -> some View {
         if #available(iOS 26.0, *) {
-            content
-                .scrollEdgeEffectHidden(true, for: .top)
-                .safeAreaInset(edge: .top, spacing: 0) {
-                    FloatingTabHeaderBar {
-                        leading
-                    } trailing: {
-                        trailing
-                    }
-                    .background(TopBarFrostedBackdrop())
-                }
+            content.scrollEdgeEffectStyle(.soft, for: [.top, .bottom])
         } else {
             content
-                .safeAreaInset(edge: .top, spacing: 0) {
-                    FloatingTabHeaderBar {
-                        leading
-                    } trailing: {
-                        trailing
-                    }
-                    .background(TopBarFrostedBackdrop())
-                }
+        }
+    }
+}
+
+public struct ModalCloseButton: View {
+    public let fallbackTitle: String
+    public let action: () -> Void
+
+    public init(_ fallbackTitle: String = "Done", action: @escaping () -> Void) {
+        self.fallbackTitle = fallbackTitle
+        self.action = action
+    }
+
+    public var body: some View {
+        if #available(iOS 26.0, *) {
+            Button(role: .close, action: action)
+        } else {
+            Button(fallbackTitle, action: action)
+        }
+    }
+}
+
+public struct ModalConfirmButton: View {
+    public let fallbackTitle: String
+    public let action: () -> Void
+
+    public init(_ fallbackTitle: String = "Save", action: @escaping () -> Void) {
+        self.fallbackTitle = fallbackTitle
+        self.action = action
+    }
+
+    public var body: some View {
+        if #available(iOS 26.0, *) {
+            Button(role: .confirm, action: action)
+        } else {
+            Button(fallbackTitle, action: action)
+                .fontWeight(.semibold)
+        }
+    }
+}
+
+public extension ToolbarContent {
+    @ToolbarContentBuilder
+    func hideSharedBackgroundIfAvailable() -> some ToolbarContent {
+        if #available(iOS 26.0, *) {
+            self.sharedBackgroundVisibility(.hidden)
+        } else {
+            self
         }
     }
 }
@@ -533,10 +484,25 @@ public extension View {
         modifier(SoftTopScrollEdgeModifier())
     }
 
-    func floatingTabHeader<Leading: View, Trailing: View>(
-        @ViewBuilder leading: () -> Leading,
-        @ViewBuilder trailing: () -> Trailing
-    ) -> some View {
-        modifier(FloatingTabHeaderModifier(leading: leading, trailing: trailing))
+    func softTopAndBottomScrollEdgeEffect() -> some View {
+        modifier(SoftTopAndBottomScrollEdgeModifier())
+    }
+
+    @ViewBuilder
+    func matchedZoomSourceIfAvailable<ID: Hashable>(id: ID, in namespace: Namespace.ID) -> some View {
+        if #available(iOS 18.0, *) {
+            self.matchedTransitionSource(id: id, in: namespace)
+        } else {
+            self
+        }
+    }
+
+    @ViewBuilder
+    func zoomSheetTransitionIfAvailable<ID: Hashable>(sourceID: ID, in namespace: Namespace.ID) -> some View {
+        if #available(iOS 18.0, *) {
+            self.navigationTransition(.zoom(sourceID: sourceID, in: namespace))
+        } else {
+            self
+        }
     }
 }

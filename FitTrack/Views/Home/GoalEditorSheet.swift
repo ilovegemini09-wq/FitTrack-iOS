@@ -53,11 +53,10 @@ public struct GoalEditorSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    ModalCloseButton("Cancel") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { saveGoals() }
-                        .fontWeight(.semibold)
+                    ModalConfirmButton("Save") { saveGoals() }
                 }
             }
             .onAppear {

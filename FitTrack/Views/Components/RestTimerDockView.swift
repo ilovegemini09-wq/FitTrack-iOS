@@ -48,21 +48,25 @@ public struct RestTimerDockView: View {
 
                         Spacer()
 
-                        HStack(spacing: 6) {
-                            if #available(iOS 26.0, *) {
-                                Button("-15s") { onAdjust(-15) }
-                                    .font(.system(size: 12, weight: .bold, design: .rounded))
-                                    .buttonStyle(.glass)
+                        if #available(iOS 26.0, *) {
+                            GlassEffectContainer(spacing: 6) {
+                                HStack(spacing: 6) {
+                                    Button("-15s") { onAdjust(-15) }
+                                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                                        .buttonStyle(.glass)
 
-                                Button("+15s") { onAdjust(15) }
-                                    .font(.system(size: 12, weight: .bold, design: .rounded))
-                                    .buttonStyle(.glass)
+                                    Button("+15s") { onAdjust(15) }
+                                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                                        .buttonStyle(.glass)
 
-                                Button("Skip") { onSkip() }
-                                    .font(.system(size: 12, weight: .semibold))
-                                    .buttonStyle(.glassProminent)
-                                    .tint(AppTheme.electricBlue)
-                            } else {
+                                    Button("Skip") { onSkip() }
+                                        .font(.system(size: 12, weight: .semibold))
+                                        .buttonStyle(.glassProminent)
+                                        .tint(AppTheme.electricBlue)
+                                }
+                            }
+                        } else {
+                            HStack(spacing: 6) {
                                 Button("-15s") { onAdjust(-15) }
                                     .font(.system(size: 12, weight: .bold, design: .rounded))
                                     .padding(.horizontal, 10)

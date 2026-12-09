@@ -84,10 +84,10 @@ public struct RoutineEditorSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    ModalCloseButton("Cancel") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
+                    ModalConfirmButton("Save") {
                         var finalRoutine = routine
                         let trimmedTitle = routine.title.trimmingCharacters(in: .whitespacesAndNewlines)
                         finalRoutine.title = trimmedTitle.isEmpty ? "Custom Routine" : trimmedTitle

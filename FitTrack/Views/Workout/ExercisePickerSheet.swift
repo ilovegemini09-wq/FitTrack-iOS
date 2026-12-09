@@ -90,30 +90,20 @@ public struct ExercisePickerSheet: View {
                         }
                     }
                     .listStyle(.plain)
+                    .softTopAndBottomScrollEdgeEffect()
                 }
-
-                Divider()
-
-                Button {
-                    showCreateCustom = true
-                } label: {
-                    Label("Create Custom Exercise", systemImage: "plus.circle.fill")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 46)
-                        .background(AppTheme.secondarySurface(for: colorScheme))
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                }
-                .padding(16)
-                .buttonStyle(.plain)
             }
+            .modifier(
+                ExercisePickerBottomCTA(onTapCreateCustom: {
+                    showCreateCustom = true
+                })
+            )
             .searchable(text: $searchText, prompt: "Search exercises...")
             .navigationTitle("Add Exercise")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Close") { dismiss() }
+                    ModalCloseButton("Close") { dismiss() }
                 }
             }
             .sheet(isPresented: $showCreateCustom) {
@@ -148,6 +138,46 @@ public struct ExercisePickerSheet: View {
             return "Last: \(first.reps) reps"
         case .strength:
             return "Last: \(UnitConverter.formatWeightValue(first.weightKg, unit: wUnit)) \(wUnit.rawValue) × \(first.reps)"
+        }
+    }
+}
+
+private struct ExercisePickerBottomCTA: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
+    let onTapCreateCustom: () -> Void
+
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content.safeAreaBar(edge: .bottom, spacing: 0) {
+                Button(action: onTapCreateCustom) {
+                    Label("Create Custom Exercise", systemImage: "plus.circle.fill")
+                        .font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 36)
+                }
+                .buttonStyle(.glassProminent)
+                .tint(AppTheme.electricBlue)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+            }
+        } else {
+            content.safeAreaInset(edge: .bottom, spacing: 0) {
+                VStack(spacing: 0) {
+                    Divider()
+                    Button(action: onTapCreateCustom) {
+                        Label("Create Custom Exercise", systemImage: "plus.circle.fill")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 46)
+                            .background(AppTheme.secondarySurface(for: colorScheme))
+                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    }
+                    .padding(16)
+                    .buttonStyle(.plain)
+                }
+                .background(.ultraThinMaterial)
+            }
         }
     }
 }

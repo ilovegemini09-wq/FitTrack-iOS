@@ -13,7 +13,6 @@ public struct HomeMetricDetailSheet: View {
     @State private var selectedPointID: String?
     @State private var showGoalEditor = false
     @State private var selectedExerciseID: String = ""
-    @Namespace private var durationPillNamespace
 
     public init(item: HomeBentoItem) {
         self.item = item
@@ -66,6 +65,7 @@ public struct HomeMetricDetailSheet: View {
                 }
                 .padding(16)
             }
+            .softTopScrollEdgeEffect()
             .background(AppTheme.canvasBackground(for: colorScheme).ignoresSafeArea())
             .navigationTitle(currentPayload.title)
             .navigationBarTitleDisplayMode(.inline)
@@ -78,8 +78,7 @@ public struct HomeMetricDetailSheet: View {
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                        .fontWeight(.semibold)
+                    ModalCloseButton("Done") { dismiss() }
                 }
             }
             .sheet(isPresented: $showGoalEditor) {
@@ -98,6 +97,10 @@ public struct HomeMetricDetailSheet: View {
                     await store.healthKit.ensureDailyHistory(daysBack: timeframe.daysBack)
                 }
             }
+            .onChange(of: timeframe) { _, _ in
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                selectedPointID = nil
+            }
             .onChange(of: selectedPointID) { oldVal, newVal in
                 if newVal != nil && newVal != oldVal {
                     UISelectionFeedbackGenerator().selectionChanged()
@@ -109,37 +112,12 @@ public struct HomeMetricDetailSheet: View {
     // MARK: - Segmented Duration Pills
 
     private var durationPills: some View {
-        HStack(spacing: 6) {
+        Picker("Timeframe", selection: $timeframe) {
             ForEach(DetailChartTimeframe.allCases) { preset in
-                let isSelected = timeframe == preset
-                Button {
-                    let generator = UIImpactFeedbackGenerator(style: .light)
-                    generator.impactOccurred()
-                    selectedPointID = nil
-                    withAnimation(.spring(response: 0.30, dampingFraction: 0.84)) {
-                        timeframe = preset
-                    }
-                } label: {
-                    Text(preset.rawValue)
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(isSelected ? .white : .secondary)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 32)
-                        .background {
-                            if isSelected {
-                                Capsule()
-                                    .fill(accentColor)
-                                    .matchedGeometryEffect(id: "DetailDurationPill", in: durationPillNamespace)
-                            }
-                        }
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.liquidGlassPill)
+                Text(preset.rawValue).tag(preset)
             }
         }
-        .padding(4)
-        .background(AppTheme.cardBackground(for: colorScheme))
-        .clipShape(Capsule())
+        .pickerStyle(.segmented)
     }
 
     // MARK: - Hero Header

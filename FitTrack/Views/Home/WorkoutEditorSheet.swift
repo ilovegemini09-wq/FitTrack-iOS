@@ -139,10 +139,10 @@ public struct WorkoutEditorSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    ModalCloseButton("Cancel") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
+                    ModalConfirmButton("Save") {
                         var cleaned = draft
                         cleaned.date = DateKey.format(selectedDate)
                         cleaned.durationSec = max(60, durationMinutes * 60)

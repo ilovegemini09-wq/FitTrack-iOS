@@ -49,12 +49,13 @@ public struct BodyMetricsSheet: View {
                 }
                 .padding(16)
             }
+            .softTopScrollEdgeEffect()
             .background(AppTheme.canvasBackground(for: colorScheme).ignoresSafeArea())
             .navigationTitle("Bodyweight & Measurements")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
+                    ModalCloseButton("Done") { dismiss() }
                 }
             }
             .onAppear {

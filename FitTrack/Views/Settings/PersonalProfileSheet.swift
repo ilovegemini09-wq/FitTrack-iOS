@@ -159,11 +159,10 @@ public struct PersonalProfileSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    ModalCloseButton("Cancel") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { saveProfile() }
-                        .fontWeight(.semibold)
+                    ModalConfirmButton("Save") { saveProfile() }
                 }
             }
             .onAppear {

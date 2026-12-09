@@ -181,6 +181,7 @@ public struct StatsTabView: View {
                         )
                 }
             }
+            .softTopScrollEdgeEffect()
             .simultaneousGesture(
                 DragGesture(minimumDistance: 24)
                     .onEnded { value in
@@ -202,31 +203,44 @@ public struct StatsTabView: View {
                         }
                     }
             )
-            .floatingTabHeader {
-                HStack(alignment: .firstTextBaseline, spacing: 16) {
-                    ForEach(SubTab.allCases) { tab in
-                        let isActive = subTab == tab
-                        Button {
-                            guard subTab != tab else { return }
-                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                            withAnimation(.spring(response: 0.34, dampingFraction: 0.86)) {
-                                subTab = tab
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    HStack(alignment: .firstTextBaseline, spacing: 14) {
+                        ForEach(SubTab.allCases) { tab in
+                            let isActive = subTab == tab
+                            Button {
+                                guard subTab != tab else { return }
+                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                withAnimation(.spring(response: 0.34, dampingFraction: 0.86)) {
+                                    subTab = tab
+                                }
+                            } label: {
+                                Text(tab.rawValue)
+                                    .font(.system(size: layout.isCompactHeight ? 22 : 28, weight: .bold, design: .rounded))
+                                    .foregroundStyle(isActive ? Color.primary : Color.secondary.opacity(0.55))
+                                    .contentTransition(.interpolate)
+                                    .fixedSize(horizontal: true, vertical: false)
                             }
-                        } label: {
-                            Text(tab.rawValue)
-                                .font(.system(size: layout.isCompactHeight ? 24 : 32, weight: .bold, design: .rounded))
-                                .foregroundStyle(isActive ? Color.primary : Color.secondary.opacity(0.55))
-                                .contentTransition(.interpolate)
+                            .buttonStyle(.plain)
+                            .accessibilityAddTraits(isActive ? .isSelected : [])
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityAddTraits(isActive ? .isSelected : [])
+                    }
+                    .fixedSize(horizontal: true, vertical: false)
+                }
+                .hideSharedBackgroundIfAvailable()
+
+                if #available(iOS 26.0, *) {
+                    ToolbarItemGroup(placement: .topBarTrailing) {
+                        TopRightUtilityToolbarButtons(onOpenSettings: onOpenSettings)
+                    }
+                } else {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        TopRightUtilityPill(onOpenSettings: onOpenSettings)
                     }
                 }
-            } trailing: {
-                TopRightUtilityPill(onOpenSettings: onOpenSettings)
             }
             .background(AppTheme.canvasBackground(for: colorScheme).ignoresSafeArea())
-            .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showBodyModal) {
                 BodyMetricsSheet()
             }
@@ -349,7 +363,7 @@ public struct StatsTabView: View {
             }
             .responsivePageContainer(
                 layout,
-                topPadding: 12,
+                topPadding: 4,
                 bottomPadding: layout.bottomScrollInset(
                     hasOngoingBar: store.activeDraft != nil,
                     hasRestTimer: false,
@@ -372,7 +386,7 @@ public struct StatsTabView: View {
             }
             .responsivePageContainer(
                 layout,
-                topPadding: 12,
+                topPadding: 4,
                 bottomPadding: layout.bottomScrollInset(
                     hasOngoingBar: store.activeDraft != nil,
                     hasRestTimer: false,
@@ -962,17 +976,16 @@ public struct StatsTabView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { showCustomRangeSheet = false }
+                    ModalCloseButton("Cancel") { showCustomRangeSheet = false }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Apply") {
+                    ModalConfirmButton("Apply") {
                         timeframe = .custom(
                             startISO: DateKey.format(customStartDate),
                             endISO: DateKey.format(customEndDate)
                         )
                         showCustomRangeSheet = false
                     }
-                    .fontWeight(.semibold)
                 }
             }
         }

@@ -423,10 +423,9 @@ public struct SettingsTabView: View {
             .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") {
+                    ModalCloseButton("Done") {
                         dismiss()
                     }
-                    .fontWeight(.semibold)
                 }
             }
             .sheet(isPresented: $showProfileSheet) {
@@ -533,15 +532,14 @@ public struct SettingsTabView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { showPasteSheet = false }
+                    ModalCloseButton("Cancel") { showPasteSheet = false }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Restore") {
+                    ModalConfirmButton("Restore") {
                         processImportedJSON(pasteText)
                         showPasteSheet = false
                         pasteText = ""
                     }
-                    .fontWeight(.semibold)
                 }
             }
         }

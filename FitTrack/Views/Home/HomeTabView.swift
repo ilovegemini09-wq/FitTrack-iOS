@@ -40,7 +40,7 @@ public struct HomeTabView: View {
                 }
                 .responsivePageContainer(
                     layout,
-                    topPadding: 12,
+                    topPadding: 4,
                     bottomPadding: layout.bottomScrollInset(
                         hasOngoingBar: store.activeDraft != nil,
                         hasRestTimer: false,
@@ -49,16 +49,46 @@ public struct HomeTabView: View {
                 )
             }
             .softTopScrollEdgeEffect()
-            .floatingTabHeader {
-                Text("Home")
-                    .font(.system(size: layout.isCompactHeight ? 24 : 32, weight: .bold, design: .rounded))
-                    .foregroundStyle(.primary)
-            } trailing: {
-                utilityPillView
-                    .animation(.spring(response: 0.28, dampingFraction: 0.82), value: isEditingBento)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Text("Home")
+                        .font(.system(size: layout.isCompactHeight ? 22 : 28, weight: .bold, design: .rounded))
+                        .foregroundStyle(.primary)
+                        .fixedSize(horizontal: true, vertical: false)
+                }
+                .hideSharedBackgroundIfAvailable()
+
+                if #available(iOS 26.0, *) {
+                    ToolbarItemGroup(placement: .topBarTrailing) {
+                        if isEditingBento {
+                            Button {
+                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                showAddBlockSheet = true
+                            } label: {
+                                Label("Add", systemImage: "plus")
+                            }
+                            .accessibilityLabel("Add Bento block")
+
+                            Button(role: .confirm) {
+                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                withAnimation(.spring(response: 0.32, dampingFraction: 0.82)) {
+                                    isEditingBento = false
+                                }
+                            }
+                            .accessibilityLabel("Done editing Home layout")
+                        } else {
+                            TopRightUtilityToolbarButtons(onOpenSettings: onOpenSettings)
+                        }
+                    }
+                } else {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        utilityPillView
+                            .animation(.spring(response: 0.28, dampingFraction: 0.82), value: isEditingBento)
+                    }
+                }
             }
             .background(AppTheme.canvasBackground(for: colorScheme).ignoresSafeArea())
-            .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showAddBlockSheet) {
                 AddBentoBlockSheet()
             }
