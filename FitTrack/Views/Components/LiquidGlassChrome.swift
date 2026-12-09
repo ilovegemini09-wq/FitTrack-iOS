@@ -446,16 +446,50 @@ public struct SoftTopScrollEdgeModifier: ViewModifier {
 
     public func body(content: Content) -> some View {
         if #available(iOS 26.0, *) {
-            content.scrollEdgeEffectStyle(.soft, for: .top)
+            content.scrollEdgeEffectHidden(true, for: .top)
         } else {
             content
         }
     }
 }
 
-public struct FloatingTabHeaderModifier<Leading: View, Trailing: View>: ViewModifier {
+private struct TopBarFrostedBackdrop: View {
     @Environment(\.colorScheme) private var colorScheme
 
+    var body: some View {
+        ZStack {
+            Rectangle()
+                .fill(.ultraThinMaterial)
+                .mask(
+                    LinearGradient(
+                        stops: [
+                            .init(color: .black.opacity(0.86), location: 0.0),
+                            .init(color: .black.opacity(0.84), location: 0.76),
+                            .init(color: .black.opacity(0.45), location: 0.90),
+                            .init(color: .black.opacity(0.0), location: 1.0)
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
+                .compositingGroup()
+
+            LinearGradient(
+                stops: [
+                    .init(color: AppTheme.canvasBackground(for: colorScheme).opacity(colorScheme == .dark ? 0.22 : 0.18), location: 0.0),
+                    .init(color: AppTheme.canvasBackground(for: colorScheme).opacity(colorScheme == .dark ? 0.16 : 0.14), location: 0.74),
+                    .init(color: AppTheme.canvasBackground(for: colorScheme).opacity(0.0), location: 1.0)
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+        }
+        .ignoresSafeArea(edges: .top)
+        .allowsHitTesting(false)
+    }
+}
+
+public struct FloatingTabHeaderModifier<Leading: View, Trailing: View>: ViewModifier {
     private let leading: Leading
     private let trailing: Trailing
 
@@ -469,33 +503,26 @@ public struct FloatingTabHeaderModifier<Leading: View, Trailing: View>: ViewModi
 
     public func body(content: Content) -> some View {
         if #available(iOS 26.0, *) {
-            content.safeAreaBar(edge: .top, spacing: 0) {
-                FloatingTabHeaderBar {
-                    leading
-                } trailing: {
-                    trailing
+            content
+                .scrollEdgeEffectHidden(true, for: .top)
+                .safeAreaInset(edge: .top, spacing: 0) {
+                    FloatingTabHeaderBar {
+                        leading
+                    } trailing: {
+                        trailing
+                    }
+                    .background(TopBarFrostedBackdrop())
                 }
-            }
         } else {
-            content.safeAreaInset(edge: .top, spacing: 0) {
-                FloatingTabHeaderBar {
-                    leading
-                } trailing: {
-                    trailing
+            content
+                .safeAreaInset(edge: .top, spacing: 0) {
+                    FloatingTabHeaderBar {
+                        leading
+                    } trailing: {
+                        trailing
+                    }
+                    .background(TopBarFrostedBackdrop())
                 }
-                .background(
-                    LinearGradient(
-                        colors: [
-                            AppTheme.canvasBackground(for: colorScheme),
-                            AppTheme.canvasBackground(for: colorScheme).opacity(0.92),
-                            AppTheme.canvasBackground(for: colorScheme).opacity(0.0)
-                        ],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                    .ignoresSafeArea(edges: .top)
-                )
-            }
         }
     }
 }

@@ -68,6 +68,8 @@ public struct StatsTabView: View {
     @State private var customEndDate = Date()
     @State private var statsProgress: Double = 0
     @State private var hasAppeared = false
+    @State private var lastAnimatedToken: Int = -1
+    @State private var replayTask: Task<Void, Never>?
     @State private var cachedKey: StatsCacheKey?
     @State private var cachedSnapshot: StatsSnapshot?
     @State private var internalIsScrubbingChart = false
@@ -238,6 +240,10 @@ public struct StatsTabView: View {
                 }
                 if !hasAppeared {
                     hasAppeared = true
+                    lastAnimatedToken = activationToken
+                    replayStatsAnimations()
+                } else if activationToken > 0 && activationToken != lastAnimatedToken {
+                    lastAnimatedToken = activationToken
                     replayStatsAnimations()
                 } else {
                     statsProgress = 1.0
@@ -248,11 +254,27 @@ public struct StatsTabView: View {
                 cachedSnapshot = buildSnapshot(for: newKey)
             }
             .onChange(of: activationToken) { _, newToken in
-                guard newToken > 0 else { return }
+                guard newToken > 0, newToken != lastAnimatedToken else { return }
+                lastAnimatedToken = newToken
+                replayStatsAnimations()
+            }
+            .onChange(of: subTab) { oldSub, newSub in
+                guard oldSub != .stats, newSub == .stats else { return }
                 replayStatsAnimations()
             }
             .onChange(of: timeframe) { _, _ in
                 replayStatsAnimations()
+            }
+            .onDisappear {
+                if replayTask != nil {
+                    replayTask?.cancel()
+                    replayTask = nil
+                    var tx = Transaction()
+                    tx.disablesAnimations = true
+                    withTransaction(tx) {
+                        statsProgress = 1.0
+                    }
+                }
             }
         }
     }
@@ -362,13 +384,25 @@ public struct StatsTabView: View {
     }
 
     private func replayStatsAnimations() {
+        replayTask?.cancel()
+        replayTask = nil
         if reduceMotion {
             statsProgress = 1.0
             return
         }
-        statsProgress = 0
-        withAnimation(.timingCurve(0.22, 1.0, 0.36, 1.0, duration: 0.80)) {
-            statsProgress = 1.0
+        var tx = Transaction()
+        tx.disablesAnimations = true
+        withTransaction(tx) {
+            statsProgress = 0
+        }
+        replayTask = Task { @MainActor in
+            await Task.yield()
+            try? await Task.sleep(for: .milliseconds(16))
+            guard !Task.isCancelled else { return }
+            withAnimation(.timingCurve(0.22, 1.0, 0.36, 1.0, duration: 0.80)) {
+                statsProgress = 1.0
+            }
+            replayTask = nil
         }
     }
 

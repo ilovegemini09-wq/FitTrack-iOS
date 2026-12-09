@@ -15,6 +15,8 @@ public struct HomeDashboardView: View {
     @State private var showAddBlockSheet = false
     @State private var appearProgress: Double = 0
     @State private var hasAppeared = false
+    @State private var lastAnimatedToken: Int = -1
+    @State private var replayTask: Task<Void, Never>?
 
     // Drag-to-reorder state
     @State private var draggingID: UUID?
@@ -95,27 +97,55 @@ public struct HomeDashboardView: View {
             AddBentoBlockSheet()
         }
         .onAppear {
-            guard !hasAppeared else {
+            if !hasAppeared {
+                hasAppeared = true
+                lastAnimatedToken = activationToken
+                replayHomeAnimations()
+            } else if activationToken > 0 && activationToken != lastAnimatedToken {
+                lastAnimatedToken = activationToken
+                replayHomeAnimations()
+            } else {
                 appearProgress = 1.0
-                return
             }
-            hasAppeared = true
+        }
+        .onChange(of: activationToken) { _, newToken in
+            guard newToken > 0, newToken != lastAnimatedToken else { return }
+            lastAnimatedToken = newToken
             replayHomeAnimations()
         }
-        .onChange(of: activationToken) { _, _ in
-            guard activationToken > 0 else { return }
-            replayHomeAnimations()
+        .onDisappear {
+            if replayTask != nil {
+                replayTask?.cancel()
+                replayTask = nil
+                var tx = Transaction()
+                tx.disablesAnimations = true
+                withTransaction(tx) {
+                    appearProgress = 1.0
+                }
+            }
         }
     }
 
     private func replayHomeAnimations() {
+        replayTask?.cancel()
+        replayTask = nil
         if reduceMotion {
             appearProgress = 1.0
             return
         }
-        appearProgress = 0
-        withAnimation(.timingCurve(0.22, 1.0, 0.36, 1.0, duration: 0.75)) {
-            appearProgress = 1.0
+        var tx = Transaction()
+        tx.disablesAnimations = true
+        withTransaction(tx) {
+            appearProgress = 0
+        }
+        replayTask = Task { @MainActor in
+            await Task.yield()
+            try? await Task.sleep(for: .milliseconds(16))
+            guard !Task.isCancelled else { return }
+            withAnimation(.timingCurve(0.22, 1.0, 0.36, 1.0, duration: 0.75)) {
+                appearProgress = 1.0
+            }
+            replayTask = nil
         }
     }
 

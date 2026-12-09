@@ -187,4 +187,38 @@ final class ResponsiveLayoutTests: XCTestCase {
         XCTAssertEqual(StatsTabView.SubTab.stats.rawValue, "Stats")
         XCTAssertEqual(StatsTabView.SubTab.history.rawValue, "History")
     }
+
+    func testTabActivationTrackerReplaysOnSwitchAndIgnoresReselect() {
+        var tracker = TabActivationTracker()
+        XCTAssertEqual(tracker.homeToken, 1)
+        XCTAssertEqual(tracker.statsToken, 0)
+
+        // Switching Home -> Stats (when Stats sub-tab is active) increments statsToken
+        tracker.handleTabChange(from: .home, to: .stats, statsSubTab: .stats)
+        XCTAssertEqual(tracker.homeToken, 1)
+        XCTAssertEqual(tracker.statsToken, 1)
+
+        // Re-selecting Stats while already on Stats is a no-op
+        tracker.handleTabChange(from: .stats, to: .stats, statsSubTab: .stats)
+        XCTAssertEqual(tracker.homeToken, 1)
+        XCTAssertEqual(tracker.statsToken, 1)
+
+        // Switching Stats -> Home increments homeToken; re-selecting Home is a no-op
+        tracker.handleTabChange(from: .stats, to: .home, statsSubTab: .stats)
+        XCTAssertEqual(tracker.homeToken, 2)
+        XCTAssertEqual(tracker.statsToken, 1)
+
+        tracker.handleTabChange(from: .home, to: .home, statsSubTab: .stats)
+        XCTAssertEqual(tracker.homeToken, 2)
+        XCTAssertEqual(tracker.statsToken, 1)
+
+        // Switching to Stats while History sub-tab is active does not replay Stats charts
+        tracker.handleTabChange(from: .home, to: .stats, statsSubTab: .history)
+        XCTAssertEqual(tracker.statsToken, 1)
+
+        // Switching to Workout leaves both tokens unchanged
+        tracker.handleTabChange(from: .stats, to: .workout, statsSubTab: .stats)
+        XCTAssertEqual(tracker.homeToken, 2)
+        XCTAssertEqual(tracker.statsToken, 1)
+    }
 }

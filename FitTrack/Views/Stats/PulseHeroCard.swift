@@ -36,6 +36,8 @@ public struct PulseHeroCard: View {
     @State private var revealProgress: CGFloat = 0
     @State private var beaconPulse = false
     @State private var hasAppeared = false
+    @State private var lastAnimatedToken: Int = -1
+    @State private var replayTask: Task<Void, Never>?
     @Namespace private var heroModeNamespace
 
     private var wUnit: WeightUnit { store.unitPreferences.weight }
@@ -322,6 +324,10 @@ public struct PulseHeroCard: View {
         .onAppear {
             if !hasAppeared {
                 hasAppeared = true
+                lastAnimatedToken = activationToken
+                replayAnimation()
+            } else if activationToken > 0 && activationToken != lastAnimatedToken {
+                lastAnimatedToken = activationToken
                 replayAnimation()
             } else {
                 animProgress = 1.0
@@ -334,7 +340,8 @@ public struct PulseHeroCard: View {
             }
         }
         .onChange(of: activationToken) { _, newToken in
-            guard newToken > 0 else { return }
+            guard newToken > 0, newToken != lastAnimatedToken else { return }
+            lastAnimatedToken = newToken
             selectedIndex = nil
             replayAnimation()
         }
@@ -349,19 +356,43 @@ public struct PulseHeroCard: View {
         .onChange(of: selectedIndex) { _, newVal in
             isScrubbingChart = (newVal != nil)
         }
+        .onDisappear {
+            if replayTask != nil {
+                replayTask?.cancel()
+                replayTask = nil
+                var tx = Transaction()
+                tx.disablesAnimations = true
+                withTransaction(tx) {
+                    animProgress = 1.0
+                    revealProgress = 1.0
+                }
+            }
+        }
     }
 
     private func replayAnimation() {
+        replayTask?.cancel()
+        replayTask = nil
         if reduceMotion {
             animProgress = 1.0
             revealProgress = 1.0
             return
         }
-        animProgress = 0
-        revealProgress = 0.02
-        withAnimation(.timingCurve(0.22, 1.0, 0.36, 1.0, duration: 0.85)) {
-            animProgress = 1.0
-            revealProgress = 1.0
+        var tx = Transaction()
+        tx.disablesAnimations = true
+        withTransaction(tx) {
+            animProgress = 0
+            revealProgress = 0.02
+        }
+        replayTask = Task { @MainActor in
+            await Task.yield()
+            try? await Task.sleep(for: .milliseconds(16))
+            guard !Task.isCancelled else { return }
+            withAnimation(.timingCurve(0.22, 1.0, 0.36, 1.0, duration: 0.85)) {
+                animProgress = 1.0
+                revealProgress = 1.0
+            }
+            replayTask = nil
         }
     }
 

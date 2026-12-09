@@ -10,6 +10,9 @@ public struct ActivityRingView: View {
 
     @State private var animatedFraction: Double = 0
     @State private var animatedPercent: Double = 0
+    @State private var hasAppeared = false
+    @State private var lastAnimatedToken: Int = -1
+    @State private var replayTask: Task<Void, Never>?
 
     public init(
         percentage: Int,
@@ -73,19 +76,45 @@ public struct ActivityRingView: View {
         }
         .frame(width: size, height: size)
         .onAppear {
-            replayRing(fromZero: true)
+            if !hasAppeared {
+                hasAppeared = true
+                lastAnimatedToken = activationToken
+                replayRing(fromZero: true)
+            } else if activationToken > 0 && activationToken != lastAnimatedToken {
+                lastAnimatedToken = activationToken
+                replayRing(fromZero: true)
+            } else {
+                animatedFraction = clampedFraction
+                animatedPercent = Double(percentage)
+            }
         }
-        .onChange(of: activationToken) { _, _ in
+        .onChange(of: activationToken) { _, newToken in
+            guard newToken > 0, newToken != lastAnimatedToken else { return }
+            lastAnimatedToken = newToken
             replayRing(fromZero: true)
         }
         .onChange(of: percentage) { _, _ in
             replayRing(fromZero: false)
+        }
+        .onDisappear {
+            if replayTask != nil {
+                replayTask?.cancel()
+                replayTask = nil
+                var tx = Transaction()
+                tx.disablesAnimations = true
+                withTransaction(tx) {
+                    animatedFraction = clampedFraction
+                    animatedPercent = Double(percentage)
+                }
+            }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Weekly activity goal \(percentage) percent")
     }
 
     private func replayRing(fromZero: Bool) {
+        replayTask?.cancel()
+        replayTask = nil
         let targetFraction = clampedFraction
         let targetPct = Double(percentage)
         if reduceMotion {
@@ -94,12 +123,27 @@ public struct ActivityRingView: View {
             return
         }
         if fromZero {
-            animatedFraction = 0
-            animatedPercent = 0
-        }
-        withAnimation(.timingCurve(0.22, 1.0, 0.36, 1.0, duration: 0.78)) {
-            animatedFraction = targetFraction
-            animatedPercent = targetPct
+            var tx = Transaction()
+            tx.disablesAnimations = true
+            withTransaction(tx) {
+                animatedFraction = 0
+                animatedPercent = 0
+            }
+            replayTask = Task { @MainActor in
+                await Task.yield()
+                try? await Task.sleep(for: .milliseconds(16))
+                guard !Task.isCancelled else { return }
+                withAnimation(.timingCurve(0.22, 1.0, 0.36, 1.0, duration: 0.78)) {
+                    animatedFraction = targetFraction
+                    animatedPercent = targetPct
+                }
+                replayTask = nil
+            }
+        } else {
+            withAnimation(.timingCurve(0.22, 1.0, 0.36, 1.0, duration: 0.78)) {
+                animatedFraction = targetFraction
+                animatedPercent = targetPct
+            }
         }
     }
 }

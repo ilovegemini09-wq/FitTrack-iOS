@@ -6,12 +6,17 @@ public struct HomeTabView: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.responsiveLayout) private var layout
 
+    public var activationToken: Int
     public var onOpenSettings: () -> Void
 
     @State private var isEditingBento: Bool = false
     @State private var showAddBlockSheet: Bool = false
 
-    public init(onOpenSettings: @escaping () -> Void = {}) {
+    public init(
+        activationToken: Int = 0,
+        onOpenSettings: @escaping () -> Void = {}
+    ) {
+        self.activationToken = activationToken
         self.onOpenSettings = onOpenSettings
     }
 
@@ -31,7 +36,7 @@ public struct HomeTabView: View {
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
 
-                    HomeDashboardView(isEditingBento: $isEditingBento)
+                    HomeDashboardView(isEditingBento: $isEditingBento, activationToken: activationToken)
                 }
                 .responsivePageContainer(
                     layout,

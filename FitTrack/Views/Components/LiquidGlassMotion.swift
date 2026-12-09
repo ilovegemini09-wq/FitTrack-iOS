@@ -1,5 +1,35 @@
 import SwiftUI
 
+// MARK: - Tab-Switch Activation Tracker
+
+public struct TabActivationTracker: Equatable, Sendable {
+    public private(set) var homeToken: Int
+    public private(set) var statsToken: Int
+
+    public init(homeToken: Int = 1, statsToken: Int = 0) {
+        self.homeToken = homeToken
+        self.statsToken = statsToken
+    }
+
+    public mutating func handleTabChange(
+        from oldTab: FitTrackTab,
+        to newTab: FitTrackTab,
+        statsSubTab: StatsTabView.SubTab
+    ) {
+        guard oldTab != newTab else { return }
+        switch newTab {
+        case .home:
+            homeToken += 1
+        case .stats:
+            if statsSubTab == .stats {
+                statsToken += 1
+            }
+        case .workout:
+            break
+        }
+    }
+}
+
 // MARK: - Unified 4-Page Root Pager Model
 
 public enum RootPagerPage: Int, CaseIterable, Identifiable, Hashable, Sendable {
