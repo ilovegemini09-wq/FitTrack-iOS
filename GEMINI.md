@@ -72,7 +72,9 @@ Whenever modifying Firestore sync logic, workout data schemas, or Firebase secur
 
 ---
 
-## 6. Codemagic CI Auto-Watch Rule
+## 6. Codemagic CI Auto-Watch & Monotonic Build Number Rule
+
+- **Monotonic Build Number (`codemagic.yaml`):** `CM_BUILD_NUMBER` can stay at `1` across Codemagic builds, so `codemagic.yaml` computes `BUILD_NUM = max(35 + CM_BUILD_NUMBER, max_published_in_source_json + 1)` (`MARKETING_VERSION = 2.2.<BUILD_NUM>`, tag `v2.2.<BUILD_NUM>-b<BUILD_NUM>`). Never regress this calculation or reuse an already-published `buildVersion` in `source.json`, otherwise AltStore/SideStore and `UpdateCheckerService` will not detect new updates.
 
 Whenever commits are pushed to `master` or `main` (which triggers `codemagic.yaml` automatically):
 

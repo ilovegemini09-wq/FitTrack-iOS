@@ -94,8 +94,23 @@ workflows:
           m = re.search(r'MARKETING_VERSION:\s*\"?(\d+\.\d+)', text)
           print(m.group(1) if m else '2.2')
           ")
-          # Offset past previous GitHub Actions build numbers (b35) so AltStore/SideStore updates stay monotonic.
-          BUILD_NUM=$((35 + ${CM_BUILD_NUMBER:-1}))
+          # Derive strictly monotonic build number from source.json (plus CM_BUILD_NUMBER floor) so AltStore/SideStore and in-app UpdateChecker always detect new updates.
+          BUILD_NUM=$(python3 -c "
+          import json, os
+          cm_num = int(os.environ.get('CM_BUILD_NUMBER') or '1')
+          floor_num = 35 + cm_num
+          max_published = 36
+          if os.path.exists('source.json'):
+              with open('source.json', 'r', encoding='utf-8') as f:
+                  data = json.load(f)
+              for app in data.get('apps') or []:
+                  if str(app.get('buildVersion', '')).isdigit():
+                      max_published = max(max_published, int(app['buildVersion']))
+                  for v in app.get('versions') or []:
+                      if str(v.get('buildVersion', '')).isdigit():
+                          max_published = max(max_published, int(v['buildVersion']))
+          print(max(floor_num, max_published + 1))
+          ")
           ARCHIVE_MARKETING_VER="${BASE_MM}.${BUILD_NUM}"
           echo "Archiving version $ARCHIVE_MARKETING_VER (build $BUILD_NUM)"
           xcodebuild archive \
