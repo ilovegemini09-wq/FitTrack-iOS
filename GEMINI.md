@@ -69,3 +69,14 @@ Because development happens on Windows, `.xcodeproj` is **gitignored** and gener
 ## 5. Firebase MCP & Deployment Safety Rule
 
 Whenever modifying Firestore sync logic, workout data schemas, or Firebase security rules in this project, use the `firebase-mcp-server` tools first to inspect the live `fittrack-987e3` project configuration, collections, or existing security rules before writing code. Never deploy changes to Firebase unless explicitly requested in the user prompt.
+
+---
+
+## 6. Codemagic CI Auto-Watch Rule
+
+Whenever commits are pushed to `master` or `main` (which triggers `codemagic.yaml` automatically):
+
+1. If `$env:CODEMAGIC_API_TOKEN` (or `$env:CM_API_TOKEN`) is set in the environment, query `https://api.codemagic.io/...` with header `x-auth-token` to watch the triggered Codemagic build for the pushed commit SHA until it finishes.
+2. If any step fails, inspect the failed step logs via the Codemagic API, fix the root cause, commit, push, and re-watch (capped at **3 consecutive CI retries**).
+3. Once the build passes, verify the GitHub Release and `source.json` update for the new tag using `gh` or the GitHub MCP tools and report the passing build and release links.
+4. If no Codemagic API token is set in the environment, check GitHub for a new release/`source.json` commit and let the user know if `CODEMAGIC_API_TOKEN` is missing.
