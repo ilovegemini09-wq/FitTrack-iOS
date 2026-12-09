@@ -40,7 +40,7 @@ public struct HomeTabView: View {
                 }
                 .responsivePageContainer(
                     layout,
-                    topPadding: 4,
+                    topPadding: layout.isCompactHeight ? 12 : 20,
                     bottomPadding: layout.bottomScrollInset(
                         hasOngoingBar: store.activeDraft != nil,
                         hasRestTimer: false,
@@ -49,6 +49,7 @@ public struct HomeTabView: View {
                 )
             }
             .softTopScrollEdgeEffect()
+            .progressiveTopBarBlur()
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {

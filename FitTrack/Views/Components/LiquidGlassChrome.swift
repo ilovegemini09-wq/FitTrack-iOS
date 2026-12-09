@@ -412,10 +412,159 @@ public struct SoftTopScrollEdgeModifier: ViewModifier {
 
     public func body(content: Content) -> some View {
         if #available(iOS 26.0, *) {
-            content.scrollEdgeEffectStyle(.soft, for: .top)
+            content.scrollEdgeEffectHidden(true, for: .top)
         } else {
             content
         }
+    }
+}
+
+private final class VariableBlurUIView: UIVisualEffectView {
+    private var maxBlurRadius: CGFloat
+
+    private static let cachedMaskImage: CGImage? = {
+        let width: CGFloat = 1
+        let height: CGFloat = 256
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = false
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: width, height: height), format: format)
+        let image = renderer.image { ctx in
+            let colors = [
+                UIColor.black.withAlphaComponent(1.0).cgColor,
+                UIColor.black.withAlphaComponent(0.94).cgColor,
+                UIColor.black.withAlphaComponent(0.62).cgColor,
+                UIColor.black.withAlphaComponent(0.22).cgColor,
+                UIColor.black.withAlphaComponent(0.0).cgColor
+            ] as CFArray
+            let locations: [CGFloat] = [0.0, 0.42, 0.72, 0.88, 1.0]
+            guard let gradient = CGGradient(
+                colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                colors: colors,
+                locations: locations
+            ) else { return }
+            ctx.cgContext.drawLinearGradient(
+                gradient,
+                start: CGPoint(x: 0, y: 0),
+                end: CGPoint(x: 0, y: height),
+                options: []
+            )
+        }
+        return image.cgImage
+    }()
+
+    init(maxBlurRadius: CGFloat = 18) {
+        self.maxBlurRadius = maxBlurRadius
+        super.init(effect: UIBlurEffect(style: .regular))
+        isUserInteractionEnabled = false
+        applyBackdropFilter()
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        applyBackdropFilter()
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        applyBackdropFilter()
+    }
+
+    func update(maxBlurRadius: CGFloat) {
+        guard abs(self.maxBlurRadius - maxBlurRadius) > 0.1 else { return }
+        self.maxBlurRadius = maxBlurRadius
+        applyBackdropFilter()
+    }
+
+    private var backdropLayer: CALayer? {
+        subviews.first {
+            NSStringFromClass(type(of: $0.layer)).contains("Backdrop")
+        }?.layer ?? subviews.first?.layer
+    }
+
+    private func applyBackdropFilter() {
+        let backdrop = backdropLayer
+        for subview in subviews where subview.layer !== backdrop {
+            subview.alpha = 0
+        }
+
+        guard let backdrop,
+              let caFilterClass = NSClassFromString("CAFilter") as? NSObject.Type,
+              let filter = caFilterClass
+                .perform(NSSelectorFromString("filterWithType:"), with: "variableBlur")?
+                .takeUnretainedValue() as? NSObject,
+              let maskImage = Self.cachedMaskImage else {
+            return
+        }
+
+        filter.setValue(maxBlurRadius, forKey: "inputRadius")
+        filter.setValue(maskImage, forKey: "inputMaskImage")
+        filter.setValue(true, forKey: "inputNormalizeEdges")
+        backdrop.filters = [filter]
+
+        let displayScale = window?.screen.scale ?? traitCollection.displayScale
+        if displayScale > 0 {
+            backdrop.setValue(displayScale, forKey: "scale")
+        }
+    }
+}
+
+private struct VariableBlurView: UIViewRepresentable {
+    let maxBlurRadius: CGFloat
+
+    func makeUIView(context: Context) -> VariableBlurUIView {
+        VariableBlurUIView(maxBlurRadius: maxBlurRadius)
+    }
+
+    func updateUIView(_ uiView: VariableBlurUIView, context: Context) {
+        uiView.update(maxBlurRadius: maxBlurRadius)
+    }
+}
+
+private struct ProgressiveTopBarBlurModifier: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.responsiveLayout) private var layout
+
+    @State private var topSafeArea: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        let resolvedTop = topSafeArea > 0 ? topSafeArea : (layout.isCompactHeight ? 44 : 104)
+        let extensionHeight: CGFloat = layout.isCompactHeight ? 16 : 28
+        let totalHeight = resolvedTop + extensionHeight
+
+        content
+            .onGeometryChange(for: CGFloat.self) { proxy in
+                proxy.safeAreaInsets.top
+            } action: { newTop in
+                if abs(newTop - topSafeArea) > 0.5 {
+                    topSafeArea = newTop
+                }
+            }
+            .overlay(alignment: .top) {
+                ZStack {
+                    VariableBlurView(maxBlurRadius: 18)
+
+                    LinearGradient(
+                        stops: [
+                            .init(color: AppTheme.canvasBackground(for: colorScheme).opacity(0.68), location: 0.0),
+                            .init(color: AppTheme.canvasBackground(for: colorScheme).opacity(0.50), location: 0.55),
+                            .init(color: AppTheme.canvasBackground(for: colorScheme).opacity(0.22), location: 0.78),
+                            .init(color: AppTheme.canvasBackground(for: colorScheme).opacity(0.0), location: 1.0)
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                }
+                .frame(height: totalHeight)
+                .frame(maxWidth: .infinity, alignment: .top)
+                .ignoresSafeArea(edges: .top)
+                .allowsHitTesting(false)
+            }
     }
 }
 
@@ -482,6 +631,10 @@ public extension ToolbarContent {
 public extension View {
     func softTopScrollEdgeEffect() -> some View {
         modifier(SoftTopScrollEdgeModifier())
+    }
+
+    func progressiveTopBarBlur() -> some View {
+        modifier(ProgressiveTopBarBlurModifier())
     }
 
     func softTopAndBottomScrollEdgeEffect() -> some View {

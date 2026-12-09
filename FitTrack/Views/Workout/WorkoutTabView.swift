@@ -20,6 +20,7 @@ public struct WorkoutTabView: View {
                     WorkoutHubView()
                 }
             }
+            .progressiveTopBarBlur()
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {

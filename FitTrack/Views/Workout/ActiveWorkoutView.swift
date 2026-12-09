@@ -84,7 +84,7 @@ public struct ActiveWorkoutView: View {
                 }
                 .responsivePageContainer(
                     layout,
-                    topPadding: 4,
+                    topPadding: layout.isCompactHeight ? 12 : 20,
                     bottomPadding: layout.bottomScrollInset(
                         hasOngoingBar: false,
                         hasRestTimer: store.restTimer.isActive,

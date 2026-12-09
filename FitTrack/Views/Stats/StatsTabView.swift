@@ -182,6 +182,7 @@ public struct StatsTabView: View {
                 }
             }
             .softTopScrollEdgeEffect()
+            .progressiveTopBarBlur()
             .simultaneousGesture(
                 DragGesture(minimumDistance: 24)
                     .onEnded { value in
@@ -363,7 +364,7 @@ public struct StatsTabView: View {
             }
             .responsivePageContainer(
                 layout,
-                topPadding: 4,
+                topPadding: layout.isCompactHeight ? 12 : 20,
                 bottomPadding: layout.bottomScrollInset(
                     hasOngoingBar: store.activeDraft != nil,
                     hasRestTimer: false,
@@ -386,7 +387,7 @@ public struct StatsTabView: View {
             }
             .responsivePageContainer(
                 layout,
-                topPadding: 4,
+                topPadding: layout.isCompactHeight ? 12 : 20,
                 bottomPadding: layout.bottomScrollInset(
                     hasOngoingBar: store.activeDraft != nil,
                     hasRestTimer: false,
