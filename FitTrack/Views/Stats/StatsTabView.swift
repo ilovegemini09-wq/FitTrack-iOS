@@ -349,7 +349,7 @@ public struct StatsTabView: View {
             }
             .responsivePageContainer(
                 layout,
-                topPadding: 4,
+                topPadding: 12,
                 bottomPadding: layout.bottomScrollInset(
                     hasOngoingBar: store.activeDraft != nil,
                     hasRestTimer: false,
@@ -372,7 +372,7 @@ public struct StatsTabView: View {
             }
             .responsivePageContainer(
                 layout,
-                topPadding: 4,
+                topPadding: 12,
                 bottomPadding: layout.bottomScrollInset(
                     hasOngoingBar: store.activeDraft != nil,
                     hasRestTimer: false,

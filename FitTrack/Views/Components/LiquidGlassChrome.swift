@@ -459,12 +459,12 @@ private struct TopBarFrostedBackdrop: View {
     var body: some View {
         ZStack {
             Rectangle()
-                .fill(.ultraThinMaterial)
+                .fill(.thinMaterial)
                 .mask(
                     LinearGradient(
                         stops: [
-                            .init(color: .black.opacity(0.86), location: 0.0),
-                            .init(color: .black.opacity(0.84), location: 0.76),
+                            .init(color: .black.opacity(0.94), location: 0.0),
+                            .init(color: .black.opacity(0.92), location: 0.80),
                             .init(color: .black.opacity(0.45), location: 0.90),
                             .init(color: .black.opacity(0.0), location: 1.0)
                         ],
@@ -476,14 +476,15 @@ private struct TopBarFrostedBackdrop: View {
 
             LinearGradient(
                 stops: [
-                    .init(color: AppTheme.canvasBackground(for: colorScheme).opacity(colorScheme == .dark ? 0.22 : 0.18), location: 0.0),
-                    .init(color: AppTheme.canvasBackground(for: colorScheme).opacity(colorScheme == .dark ? 0.16 : 0.14), location: 0.74),
+                    .init(color: AppTheme.canvasBackground(for: colorScheme).opacity(colorScheme == .dark ? 0.24 : 0.20), location: 0.0),
+                    .init(color: AppTheme.canvasBackground(for: colorScheme).opacity(colorScheme == .dark ? 0.20 : 0.16), location: 0.80),
                     .init(color: AppTheme.canvasBackground(for: colorScheme).opacity(0.0), location: 1.0)
                 ],
                 startPoint: .top,
                 endPoint: .bottom
             )
         }
+        .padding(.bottom, -16)
         .ignoresSafeArea(edges: .top)
         .allowsHitTesting(false)
     }

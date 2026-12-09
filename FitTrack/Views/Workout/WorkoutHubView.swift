@@ -123,7 +123,7 @@ public struct WorkoutHubView: View {
             }
             .responsivePageContainer(
                 layout,
-                topPadding: 4,
+                topPadding: 12,
                 bottomPadding: layout.bottomScrollInset(hasOngoingBar: false, hasRestTimer: false, usesNativeTabBar: true)
             )
         }
