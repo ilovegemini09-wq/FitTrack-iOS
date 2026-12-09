@@ -40,7 +40,7 @@ public struct HomeTabView: View {
                 }
                 .responsivePageContainer(
                     layout,
-                    topPadding: layout.isCompactHeight ? 12 : 20,
+                    topPadding: layout.isCompactHeight ? 6 : 10,
                     bottomPadding: layout.bottomScrollInset(
                         hasOngoingBar: store.activeDraft != nil,
                         hasRestTimer: false,

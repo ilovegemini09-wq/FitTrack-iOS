@@ -534,7 +534,7 @@ private struct ProgressiveTopBarBlurModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         let resolvedTop = topSafeArea > 0 ? topSafeArea : (layout.isCompactHeight ? 44 : 104)
-        let extensionHeight: CGFloat = layout.isCompactHeight ? 16 : 28
+        let extensionHeight: CGFloat = layout.isCompactHeight ? 8 : 12
         let totalHeight = resolvedTop + extensionHeight
 
         content
@@ -547,13 +547,13 @@ private struct ProgressiveTopBarBlurModifier: ViewModifier {
             }
             .overlay(alignment: .top) {
                 ZStack {
-                    VariableBlurView(maxBlurRadius: 18)
+                    VariableBlurView(maxBlurRadius: 9)
 
                     LinearGradient(
                         stops: [
-                            .init(color: AppTheme.canvasBackground(for: colorScheme).opacity(0.68), location: 0.0),
-                            .init(color: AppTheme.canvasBackground(for: colorScheme).opacity(0.50), location: 0.55),
-                            .init(color: AppTheme.canvasBackground(for: colorScheme).opacity(0.22), location: 0.78),
+                            .init(color: AppTheme.canvasBackground(for: colorScheme).opacity(0.32), location: 0.0),
+                            .init(color: AppTheme.canvasBackground(for: colorScheme).opacity(0.20), location: 0.55),
+                            .init(color: AppTheme.canvasBackground(for: colorScheme).opacity(0.06), location: 0.82),
                             .init(color: AppTheme.canvasBackground(for: colorScheme).opacity(0.0), location: 1.0)
                         ],
                         startPoint: .top,
