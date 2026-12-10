@@ -52,6 +52,7 @@ private struct FitTrackRootView: View {
             case .active:
                 store.restTimer.markBecameActive()
                 store.syncRestTimerMetadataToDraft()
+                store.workoutMusic.refreshState()
                 Task {
                     await store.refreshHealthKitOnLaunchOrForeground()
                 }

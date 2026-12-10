@@ -239,6 +239,13 @@ public struct SettingsTabView: View {
                         Label("UI Sound Effects", systemImage: store.audioManager.uiSoundEnabled ? "speaker.wave.2.fill" : "speaker.slash.fill")
                     }
 
+                    Toggle(isOn: Binding(
+                        get: { store.workoutMusic.isBarEnabled },
+                        set: { store.workoutMusic.isBarEnabled = $0 }
+                    )) {
+                        Label("Workout Music Bar", systemImage: "music.note")
+                    }
+
                     Button {
                         showUnitsSheet = true
                     } label: {

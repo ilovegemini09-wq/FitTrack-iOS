@@ -10591,6 +10591,216 @@
           }
         }
       }
+    },
+    "Workout Music": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Workout Music" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nhạc tập luyện" } }
+      }
+    },
+    "Workout Music Bar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Workout Music Bar" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thanh nhạc khi tập" } }
+      }
+    },
+    "Browse Music": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Browse Music" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chọn nhạc" } }
+      }
+    },
+    "Browse": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Browse" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chọn" } }
+      }
+    },
+    "Connect Apple Music": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Connect Apple Music" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Kết nối Apple Music" } }
+      }
+    },
+    "Apple Music": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Apple Music" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Apple Music" } }
+      }
+    },
+    "YouTube Music": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "YouTube Music" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "YouTube Music" } }
+      }
+    },
+    "YT Music": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "YT Music" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "YT Music" } }
+      }
+    },
+    "Spotify": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Spotify" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Spotify" } }
+      }
+    },
+    "External Audio Playing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "External Audio Playing" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang phát nhạc ngoài" } }
+      }
+    },
+    "Audio Playing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Audio Playing" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang phát nhạc" } }
+      }
+    },
+    "Paused": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Paused" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã tạm dừng" } }
+      }
+    },
+    "Ready for Music": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Ready for Music" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Sẵn sàng phát nhạc" } }
+      }
+    },
+    "Speaker": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Speaker" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Loa ngoài" } }
+      }
+    },
+    "Headphones": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Headphones" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tai nghe" } }
+      }
+    },
+    "Bluetooth": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Bluetooth" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bluetooth" } }
+      }
+    },
+    "AirPlay": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "AirPlay" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "AirPlay" } }
+      }
+    },
+    "Audio Output": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Audio Output" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đầu ra âm thanh" } }
+      }
+    },
+    "Open Music App": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open Music App" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mở ứng dụng nhạc" } }
+      }
+    },
+    "Pick songs or a playlist for your workout": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pick songs or a playlist for your workout" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chọn bài hát hoặc danh sách phát cho buổi tập" } }
+      }
+    },
+    "Apple Music Access Needed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Apple Music Access Needed" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Cần quyền truy cập Apple Music" } }
+      }
+    },
+    "Allow Media & Apple Music access in Settings → FitTrack to display live Apple Music tracks and pick workout playlists in-app. Universal volume, audio output, and app switcher controls continue to work without it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Allow Media & Apple Music access in Settings → FitTrack to display live Apple Music tracks and pick workout playlists in-app. Universal volume, audio output, and app switcher controls continue to work without it." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Hãy bật quyền Phương tiện & Apple Music trong Cài đặt → FitTrack để hiển thị bài hát đang phát và chọn nhạc ngay trong ứng dụng. Thanh âm lượng, đầu ra âm thanh và phím mở nhanh ứng dụng nhạc vẫn hoạt động bình thường." } }
+      }
+    },
+    "Show workout music bar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Show workout music bar" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Hiện thanh nhạc khi tập" } }
+      }
+    },
+    "Hide workout music bar": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Hide workout music bar" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Ẩn thanh nhạc khi tập" } }
+      }
+    },
+    "Expand music controls": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Expand music controls" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mở rộng điều khiển nhạc" } }
+      }
+    },
+    "Collapse music controls": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Collapse music controls" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thu gọn điều khiển nhạc" } }
+      }
+    },
+    "Previous track": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Previous track" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bài trước" } }
+      }
+    },
+    "Next track": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Next track" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bài tiếp theo" } }
+      }
+    },
+    "Play": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Play" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Phát" } }
+      }
+    },
+    "Pause": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pause" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tạm dừng" } }
+      }
     }
   },
   "version": "1.0"

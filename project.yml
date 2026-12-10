@@ -58,6 +58,8 @@ targets:
         product: FirebaseFirestore
       - sdk: HealthKit.framework
       - sdk: WebKit.framework
+      - sdk: MediaPlayer.framework
+      - sdk: AVKit.framework
 
   FitTrackTests:
     type: bundle.unit-test

@@ -1,6 +1,23 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "NSAppleMusicUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FitTrack optionally accesses your Apple Music library to display Now Playing track info and let you pick workout songs or playlists without leaving your active workout."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FitTrack có thể truy cập thư viện Apple Music của bạn để hiển thị bài hát đang phát và giúp bạn chọn nhạc hoặc danh sách phát tập luyện ngay trong buổi tập."
+          }
+        }
+      }
+    },
     "NSHealthShareUsageDescription": {
       "extractionState": "manual",
       "localizations": {

@@ -145,17 +145,39 @@ public struct ResponsiveLayout: Equatable, Sendable {
         isCompactHeight
     }
 
-    public func bottomScrollInset(hasOngoingBar: Bool, hasRestTimer: Bool, usesNativeTabBar: Bool = false) -> CGFloat {
+    public func bottomScrollInset(
+        hasOngoingBar: Bool,
+        hasRestTimer: Bool,
+        hasMusicBar: Bool = false,
+        isMusicBarExpanded: Bool = false,
+        usesNativeTabBar: Bool = false
+    ) -> CGFloat {
+        let musicOffset: CGFloat
+        if hasMusicBar {
+            if usesNativeTabBar {
+                musicOffset = isMusicBarExpanded
+                    ? (isCompactHeight ? 156 : 196)
+                    : (isCompactHeight ? 58 : 66)
+            } else {
+                musicOffset = isMusicBarExpanded ? 176 : 62
+            }
+        } else {
+            musicOffset = 0
+        }
+
         if usesNativeTabBar {
-            return hasRestTimer ? (isCompactHeight ? 96 : 112) : 20
+            let base: CGFloat = hasRestTimer ? (isCompactHeight ? 96 : 112) : 20
+            return base + musicOffset
         }
         if isCompactHeight {
-            return hasRestTimer ? 148 : 76
+            let base: CGFloat = hasRestTimer ? 148 : 76
+            return base + musicOffset
         }
         if hasRestTimer {
-            return 188
+            return 188 + musicOffset
         }
-        return hasOngoingBar ? 164 : 104
+        let base: CGFloat = hasOngoingBar ? 164 : 104
+        return base + musicOffset
     }
 }
 

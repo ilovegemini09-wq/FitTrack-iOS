@@ -10,6 +10,7 @@ public struct ActiveWorkoutView: View {
     @State private var openNoteIDs: Set<String> = []
     @State private var saveWarning: String?
     @State private var confirmDiscard = false
+    @State private var isKeyboardVisible = false
     @Namespace private var exerciseDetailNamespace
     @Namespace private var workoutActionsNamespace
 
@@ -88,29 +89,39 @@ public struct ActiveWorkoutView: View {
                     bottomPadding: layout.bottomScrollInset(
                         hasOngoingBar: false,
                         hasRestTimer: store.restTimer.isActive,
+                        hasMusicBar: store.workoutMusic.isBarEnabled && !isKeyboardVisible,
+                        isMusicBarExpanded: store.workoutMusic.isExpanded,
                         usesNativeTabBar: true
                     )
                 )
             }
             .softTopScrollEdgeEffect()
             .overlay(alignment: .bottom) {
-                if store.restTimer.isActive {
-                    RestTimerDockView(
-                        restTimer: store.restTimer,
-                        onAdjust: { delta in
-                            store.restTimer.adjust(by: delta)
-                            store.syncRestTimerMetadataToDraft()
-                        },
-                        onSkip: {
-                            store.restTimer.clear()
-                            store.syncRestTimerMetadataToDraft()
-                        }
-                    )
-                    .frame(maxWidth: layout.isWide ? 520 : 440)
-                    .padding(.horizontal, 12)
-                    .padding(.bottom, 12)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                bottomFloatingDock
+            }
+            .onAppear {
+                store.workoutMusic.startMonitoring()
+            }
+            .onDisappear {
+                store.workoutMusic.stopMonitoring()
+            }
+            .onChange(of: store.restTimer.isActive) { _, active in
+                if active && store.workoutMusic.isExpanded {
+                    withAnimation(.spring(response: 0.30, dampingFraction: 0.82)) {
+                        store.workoutMusic.isExpanded = false
+                    }
                 }
+            }
+            .onChange(of: layout.isCompactHeight) { _, compact in
+                if compact && store.workoutMusic.isExpanded {
+                    store.workoutMusic.isExpanded = false
+                }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+                isKeyboardVisible = true
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+                isKeyboardVisible = false
             }
             .toolbar {
                 ToolbarItemGroup(placement: .keyboard) {
@@ -306,6 +317,8 @@ public struct ActiveWorkoutView: View {
 
                     timerToggleButton
 
+                    musicBarToggleButton
+
                     finishWorkoutButton
                 }
             } else {
@@ -321,6 +334,8 @@ public struct ActiveWorkoutView: View {
                         .font(.system(size: 18, weight: .bold))
 
                         timerToggleButton
+
+                        musicBarToggleButton
 
                         finishWorkoutButton
                     }
@@ -356,6 +371,81 @@ public struct ActiveWorkoutView: View {
             }
         }
         .fitTrackCard(padding: layout.isCompactHeight ? 12 : 16)
+    }
+
+    private var musicBarToggleButton: some View {
+        Button {
+            store.audioManager.impactLight()
+            withAnimation(.spring(response: 0.30, dampingFraction: 0.80)) {
+                store.workoutMusic.isBarEnabled.toggle()
+            }
+        } label: {
+            Image(systemName: "music.note")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(store.workoutMusic.isBarEnabled ? AppTheme.adaptiveBlue(for: colorScheme) : .secondary)
+                .frame(width: 38, height: 38)
+                .background(
+                    store.workoutMusic.isBarEnabled
+                        ? AppTheme.electricBlue.opacity(0.15)
+                        : AppTheme.secondarySurface(for: colorScheme)
+                )
+                .clipShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(
+            store.workoutMusic.isBarEnabled
+                ? L10n.string("Hide workout music bar")
+                : L10n.string("Show workout music bar")
+        )
+    }
+
+    @ViewBuilder
+    private var bottomFloatingDock: some View {
+        let showRest = store.restTimer.isActive
+        let showMusic = store.workoutMusic.isBarEnabled && !isKeyboardVisible
+
+        if showRest || showMusic {
+            Group {
+                if #available(iOS 26.0, *) {
+                    GlassEffectContainer(spacing: 8) {
+                        floatingDockContent(showRest: showRest, showMusic: showMusic)
+                    }
+                } else {
+                    floatingDockContent(showRest: showRest, showMusic: showMusic)
+                }
+            }
+            .frame(maxWidth: layout.isWide ? 520 : 440)
+            .padding(.horizontal, 12)
+            .padding(.bottom, 12)
+        }
+    }
+
+    @ViewBuilder
+    private func floatingDockContent(showRest: Bool, showMusic: Bool) -> some View {
+        VStack(spacing: 8) {
+            if showRest {
+                RestTimerDockView(
+                    restTimer: store.restTimer,
+                    onAdjust: { delta in
+                        store.restTimer.adjust(by: delta)
+                        store.syncRestTimerMetadataToDraft()
+                    },
+                    onSkip: {
+                        store.restTimer.clear()
+                        store.syncRestTimerMetadataToDraft()
+                    }
+                )
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+
+            if showMusic {
+                WorkoutMusicBarView(
+                    musicManager: store.workoutMusic,
+                    audioManager: store.audioManager
+                )
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
     }
 
     private var timerToggleButton: some View {
