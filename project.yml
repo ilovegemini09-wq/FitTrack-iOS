@@ -13,6 +13,9 @@ packages:
   Firebase:
     url: https://github.com/firebase/firebase-ios-sdk
     from: "13.0.0"
+  SpotifyiOS:
+    url: https://github.com/spotify/ios-sdk
+    from: "5.0.0"
 
 settings:
   base:
@@ -56,6 +59,8 @@ targets:
         product: FirebaseAuth
       - package: Firebase
         product: FirebaseFirestore
+      - package: SpotifyiOS
+        product: SpotifyiOS
       - sdk: HealthKit.framework
       - sdk: WebKit.framework
       - sdk: MediaPlayer.framework

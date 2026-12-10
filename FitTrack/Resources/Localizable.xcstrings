@@ -10801,6 +10801,69 @@
         "en": { "stringUnit": { "state": "translated", "value": "Pause" } },
         "vi": { "stringUnit": { "state": "translated", "value": "Tạm dừng" } }
       }
+    },
+    "Connect Spotify": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Connect Spotify" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Kết nối Spotify" } }
+      }
+    },
+    "Reconnect Spotify": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Reconnect Spotify" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Kết nối lại Spotify" } }
+      }
+    },
+    "Spotify not configured": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Spotify not configured" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa cấu hình Spotify" } }
+      }
+    },
+    "Open Spotify to play music": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open Spotify to play music" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mở Spotify để phát nhạc" } }
+      }
+    },
+    "Nothing playing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Nothing playing" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa có bài hát" } }
+      }
+    },
+    "Next": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Next" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tiếp theo" } }
+      }
+    },
+    "Playing in %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Playing in %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang phát trong %@" } }
+      }
+    },
+    "Playing in Spotify": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Playing in Spotify" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang phát trong Spotify" } }
+      }
+    },
+    "Tap to connect Spotify": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Tap to connect Spotify" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chạm để kết nối Spotify" } }
+      }
     }
   },
   "version": "1.0"

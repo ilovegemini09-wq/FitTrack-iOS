@@ -45,14 +45,21 @@ private struct FitTrackRootView: View {
         .onChange(of: selectedTab) { oldTab, newTab in
             tabActivation.handleTabChange(from: oldTab, to: newTab, statsSubTab: statsSubTab)
         }
+        .onOpenURL { url in
+            _ = store.spotify.handleOpenURL(url)
+        }
         .onChange(of: scenePhase) { _, newPhase in
             switch newPhase {
             case .background:
                 store.restTimer.markEnteredBackground()
+                store.spotify.disconnect()
             case .active:
                 store.restTimer.markBecameActive()
                 store.syncRestTimerMetadataToDraft()
                 store.workoutMusic.refreshState()
+                if store.activeDraft != nil {
+                    store.spotify.reconnectSilentlyIfAuthorized()
+                }
                 Task {
                     await store.refreshHealthKitOnLaunchOrForeground()
                 }

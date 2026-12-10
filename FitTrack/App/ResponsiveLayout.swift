@@ -156,10 +156,10 @@ public struct ResponsiveLayout: Equatable, Sendable {
         if hasMusicBar {
             if usesNativeTabBar {
                 musicOffset = isMusicBarExpanded
-                    ? (isCompactHeight ? 156 : 196)
+                    ? (isCompactHeight ? 136 : 164)
                     : (isCompactHeight ? 58 : 66)
             } else {
-                musicOffset = isMusicBarExpanded ? 176 : 62
+                musicOffset = isMusicBarExpanded ? 148 : 62
             }
         } else {
             musicOffset = 0

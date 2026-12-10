@@ -37,6 +37,7 @@ public final class DataStore {
     public let diagnostics: DiagnosticsLog
     public let updateChecker: UpdateCheckerService
     public let healthKit: HealthKitManager
+    public let spotify: SpotifyRemoteManager
     public let workoutMusic: WorkoutMusicManager
 
     public var isFirebaseConfigured: Bool { syncService.isConfigured }
@@ -63,6 +64,7 @@ public final class DataStore {
         diagnostics: DiagnosticsLog,
         updateChecker: UpdateCheckerService? = nil,
         healthKit: HealthKitManager? = nil,
+        spotify: SpotifyRemoteManager? = nil,
         workoutMusic: WorkoutMusicManager? = nil
     ) {
         self.persistence = persistence
@@ -73,7 +75,9 @@ public final class DataStore {
         self.diagnostics = diagnostics
         self.updateChecker = updateChecker ?? UpdateCheckerService()
         self.healthKit = healthKit ?? HealthKitManager()
-        self.workoutMusic = workoutMusic ?? WorkoutMusicManager(persistence: persistence)
+        let spotifyManager = spotify ?? SpotifyRemoteManager()
+        self.spotify = spotifyManager
+        self.workoutMusic = workoutMusic ?? WorkoutMusicManager(persistence: persistence, spotify: spotifyManager)
 
         if let saved = persistence.loadAppData() {
             self.appData = saved

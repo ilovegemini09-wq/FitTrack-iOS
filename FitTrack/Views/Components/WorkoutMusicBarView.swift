@@ -22,6 +22,19 @@ public struct WorkoutMusicBarView: View {
         layout.isCompactHeight
     }
 
+    private var canTapPlayAction: Bool {
+        musicManager.canControlPlayback || (musicManager.spotify.isConfigured && !musicManager.spotify.isConnected)
+    }
+
+    private var effectiveSubtitle: String {
+        if musicManager.activeSource == .unknownExternal || musicManager.activeSource == .none,
+           !musicManager.spotify.isConfigured,
+           musicManager.visibleShortcuts.contains(.spotify) {
+            return L10n.string("Spotify not configured")
+        }
+        return musicManager.nowPlayingSubtitle
+    }
+
     public var body: some View {
         Group {
             if musicManager.isExpanded {
@@ -59,128 +72,90 @@ public struct WorkoutMusicBarView: View {
     // MARK: - Collapsed Slim Capsule
 
     private var collapsedBar: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 8) {
             Button {
                 toggleExpanded(true)
             } label: {
-                HStack(spacing: 10) {
-                    collapsedLeadingBadge
-                    collapsedTitleStack
+                HStack(spacing: 9) {
+                    artworkOrLogoTile(size: compact ? 30 : 34, cornerRadius: 8)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(musicManager.nowPlayingTitle)
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(.primary)
+                            .lineLimit(1)
+                        Text(effectiveSubtitle)
+                            .font(.caption2.weight(.medium))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
                     Spacer(minLength: 0)
                 }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
 
-            collapsedTrailingControls
+            collapsedTransportAndExpand
         }
         .padding(.horizontal, compact ? 10 : 12)
         .padding(.vertical, compact ? 6 : 8)
         .liquidGlassCapsule()
     }
 
-    @ViewBuilder
-    private var collapsedLeadingBadge: some View {
-        let mode = musicManager.displayMode
-        if (mode == .appleMusicPlaying || mode == .appleMusicPaused), musicManager.currentTrack != nil {
-            artworkThumbnail(size: compact ? 30 : 34, cornerRadius: 8)
-        } else {
-            ZStack {
-                Circle()
-                    .fill(
-                        mode == .externalAudioPlaying
-                            ? AppTheme.tealCyan.opacity(0.16)
-                            : AppTheme.electricBlue.opacity(0.14)
-                    )
-                    .frame(width: compact ? 30 : 34, height: compact ? 30 : 34)
-                Image(systemName: mode == .externalAudioPlaying ? "waveform" : "music.note")
-                    .font(.system(size: compact ? 13 : 14, weight: .semibold))
-                    .foregroundStyle(
-                        mode == .externalAudioPlaying
-                            ? AppTheme.tealCyan
-                            : AppTheme.adaptiveBlue(for: colorScheme)
-                    )
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var collapsedTitleStack: some View {
-        let mode = musicManager.displayMode
-        if (mode == .appleMusicPlaying || mode == .appleMusicPaused), let track = musicManager.currentTrack {
-            VStack(alignment: .leading, spacing: 1) {
-                Text(track.title)
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(.primary)
-                    .lineLimit(1)
-                Text(track.artist)
-                    .font(.caption2.weight(.medium))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
-        } else {
-            VStack(alignment: .leading, spacing: 1) {
-                Text(mode == .externalAudioPlaying ? "Audio Playing" : "Workout Music")
-                    .font(.caption.weight(.bold))
-                    .foregroundStyle(.primary)
-                    .lineLimit(1)
-                HStack(spacing: 4) {
-                    Image(systemName: musicManager.outputCategory.symbolName)
-                        .font(.system(size: 10, weight: .semibold))
-                    Text(musicManager.outputRouteName)
-                        .font(.caption2.weight(.medium))
-                        .lineLimit(1)
-                }
-                .foregroundStyle(.secondary)
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var collapsedTrailingControls: some View {
-        let mode = musicManager.displayMode
+    private var collapsedTransportAndExpand: some View {
         HStack(spacing: 4) {
-            if (mode == .appleMusicPlaying || mode == .appleMusicPaused), musicManager.currentTrack != nil {
-                Button {
-                    audioManager.impactLight()
-                    musicManager.togglePlayPause()
-                } label: {
-                    Image(systemName: musicManager.isAppleMusicPlaying ? "pause.fill" : "play.fill")
-                        .font(.system(size: 13, weight: .bold))
-                        .contentTransition(.symbolEffect(.replace))
-                        .frame(width: 30, height: 30)
-                        .background(Color.primary.opacity(0.08))
-                        .clipShape(Circle())
-                }
-                .buttonStyle(.liquidGlassIcon)
-                .accessibilityLabel(musicManager.isAppleMusicPlaying ? L10n.string("Pause") : L10n.string("Play"))
-
-                Button {
-                    audioManager.impactLight()
-                    musicManager.skipNext()
-                } label: {
-                    Image(systemName: "forward.fill")
-                        .font(.system(size: 12, weight: .bold))
-                        .frame(width: 30, height: 30)
-                        .background(Color.primary.opacity(0.08))
-                        .clipShape(Circle())
-                }
-                .buttonStyle(.liquidGlassIcon)
-                .accessibilityLabel(L10n.string("Next track"))
-            } else {
-                AudioRoutePickerView()
+            Button {
+                audioManager.impactLight()
+                musicManager.skipPrevious()
+            } label: {
+                Image(systemName: "backward.fill")
+                    .font(.system(size: 11, weight: .bold))
                     .frame(width: 28, height: 28)
                     .background(Color.primary.opacity(0.08))
                     .clipShape(Circle())
-                    .accessibilityLabel(L10n.string("Audio Output"))
             }
+            .buttonStyle(.liquidGlassIcon)
+            .disabled(!musicManager.canControlPlayback)
+            .opacity(musicManager.canControlPlayback ? 1.0 : 0.38)
+            .accessibilityLabel(L10n.string("Previous track"))
+
+            Button {
+                audioManager.impactLight()
+                musicManager.togglePlayPause()
+            } label: {
+                Image(systemName: musicManager.isPlaying && musicManager.canControlPlayback ? "pause.fill" : "play.fill")
+                    .font(.system(size: 12, weight: .bold))
+                    .contentTransition(.symbolEffect(.replace))
+                    .frame(width: 30, height: 30)
+                    .background(canTapPlayAction ? AppTheme.electricBlue.opacity(0.16) : Color.primary.opacity(0.08))
+                    .foregroundStyle(canTapPlayAction ? AppTheme.adaptiveBlue(for: colorScheme) : Color.primary)
+                    .clipShape(Circle())
+            }
+            .buttonStyle(.liquidGlassIcon)
+            .disabled(!canTapPlayAction)
+            .opacity(canTapPlayAction ? 1.0 : 0.38)
+            .accessibilityLabel(musicManager.isPlaying && musicManager.canControlPlayback ? L10n.string("Pause") : L10n.string("Play"))
+
+            Button {
+                audioManager.impactLight()
+                musicManager.skipNext()
+            } label: {
+                Image(systemName: "forward.fill")
+                    .font(.system(size: 11, weight: .bold))
+                    .frame(width: 28, height: 28)
+                    .background(Color.primary.opacity(0.08))
+                    .clipShape(Circle())
+            }
+            .buttonStyle(.liquidGlassIcon)
+            .disabled(!musicManager.canControlPlayback)
+            .opacity(musicManager.canControlPlayback ? 1.0 : 0.38)
+            .accessibilityLabel(L10n.string("Next track"))
 
             Button {
                 toggleExpanded(true)
             } label: {
                 Image(systemName: "chevron.up")
-                    .font(.system(size: 12, weight: .bold))
-                    .frame(width: 30, height: 30)
+                    .font(.system(size: 11, weight: .bold))
+                    .frame(width: 28, height: 28)
                     .background(Color.primary.opacity(0.08))
                     .clipShape(Circle())
             }
@@ -192,9 +167,9 @@ public struct WorkoutMusicBarView: View {
     // MARK: - Expanded Control Deck
 
     private var expandedDeck: some View {
-        VStack(spacing: compact ? 8 : 11) {
+        VStack(spacing: compact ? 8 : 10) {
             expandedHeaderRow
-            volumeAndRouteRow
+            transportAndRouteRow
             appSwitcherRow
         }
         .padding(.horizontal, compact ? 12 : 14)
@@ -202,198 +177,207 @@ public struct WorkoutMusicBarView: View {
         .liquidGlassRoundedRect(cornerRadius: 24, interactive: true)
     }
 
-    @ViewBuilder
     private var expandedHeaderRow: some View {
-        let mode = musicManager.displayMode
-        if (mode == .appleMusicPlaying || mode == .appleMusicPaused), let track = musicManager.currentTrack {
-            HStack(spacing: 10) {
-                Button {
-                    handleBrowseMusicTap()
-                } label: {
-                    HStack(spacing: 10) {
-                        artworkThumbnail(size: compact ? 38 : 44, cornerRadius: 10)
+        HStack(spacing: 10) {
+            artworkOrLogoTile(size: compact ? 44 : 52, cornerRadius: 12)
 
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(track.title)
-                                .font(.subheadline.weight(.bold))
-                                .foregroundStyle(.primary)
-                                .lineLimit(1)
-                            Text(track.artist)
-                                .font(.caption.weight(.medium))
-                                .foregroundStyle(.secondary)
-                                .lineLimit(1)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(musicManager.nowPlayingTitle)
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(.primary)
+                    .lineLimit(1)
 
-                appleMusicTransportControls
-
-                Button {
-                    handleBrowseMusicTap()
-                } label: {
-                    Image(systemName: "music.note.list")
-                        .font(.system(size: 13, weight: .semibold))
-                        .frame(width: 30, height: 30)
-                        .background(Color.primary.opacity(0.08))
-                        .clipShape(Circle())
-                }
-                .buttonStyle(.liquidGlassIcon)
-                .accessibilityLabel(L10n.string("Browse Music"))
-
-                collapseButton
-            }
-        } else {
-            HStack(spacing: 10) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(
-                            mode == .externalAudioPlaying
-                                ? AppTheme.tealCyan.opacity(0.16)
-                                : AppTheme.electricBlue.opacity(0.14)
-                        )
-                        .frame(width: compact ? 36 : 40, height: compact ? 36 : 40)
-                    Image(systemName: mode == .externalAudioPlaying ? "waveform" : "music.note")
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(
-                            mode == .externalAudioPlaying
-                                ? AppTheme.tealCyan
-                                : AppTheme.adaptiveBlue(for: colorScheme)
-                        )
-                }
-
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(mode == .externalAudioPlaying ? "External Audio Playing" : "Workout Music")
-                        .font(.subheadline.weight(.bold))
-                        .foregroundStyle(.primary)
-                        .lineLimit(1)
-                    HStack(spacing: 4) {
-                        Image(systemName: musicManager.outputCategory.symbolName)
-                            .font(.system(size: 10, weight: .semibold))
-                        Text(musicManager.outputRouteName)
-                            .font(.caption.weight(.medium))
-                            .lineLimit(1)
-                    }
+                Text(effectiveSubtitle)
+                    .font(.caption.weight(.medium))
                     .foregroundStyle(.secondary)
-                }
-
-                Spacer(minLength: 0)
-
-                browseMusicPillButton
-                collapseButton
+                    .lineLimit(1)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            if musicManager.spotify.isConfigured && !musicManager.spotify.isConnected && musicManager.activeSource != .appleMusic {
+                connectSpotifyPillButton
+            } else {
+                browseMusicButton
+            }
+
+            collapseButton
+        }
+    }
+
+    private var transportAndRouteRow: some View {
+        HStack(spacing: 10) {
+            transportControlButtons
+
+            Spacer(minLength: 4)
+
+            HStack(spacing: 5) {
+                AudioRoutePickerView()
+                    .frame(width: 24, height: 24)
+                Text(musicManager.outputRouteName)
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.primary)
+                    .lineLimit(1)
+                    .frame(maxWidth: 84, alignment: .leading)
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 5)
+            .background(Color.primary.opacity(0.08))
+            .clipShape(Capsule())
+            .accessibilityLabel(L10n.string("Audio Output"))
         }
     }
 
     @ViewBuilder
-    private var appleMusicTransportControls: some View {
+    private var transportControlButtons: some View {
+        let isPlayActive = musicManager.isPlaying && musicManager.canControlPlayback
+        let controlsEnabled = musicManager.canControlPlayback
+
         if #available(iOS 26.0, *) {
-            GlassEffectContainer(spacing: 5) {
-                HStack(spacing: 5) {
+            GlassEffectContainer(spacing: 10) {
+                HStack(spacing: 10) {
                     Button {
                         audioManager.impactLight()
                         musicManager.skipPrevious()
                     } label: {
                         Image(systemName: "backward.fill")
-                            .font(.system(size: 12, weight: .bold))
-                            .frame(width: 24, height: 24)
+                            .font(.system(size: 14, weight: .bold))
+                            .frame(width: 30, height: 30)
                     }
                     .buttonStyle(.glass)
                     .glassEffectID("prev", in: musicNamespace)
+                    .disabled(!controlsEnabled)
+                    .opacity(controlsEnabled ? 1.0 : 0.38)
                     .accessibilityLabel(L10n.string("Previous track"))
 
                     Button {
                         audioManager.impactLight()
                         musicManager.togglePlayPause()
                     } label: {
-                        Image(systemName: musicManager.isAppleMusicPlaying ? "pause.fill" : "play.fill")
-                            .font(.system(size: 13, weight: .bold))
+                        Image(systemName: isPlayActive ? "pause.fill" : "play.fill")
+                            .font(.system(size: 16, weight: .bold))
                             .contentTransition(.symbolEffect(.replace))
-                            .frame(width: 26, height: 26)
+                            .frame(width: 36, height: 36)
                     }
                     .buttonStyle(.glassProminent)
                     .tint(AppTheme.electricBlue)
                     .glassEffectID("playPause", in: musicNamespace)
-                    .accessibilityLabel(musicManager.isAppleMusicPlaying ? L10n.string("Pause") : L10n.string("Play"))
+                    .disabled(!canTapPlayAction)
+                    .opacity(canTapPlayAction ? 1.0 : 0.38)
+                    .accessibilityLabel(isPlayActive ? L10n.string("Pause") : L10n.string("Play"))
 
                     Button {
                         audioManager.impactLight()
                         musicManager.skipNext()
                     } label: {
                         Image(systemName: "forward.fill")
-                            .font(.system(size: 12, weight: .bold))
-                            .frame(width: 24, height: 24)
+                            .font(.system(size: 14, weight: .bold))
+                            .frame(width: 30, height: 30)
                     }
                     .buttonStyle(.glass)
                     .glassEffectID("next", in: musicNamespace)
+                    .disabled(!controlsEnabled)
+                    .opacity(controlsEnabled ? 1.0 : 0.38)
                     .accessibilityLabel(L10n.string("Next track"))
                 }
             }
         } else {
-            HStack(spacing: 4) {
+            HStack(spacing: 10) {
                 Button {
                     audioManager.impactLight()
                     musicManager.skipPrevious()
                 } label: {
                     Image(systemName: "backward.fill")
-                        .font(.system(size: 12, weight: .bold))
-                        .frame(width: 30, height: 30)
+                        .font(.system(size: 14, weight: .bold))
+                        .frame(width: 36, height: 36)
                         .background(Color.primary.opacity(0.08))
                         .clipShape(Circle())
                 }
                 .buttonStyle(.liquidGlassIcon)
+                .disabled(!controlsEnabled)
+                .opacity(controlsEnabled ? 1.0 : 0.38)
                 .accessibilityLabel(L10n.string("Previous track"))
 
                 Button {
                     audioManager.impactLight()
                     musicManager.togglePlayPause()
                 } label: {
-                    Image(systemName: musicManager.isAppleMusicPlaying ? "pause.fill" : "play.fill")
-                        .font(.system(size: 13, weight: .bold))
+                    Image(systemName: isPlayActive ? "pause.fill" : "play.fill")
+                        .font(.system(size: 16, weight: .bold))
                         .foregroundStyle(.white)
                         .contentTransition(.symbolEffect(.replace))
-                        .frame(width: 32, height: 32)
+                        .frame(width: 44, height: 44)
                         .background(AppTheme.electricBlue)
                         .clipShape(Circle())
                 }
                 .buttonStyle(.liquidGlassIcon)
-                .accessibilityLabel(musicManager.isAppleMusicPlaying ? L10n.string("Pause") : L10n.string("Play"))
+                .disabled(!canTapPlayAction)
+                .opacity(canTapPlayAction ? 1.0 : 0.38)
+                .accessibilityLabel(isPlayActive ? L10n.string("Pause") : L10n.string("Play"))
 
                 Button {
                     audioManager.impactLight()
                     musicManager.skipNext()
                 } label: {
                     Image(systemName: "forward.fill")
-                        .font(.system(size: 12, weight: .bold))
-                        .frame(width: 30, height: 30)
+                        .font(.system(size: 14, weight: .bold))
+                        .frame(width: 36, height: 36)
                         .background(Color.primary.opacity(0.08))
                         .clipShape(Circle())
                 }
                 .buttonStyle(.liquidGlassIcon)
+                .disabled(!controlsEnabled)
+                .opacity(controlsEnabled ? 1.0 : 0.38)
                 .accessibilityLabel(L10n.string("Next track"))
             }
         }
     }
 
     @ViewBuilder
-    private var browseMusicPillButton: some View {
-        let titleKey = musicManager.isAppleMusicAuthorized ? "Browse" : "Apple Music"
+    private var connectSpotifyPillButton: some View {
+        if #available(iOS 26.0, *) {
+            Button {
+                audioManager.impactLight()
+                musicManager.spotify.connect()
+            } label: {
+                Label("Connect Spotify", systemImage: "waveform.circle.fill")
+                    .font(.caption.weight(.semibold))
+            }
+            .buttonStyle(.glass)
+            .tint(Color(hex: MusicAppShortcut.spotify.accentHex))
+        } else {
+            Button {
+                audioManager.impactLight()
+                musicManager.spotify.connect()
+            } label: {
+                Label("Connect Spotify", systemImage: "waveform.circle.fill")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Color(hex: MusicAppShortcut.spotify.accentHex))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(Color(hex: MusicAppShortcut.spotify.accentHex).opacity(0.14))
+                    .clipShape(Capsule())
+            }
+            .buttonStyle(.liquidGlassPill)
+        }
+    }
+
+    @ViewBuilder
+    private var browseMusicButton: some View {
         if #available(iOS 26.0, *) {
             Button {
                 handleBrowseMusicTap()
             } label: {
-                Label(titleKey, systemImage: "music.note.list")
+                Label("Browse", systemImage: "music.note.list")
                     .font(.caption.weight(.semibold))
             }
             .buttonStyle(.glass)
             .tint(AppTheme.electricBlue)
+            .accessibilityLabel(L10n.string("Browse Music"))
         } else {
             Button {
                 handleBrowseMusicTap()
             } label: {
-                Label(titleKey, systemImage: "music.note.list")
+                Label("Browse", systemImage: "music.note.list")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
                     .padding(.horizontal, 10)
@@ -402,6 +386,7 @@ public struct WorkoutMusicBarView: View {
                     .clipShape(Capsule())
             }
             .buttonStyle(.liquidGlassPill)
+            .accessibilityLabel(L10n.string("Browse Music"))
         }
     }
 
@@ -417,34 +402,6 @@ public struct WorkoutMusicBarView: View {
         }
         .buttonStyle(.liquidGlassIcon)
         .accessibilityLabel(L10n.string("Collapse music controls"))
-    }
-
-    private var volumeAndRouteRow: some View {
-        HStack(spacing: 10) {
-            Image(systemName: WorkoutMusicManager.volumeSymbolName(for: musicManager.systemVolume))
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(.secondary)
-                .contentTransition(.symbolEffect(.replace))
-                .frame(width: 20)
-
-            SystemVolumeSliderView(currentVolume: musicManager.systemVolume)
-                .frame(maxWidth: .infinity)
-
-            HStack(spacing: 5) {
-                AudioRoutePickerView()
-                    .frame(width: 24, height: 24)
-                Text(musicManager.outputRouteName)
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(.primary)
-                    .lineLimit(1)
-                    .frame(maxWidth: 88, alignment: .leading)
-            }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-            .background(Color.primary.opacity(0.08))
-            .clipShape(Capsule())
-            .accessibilityLabel(L10n.string("Audio Output"))
-        }
     }
 
     private var appSwitcherRow: some View {
@@ -505,19 +462,37 @@ public struct WorkoutMusicBarView: View {
     }
 
     @ViewBuilder
-    private func artworkThumbnail(size: CGFloat, cornerRadius: CGFloat) -> some View {
-        if let artwork = musicManager.currentArtwork {
+    private func artworkOrLogoTile(size: CGFloat, cornerRadius: CGFloat) -> some View {
+        if let artwork = musicManager.nowPlayingArtwork {
             Image(uiImage: artwork)
                 .resizable()
                 .scaledToFill()
                 .frame(width: size, height: size)
                 .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+        } else if let shortcut = musicManager.sourceLogoShortcut {
+            ZStack {
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            colors: [
+                                Color(hex: shortcut.accentHex),
+                                Color(hex: shortcut.accentHex).opacity(0.68)
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                Image(systemName: shortcut.symbolName)
+                    .font(.system(size: size * 0.48, weight: .bold))
+                    .foregroundStyle(.white)
+            }
+            .frame(width: size, height: size)
         } else {
             ZStack {
                 RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                     .fill(
                         LinearGradient(
-                            colors: [Color(hex: 0xFA243C), AppTheme.electricBlue],
+                            colors: [AppTheme.electricBlue, AppTheme.tealCyan],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
                         )

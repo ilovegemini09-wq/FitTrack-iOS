@@ -15,6 +15,7 @@ Payload/
 # Secrets (decoded in CI from GitHub Secrets)
 FitTrack/Resources/GoogleService-Info.plist
 FitTrack/Resources/AIConfig.plist
+FitTrack/Resources/SpotifyConfig.plist
 
 # OS
 .DS_Store

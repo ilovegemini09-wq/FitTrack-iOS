@@ -59,6 +59,24 @@ workflows:
             echo "INFO: AI_PROXY_URL / GEMINI_API_KEY is not set. Custom Exercise AI will use Offline Smart Fill."
           fi
 
+      - name: Generate SpotifyConfig.plist
+        script: |
+          if [ -n "${SPOTIFY_CLIENT_ID:-}" ]; then
+            mkdir -p FitTrack/Resources
+            python3 - <<'PY'
+          import os, plistlib
+          config = {
+              "SPOTIFY_CLIENT_ID": os.environ["SPOTIFY_CLIENT_ID"].strip(),
+              "SPOTIFY_REDIRECT_URI": "fittrack-spotify://callback",
+          }
+          with open("FitTrack/Resources/SpotifyConfig.plist", "wb") as f:
+              plistlib.dump(config, f)
+          PY
+            echo "Generated SpotifyConfig.plist successfully."
+          else
+            echo "INFO: SPOTIFY_CLIENT_ID is not set. Spotify App Remote will show unconfigured state."
+          fi
+
       - name: Generate Xcode project with XcodeGen
         script: |
           xcodegen generate

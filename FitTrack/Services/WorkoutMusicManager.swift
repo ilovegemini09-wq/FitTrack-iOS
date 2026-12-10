@@ -111,6 +111,13 @@ public enum AudioOutputCategory: String, Equatable, Sendable {
     }
 }
 
+public enum ActiveMusicSource: String, Equatable, Sendable {
+    case spotify
+    case appleMusic
+    case unknownExternal
+    case none
+}
+
 public enum WorkoutMusicDisplayMode: String, Equatable, Sendable {
     case appleMusicPlaying
     case externalAudioPlaying
@@ -172,6 +179,8 @@ public final class WorkoutMusicManager {
         }
     }
 
+    public let spotify: SpotifyRemoteManager
+
     public private(set) var authorizationStatus: MPMediaLibraryAuthorizationStatus
     public private(set) var currentTrack: MusicTrackSnapshot?
     public private(set) var currentArtwork: UIImage?
@@ -179,8 +188,8 @@ public final class WorkoutMusicManager {
     public private(set) var isOtherAudioPlaying: Bool = false
     public private(set) var outputRouteName: String
     public private(set) var outputCategory: AudioOutputCategory = .speaker
-    public private(set) var systemVolume: Float = 0.5
     public private(set) var visibleShortcuts: [MusicAppShortcut] = MusicAppShortcut.allCases
+    public private(set) var lastAppShortcut: MusicAppShortcut?
 
     public var isAppleMusicAuthorized: Bool {
         authorizationStatus == .authorized
@@ -188,6 +197,17 @@ public final class WorkoutMusicManager {
 
     public var isAppleMusicPlaying: Bool {
         playbackState == .playing
+    }
+
+    public var activeSource: ActiveMusicSource {
+        Self.resolveActiveSource(
+            isSpotifyConnected: spotify.isConnected,
+            hasSpotifyTrack: spotify.hasTrack,
+            isAppleMusicAuthorized: isAppleMusicAuthorized,
+            isAppleMusicPlaying: isAppleMusicPlaying,
+            hasAppleMusicTrack: currentTrack != nil,
+            isOtherAudioPlaying: isOtherAudioPlaying
+        )
     }
 
     public var displayMode: WorkoutMusicDisplayMode {
@@ -199,18 +219,99 @@ public final class WorkoutMusicManager {
         )
     }
 
+    public var canControlPlayback: Bool {
+        activeSource == .spotify || activeSource == .appleMusic
+    }
+
+    public var isPlaying: Bool {
+        switch activeSource {
+        case .spotify:
+            return !spotify.isPaused
+        case .appleMusic:
+            return isAppleMusicPlaying
+        case .unknownExternal:
+            return true
+        case .none:
+            return false
+        }
+    }
+
+    public var nowPlayingTitle: String {
+        switch activeSource {
+        case .spotify:
+            return spotify.trackName ?? L10n.string("Spotify")
+        case .appleMusic:
+            return currentTrack?.title ?? L10n.string("Apple Music")
+        case .unknownExternal:
+            if let shortcut = lastAppShortcut {
+                return L10n.format("Playing in %@", shortcut.displayName)
+            }
+            return L10n.string("External Audio Playing")
+        case .none:
+            return L10n.string("Nothing playing")
+        }
+    }
+
+    public var nowPlayingSubtitle: String {
+        switch activeSource {
+        case .spotify:
+            let artist = spotify.artistName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            return artist.isEmpty ? L10n.string("Spotify") : "\(artist) · \(L10n.string("Spotify"))"
+        case .appleMusic:
+            let artist = currentTrack?.artist.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            return artist.isEmpty ? L10n.string("Apple Music") : "\(artist) · \(L10n.string("Apple Music"))"
+        case .unknownExternal:
+            if spotify.isConfigured && !spotify.isConnected {
+                return L10n.string("Tap to connect Spotify")
+            }
+            return outputRouteName
+        case .none:
+            if spotify.isConfigured && !spotify.isConnected {
+                return L10n.string("Tap to connect Spotify")
+            }
+            return outputRouteName
+        }
+    }
+
+    public var nowPlayingArtwork: UIImage? {
+        switch activeSource {
+        case .spotify:
+            return spotify.artwork
+        case .appleMusic:
+            return currentArtwork
+        case .unknownExternal, .none:
+            return nil
+        }
+    }
+
+    public var sourceLogoShortcut: MusicAppShortcut? {
+        switch activeSource {
+        case .spotify:
+            return .spotify
+        case .appleMusic:
+            return .appleMusic
+        case .unknownExternal:
+            return lastAppShortcut ?? (visibleShortcuts.contains(.spotify) ? .spotify : nil)
+        case .none:
+            return nil
+        }
+    }
+
     private let persistence: LocalPersistence
     private var isMonitoring = false
     private var cachedArtworkPersistentID: UInt64?
     nonisolated(unsafe) private var notificationTokens: [NSObjectProtocol] = []
-    nonisolated(unsafe) private var volumeObservation: NSKeyValueObservation?
 
-    public init(persistence: LocalPersistence) {
+    public init(persistence: LocalPersistence, spotify: SpotifyRemoteManager? = nil) {
         self.persistence = persistence
+        self.spotify = spotify ?? SpotifyRemoteManager()
         self.isBarEnabled = persistence.loadWorkoutMusicBarEnabled()
         self.isExpanded = persistence.loadWorkoutMusicBarExpanded()
         self.authorizationStatus = MPMediaLibrary.authorizationStatus()
         self.outputRouteName = L10n.string("Speaker")
+        if let rawShortcut = persistence.loadLastMusicAppShortcut() {
+            self.lastAppShortcut = MusicAppShortcut(rawValue: rawShortcut)
+        }
         refreshAudioSessionState()
         refreshVisibleShortcuts()
     }
@@ -220,30 +321,40 @@ public final class WorkoutMusicManager {
         for token in tokens {
             NotificationCenter.default.removeObserver(token)
         }
-        volumeObservation?.invalidate()
+    }
+
+    public nonisolated static func resolveActiveSource(
+        isSpotifyConnected: Bool,
+        hasSpotifyTrack: Bool,
+        isAppleMusicAuthorized: Bool,
+        isAppleMusicPlaying: Bool,
+        hasAppleMusicTrack: Bool,
+        isOtherAudioPlaying: Bool
+    ) -> ActiveMusicSource {
+        if isSpotifyConnected && hasSpotifyTrack {
+            return .spotify
+        }
+        if isAppleMusicAuthorized && isAppleMusicPlaying && hasAppleMusicTrack {
+            return .appleMusic
+        }
+        if isOtherAudioPlaying {
+            return .unknownExternal
+        }
+        if isAppleMusicAuthorized && hasAppleMusicTrack {
+            return .appleMusic
+        }
+        return .none
     }
 
     public nonisolated static func shouldRestartCurrentTrack(playbackTime: TimeInterval) -> Bool {
         playbackTime.isFinite && playbackTime > previousTrackRestartThreshold
     }
 
-    public nonisolated static func volumeSymbolName(for volume: Float) -> String {
-        if volume <= 0.01 {
-            return "speaker.slash.fill"
-        }
-        if volume < 0.34 {
-            return "speaker.wave.1.fill"
-        }
-        if volume < 0.67 {
-            return "speaker.wave.2.fill"
-        }
-        return "speaker.wave.3.fill"
-    }
-
     public func startMonitoring() {
         guard !isMonitoring else { return }
         isMonitoring = true
         refreshState()
+        spotify.reconnectSilentlyIfAuthorized()
 
         if isAppleMusicAuthorized {
             MPMusicPlayerController.systemMusicPlayer.beginGeneratingPlaybackNotifications()
@@ -264,14 +375,6 @@ public final class WorkoutMusicManager {
                 }
             }
         }
-
-        let session = AVAudioSession.sharedInstance()
-        volumeObservation = session.observe(\.outputVolume, options: [.initial, .new]) { [weak self] audioSession, _ in
-            let nextVolume = audioSession.outputVolume
-            Task { @MainActor [weak self] in
-                self?.systemVolume = nextVolume
-            }
-        }
     }
 
     public func stopMonitoring() {
@@ -282,9 +385,6 @@ public final class WorkoutMusicManager {
             NotificationCenter.default.removeObserver(token)
         }
         notificationTokens.removeAll()
-
-        volumeObservation?.invalidate()
-        volumeObservation = nil
 
         if isAppleMusicAuthorized {
             MPMusicPlayerController.systemMusicPlayer.endGeneratingPlaybackNotifications()
@@ -313,28 +413,48 @@ public final class WorkoutMusicManager {
     }
 
     public func togglePlayPause() {
-        guard isAppleMusicAuthorized else { return }
-        let player = MPMusicPlayerController.systemMusicPlayer
-        if player.playbackState == .playing {
-            player.pause()
-        } else {
-            player.play()
+        switch activeSource {
+        case .spotify:
+            spotify.togglePlayPause()
+        case .appleMusic:
+            let player = MPMusicPlayerController.systemMusicPlayer
+            if player.playbackState == .playing {
+                player.pause()
+            } else {
+                player.play()
+            }
+            refreshState()
+        case .unknownExternal, .none:
+            if spotify.isConfigured && !spotify.isConnected {
+                spotify.connect()
+            }
         }
-        refreshState()
     }
 
     public func skipNext() {
-        guard isAppleMusicAuthorized else { return }
-        MPMusicPlayerController.systemMusicPlayer.skipToNextItem()
+        switch activeSource {
+        case .spotify:
+            spotify.skipNext()
+        case .appleMusic:
+            MPMusicPlayerController.systemMusicPlayer.skipToNextItem()
+        case .unknownExternal, .none:
+            break
+        }
     }
 
     public func skipPrevious() {
-        guard isAppleMusicAuthorized else { return }
-        let player = MPMusicPlayerController.systemMusicPlayer
-        if Self.shouldRestartCurrentTrack(playbackTime: player.currentPlaybackTime) {
-            player.skipToBeginning()
-        } else {
-            player.skipToPreviousItem()
+        switch activeSource {
+        case .spotify:
+            spotify.skipPrevious()
+        case .appleMusic:
+            let player = MPMusicPlayerController.systemMusicPlayer
+            if Self.shouldRestartCurrentTrack(playbackTime: player.currentPlaybackTime) {
+                player.skipToBeginning()
+            } else {
+                player.skipToPreviousItem()
+            }
+        case .unknownExternal, .none:
+            break
         }
     }
 
@@ -347,6 +467,8 @@ public final class WorkoutMusicManager {
     }
 
     public func openMusicApp(_ shortcut: MusicAppShortcut) {
+        lastAppShortcut = shortcut
+        persistence.saveLastMusicAppShortcut(shortcut.rawValue)
         if UIApplication.shared.canOpenURL(shortcut.appURL) {
             UIApplication.shared.open(shortcut.appURL)
         } else {
@@ -365,7 +487,6 @@ public final class WorkoutMusicManager {
     private func refreshAudioSessionState() {
         let session = AVAudioSession.sharedInstance()
         isOtherAudioPlaying = session.isOtherAudioPlaying
-        systemVolume = session.outputVolume
 
         if let output = session.currentRoute.outputs.first {
             let category = AudioOutputCategory.categorize(portType: output.portType, portName: output.portName)

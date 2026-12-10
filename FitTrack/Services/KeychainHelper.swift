@@ -4,6 +4,7 @@ import Security
 public enum KeychainHelper: Sendable {
     private static let service = "com.minh.fittrack.native"
     public static let geminiAPIKeyAccount = "gemini_api_key"
+    public static let spotifyAccessTokenAccount = "spotify_access_token"
 
     @discardableResult
     public static func save(account: String, value: String) -> Bool {

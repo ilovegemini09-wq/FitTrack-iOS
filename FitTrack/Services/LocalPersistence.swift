@@ -12,6 +12,7 @@ public enum StorageKeys {
     public static let appLanguage = "fittrack_app_language_v1"
     public static let workoutMusicBarEnabled = "fittrack_workout_music_bar_enabled"
     public static let workoutMusicBarExpanded = "fittrack_workout_music_bar_expanded"
+    public static let lastMusicAppShortcut = "fittrack_last_music_app_shortcut"
 }
 
 public final class LocalPersistence: Sendable {
@@ -186,6 +187,18 @@ public final class LocalPersistence: Sendable {
 
     public func saveWorkoutMusicBarExpanded(_ expanded: Bool) {
         UserDefaults.standard.set(expanded, forKey: StorageKeys.workoutMusicBarExpanded)
+    }
+
+    public func loadLastMusicAppShortcut() -> String? {
+        UserDefaults.standard.string(forKey: StorageKeys.lastMusicAppShortcut)
+    }
+
+    public func saveLastMusicAppShortcut(_ rawValue: String?) {
+        if let rawValue {
+            UserDefaults.standard.set(rawValue, forKey: StorageKeys.lastMusicAppShortcut)
+        } else {
+            UserDefaults.standard.removeObject(forKey: StorageKeys.lastMusicAppShortcut)
+        }
     }
 
     // MARK: - Home Bento Layout
