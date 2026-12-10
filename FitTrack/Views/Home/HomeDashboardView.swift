@@ -18,6 +18,7 @@ public struct HomeDashboardView: View {
     @State private var hasAppeared = false
     @State private var lastAnimatedToken: Int = -1
     @State private var replayTask: Task<Void, Never>?
+    @State private var pendingContextActionTask: Task<Void, Never>?
     @Namespace private var bentoZoomNamespace
 
     // Drag-to-reorder state
@@ -141,6 +142,8 @@ public struct HomeDashboardView: View {
             }
         }
         .onDisappear {
+            pendingContextActionTask?.cancel()
+            pendingContextActionTask = nil
             if replayTask != nil {
                 replayTask?.cancel()
                 replayTask = nil
@@ -314,10 +317,12 @@ public struct HomeDashboardView: View {
                         .menuActionDismissBehavior(.enabled)
 
                         Button {
-                            lastEnteredEditModeAt = Date()
                             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-                            withAnimation(.spring(response: 0.28, dampingFraction: 0.80)) {
-                                isEditingBento = true
+                            runAfterContextMenuDismiss(delayMs: 280) {
+                                lastEnteredEditModeAt = Date()
+                                withAnimation(.spring(response: 0.28, dampingFraction: 0.80)) {
+                                    isEditingBento = true
+                                }
                             }
                         } label: {
                             Label("Edit Home Layout", systemImage: "apps.iphone")
@@ -325,8 +330,10 @@ public struct HomeDashboardView: View {
 
                         Button(role: .destructive) {
                             UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                            withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
-                                store.removeHomeBentoBlock(id: item.id)
+                            runAfterContextMenuDismiss(delayMs: 340) {
+                                withAnimation(.spring(response: 0.30, dampingFraction: 0.82)) {
+                                    store.removeHomeBentoBlock(id: item.id)
+                                }
                             }
                         } label: {
                             Label("Remove Block", systemImage: "minus.circle")
@@ -432,11 +439,23 @@ public struct HomeDashboardView: View {
         }
     }
 
+    private func runAfterContextMenuDismiss(delayMs: Int, _ action: @escaping @MainActor () -> Void) {
+        pendingContextActionTask?.cancel()
+        pendingContextActionTask = Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(delayMs))
+            guard !Task.isCancelled else { return }
+            action()
+            pendingContextActionTask = nil
+        }
+    }
+
     private func resizeBlock(_ item: HomeBentoItem, to newSize: HomeBlockSize) {
         guard newSize != item.size else { return }
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
-        withAnimation(.spring(response: 0.30, dampingFraction: 0.82)) {
-            store.resizeHomeBentoBlock(id: item.id, to: newSize)
+        runAfterContextMenuDismiss(delayMs: 380) {
+            withAnimation(.spring(response: 0.36, dampingFraction: 0.84)) {
+                store.resizeHomeBentoBlock(id: item.id, to: newSize)
+            }
         }
     }
 

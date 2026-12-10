@@ -330,14 +330,10 @@ public struct WorkoutEditorSheet: View {
                 }
 
                 Text(kind == .cardio ? "Time" : "Reps")
-                    .frame(
-                        maxWidth: kind == .reps
-                            ? .infinity
-                            : (isWide ? SetRowMetrics.wideInlineRepsWidth : (kind == .cardio ? SetRowMetrics.compactInlineDurationWidth : SetRowMetrics.compactInlineRepsWidth))
-                    )
+                    .frame(maxWidth: .infinity)
 
                 Text("RPE")
-                    .frame(width: isWide ? SetRowMetrics.wideRPEWidth : SetRowMetrics.compactInlineRPEWidth)
+                    .frame(maxWidth: .infinity)
             }
             .font(.system(size: 11, weight: .semibold))
             .foregroundStyle(.secondary)

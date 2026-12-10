@@ -303,12 +303,13 @@ public struct SetRowView: View {
 
         if showInlineUnits {
             if kind == .cardio {
-                HStack(spacing: 4) {
+                HStack(spacing: 3) {
                     TextField("0", text: $distanceText)
                         .keyboardType(.decimalPad)
                         .focused($focusedField, equals: .distance)
                         .multilineTextAlignment(.trailing)
                         .roundedNumeric(size: 14, weight: .bold)
+                        .frame(maxWidth: isWide ? 72 : .infinity)
                         .onChange(of: distanceText) { _, newVal in
                             let clean = newVal.replacingOccurrences(of: ",", with: ".")
                             if let d = Double(clean), d.isFinite {
@@ -327,10 +328,12 @@ public struct SetRowView: View {
                         .foregroundStyle(.secondary)
                         .fixedSize()
                 }
-                .padding(.horizontal, 10)
+                .padding(.horizontal, isWide ? 10 : 8)
                 .frame(maxWidth: .infinity, minHeight: inputHeight, maxHeight: inputHeight)
                 .background(AppTheme.secondarySurface(for: colorScheme))
                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .onTapGesture { focusedField = .distance }
 
                 HStack(spacing: 4) {
                     Image(systemName: "clock")
@@ -341,24 +344,28 @@ public struct SetRowView: View {
                         .focused($focusedField, equals: .duration)
                         .multilineTextAlignment(.center)
                         .roundedNumeric(size: 13, weight: .bold)
+                        .frame(maxWidth: isWide ? 72 : .infinity)
                         .onChange(of: durationText) { _, newVal in
                             var next = set
                             next.durationSec = DateKey.parseDurationMMSS(newVal)
                             onUpdate(next)
                         }
                 }
-                .padding(.horizontal, isWide ? 8 : 6)
-                .frame(width: isWide ? SetRowMetrics.wideInlineRepsWidth : SetRowMetrics.compactInlineDurationWidth, height: inputHeight)
+                .padding(.horizontal, isWide ? 10 : 8)
+                .frame(maxWidth: .infinity, minHeight: inputHeight, maxHeight: inputHeight)
                 .background(AppTheme.secondarySurface(for: colorScheme))
                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .onTapGesture { focusedField = .duration }
             } else {
                 if kind == .strength {
-                    HStack(spacing: 4) {
+                    HStack(spacing: 3) {
                         TextField("0", text: $weightText)
                             .keyboardType(.decimalPad)
                             .focused($focusedField, equals: .weight)
                             .multilineTextAlignment(.trailing)
                             .roundedNumeric(size: 14, weight: .bold)
+                            .frame(maxWidth: isWide ? 72 : .infinity)
                             .onChange(of: weightText) { _, newVal in
                                 let clean = newVal.replacingOccurrences(of: ",", with: ".")
                                 if let w = Double(clean), w.isFinite {
@@ -381,14 +388,17 @@ public struct SetRowView: View {
                     .frame(maxWidth: .infinity, minHeight: inputHeight, maxHeight: inputHeight)
                     .background(AppTheme.secondarySurface(for: colorScheme))
                     .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .onTapGesture { focusedField = .weight }
                 }
 
-                HStack(spacing: 4) {
+                HStack(spacing: 3) {
                     TextField("0", text: $repsText)
                         .keyboardType(.numberPad)
                         .focused($focusedField, equals: .reps)
                         .multilineTextAlignment(.trailing)
                         .roundedNumeric(size: 14, weight: .bold)
+                        .frame(maxWidth: isWide ? 72 : .infinity)
                         .onChange(of: repsText) { _, newVal in
                             if let r = Int(newVal) {
                                 var next = set
@@ -407,15 +417,11 @@ public struct SetRowView: View {
                         .fixedSize()
                 }
                 .padding(.horizontal, isWide ? 10 : 8)
-                .frame(
-                    maxWidth: kind == .reps
-                        ? .infinity
-                        : (isWide ? SetRowMetrics.wideInlineRepsWidth : SetRowMetrics.compactInlineRepsWidth),
-                    minHeight: inputHeight,
-                    maxHeight: inputHeight
-                )
+                .frame(maxWidth: .infinity, minHeight: inputHeight, maxHeight: inputHeight)
                 .background(AppTheme.secondarySurface(for: colorScheme))
                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .onTapGesture { focusedField = .reps }
             }
         } else if kind == .cardio {
             TextField("0", text: $distanceText)
@@ -535,17 +541,29 @@ public struct SetRowView: View {
             }
         } label: {
             HStack(spacing: 4) {
-                Spacer(minLength: 4)
+                Spacer(minLength: useInlineRPEMenu ? 2 : 4)
                 Text(set.rpe.map { UnitConverter.formatNumber($0) } ?? "—")
                     .roundedNumeric(size: 13, weight: .bold)
                     .foregroundStyle(set.rpe != nil ? Color.primary : Color.secondary)
-                Spacer(minLength: 2)
-                Image(systemName: "chevron.down")
-                    .font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(.secondary)
+                if useInlineRPEMenu {
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                    Spacer(minLength: 2)
+                } else {
+                    Spacer(minLength: 2)
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                }
             }
             .padding(.horizontal, isWide ? 8 : 6)
-            .frame(width: isWide ? SetRowMetrics.wideRPEWidth : SetRowMetrics.compactInlineRPEWidth, height: isWide ? 40 : 38)
+            .frame(
+                maxWidth: useInlineRPEMenu ? .infinity : SetRowMetrics.wideRPEWidth,
+                minHeight: isWide ? 40 : 38,
+                maxHeight: isWide ? 40 : 38
+            )
+            .frame(width: useInlineRPEMenu ? nil : SetRowMetrics.wideRPEWidth)
             .background(AppTheme.secondarySurface(for: colorScheme))
             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         }
