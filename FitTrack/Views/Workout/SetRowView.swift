@@ -177,7 +177,7 @@ public struct SetRowView: View {
             let dist = UnitConverter.formatNumber(UnitConverter.displayDistance(prev.distanceKm ?? 0, unit: unitPreferences.distance))
             return ("\(dist) × \(DateKey.formatDurationMMSS(prev.durationSec ?? 0))", rpeText)
         case .reps:
-            return ("\(prev.reps) reps", rpeText)
+            return (L10n.format("%lld reps", prev.reps), rpeText)
         case .strength:
             let w = UnitConverter.formatWeightValue(prev.weightKg, unit: unitPreferences.weight)
             return ("\(w) × \(prev.reps)", rpeText)
@@ -249,7 +249,7 @@ public struct SetRowView: View {
                     onUpdate(next)
                 } label: {
                     Label(
-                        option == .normal ? "Normal" : option.displayName,
+                        option.displayName,
                         systemImage: setType == option ? "checkmark" : "circle"
                     )
                 }
@@ -603,7 +603,7 @@ public struct SetRowView: View {
             }
         }
         .buttonStyle(.liquidGlassIcon)
-        .accessibilityLabel(set.completed ? "Mark set incomplete" : "Mark set complete")
+        .accessibilityLabel(set.completed ? L10n.string("Mark set incomplete") : L10n.string("Mark set complete"))
     }
 
     private var compactRPERow: some View {

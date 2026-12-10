@@ -7,11 +7,15 @@ public enum CalorieSourceTier: String, Equatable, Sendable {
     case tier2HeartRateKeytel = "Heart Rate (Keytel)"
     case tier3EstimatedMET = "Estimated (MET + Steps)"
 
+    public var localizedTitle: String {
+        L10n.string(rawValue)
+    }
+
     public var badgeLabel: String {
         switch self {
-        case .tier1ActiveEnergy: return "Apple Health"
-        case .tier2HeartRateKeytel: return "Heart Rate"
-        case .tier3EstimatedMET: return "Estimated"
+        case .tier1ActiveEnergy: return L10n.string("Apple Health")
+        case .tier2HeartRateKeytel: return L10n.string("Heart Rate")
+        case .tier3EstimatedMET: return L10n.string("Estimated")
         }
     }
 }

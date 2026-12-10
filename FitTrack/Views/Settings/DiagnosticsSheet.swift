@@ -10,8 +10,8 @@ public struct DiagnosticsSheet: View {
         NavigationStack {
             List {
                 Section("Environment") {
-                    LabeledContent("Bundle ID", value: Bundle.main.bundleIdentifier ?? "unknown")
-                    LabeledContent("Firebase Configured", value: store.isFirebaseConfigured ? "Yes" : "No")
+                    LabeledContent("Bundle ID", value: Bundle.main.bundleIdentifier ?? L10n.string("unknown"))
+                    LabeledContent("Firebase Configured", value: store.isFirebaseConfigured ? L10n.string("Yes") : L10n.string("No"))
                     LabeledContent("Workouts", value: "\(store.appData.workouts.count)")
                     LabeledContent("Exercises", value: "\(store.appData.exercises.count)")
                     LabeledContent("Bodyweight Entries", value: "\(store.appData.bodyweight.count)")

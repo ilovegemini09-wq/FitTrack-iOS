@@ -157,16 +157,18 @@ public final class RestTimerManager {
         let interval = targetEnd.timeIntervalSinceNow
         guard interval > 0 else { return }
 
+        let titleText = L10n.string("Rest Complete — Next Set!")
         let bodyText = if let exerciseName, !exerciseName.isEmpty {
-            "Time for your next set of \(exerciseName)."
+            L10n.format("Time for your next set of %@.", exerciseName)
         } else {
-            "Rest period is over. Ready for your next set!"
+            L10n.string("Rest period is over. Ready for your next set!")
         }
         let identifier = Self.notificationIdentifier
 
         Task {
             await Self.scheduleLocalNotification(
                 identifier: identifier,
+                titleText: titleText,
                 bodyText: bodyText,
                 interval: interval
             )
@@ -175,6 +177,7 @@ public final class RestTimerManager {
 
     private nonisolated static func scheduleLocalNotification(
         identifier: String,
+        titleText: String,
         bodyText: String,
         interval: TimeInterval
     ) async {
@@ -196,7 +199,7 @@ public final class RestTimerManager {
         guard authorized else { return }
 
         let content = UNMutableNotificationContent()
-        content.title = "Rest Complete — Next Set!"
+        content.title = titleText
         content.body = bodyText
         if Bundle.main.url(forResource: "rest_complete", withExtension: "wav") != nil {
             content.sound = UNNotificationSound(named: UNNotificationSoundName("rest_complete.wav"))

@@ -27,11 +27,7 @@ public struct RoutineEditorSheet: View {
     }
 
     private var filteredExercises: [ExerciseDefinition] {
-        let q = searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        guard !q.isEmpty else { return store.appData.exercises }
-        return store.appData.exercises.filter {
-            $0.name.lowercased().contains(q) || $0.muscleGroup.rawValue.lowercased().contains(q)
-        }
+        store.appData.exercises.filter { ExerciseLocalization.matchesSearch($0, query: searchText) }
     }
 
     public var body: some View {
@@ -55,10 +51,10 @@ public struct RoutineEditorSheet: View {
                         } label: {
                             HStack {
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(ex.name)
+                                    Text(ExerciseLocalization.localizedName(for: ex))
                                         .foregroundStyle(.primary)
                                         .font(.subheadline.weight(.semibold))
-                                    Text("\(ex.muscleGroup.rawValue) · \(ex.equipment)")
+                                    Text("\(ex.muscleGroup.localizedName) · \(ExerciseLocalization.localizedEquipment(ex.equipment))")
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                 }
@@ -90,13 +86,15 @@ public struct RoutineEditorSheet: View {
                     ModalConfirmButton("Save") {
                         var finalRoutine = routine
                         let trimmedTitle = routine.title.trimmingCharacters(in: .whitespacesAndNewlines)
-                        finalRoutine.title = trimmedTitle.isEmpty ? "Custom Routine" : trimmedTitle
+                        finalRoutine.title = trimmedTitle.isEmpty ? L10n.string("Custom Routine") : trimmedTitle
                         let trimmedSub = routine.subtitle.trimmingCharacters(in: .whitespacesAndNewlines)
                         if trimmedSub.isEmpty {
                             let names = routine.ids.compactMap { id in
-                                store.appData.exercises.first(where: { $0.id == id })?.name
+                                store.appData.exercises.first(where: { $0.id == id }).map {
+                                    ExerciseLocalization.localizedName(for: $0)
+                                }
                             }
-                            finalRoutine.subtitle = names.isEmpty ? "Custom exercises" : names.prefix(4).joined(separator: ", ")
+                            finalRoutine.subtitle = names.isEmpty ? L10n.string("Custom exercises") : names.prefix(4).joined(separator: ", ")
                         } else {
                             finalRoutine.subtitle = trimmedSub
                         }

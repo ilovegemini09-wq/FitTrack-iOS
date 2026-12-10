@@ -29,12 +29,15 @@ public struct OngoingWorkoutBar: View {
 
     private var subtitle: String {
         let count = draft.exercises.count
-        if count == 0 { return "No exercise" }
+        if count == 0 { return L10n.string("No exercise") }
         if count == 1 {
             let firstID = draft.exercises[0].exerciseId
-            return exercises.first(where: { $0.id == firstID })?.name ?? "1 exercise"
+            if let def = exercises.first(where: { $0.id == firstID }) {
+                return ExerciseLocalization.localizedName(for: def)
+            }
+            return L10n.string("1 exercise")
         }
-        return "\(count) exercises"
+        return L10n.format("%lld exercises", count)
     }
 
     public var body: some View {

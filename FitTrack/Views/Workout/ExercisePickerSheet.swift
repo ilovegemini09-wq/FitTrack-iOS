@@ -19,13 +19,9 @@ public struct ExercisePickerSheet: View {
     }
 
     private var filteredExercises: [ExerciseDefinition] {
-        let q = searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        return store.appData.exercises.filter { ex in
+        store.appData.exercises.filter { ex in
             if let selectedFilter, ex.muscleGroup != selectedFilter { return false }
-            if !q.isEmpty && !ex.name.lowercased().contains(q) && !ex.muscleGroup.rawValue.lowercased().contains(q) {
-                return false
-            }
-            return true
+            return ExerciseLocalization.matchesSearch(ex, query: searchText)
         }
     }
 
@@ -34,11 +30,11 @@ public struct ExercisePickerSheet: View {
             VStack(spacing: 0) {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
-                        filterPill(title: "All", isSelected: selectedFilter == nil) {
+                        filterPill(title: L10n.string("All"), isSelected: selectedFilter == nil) {
                             selectedFilter = nil
                         }
                         ForEach(MuscleGroup.allFilterGroups) { group in
-                            filterPill(title: group.rawValue, isSelected: selectedFilter == group) {
+                            filterPill(title: group.localizedName, isSelected: selectedFilter == group) {
                                 selectedFilter = group
                             }
                         }
@@ -65,7 +61,7 @@ public struct ExercisePickerSheet: View {
                             HStack {
                                 VStack(alignment: .leading, spacing: 2) {
                                     HStack(spacing: 6) {
-                                        Text(ex.name)
+                                        Text(ExerciseLocalization.localizedName(for: ex))
                                             .font(.subheadline.weight(.semibold))
                                             .foregroundStyle(.primary)
                                         if ex.isUnilateral == true {
@@ -78,7 +74,7 @@ public struct ExercisePickerSheet: View {
                                                 .clipShape(Capsule())
                                         }
                                     }
-                                    Text("\(ex.muscleGroup.rawValue) · \(ex.equipment)")
+                                    Text("\(ex.muscleGroup.localizedName) · \(ExerciseLocalization.localizedEquipment(ex.equipment))")
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                 }
@@ -130,14 +126,14 @@ public struct ExercisePickerSheet: View {
     }
 
     private func lastTag(for ex: ExerciseDefinition, prev: [WorkoutSet]) -> String {
-        guard let first = prev.first else { return "New" }
+        guard let first = prev.first else { return L10n.string("New") }
         switch ex.kind {
         case .cardio:
-            return "Last: \(UnitConverter.formatDistanceWithUnit(first.distanceKm ?? 0, unit: dUnit))"
+            return L10n.format("Last: %@", UnitConverter.formatDistanceWithUnit(first.distanceKm ?? 0, unit: dUnit))
         case .reps:
-            return "Last: \(first.reps) reps"
+            return L10n.format("Last: %lld reps", first.reps)
         case .strength:
-            return "Last: \(UnitConverter.formatWeightValue(first.weightKg, unit: wUnit)) \(wUnit.rawValue) × \(first.reps)"
+            return L10n.format("Last: %@ %@ × %lld", UnitConverter.formatWeightValue(first.weightKg, unit: wUnit), wUnit.rawValue, first.reps)
         }
     }
 }

@@ -145,6 +145,14 @@ public struct WorkoutCelebrationSheet: View {
                     let latestKg = store.appData.bodyweight.first?.weightKg ?? 75.0
                     weightText = UnitConverter.formatWeightValue(latestKg, unit: wUnit)
                 }
+                .onChange(of: store.appLanguage) { _, _ in
+                    cachedInsights = AnalyticsEngine.computeCelebrationInsights(
+                        session: session,
+                        previousWorkouts: store.appData.workouts.filter { $0.id != session.id },
+                        exercises: store.appData.exercises,
+                        goals: store.appData.goals
+                    )
+                }
                 .task {
                     await runCelebrationChoreography()
                 }
@@ -158,7 +166,7 @@ public struct WorkoutCelebrationSheet: View {
             let displayVol = UnitConverter.displayVolume(data.totalVolumeKg, unit: wUnit)
             let unitLabel = wUnit.rawValue
             statPill(
-                label: "Volume",
+                label: L10n.string("Volume"),
                 value: displayVol * statsCountProgress,
                 color: AppTheme.tealCyan,
                 formatter: { val in
@@ -166,7 +174,7 @@ public struct WorkoutCelebrationSheet: View {
                 }
             )
             statPill(
-                label: "Working Sets",
+                label: L10n.string("Working Sets"),
                 value: Double(data.workingSetsCount) * statsCountProgress,
                 color: AppTheme.electricBlue,
                 formatter: { val in
@@ -174,11 +182,11 @@ public struct WorkoutCelebrationSheet: View {
                 }
             )
             statPill(
-                label: "Streak",
+                label: L10n.string("Streak"),
                 value: Double(data.currentStreakDays) * statsCountProgress,
                 color: AppTheme.coralOrange,
                 formatter: { val in
-                    "\(Int(val.rounded()))d"
+                    L10n.format("%lldd", Int(val.rounded()))
                 }
             )
         }

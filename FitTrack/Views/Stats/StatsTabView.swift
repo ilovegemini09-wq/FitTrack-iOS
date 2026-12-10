@@ -8,6 +8,7 @@ public struct StatsTabView: View {
         case history = "History"
 
         public var id: String { rawValue }
+        public var displayTitle: String { L10n.string(rawValue) }
     }
 
     @Environment(DataStore.self) private var store
@@ -28,12 +29,14 @@ public struct StatsTabView: View {
         case heaviestWeight = "Heaviest"
         case bestSetVolume = "Best Set Vol"
         public var id: String { rawValue }
+        public var displayTitle: String { L10n.string(rawValue) }
     }
 
     private enum MuscleMode: String, CaseIterable, Identifiable {
         case sets = "Sets"
         case volume = "Volume"
         public var id: String { rawValue }
+        public var displayTitle: String { L10n.string(rawValue) }
     }
 
     private struct StatsCacheKey: Equatable {
@@ -43,6 +46,7 @@ public struct StatsTabView: View {
         let weeklyWorkoutGoal: Int
         let timeframe: StatsTimeframe
         let selectedExerciseID: String
+        let appLanguage: AppLanguage
     }
 
     private struct StatsSnapshot {
@@ -114,7 +118,8 @@ public struct StatsTabView: View {
             exercises: store.appData.exercises,
             weeklyWorkoutGoal: store.appData.goals.weeklyWorkouts,
             timeframe: timeframe,
-            selectedExerciseID: selectedExerciseID
+            selectedExerciseID: selectedExerciseID,
+            appLanguage: store.appLanguage
         )
     }
 
@@ -217,7 +222,7 @@ public struct StatsTabView: View {
                                     subTab = tab
                                 }
                             } label: {
-                                Text(tab.rawValue)
+                                Text(tab.displayTitle)
                                     .font(.system(size: layout.isCompactHeight ? 22 : 28, weight: .bold, design: .rounded))
                                     .foregroundStyle(isActive ? Color.primary : Color.secondary.opacity(0.55))
                                     .contentTransition(.interpolate)
@@ -446,7 +451,7 @@ public struct StatsTabView: View {
         HStack(spacing: 6) {
             ForEach(TimeRangePreset.allCases) { preset in
                 let active = timeframe == .standard(preset)
-                Button(preset.rawValue) {
+                Button(preset.displayLabel) {
                     let generator = UIImpactFeedbackGenerator(style: .light)
                     generator.impactOccurred()
                     withAnimation(.spring(response: 0.30, dampingFraction: 0.82)) {
@@ -485,7 +490,7 @@ public struct StatsTabView: View {
                     if case .standard = timeframe { return false }
                     return true
                 }()
-                Text(isCustom ? window.shortCode : "Custom")
+                Text(isCustom ? window.shortCode : L10n.string("Custom"))
                     .font(.caption.weight(.bold))
                     .foregroundStyle(isCustom ? .white : .secondary)
                     .frame(maxWidth: .infinity)
@@ -524,16 +529,16 @@ public struct StatsTabView: View {
         let activeLengthUnit = lUnit
         LazyVGrid(columns: cols, spacing: 12) {
             bentoCard(
-                title: "Workouts",
-                subtitle: "\(window.displayLabel) (\(totalSets) sets)",
+                title: L10n.string("Workouts"),
+                subtitle: L10n.format("%@ (%lld sets)", window.displayLabel, totalSets),
                 value: Double(filteredWorkouts.count) * statsProgress,
-                unit: "SESSIONS",
+                unit: L10n.string("SESSIONS"),
                 color: AppTheme.adaptiveBlue(for: colorScheme),
                 formatter: { "\(Int($0.rounded()))" }
             )
             bentoCard(
-                title: "Avg Volume",
-                subtitle: "Per Week",
+                title: L10n.string("Avg Volume"),
+                subtitle: L10n.string("Per Week"),
                 value: UnitConverter.displayVolume(avgVolKg, unit: activeWeightUnit) * statsProgress,
                 unit: activeWeightUnit.rawValue.uppercased(),
                 color: AppTheme.tealCyan,
@@ -542,8 +547,8 @@ public struct StatsTabView: View {
             Button { showBodyModal = true } label: {
                 let targetBw = UnitConverter.displayWeight(latestBwAvg, unit: activeWeightUnit)
                 bentoCard(
-                    title: "Bodyweight",
-                    subtitle: "7-Day Average",
+                    title: L10n.string("Bodyweight"),
+                    subtitle: L10n.string("7-Day Average"),
                     value: targetBw * statsProgress,
                     unit: activeWeightUnit.rawValue.uppercased(),
                     color: AppTheme.adaptiveBlue(for: colorScheme),
@@ -555,8 +560,8 @@ public struct StatsTabView: View {
             Button { showBodyModal = true } label: {
                 let targetWaist = UnitConverter.displayLength(latestWaist, unit: activeLengthUnit)
                 bentoCard(
-                    title: "Body Tape",
-                    subtitle: "\(prCount) PRs · Waist",
+                    title: L10n.string("Body Tape"),
+                    subtitle: L10n.format("%lld PRs · Waist", prCount),
                     value: targetWaist * statsProgress,
                     unit: activeLengthUnit.rawValue.uppercased(),
                     color: AppTheme.coralOrange,
@@ -610,7 +615,7 @@ public struct StatsTabView: View {
                     Text("Estimated 1RM Progression")
                         .font(.system(size: 18, weight: .bold))
                     if let activeEx {
-                        Text("Primary: \(activeEx.muscleGroup.rawValue)")
+                        Text("Primary: \(activeEx.muscleGroup.localizedName)")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -618,7 +623,7 @@ public struct StatsTabView: View {
                 Spacer()
                 Picker("Exercise", selection: $selectedExerciseID) {
                     ForEach(loggedOptions) { ex in
-                        Text(ex.name).tag(ex.id)
+                        Text(ExerciseLocalization.localizedName(for: ex)).tag(ex.id)
                     }
                 }
                 .pickerStyle(.menu)
@@ -627,7 +632,7 @@ public struct StatsTabView: View {
             if activeEx?.kind != .cardio {
                 Picker("Metric", selection: $exerciseMetric) {
                     ForEach(ExerciseChartMetric.allCases) { m in
-                        Text(m.rawValue).tag(m)
+                        Text(m.displayTitle).tag(m)
                     }
                 }
                 .pickerStyle(.segmented)
@@ -635,8 +640,8 @@ public struct StatsTabView: View {
 
             if series.isEmpty {
                 emptyChartView(
-                    title: "No \(activeEx?.name ?? "exercise") logs in \(window.displayLabel)",
-                    cta: "Log Workout",
+                    title: L10n.format("No %@ logs in %@", activeEx.map { ExerciseLocalization.localizedName(for: $0) } ?? L10n.string("exercise"), window.displayLabel),
+                    cta: L10n.string("Log Workout"),
                     action: onNavigateWorkout
                 )
             } else {
@@ -680,11 +685,11 @@ public struct StatsTabView: View {
                     let bestVol = series.map(\.bestSetVolume).max() ?? 0
                     Divider()
                     HStack {
-                        prMini("Heaviest", UnitConverter.formatWeightWithUnit(heaviest, unit: wUnit), .primary)
+                        prMini(L10n.string("Heaviest"), UnitConverter.formatWeightWithUnit(heaviest, unit: wUnit), .primary)
                         Spacer()
-                        prMini("Best Est. 1RM", UnitConverter.formatWeightWithUnit(best1RM, unit: wUnit), AppTheme.coralOrange)
+                        prMini(L10n.string("Best Est. 1RM"), UnitConverter.formatWeightWithUnit(best1RM, unit: wUnit), AppTheme.coralOrange)
                         Spacer()
-                        prMini("Best Set Vol", "\(UnitConverter.formatInteger(UnitConverter.displayVolume(bestVol, unit: wUnit))) \(wUnit.rawValue)", .primary)
+                        prMini(L10n.string("Best Set Vol"), "\(UnitConverter.formatInteger(UnitConverter.displayVolume(bestVol, unit: wUnit))) \(wUnit.rawValue)", .primary)
                     }
                 }
             }
@@ -720,7 +725,7 @@ public struct StatsTabView: View {
             }
 
             if series.isEmpty {
-                emptyChartView(title: "No bodyweight logs in \(window.displayLabel)", cta: "Log Bodyweight") {
+                emptyChartView(title: L10n.format("No bodyweight logs in %@", window.displayLabel), cta: L10n.string("Log Bodyweight")) {
                     showBodyModal = true
                 }
             } else {
@@ -767,7 +772,7 @@ public struct StatsTabView: View {
                 .foregroundStyle(.secondary)
 
             if buckets.isEmpty {
-                emptyChartView(title: "No training volume recorded", cta: "Start Workout", action: onNavigateWorkout)
+                emptyChartView(title: L10n.string("No training volume recorded"), cta: L10n.string("Start Workout"), action: onNavigateWorkout)
             } else {
                 let maxVol = max(1.0, buckets.map { UnitConverter.displayVolume($0.volumeKg, unit: wUnit) }.max() ?? 1.0) * 1.1
                 Chart(buckets) { b in
@@ -799,15 +804,15 @@ public struct StatsTabView: View {
                 Spacer()
                 Picker("Mode", selection: $muscleMode) {
                     ForEach(MuscleMode.allCases) { m in
-                        Text(m.rawValue).tag(m)
+                        Text(m.displayTitle).tag(m)
                     }
                 }
                 .pickerStyle(.segmented)
-                .frame(width: 140)
+                .frame(width: 152)
             }
 
             if split.isEmpty {
-                emptyChartView(title: "No muscle split data", cta: "Log Workout", action: onNavigateWorkout)
+                emptyChartView(title: L10n.string("No muscle split data"), cta: L10n.string("Log Workout"), action: onNavigateWorkout)
             } else {
                 ZStack {
                     Chart(split) { item in
@@ -843,12 +848,12 @@ public struct StatsTabView: View {
                             Circle()
                                 .fill(AppTheme.muscleColor(for: item.muscleGroup))
                                 .frame(width: 10, height: 10)
-                            Text(item.muscleGroup.rawValue)
+                            Text(item.muscleGroup.localizedName)
                                 .font(.caption.weight(.medium))
                             Spacer()
                             Text(
                                 muscleMode == .sets
-                                    ? "\(item.sets) sets · \(UnitConverter.formatNumber(item.percentage))%"
+                                    ? L10n.format("%lld sets · %@%%", item.sets, UnitConverter.formatNumber(item.percentage))
                                     : "\(UnitConverter.formatInteger(UnitConverter.displayVolume(item.volumeKg, unit: wUnit))) \(wUnit.rawValue)"
                             )
                             .roundedNumeric(size: 12, weight: .semibold)
@@ -881,7 +886,7 @@ public struct StatsTabView: View {
             }
 
             if prs.isEmpty {
-                emptyChartView(title: "No personal records yet", cta: "Log Workout", action: onNavigateWorkout)
+                emptyChartView(title: L10n.string("No personal records yet"), cta: L10n.string("Log Workout"), action: onNavigateWorkout)
             } else if layout.statsChartColumns == 2 {
                 let cols = Array(repeating: GridItem(.flexible(), spacing: 14), count: 2)
                 LazyVGrid(columns: cols, alignment: .leading, spacing: 10) {
@@ -899,7 +904,7 @@ public struct StatsTabView: View {
                                 Text(formatPRValue(pr.value, unit: pr.unit))
                                     .roundedNumeric(size: 14, weight: .bold)
                                 if let delta = pr.delta {
-                                    Text("+\(formatPRValue(delta, unit: pr.unit)) \(pr.metric.rawValue)")
+                                    Text("+\(formatPRValue(delta, unit: pr.unit)) \(pr.metric.localizedTitle)")
                                         .roundedNumeric(size: 11, weight: .bold)
                                         .foregroundStyle(AppTheme.coralOrange)
                                 }
@@ -925,7 +930,7 @@ public struct StatsTabView: View {
                             Text(formatPRValue(pr.value, unit: pr.unit))
                                 .roundedNumeric(size: 14, weight: .bold)
                             if let delta = pr.delta {
-                                Text("+\(formatPRValue(delta, unit: pr.unit)) \(pr.metric.rawValue)")
+                                Text("+\(formatPRValue(delta, unit: pr.unit)) \(pr.metric.localizedTitle)")
                                     .roundedNumeric(size: 11, weight: .bold)
                                     .foregroundStyle(AppTheme.coralOrange)
                             }
@@ -944,7 +949,7 @@ public struct StatsTabView: View {
         switch unit {
         case .kg: return UnitConverter.formatWeightWithUnit(val, unit: wUnit)
         case .km: return UnitConverter.formatDistanceWithUnit(val, unit: dUnit)
-        case .reps: return "\(Int(val.rounded())) reps"
+        case .reps: return L10n.format("%lld reps", Int(val.rounded()))
         }
     }
 

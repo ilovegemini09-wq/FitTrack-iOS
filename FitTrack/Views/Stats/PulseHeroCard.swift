@@ -12,6 +12,7 @@ public struct PulseHeroCard: View {
         case consistency = "Consistency"
         case prs = "PRs"
         public var id: String { rawValue }
+        public var displayTitle: String { L10n.string(rawValue) }
     }
 
     public struct ChartPoint: Identifiable, Equatable {
@@ -80,13 +81,15 @@ public struct PulseHeroCard: View {
         switch mode {
         case .volume:
             let pts: [ChartPoint] = if weeklyVolume.isEmpty {
-                (0..<4).map { ChartPoint(id: $0, label: "W\($0 + 1)", sublabel: "0 sessions", value: 0) }
+                (0..<4).map { ChartPoint(id: $0, label: L10n.format("W%lld", $0 + 1), sublabel: L10n.format("%lld sessions", 0), value: 0) }
             } else {
                 weeklyVolume.enumerated().map { idx, b in
                     ChartPoint(
                         id: idx,
                         label: b.label,
-                        sublabel: "\(b.sessions) session\(b.sessions == 1 ? "" : "s")",
+                        sublabel: b.sessions == 1
+                            ? L10n.format("%lld session", b.sessions)
+                            : L10n.format("%lld sessions", b.sessions),
                         value: UnitConverter.displayVolume(b.volumeKg, unit: wUnit)
                     )
                 }
@@ -100,11 +103,11 @@ public struct PulseHeroCard: View {
             } else {
                 trendPct = prevVolDisplay > 0 ? Int(((totalVolDisplay - prevVolDisplay) / prevVolDisplay * 100).rounded()) : (totalVolDisplay > 0 ? 100 : 0)
             }
-            return (pts, totalVolDisplay, wUnit.rawValue.uppercased(), "\(trendPct >= 0 ? "+" : "")\(trendPct)% vs \(window.trendPeriodTag)", window.eyebrowVolume)
+            return (pts, totalVolDisplay, wUnit.rawValue.uppercased(), L10n.format("%@%lld%% vs %@", trendPct >= 0 ? "+" : "", trendPct, window.trendPeriodTag), window.eyebrowVolume)
 
         case .consistency:
             let pts: [ChartPoint] = if weeklyVolume.isEmpty {
-                (0..<4).map { ChartPoint(id: $0, label: "W\($0 + 1)", sublabel: "0 \(wUnit.rawValue)", value: 0) }
+                (0..<4).map { ChartPoint(id: $0, label: L10n.format("W%lld", $0 + 1), sublabel: "0 \(wUnit.rawValue)", value: 0) }
             } else {
                 weeklyVolume.enumerated().map { idx, b in
                     ChartPoint(
@@ -118,19 +121,19 @@ public struct PulseHeroCard: View {
             let totalSessions = Double(filteredWorkouts.count)
             let weeksCount = window.daysSpan.map { max(1.0, Double($0) / 7.0) } ?? Double(max(1, weeklyVolume.count))
             let avgPerWeek = String(format: "%.1f", totalSessions / weeksCount)
-            return (pts, totalSessions, "SESSIONS", "\(avgPerWeek) / wk avg", window.eyebrowConsistency)
+            return (pts, totalSessions, L10n.string("SESSIONS"), L10n.format("%@ / wk avg", avgPerWeek), window.eyebrowConsistency)
 
         case .prs:
             let reversedPRs = Array(prTimeline.reversed())
             let pts: [ChartPoint] = if reversedPRs.isEmpty {
-                (0..<4).map { ChartPoint(id: $0, label: "—", sublabel: "No PRs", value: 0) }
+                (0..<4).map { ChartPoint(id: $0, label: "—", sublabel: L10n.string("No PRs"), value: 0) }
             } else {
                 reversedPRs.enumerated().map { idx, pr in
                     let val = pr.unit == .kg ? UnitConverter.displayWeight(pr.value, unit: wUnit) : pr.value
                     return ChartPoint(id: idx, label: pr.label, sublabel: "\(pr.exerciseName) · \(pr.detail)", value: val)
                 }
             }
-            return (pts, Double(prTimeline.count), "PRs", "\(prTimeline.count) milestones", window.eyebrowPRs)
+            return (pts, Double(prTimeline.count), L10n.string("PRs"), L10n.format("%lld milestones", prTimeline.count), window.eyebrowPRs)
         }
     }
 
@@ -296,22 +299,22 @@ public struct PulseHeroCard: View {
 
             HStack(spacing: 8) {
                 miniPill(
-                    title: "Top Lift",
+                    title: L10n.string("Top Lift"),
                     value: pills.topLift * animProgress,
                     unit: wUnit.rawValue.uppercased(),
                     unitColor: AppTheme.adaptiveBlue(for: colorScheme),
                     formatter: { UnitConverter.formatNumber($0) }
                 )
                 miniPill(
-                    title: "Active Streak",
+                    title: L10n.string("Active Streak"),
                     value: Double(pills.activeStreakWeeks) * animProgress,
-                    unit: pills.activeStreakWeeks == 1 ? "WEEK" : "WEEKS",
+                    unit: pills.activeStreakWeeks == 1 ? L10n.string("WEEK") : L10n.string("WEEKS"),
                     unitColor: AppTheme.coralOrange,
                     valueColor: AppTheme.coralOrange,
                     formatter: { "\(Int($0.rounded()))" }
                 )
                 miniPill(
-                    title: "Peak Session",
+                    title: L10n.string("Peak Session"),
                     value: pills.peakSession * animProgress,
                     unit: wUnit.rawValue.uppercased(),
                     unitColor: AppTheme.tealCyan,
@@ -430,10 +433,10 @@ public struct PulseHeroCard: View {
     private var heroModePill: some View {
         Picker("Mode", selection: $mode) {
             ForEach(HeroMode.allCases) { m in
-                Text(m.rawValue).tag(m)
+                Text(m.displayTitle).tag(m)
             }
         }
         .pickerStyle(.segmented)
-        .frame(maxWidth: 230)
+        .frame(maxWidth: 264)
     }
 }

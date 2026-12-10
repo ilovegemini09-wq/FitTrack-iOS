@@ -23,9 +23,9 @@ public struct HomeTabView: View {
 
     private var subtitleText: String {
         if isEditingBento {
-            return "Hold a block to move · Drag corner to resize"
+            return L10n.string("Hold a block to move · Drag corner to resize")
         }
-        return "Weekly goal progress & training targets"
+        return L10n.string("Weekly goal progress & training targets")
     }
 
     public var body: some View {

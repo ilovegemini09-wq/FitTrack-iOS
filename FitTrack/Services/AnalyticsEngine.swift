@@ -59,17 +59,17 @@ public enum DateKey {
         return calendar.date(byAdding: .day, value: diffToMonday, to: start) ?? start
     }
 
-    public static func formatShort(_ dateStr: String) -> String {
+    public static func formatShort(_ dateStr: String, locale: Locale = AppLocalization.currentLocale) -> String {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = "MMM d"
+        formatter.locale = locale
+        formatter.setLocalizedDateFormatFromTemplate("MMMd")
         return formatter.string(from: parse(dateStr))
     }
 
-    public static func formatFull(_ dateStr: String) -> String {
+    public static func formatFull(_ dateStr: String, locale: Locale = AppLocalization.currentLocale) -> String {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = "EEE, MMM d, yyyy"
+        formatter.locale = locale
+        formatter.setLocalizedDateFormatFromTemplate("EEEMMMdyyyy")
         return formatter.string(from: parse(dateStr))
     }
 
@@ -105,6 +105,10 @@ public enum TimeRangePreset: String, CaseIterable, Identifiable, Sendable {
     case all = "All"
 
     public var id: String { rawValue }
+
+    public var displayLabel: String {
+        L10n.string(rawValue)
+    }
 }
 
 public enum QuickRangePreset: String, CaseIterable, Identifiable, Sendable {
@@ -117,10 +121,10 @@ public enum QuickRangePreset: String, CaseIterable, Identifiable, Sendable {
 
     public var label: String {
         switch self {
-        case .oneWeek: return "1 Week"
-        case .twoWeeks: return "2 Weeks"
-        case .oneYear: return "1 Year"
-        case .ytd: return "Year to Date"
+        case .oneWeek: return L10n.string("1 Week")
+        case .twoWeeks: return L10n.string("2 Weeks")
+        case .oneYear: return L10n.string("1 Year")
+        case .ytd: return L10n.string("Year to Date")
         }
     }
 }
@@ -167,9 +171,9 @@ public enum StatsTimeframe: Equatable, Sendable {
                     daysSpan: nil,
                     shortCode: shortCode,
                     displayLabel: displayLabel,
-                    eyebrowVolume: isCustom ? "CUSTOM RANGE VOLUME" : "\(eyebrowPrefix) TRAINING VOLUME",
-                    eyebrowConsistency: "\(eyebrowPrefix) CONSISTENCY",
-                    eyebrowPRs: "\(eyebrowPrefix) PERSONAL RECORDS",
+                    eyebrowVolume: isCustom ? L10n.string("CUSTOM RANGE VOLUME") : L10n.format("%@ TRAINING VOLUME", eyebrowPrefix),
+                    eyebrowConsistency: L10n.format("%@ CONSISTENCY", eyebrowPrefix),
+                    eyebrowPRs: L10n.format("%@ PERSONAL RECORDS", eyebrowPrefix),
                     trendPeriodTag: trendTag
                 )
             }
@@ -188,9 +192,9 @@ public enum StatsTimeframe: Equatable, Sendable {
                 daysSpan: daysSpan,
                 shortCode: shortCode,
                 displayLabel: displayLabel,
-                eyebrowVolume: isCustom ? "CUSTOM RANGE VOLUME" : "\(eyebrowPrefix) TRAINING VOLUME",
-                eyebrowConsistency: "\(eyebrowPrefix) CONSISTENCY",
-                eyebrowPRs: "\(eyebrowPrefix) PERSONAL RECORDS",
+                eyebrowVolume: isCustom ? L10n.string("CUSTOM RANGE VOLUME") : L10n.format("%@ TRAINING VOLUME", eyebrowPrefix),
+                eyebrowConsistency: L10n.format("%@ CONSISTENCY", eyebrowPrefix),
+                eyebrowPRs: L10n.format("%@ PERSONAL RECORDS", eyebrowPrefix),
                 trendPeriodTag: trendTag
             )
         }
@@ -199,26 +203,26 @@ public enum StatsTimeframe: Equatable, Sendable {
         case .standard(let preset):
             switch preset {
             case .oneMonth:
-                return makeWindow(start: DateKey.addDays(-30, to: todayStart), end: todayStart, shortCode: "1M", displayLabel: "1M", eyebrowPrefix: "1-MONTH", trendTag: "prev 1m")
+                return makeWindow(start: DateKey.addDays(-30, to: todayStart), end: todayStart, shortCode: L10n.string("1M"), displayLabel: L10n.string("1M"), eyebrowPrefix: L10n.string("1-MONTH"), trendTag: L10n.string("prev 1m"))
             case .threeMonths:
-                return makeWindow(start: DateKey.addDays(-90, to: todayStart), end: todayStart, shortCode: "3M", displayLabel: "3M", eyebrowPrefix: "3-MONTH", trendTag: "prev 3m")
+                return makeWindow(start: DateKey.addDays(-90, to: todayStart), end: todayStart, shortCode: L10n.string("3M"), displayLabel: L10n.string("3M"), eyebrowPrefix: L10n.string("3-MONTH"), trendTag: L10n.string("prev 3m"))
             case .sixMonths:
-                return makeWindow(start: DateKey.addDays(-180, to: todayStart), end: todayStart, shortCode: "6M", displayLabel: "6M", eyebrowPrefix: "6-MONTH", trendTag: "prev 6m")
+                return makeWindow(start: DateKey.addDays(-180, to: todayStart), end: todayStart, shortCode: L10n.string("6M"), displayLabel: L10n.string("6M"), eyebrowPrefix: L10n.string("6-MONTH"), trendTag: L10n.string("prev 6m"))
             case .all:
-                return makeWindow(start: nil, end: nil, shortCode: "All", displayLabel: "All", eyebrowPrefix: "ALL-TIME", trendTag: "first half")
+                return makeWindow(start: nil, end: nil, shortCode: L10n.string("All"), displayLabel: L10n.string("All"), eyebrowPrefix: L10n.string("ALL-TIME"), trendTag: L10n.string("first half"))
             }
         case .quick(let preset):
             switch preset {
             case .oneWeek:
-                return makeWindow(start: DateKey.addDays(-6, to: todayStart), end: todayStart, shortCode: "1W", displayLabel: "1W", eyebrowPrefix: "1-WEEK", trendTag: "prev 1w")
+                return makeWindow(start: DateKey.addDays(-6, to: todayStart), end: todayStart, shortCode: L10n.string("1W"), displayLabel: L10n.string("1W"), eyebrowPrefix: L10n.string("1-WEEK"), trendTag: L10n.string("prev 1w"))
             case .twoWeeks:
-                return makeWindow(start: DateKey.addDays(-13, to: todayStart), end: todayStart, shortCode: "2W", displayLabel: "2W", eyebrowPrefix: "2-WEEK", trendTag: "prev 2w")
+                return makeWindow(start: DateKey.addDays(-13, to: todayStart), end: todayStart, shortCode: L10n.string("2W"), displayLabel: L10n.string("2W"), eyebrowPrefix: L10n.string("2-WEEK"), trendTag: L10n.string("prev 2w"))
             case .oneYear:
-                return makeWindow(start: DateKey.addDays(-365, to: todayStart), end: todayStart, shortCode: "1Y", displayLabel: "1Y", eyebrowPrefix: "1-YEAR", trendTag: "prev 1y")
+                return makeWindow(start: DateKey.addDays(-365, to: todayStart), end: todayStart, shortCode: L10n.string("1Y"), displayLabel: L10n.string("1Y"), eyebrowPrefix: L10n.string("1-YEAR"), trendTag: L10n.string("prev 1y"))
             case .ytd:
                 let year = cal.component(.year, from: todayStart)
                 let jan1 = cal.date(from: DateComponents(year: year, month: 1, day: 1)) ?? todayStart
-                return makeWindow(start: jan1, end: todayStart, shortCode: "YTD", displayLabel: "YTD", eyebrowPrefix: "YTD", trendTag: "prev period")
+                return makeWindow(start: jan1, end: todayStart, shortCode: L10n.string("YTD"), displayLabel: L10n.string("YTD"), eyebrowPrefix: L10n.string("YTD"), trendTag: L10n.string("prev period"))
             }
         case .custom(let startISO, let endISO):
             let s = min(startISO, endISO.isEmpty ? todayKey : endISO)
@@ -227,11 +231,11 @@ public enum StatsTimeframe: Equatable, Sendable {
             return makeWindow(
                 start: DateKey.parse(s),
                 end: DateKey.parse(e),
-                shortCode: "\(daysSpan)D",
+                shortCode: L10n.format("%lldD", daysSpan),
                 displayLabel: "\(DateKey.formatShort(s))–\(DateKey.formatShort(e))",
-                eyebrowPrefix: "CUSTOM RANGE",
+                eyebrowPrefix: L10n.string("CUSTOM RANGE"),
                 isCustom: true,
-                trendTag: "prev \(daysSpan)d"
+                trendTag: L10n.format("prev %lldd", daysSpan)
             )
         }
     }
@@ -275,6 +279,10 @@ public struct PRMilestone: Identifiable, Equatable, Sendable {
         case heaviest = "Heaviest"
         case distance = "Distance"
         case maxReps = "Max Reps"
+
+        public var localizedTitle: String {
+            L10n.string(rawValue)
+        }
     }
 
     public enum Unit: String, Sendable {
@@ -603,7 +611,7 @@ public enum AnalyticsEngine {
                     if let dist = s.distanceKm, dist > 0 {
                         totalDist = ((totalDist + dist) * 10.0).rounded() / 10.0
                         if bestSetLabel.isEmpty {
-                            let dur = s.durationSec.map { " in \(DateKey.formatDurationMMSS($0))" } ?? ""
+                            let dur = s.durationSec.map { " · \(DateKey.formatDurationMMSS($0))" } ?? ""
                             bestSetLabel = "\(UnitConverter.formatNumber(dist)) km\(dur)"
                         }
                     }
@@ -627,7 +635,7 @@ public enum AnalyticsEngine {
                             if s.reps > bestReps {
                                 bestReps = s.reps
                                 if best1RM == 0 && totalDist == 0 {
-                                    bestSetLabel = "\(s.reps) reps"
+                                    bestSetLabel = L10n.format("%lld reps", s.reps)
                                 }
                             }
                         }
@@ -673,7 +681,7 @@ public enum AnalyticsEngine {
         for w in chronological {
             for log in w.exercises {
                 let def = exMap[log.exerciseId]
-                let exName = def?.name ?? log.exerciseId
+                let exName = def.map { ExerciseLocalization.localizedName(for: $0) } ?? log.exerciseId
                 let kind = def?.kind ?? .strength
 
                 if kind == .cardio {
@@ -689,7 +697,7 @@ public enum AnalyticsEngine {
                         let prev = bestDistByEx[log.exerciseId]
                         if let prev, sessionBestDist > prev {
                             let detail = sessionDur > 0
-                                ? "\(UnitConverter.formatNumber(sessionBestDist)) km in \(DateKey.formatDurationMMSS(sessionDur))"
+                                ? "\(UnitConverter.formatNumber(sessionBestDist)) km · \(DateKey.formatDurationMMSS(sessionDur))"
                                 : "\(UnitConverter.formatNumber(sessionBestDist)) km"
                             milestones.append(
                                 PRMilestone(
@@ -736,7 +744,7 @@ public enum AnalyticsEngine {
                                     unit: .reps,
                                     previousValue: Double(prev),
                                     delta: Double(sessionBestReps - prev),
-                                    detail: "\(sessionBestReps) reps"
+                                    detail: L10n.format("%lld reps", sessionBestReps)
                                 )
                             )
                         }
@@ -915,12 +923,12 @@ public enum AnalyticsEngine {
                 exercises: []
             )
             summary.sessionsCount += 1
-            summary.titles.append(w.title.isEmpty ? "Workout Session" : w.title)
+            summary.titles.append(w.title.isEmpty ? L10n.string("Workout Session") : w.title)
             summary.totalDurationSec += max(0, w.durationSec)
 
             for log in w.exercises {
                 let def = exMap[log.exerciseId]
-                let exName = def?.name ?? log.exerciseId
+                let exName = def.map { ExerciseLocalization.localizedName(for: $0) } ?? log.exerciseId
                 let volMult = (def?.isUnilateral ?? false) ? 2.0 : 1.0
 
                 var completedSetsForLog = 0
@@ -978,7 +986,7 @@ public enum AnalyticsEngine {
                 if beatWeight || beat1RM {
                     let prWeight = beatWeight ? sessionBestWeight : sessionBest1RMWeight
                     let prReps = beatWeight ? sessionBestWeightReps : sessionBest1RMReps
-                    let metricLabel = (beatWeight && beat1RM) ? "Heaviest & 1RM" : (beatWeight ? "Heaviest" : "Est. 1RM")
+                    let metricLabel = (beatWeight && beat1RM) ? L10n.string("Heaviest & 1RM") : (beatWeight ? L10n.string("Heaviest") : L10n.string("Est. 1RM"))
                     summary.prs.append(
                         DayPRRecord(
                             id: "pr_\(w.id)_\(log.exerciseId)",
@@ -1139,7 +1147,7 @@ public enum AnalyticsEngine {
 
         for log in session.exercises {
             let def = exMap[log.exerciseId]
-            let exName = def?.name ?? log.exerciseId
+            let exName = def.map { ExerciseLocalization.localizedName(for: $0) } ?? log.exerciseId
             let kind = def?.kind ?? .strength
             let mult = (def?.isUnilateral ?? false) ? 2.0 : 1.0
             let muscleGroup = def?.muscleGroup ?? .other
@@ -1176,14 +1184,18 @@ public enum AnalyticsEngine {
             }
 
             if histMaxWeight[log.exerciseId] != nil || histMax1RM[log.exerciseId] != nil || histMaxVol[log.exerciseId] != nil {
+                let beatW = histMaxWeight[log.exerciseId].map { bestW > $0 } ?? false
+                let beat1 = histMax1RM[log.exerciseId].map { best1RM > $0 + 0.3 } ?? false
+                let beatV = histMaxVol[log.exerciseId].map { bestVol > $0 } ?? false
+
                 var badges: [String] = []
-                if let pw = histMaxWeight[log.exerciseId], bestW > pw { badges.append("Heaviest Weight") }
-                if let p1 = histMax1RM[log.exerciseId], best1RM > p1 + 0.3 { badges.append("Est. 1RM") }
-                if let pv = histMaxVol[log.exerciseId], bestVol > pv { badges.append("Set Volume") }
+                if beatW { badges.append(L10n.string("Heaviest Weight")) }
+                if beat1 { badges.append(L10n.string("Est. 1RM")) }
+                if beatV { badges.append(L10n.string("Set Volume")) }
 
                 if !badges.isEmpty {
-                    let repW = badges.contains("Heaviest Weight") ? bestW : (badges.contains("Est. 1RM") ? best1RMW : bestVolW)
-                    let repR = badges.contains("Heaviest Weight") ? bestWR : (badges.contains("Est. 1RM") ? best1RMR : bestVolR)
+                    let repW = beatW ? bestW : (beat1 ? best1RMW : bestVolW)
+                    let repR = beatW ? bestWR : (beat1 ? best1RMR : bestVolR)
                     brokenPRs.append(
                         CelebrationInsights.BrokenPR(
                             exerciseId: log.exerciseId,
@@ -1213,16 +1225,21 @@ public enum AnalyticsEngine {
                             CelebrationInsights.OverloadTip(
                                 exerciseId: log.exerciseId,
                                 exerciseName: exName,
-                                tip: "Aim for +1 rep per set next session"
+                                tip: L10n.string("Aim for +1 rep per set next session")
                             )
                         )
                     } else {
-                        let inc = (def?.equipment == "Dumbbell" || def?.equipment == "Cable") ? 2.0 : 2.5
+                        let equipLower = (def?.equipment ?? "").lowercased()
+                        let inc = (equipLower == "dumbbell" || equipLower == "cable") ? 2.0 : 2.5
                         overloadTips.append(
                             CelebrationInsights.OverloadTip(
                                 exerciseId: log.exerciseId,
                                 exerciseName: exName,
-                                tip: "Ready for +\(UnitConverter.formatNumber(inc)) kg next session (\(UnitConverter.formatNumber(maxWeight + inc)) kg)"
+                                tip: L10n.format(
+                                    "Ready for +%@ kg next session (%@ kg)",
+                                    UnitConverter.formatNumber(inc),
+                                    UnitConverter.formatNumber(maxWeight + inc)
+                                )
                             )
                         )
                     }
@@ -1273,7 +1290,9 @@ public enum AnalyticsEngine {
             ?? topLift?.exerciseId
             ?? session.exercises.first(where: { (exMap[$0.exerciseId]?.kind ?? .strength) == .strength })?.exerciseId
             ?? session.exercises.first?.exerciseId
-        let featuredExName = featuredExId.map { exMap[$0]?.name ?? $0 }
+        let featuredExName = featuredExId.map { id in
+            exMap[id].map { ExerciseLocalization.localizedName(for: $0) } ?? id
+        }
 
         var sparklinePoints: [CelebrationInsights.SparklinePoint] = []
         if let featuredExId {
@@ -1296,7 +1315,7 @@ public enum AnalyticsEngine {
                     sparklinePoints.append(
                         CelebrationInsights.SparklinePoint(
                             date: w.date,
-                            label: isToday ? "Today" : DateKey.formatShort(w.date),
+                            label: isToday ? L10n.string("Today") : DateKey.formatShort(w.date),
                             estimated1RM: max1rm,
                             isToday: isToday
                         )
@@ -1309,17 +1328,20 @@ public enum AnalyticsEngine {
         let effortRating: CelebrationInsights.EffortRating
         if (avgRpe ?? 0) >= 8.8 || failureSetsCount >= 2 {
             let sub = avgRpe.map { r in
-                "Avg RPE \(r) across working sets\(failureSetsCount > 0 ? " · \(failureSetsCount) failure set\(failureSetsCount == 1 ? "" : "s")" : "")"
-            } ?? "\(failureSetsCount) sets pushed to complete muscular failure"
-            effortRating = .init(title: "Peak Intensity · Allow 48–72h recovery", subtitle: sub, tone: .rose)
+                if failureSetsCount > 0 {
+                    return L10n.format("Avg RPE %@ across working sets · %lld failure sets", UnitConverter.formatNumber(r), failureSetsCount)
+                }
+                return L10n.format("Avg RPE %@ across working sets", UnitConverter.formatNumber(r))
+            } ?? L10n.format("%lld sets pushed to complete muscular failure", failureSetsCount)
+            effortRating = .init(title: L10n.string("Peak Intensity · Allow 48–72h recovery"), subtitle: sub, tone: .rose)
         } else if (avgRpe ?? 0) >= 7.5 || failureSetsCount == 1 || workingSetsCount >= 12 {
-            let sub = avgRpe.map { "Avg RPE \($0) · Productive mechanical tension with manageable fatigue" }
-                ?? "\(workingSetsCount) quality working sets completed"
-            effortRating = .init(title: "Optimal Hypertrophy Stimulus", subtitle: sub, tone: .emerald)
+            let sub = avgRpe.map { L10n.format("Avg RPE %@ · Productive mechanical tension with manageable fatigue", UnitConverter.formatNumber($0)) }
+                ?? L10n.format("%lld quality working sets completed", workingSetsCount)
+            effortRating = .init(title: L10n.string("Optimal Hypertrophy Stimulus"), subtitle: sub, tone: .emerald)
         } else {
-            let sub = avgRpe.map { "Avg RPE \($0) · High recovery readiness for your next session" }
-                ?? "Clean execution with low systemic fatigue"
-            effortRating = .init(title: "Controlled / Technique Session", subtitle: sub, tone: .blue)
+            let sub = avgRpe.map { L10n.format("Avg RPE %@ · High recovery readiness for your next session", UnitConverter.formatNumber($0)) }
+                ?? L10n.string("Clean execution with low systemic fatigue")
+            effortRating = .init(title: L10n.string("Controlled / Technique Session"), subtitle: sub, tone: .blue)
         }
 
         return CelebrationInsights(

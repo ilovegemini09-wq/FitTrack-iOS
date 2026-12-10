@@ -9,6 +9,15 @@ public final class DataStore {
     public var appearance: AppAppearance {
         didSet { persistence.saveAppearance(appearance) }
     }
+    public var appLanguage: AppLanguage {
+        didSet { persistence.saveAppLanguage(appLanguage) }
+    }
+    public var resolvedLocale: Locale {
+        AppLocalization.locale(for: appLanguage)
+    }
+    public var effectiveLanguageCode: String {
+        AppLocalization.effectiveLanguageCode(for: appLanguage)
+    }
     public var activeDraft: ActiveWorkoutDraft? {
         didSet { persistence.saveActiveDraft(activeDraft) }
     }
@@ -73,6 +82,7 @@ public final class DataStore {
 
         self.unitPreferences = persistence.loadUnitPreferences()
         self.appearance = persistence.loadAppearance()
+        self.appLanguage = persistence.loadAppLanguage()
         self.routines = persistence.loadRoutines()
         self.userProfile = persistence.loadUserProfile()
         self.homeBentoItems = persistence.loadHomeBentoLayout()
@@ -295,7 +305,7 @@ public final class DataStore {
 
     public func startEmptyWorkout() {
         audioManager.configureAudioSession()
-        activeDraft = ActiveWorkoutDraft(title: "Quick Workout", startedAt: Date(), exercises: [])
+        activeDraft = ActiveWorkoutDraft(title: L10n.string("Quick Workout"), startedAt: Date(), exercises: [])
     }
 
     public func startRoutine(title: String, exerciseIDs: [String]) {
@@ -374,7 +384,7 @@ public final class DataStore {
 
         let session = WorkoutSession(
             id: "wk_\(Int(now.timeIntervalSince1970 * 1000))",
-            title: draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Workout Session" : draft.title.trimmingCharacters(in: .whitespacesAndNewlines),
+            title: draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? L10n.string("Workout Session") : draft.title.trimmingCharacters(in: .whitespacesAndNewlines),
             date: DateKey.format(now),
             startedAt: iso.string(from: draft.startedAt),
             durationSec: elapsed,

@@ -9,9 +9,9 @@ public enum AppAppearance: String, Codable, CaseIterable, Identifiable, Sendable
 
     public var displayName: String {
         switch self {
-        case .system: return "System"
-        case .light: return "Light"
-        case .dark: return "Dark"
+        case .system: return L10n.string("System")
+        case .light: return L10n.string("Light")
+        case .dark: return L10n.string("Dark")
         }
     }
 

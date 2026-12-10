@@ -35,6 +35,7 @@ private struct FitTrackRootView: View {
         }
         .tint(AppTheme.electricBlue)
         .environment(store)
+        .environment(\.locale, store.resolvedLocale)
         .preferredColorScheme(store.appearance.colorScheme)
         .task {
             store.bootstrapCloudSync()
@@ -61,12 +62,14 @@ private struct FitTrackRootView: View {
         .sheet(isPresented: $showSettings) {
             SettingsTabView()
                 .environment(store)
+                .environment(\.locale, store.resolvedLocale)
         }
         .sheet(item: $store.completedCelebrationSession) { session in
             WorkoutCelebrationSheet(session: session) {
                 store.completedCelebrationSession = nil
             }
             .environment(store)
+            .environment(\.locale, store.resolvedLocale)
         }
     }
 

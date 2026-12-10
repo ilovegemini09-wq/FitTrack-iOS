@@ -54,7 +54,7 @@ public final class FirebaseSyncService {
 
     public func signIn(email: String, password: String) async throws -> (uid: String, email: String?) {
         guard isConfigured else {
-            throw NSError(domain: "FitTrackSync", code: -1, userInfo: [NSLocalizedDescriptionKey: "Firebase is not configured in this build."])
+            throw NSError(domain: "FitTrackSync", code: -1, userInfo: [NSLocalizedDescriptionKey: L10n.string("Firebase is not configured in this build.")])
         }
         let result = try await Auth.auth().signIn(withEmail: email, password: password)
         return (result.user.uid, result.user.email)
@@ -62,7 +62,7 @@ public final class FirebaseSyncService {
 
     public func register(email: String, password: String) async throws -> (uid: String, email: String?) {
         guard isConfigured else {
-            throw NSError(domain: "FitTrackSync", code: -1, userInfo: [NSLocalizedDescriptionKey: "Firebase is not configured in this build."])
+            throw NSError(domain: "FitTrackSync", code: -1, userInfo: [NSLocalizedDescriptionKey: L10n.string("Firebase is not configured in this build.")])
         }
         let result = try await Auth.auth().createUser(withEmail: email, password: password)
         return (result.user.uid, result.user.email)
@@ -129,19 +129,19 @@ public final class FirebaseSyncService {
     public static func friendlyAuthError(_ error: Error) -> String {
         let message = error.localizedDescription.lowercased()
         if message.contains("invalid-credential") || message.contains("wrong password") || message.contains("user-not-found") || message.contains("malformed") {
-            return "Incorrect email or password."
+            return L10n.string("Incorrect email or password.")
         }
         if message.contains("email-already-in-use") || message.contains("already in use") {
-            return "An account with this email already exists. Switch to Sign In."
+            return L10n.string("An account with this email already exists. Switch to Sign In.")
         }
         if message.contains("weak-password") || message.contains("at least 6") {
-            return "Password must be at least 6 characters."
+            return L10n.string("Password must be at least 6 characters.")
         }
         if message.contains("invalid-email") || message.contains("badly formatted") {
-            return "Please enter a valid email address."
+            return L10n.string("Please enter a valid email address.")
         }
         if message.contains("network") {
-            return "Network unavailable. Check your internet connection."
+            return L10n.string("Network unavailable. Check your internet connection.")
         }
         return error.localizedDescription
     }

@@ -28,6 +28,14 @@ public enum MuscleGroup: String, Codable, CaseIterable, Identifiable, Hashable, 
 
     public var id: String { rawValue }
 
+    public func localizedName(locale: Locale = AppLocalization.currentLocale) -> String {
+        L10n.string(rawValue, locale: locale)
+    }
+
+    public var localizedName: String {
+        localizedName(locale: AppLocalization.currentLocale)
+    }
+
     /// The 21 anatomical / non-cardio muscle groups used in custom exercise creation.
     public static let anatomicalGroups: [MuscleGroup] = [
         .chest, .frontDelts, .middleDelts, .rearDelts,
@@ -73,11 +81,19 @@ public enum ExerciseKind: String, Codable, CaseIterable, Identifiable, Hashable,
 
     public var id: String { rawValue }
 
+    public func localizedName(locale: Locale = AppLocalization.currentLocale) -> String {
+        L10n.string(rawValue, locale: locale)
+    }
+
+    public var localizedName: String {
+        localizedName(locale: AppLocalization.currentLocale)
+    }
+
     public var displayTitle: String {
         switch self {
-        case .strength: return "Weight & Reps"
-        case .reps: return "Reps Only (Calisthenics)"
-        case .cardio: return "Distance & Time"
+        case .strength: return L10n.string("Weight & Reps")
+        case .reps: return L10n.string("Reps Only (Calisthenics)")
+        case .cardio: return L10n.string("Distance & Time")
         }
     }
 
@@ -97,6 +113,14 @@ public enum SetType: String, Codable, CaseIterable, Identifiable, Hashable, Send
 
     public var id: String { rawValue }
 
+    public func localizedName(locale: Locale = AppLocalization.currentLocale) -> String {
+        L10n.string(rawValue, locale: locale)
+    }
+
+    public var localizedName: String {
+        localizedName(locale: AppLocalization.currentLocale)
+    }
+
     public var badgeText: String? {
         switch self {
         case .normal: return nil
@@ -109,21 +133,21 @@ public enum SetType: String, Codable, CaseIterable, Identifiable, Hashable, Send
 
     public var displayName: String {
         switch self {
-        case .normal: return "Normal"
-        case .warmup: return "Warm-up"
-        case .failure: return "Failure"
-        case .drop: return "Drop Set"
-        case .superset: return "Superset"
+        case .normal: return L10n.string("Normal")
+        case .warmup: return L10n.string("Warm-up")
+        case .failure: return L10n.string("Failure")
+        case .drop: return L10n.string("Drop Set")
+        case .superset: return L10n.string("Superset")
         }
     }
 
     public var subtitle: String {
         switch self {
-        case .normal: return "Standard working set"
-        case .warmup: return "Light prep set before working sets"
-        case .failure: return "Trained to complete muscular failure"
-        case .drop: return "Continue previous set immediately at lighter weight"
-        case .superset: return "Paired back-to-back with another exercise"
+        case .normal: return L10n.string("Standard working set")
+        case .warmup: return L10n.string("Light prep set before working sets")
+        case .failure: return L10n.string("Trained to complete muscular failure")
+        case .drop: return L10n.string("Continue previous set immediately at lighter weight")
+        case .superset: return L10n.string("Paired back-to-back with another exercise")
         }
     }
 
@@ -361,19 +385,19 @@ public enum AppDataValidator {
         public var errorDescription: String? {
             switch self {
             case .emptyInput:
-                return "Backup JSON is empty."
+                return L10n.string("Backup JSON is empty.")
             case .invalidJSON:
-                return "Invalid JSON syntax. Please check the file contents."
+                return L10n.string("Invalid JSON syntax. Please check the file contents.")
             case .rootMustBeObject:
-                return "Backup root must be a JSON object."
+                return L10n.string("Backup root must be a JSON object.")
             case .missingWorkouts:
-                return "Missing required \"workouts\" array in backup."
+                return L10n.string("Missing required \"workouts\" array in backup.")
             case .missingBodyweight:
-                return "Missing required \"bodyweight\" array in backup."
+                return L10n.string("Missing required \"bodyweight\" array in backup.")
             case .missingMeasurements:
-                return "Missing required \"measurements\" array in backup."
+                return L10n.string("Missing required \"measurements\" array in backup.")
             case .invalidWorkoutRecord:
-                return "One or more workout records are missing required fields (id, date, exercises)."
+                return L10n.string("One or more workout records are missing required fields (id, date, exercises).")
             }
         }
     }

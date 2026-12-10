@@ -64,4 +64,18 @@ public struct RoutineTemplate: Codable, Identifiable, Equatable, Hashable, Senda
             ids: ["outdoor-running", "cable-crunch"]
         ),
     ]
+
+    public func localizedTitle(locale: Locale = AppLocalization.currentLocale) -> String {
+        if let match = Self.defaults.first(where: { $0.id == id && $0.title == title }) {
+            return L10n.string(match.title, locale: locale)
+        }
+        return title
+    }
+
+    public func localizedSubtitle(locale: Locale = AppLocalization.currentLocale) -> String {
+        if let match = Self.defaults.first(where: { $0.id == id && $0.subtitle == subtitle }) {
+            return L10n.string(match.subtitle, locale: locale)
+        }
+        return subtitle
+    }
 }

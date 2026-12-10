@@ -127,9 +127,10 @@ public enum UnitConverter {
         return String(format: "%.\(maxDecimals)f", rounded)
     }
 
-    public static func formatInteger(_ value: Double) -> String {
+    public static func formatInteger(_ value: Double, locale: Locale = AppLocalization.currentLocale) -> String {
         let formatter = NumberFormatter()
         formatter.numberStyle = .decimal
+        formatter.locale = locale
         formatter.maximumFractionDigits = 0
         return formatter.string(from: NSNumber(value: value.rounded())) ?? "\(Int(value.rounded()))"
     }

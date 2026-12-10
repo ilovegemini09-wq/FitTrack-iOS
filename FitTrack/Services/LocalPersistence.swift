@@ -9,6 +9,7 @@ public enum StorageKeys {
     public static let activeDraft = "active_workout_draft_v1"
     public static let userProfile = "fittrack_user_profile_v1"
     public static let homeBentoLayout = "fittrack_home_bento_layout_v1"
+    public static let appLanguage = "fittrack_app_language_v1"
 }
 
 public final class LocalPersistence: Sendable {
@@ -141,6 +142,18 @@ public final class LocalPersistence: Sendable {
 
     public func saveAppearance(_ appearance: AppAppearance) {
         UserDefaults.standard.set(appearance.rawValue, forKey: StorageKeys.theme)
+    }
+
+    public func loadAppLanguage() -> AppLanguage {
+        guard let raw = UserDefaults.standard.string(forKey: StorageKeys.appLanguage),
+              let language = AppLanguage(rawValue: raw) else {
+            return .system
+        }
+        return language
+    }
+
+    public func saveAppLanguage(_ language: AppLanguage) {
+        UserDefaults.standard.set(language.rawValue, forKey: StorageKeys.appLanguage)
     }
 
     public func loadUISoundEnabled() -> Bool {

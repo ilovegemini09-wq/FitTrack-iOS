@@ -10,10 +10,10 @@ public enum BiologicalSexOption: String, Codable, CaseIterable, Identifiable, Ha
 
     public var displayName: String {
         switch self {
-        case .male: return "Male"
-        case .female: return "Female"
-        case .other: return "Other"
-        case .notSpecified: return "Not Specified"
+        case .male: return L10n.string("Male")
+        case .female: return L10n.string("Female")
+        case .other: return L10n.string("Other")
+        case .notSpecified: return L10n.string("Not Specified")
         }
     }
 
@@ -35,21 +35,21 @@ public enum ActivityLevel: String, Codable, CaseIterable, Identifiable, Hashable
 
     public var displayName: String {
         switch self {
-        case .sedentary: return "Sedentary"
-        case .lightlyActive: return "Lightly Active"
-        case .moderatelyActive: return "Moderately Active"
-        case .veryActive: return "Very Active"
-        case .extraActive: return "Extra Active"
+        case .sedentary: return L10n.string("Sedentary")
+        case .lightlyActive: return L10n.string("Lightly Active")
+        case .moderatelyActive: return L10n.string("Moderately Active")
+        case .veryActive: return L10n.string("Very Active")
+        case .extraActive: return L10n.string("Extra Active")
         }
     }
 
     public var subtitle: String {
         switch self {
-        case .sedentary: return "Little to no structured exercise"
-        case .lightlyActive: return "Light training 1–3 days/week"
-        case .moderatelyActive: return "Moderate training 3–5 days/week"
-        case .veryActive: return "Hard training 6–7 days/week"
-        case .extraActive: return "Intense daily training or physical job"
+        case .sedentary: return L10n.string("Little to no structured exercise")
+        case .lightlyActive: return L10n.string("Light training 1–3 days/week")
+        case .moderatelyActive: return L10n.string("Moderate training 3–5 days/week")
+        case .veryActive: return L10n.string("Hard training 6–7 days/week")
+        case .extraActive: return L10n.string("Intense daily training or physical job")
         }
     }
 
@@ -186,7 +186,7 @@ public struct UserProfile: Codable, Equatable, Hashable, Sendable {
                 return local
             }
         }
-        return "Athlete"
+        return L10n.string("Athlete")
     }
 
     public func initials(email: String?) -> String {

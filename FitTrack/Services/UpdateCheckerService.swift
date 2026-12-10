@@ -37,7 +37,7 @@ public struct AppReleaseInfo: Sendable, Equatable {
 
     public var shortLabel: String {
         if let buildNumber {
-            return "v\(displayVersion) · Build \(buildNumber)"
+            return L10n.format("v%@ · Build %lld", displayVersion, buildNumber)
         }
         return "v\(displayVersion)"
     }
@@ -167,7 +167,7 @@ public final class UpdateCheckerService {
     public let installedBuild: String
 
     public var installedDisplayVersion: String {
-        "v\(installedVersion) · Build \(installedBuild)"
+        L10n.format("v%@ · Build %@", installedVersion, installedBuild)
     }
 
     public init(bundle: Bundle = .main) {
@@ -228,7 +228,7 @@ public final class UpdateCheckerService {
             let (data, response) = try await URLSession.shared.data(for: request)
             guard let http = response as? HTTPURLResponse else {
                 if force {
-                    statusMessage = "Unable to check for updates right now."
+                    statusMessage = L10n.string("Unable to check for updates right now.")
                 }
                 return
             }
@@ -237,14 +237,14 @@ public final class UpdateCheckerService {
                 recordCheckedNow()
                 isUpdateAvailable = false
                 if force {
-                    statusMessage = "No GitHub releases published yet."
+                    statusMessage = L10n.string("No GitHub releases published yet.")
                 }
                 return
             }
 
             guard (200...299).contains(http.statusCode) else {
                 if force {
-                    statusMessage = "GitHub returned status \(http.statusCode). Try again later."
+                    statusMessage = L10n.format("GitHub returned status %lld. Try again later.", http.statusCode)
                 }
                 return
             }
@@ -262,12 +262,12 @@ public final class UpdateCheckerService {
 
             if force {
                 statusMessage = newer
-                    ? "Update available: \(release.shortLabel)"
-                    : "You're up to date (\(installedDisplayVersion))."
+                    ? L10n.format("Update available: %@", release.shortLabel)
+                    : L10n.format("You're up to date (%@).", installedDisplayVersion)
             }
         } catch {
             if force {
-                statusMessage = "Offline or unable to reach GitHub. Try again later."
+                statusMessage = L10n.string("Offline or unable to reach GitHub. Try again later.")
             }
         }
     }

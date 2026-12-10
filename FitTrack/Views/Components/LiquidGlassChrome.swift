@@ -10,9 +10,9 @@ public enum FitTrackTab: String, CaseIterable, Identifiable, Hashable, Sendable 
 
     public var title: String {
         switch self {
-        case .home: return "Home"
-        case .workout: return "Workout"
-        case .stats: return "Stats"
+        case .home: return L10n.string("Home")
+        case .workout: return L10n.string("Workout")
+        case .stats: return L10n.string("Stats")
         }
     }
 
@@ -282,7 +282,7 @@ public struct TopRightUtilityToolbarButtons: View {
                 .contentTransition(.symbolEffect(.replace.downUp))
         }
         .tint(.primary)
-        .accessibilityLabel(colorScheme == .dark ? "Switch to light mode" : "Switch to dark mode")
+        .accessibilityLabel(colorScheme == .dark ? L10n.string("Switch to light mode") : L10n.string("Switch to dark mode"))
 
         Button {
             let generator = UIImpactFeedbackGenerator(style: .light)
@@ -304,7 +304,7 @@ public struct TopRightUtilityToolbarButtons: View {
                 }
         }
         .tint(.primary)
-        .accessibilityLabel(store.updateChecker.isUpdateAvailable ? "Open settings, update available" : "Open settings")
+        .accessibilityLabel(store.updateChecker.isUpdateAvailable ? L10n.string("Open settings, update available") : L10n.string("Open settings"))
     }
 
     private var updateDotBadge: some View {
@@ -590,7 +590,7 @@ public struct ModalCloseButton: View {
         if #available(iOS 26.0, *) {
             Button(role: .close, action: action)
         } else {
-            Button(fallbackTitle, action: action)
+            Button(L10n.string(fallbackTitle), action: action)
         }
     }
 }
@@ -608,7 +608,7 @@ public struct ModalConfirmButton: View {
         if #available(iOS 26.0, *) {
             Button(role: .confirm, action: action)
         } else {
-            Button(fallbackTitle, action: action)
+            Button(L10n.string(fallbackTitle), action: action)
                 .fontWeight(.semibold)
         }
     }

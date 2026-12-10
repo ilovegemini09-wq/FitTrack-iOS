@@ -19,31 +19,31 @@ public enum HomeBlockKind: String, Codable, CaseIterable, Identifiable, Hashable
 
     public var title: String {
         switch self {
-        case .activityRing: return "Activity Ring"
-        case .volume: return "Volume"
-        case .targetWeight: return "Target Weight"
-        case .steps: return "Steps"
-        case .distance: return "Distance"
-        case .caloriesBurned: return "Calories Burned"
-        case .workoutStreak: return "Workout Streak"
-        case .exercise1RM: return "Exercise 1RM"
-        case .muscleGroupSplit: return "Muscle Split"
-        case .sessionDuration: return "Session Duration"
+        case .activityRing: return L10n.string("Activity Ring")
+        case .volume: return L10n.string("Volume")
+        case .targetWeight: return L10n.string("Target Weight")
+        case .steps: return L10n.string("Steps")
+        case .distance: return L10n.string("Distance")
+        case .caloriesBurned: return L10n.string("Calories Burned")
+        case .workoutStreak: return L10n.string("Workout Streak")
+        case .exercise1RM: return L10n.string("Exercise 1RM")
+        case .muscleGroupSplit: return L10n.string("Muscle Split")
+        case .sessionDuration: return L10n.string("Session Duration")
         }
     }
 
     public var subtitle: String {
         switch self {
-        case .activityRing: return "Weekly workout & volume goals"
-        case .volume: return "Weekly training tonnage"
-        case .targetWeight: return "Bodyweight progress toward goal"
-        case .steps: return "Daily steps from Apple Health"
-        case .distance: return "Walking & running distance"
-        case .caloriesBurned: return "3-tier active calorie burn"
-        case .workoutStreak: return "Active weeks & daily streak"
-        case .exercise1RM: return "Estimated 1RM strength tracker"
-        case .muscleGroupSplit: return "Weekly muscle group balance"
-        case .sessionDuration: return "Average & total training time"
+        case .activityRing: return L10n.string("Weekly workout & volume goals")
+        case .volume: return L10n.string("Weekly training tonnage")
+        case .targetWeight: return L10n.string("Bodyweight progress toward goal")
+        case .steps: return L10n.string("Daily steps from Apple Health")
+        case .distance: return L10n.string("Walking & running distance")
+        case .caloriesBurned: return L10n.string("3-tier active calorie burn")
+        case .workoutStreak: return L10n.string("Active weeks & daily streak")
+        case .exercise1RM: return L10n.string("Estimated 1RM strength tracker")
+        case .muscleGroupSplit: return L10n.string("Weekly muscle group balance")
+        case .sessionDuration: return L10n.string("Average & total training time")
         }
     }
 
@@ -117,9 +117,9 @@ public enum HomeBlockSize: String, Codable, CaseIterable, Identifiable, Hashable
 
     public var displayName: String {
         switch self {
-        case .square: return "Square (1×1)"
-        case .wide: return "Wide (2×1)"
-        case .large: return "Large (2×2)"
+        case .square: return L10n.string("Square (1×1)")
+        case .wide: return L10n.string("Wide (2×1)")
+        case .large: return L10n.string("Large (2×2)")
         }
     }
 

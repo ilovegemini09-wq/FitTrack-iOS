@@ -13,6 +13,7 @@ public struct ExerciseDetailSheet: View {
         case history = "History"
         case howTo = "How to"
         public var id: String { rawValue }
+        public var displayTitle: String { L10n.string(rawValue) }
     }
 
     private enum StrengthMetric: String, CaseIterable, Identifiable {
@@ -20,6 +21,7 @@ public struct ExerciseDetailSheet: View {
         case estimated1RM = "Estimated 1RM"
         case bestSetVolume = "Best Set Volume"
         public var id: String { rawValue }
+        public var displayTitle: String { L10n.string(rawValue) }
     }
 
     @State private var activeTab: DetailTab = .summary
@@ -66,7 +68,7 @@ public struct ExerciseDetailSheet: View {
                 VStack(alignment: .leading, spacing: 16) {
                     Picker("Section", selection: $activeTab) {
                         ForEach(DetailTab.allCases) { tab in
-                            Text(tab.rawValue).tag(tab)
+                            Text(tab.displayTitle).tag(tab)
                         }
                     }
                     .pickerStyle(.segmented)
@@ -84,7 +86,7 @@ public struct ExerciseDetailSheet: View {
             }
             .softTopScrollEdgeEffect()
             .background(AppTheme.canvasBackground(for: colorScheme).ignoresSafeArea())
-            .navigationTitle(liveExercise.name)
+            .navigationTitle(ExerciseLocalization.localizedName(for: liveExercise))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -102,7 +104,7 @@ public struct ExerciseDetailSheet: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Target Muscles")
                 .font(.headline)
-            Text("Primary: \(current.muscleGroup.rawValue)\(current.secondaryMuscles.map { " · Secondary: \($0.map(\.rawValue).joined(separator: ", "))" } ?? "")")
+            Text("\(L10n.format("Primary: %@", current.muscleGroup.localizedName))\(current.secondaryMuscles.map { " · \(L10n.format("Secondary: %@", $0.map(\.localizedName).joined(separator: ", ")))" } ?? "")")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             MuscleAnatomyView(
@@ -124,7 +126,7 @@ public struct ExerciseDetailSheet: View {
             if current.kind == .strength {
                 Picker("Metric", selection: $metric) {
                     ForEach(StrengthMetric.allCases) { m in
-                        Text(m.rawValue).tag(m)
+                        Text(m.displayTitle).tag(m)
                     }
                 }
                 .pickerStyle(.segmented)
@@ -174,7 +176,7 @@ public struct ExerciseDetailSheet: View {
             ContentUnavailableView(
                 "No History Yet",
                 systemImage: "clock",
-                description: Text("Complete a workout with \(liveExercise.name) to see your past sets here.")
+                description: Text("Complete a workout with \(ExerciseLocalization.localizedName(for: liveExercise)) to see your past sets here.")
             )
         } else {
             ForEach(historySessions, id: \.workout.id) { item in
@@ -220,7 +222,7 @@ public struct ExerciseDetailSheet: View {
     @ViewBuilder
     private var howToSection: some View {
         let current = liveExercise
-        let steps = ExerciseGuides.instructions(for: current)
+        let steps = ExerciseGuides.instructions(for: current, languageCode: store.effectiveLanguageCode)
         VStack(alignment: .leading, spacing: 12) {
             Text("Form & Technique")
                 .font(.headline)
@@ -261,15 +263,15 @@ public struct ExerciseDetailSheet: View {
                         store.updateExercise(updated)
                         youtubeInput = ""
                         urlError = nil
-                        urlStatusMessage = "Removed video link."
+                        urlStatusMessage = L10n.string("Removed video link.")
                     } else if ExerciseGuides.extractYouTubeVideoID(from: trimmed) != nil {
                         var updated = current
                         updated.youtubeUrl = trimmed
                         store.updateExercise(updated)
                         urlError = nil
-                        urlStatusMessage = "Saved video link."
+                        urlStatusMessage = L10n.string("Saved video link.")
                     } else {
-                        urlError = "Please enter a valid YouTube URL."
+                        urlError = L10n.string("Please enter a valid YouTube URL.")
                         urlStatusMessage = nil
                     }
                 }
@@ -296,7 +298,7 @@ public struct ExerciseDetailSheet: View {
                 }
             }
 
-            if let searchURL = ExerciseGuides.youtubeSearchURL(for: current.name) {
+            if let searchURL = ExerciseGuides.youtubeSearchURL(for: ExerciseLocalization.localizedName(for: current), languageCode: store.effectiveLanguageCode) {
                 Link(destination: searchURL) {
                     Label("Search Form Tutorials on YouTube", systemImage: "magnifyingglass")
                         .font(.subheadline.weight(.semibold))
@@ -327,7 +329,7 @@ public struct ExerciseDetailSheet: View {
         case .cardio:
             return "\(UnitConverter.formatDistanceWithUnit(s.distanceKm ?? 0, unit: dUnit)) · \(DateKey.formatDurationMMSS(s.durationSec ?? 0))"
         case .reps:
-            return "\(s.reps) reps"
+            return L10n.format("%lld reps", s.reps)
         case .strength:
             return "\(UnitConverter.formatWeightWithUnit(s.weightKg, unit: wUnit)) × \(s.reps)"
         }

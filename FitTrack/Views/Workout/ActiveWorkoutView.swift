@@ -288,7 +288,7 @@ public struct ActiveWorkoutView: View {
                         HStack(spacing: 12) {
                             compactMetricChip(
                                 value: DateKey.formatDurationMMSS(elapsed),
-                                label: "MIN",
+                                label: L10n.string("MIN"),
                                 color: AppTheme.adaptiveBlue(for: colorScheme)
                             )
                             compactMetricChip(
@@ -298,7 +298,7 @@ public struct ActiveWorkoutView: View {
                             )
                             compactMetricChip(
                                 value: "\(liveSets)",
-                                label: "SETS",
+                                label: L10n.string("SETS"),
                                 color: AppTheme.tealCyan
                             )
                         }
@@ -331,23 +331,23 @@ public struct ActiveWorkoutView: View {
                         let elapsed = max(0, Int(context.date.timeIntervalSince(draft.startedAt)))
                         HStack(spacing: 0) {
                             metricCell(
-                                title: "Duration",
+                                title: L10n.string("Duration"),
                                 value: DateKey.formatDurationMMSS(elapsed),
-                                unit: "MIN",
+                                unit: L10n.string("MIN"),
                                 color: AppTheme.adaptiveBlue(for: colorScheme)
                             )
                             Divider().frame(height: 36)
                             metricCell(
-                                title: "Volume",
+                                title: L10n.string("Volume"),
                                 value: UnitConverter.formatInteger(UnitConverter.displayVolume(liveVol, unit: wUnit)),
                                 unit: wUnit.rawValue.uppercased(),
                                 color: .primary
                             )
                             Divider().frame(height: 36)
                             metricCell(
-                                title: "Sets",
+                                title: L10n.string("Sets"),
                                 value: "\(liveSets)",
-                                unit: "SETS",
+                                unit: L10n.string("SETS"),
                                 color: AppTheme.tealCyan
                             )
                         }
@@ -380,7 +380,7 @@ public struct ActiveWorkoutView: View {
     private var finishWorkoutButton: some View {
         Button("Finish") {
             if !store.finishActiveWorkout() {
-                saveWarning = "Complete at least one set (tap the checkmark) before finishing."
+                saveWarning = L10n.string("Complete at least one set (tap the checkmark) before finishing.")
             } else {
                 saveWarning = nil
             }
@@ -455,7 +455,7 @@ public struct ActiveWorkoutView: View {
 
                         VStack(alignment: .leading, spacing: 2) {
                             HStack(spacing: 6) {
-                                Text(def?.name ?? exLog.exerciseId)
+                                Text(def.map { ExerciseLocalization.localizedName(for: $0) } ?? exLog.exerciseId)
                                     .font(.system(size: 16, weight: .bold))
                                     .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
                                     .lineLimit(1)
@@ -469,7 +469,7 @@ public struct ActiveWorkoutView: View {
                                         .clipShape(Capsule())
                                 }
                             }
-                            Text("\(def?.muscleGroup.rawValue ?? "Strength") · \(def?.equipment ?? "Gym")")
+                            Text("\(def?.muscleGroup.localizedName ?? L10n.string("Strength")) · \(ExerciseLocalization.localizedEquipment(def?.equipment ?? "Gym"))")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                                 .lineLimit(1)
@@ -618,7 +618,11 @@ public struct ActiveWorkoutView: View {
                 }
             }
         } label: {
-            Label("Rest: \((exLog.restSec ?? 0) > 0 ? "\(exLog.restSec ?? 0)s" : "OFF")", systemImage: "timer")
+            let restVal = exLog.restSec ?? 0
+            Label(
+                restVal > 0 ? L10n.format("Rest: %llds", restVal) : L10n.string("Rest: OFF"),
+                systemImage: "timer"
+            )
                 .font(.caption.weight(.semibold))
                 .padding(.horizontal, 12)
                 .padding(.vertical, 7)
@@ -701,7 +705,7 @@ public struct ActiveWorkoutView: View {
                     if let rest = exLog.restSec,
                        rest > 0,
                        SetGrouping.shouldAutoStartRest(in: exLog.sets, completedIndex: idx) {
-                        store.restTimer.start(seconds: rest, exerciseName: def?.name)
+                        store.restTimer.start(seconds: rest, exerciseName: def.map { ExerciseLocalization.localizedName(for: $0) })
                         store.syncRestTimerMetadataToDraft()
                     }
                 }

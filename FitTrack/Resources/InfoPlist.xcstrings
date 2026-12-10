@@ -1,0 +1,23 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSHealthShareUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FitTrack reads your steps, walking and running distance, active energy burned, workout heart rate, and body measurements from Apple Health to calculate accurate calories burned and keep your profile up to date."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FitTrack đọc số bước chân, quãng đường đi/chạy bộ, năng lượng tiêu thụ, nhịp tim khi tập và số đo cơ thể từ Apple Health để tính toán chính xác lượng calo tiêu thụ và cập nhật hồ sơ của bạn."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

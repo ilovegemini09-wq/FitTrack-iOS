@@ -243,10 +243,10 @@ public struct WorkoutHubView: View {
             }
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(routine.title)
+                Text(routine.localizedTitle())
                     .font(.system(size: 16, weight: .bold))
                     .lineLimit(1)
-                Text(routine.subtitle)
+                Text(routine.localizedSubtitle())
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
@@ -298,7 +298,7 @@ public struct WorkoutHubView: View {
                         Text(w.title)
                             .font(.system(size: 16, weight: .bold))
                             .lineLimit(1)
-                        Text("\(DateKey.formatShort(w.date)) · \(mins) min · \(setsCount) sets\(vol > 0 ? " · \(UnitConverter.formatInteger(UnitConverter.displayVolume(vol, unit: wUnit))) \(wUnit.rawValue)" : "")")
+                        Text("\(DateKey.formatShort(w.date)) · \(L10n.format("%lld min", mins)) · \(L10n.format("%lld sets", setsCount))\(vol > 0 ? " · \(UnitConverter.formatInteger(UnitConverter.displayVolume(vol, unit: wUnit))) \(wUnit.rawValue)" : "")")
                             .font(.system(size: 12, weight: .medium, design: .rounded))
                             .foregroundStyle(.secondary)
                     }
@@ -346,7 +346,7 @@ public struct WorkoutHubView: View {
                     ForEach(w.exercises) { log in
                         let def = exerciseMap[log.exerciseId]
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(def?.name ?? log.exerciseId)
+                            Text(def.map { ExerciseLocalization.localizedName(for: $0) } ?? log.exerciseId)
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
                             Text(formatSetsSummary(log.sets, kind: def?.kind ?? .strength))
@@ -369,7 +369,7 @@ public struct WorkoutHubView: View {
                 let dist = UnitConverter.formatDistanceWithUnit(s.distanceKm ?? 0, unit: dUnit)
                 return "\(prefix)\(dist) (\(DateKey.formatDurationMMSS(s.durationSec ?? 0)))\(rpeSuffix)"
             case .reps:
-                return "\(prefix)\(s.reps) reps\(rpeSuffix)"
+                return "\(prefix)\(L10n.format("%lld reps", s.reps))\(rpeSuffix)"
             case .strength:
                 return "\(prefix)\(UnitConverter.formatWeightValue(s.weightKg, unit: wUnit)) \(wUnit.rawValue) × \(s.reps)\(rpeSuffix)"
             }

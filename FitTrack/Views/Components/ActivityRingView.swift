@@ -109,7 +109,7 @@ public struct ActivityRingView: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Weekly activity goal \(percentage) percent")
+        .accessibilityLabel(L10n.format("Weekly activity goal %lld percent", percentage))
     }
 
     private func replayRing(fromZero: Bool) {

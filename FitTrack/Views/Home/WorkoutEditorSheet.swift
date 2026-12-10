@@ -18,17 +18,20 @@ public enum WorkoutDurationComponents: Sendable {
         return h * 3600 + m * 60 + s
     }
 
-    public static func formatted(hours: Int, minutes: Int, seconds: Int) -> String {
+    public static func formatted(hours: Int, minutes: Int, seconds: Int, locale: Locale = AppLocalization.currentLocale) -> String {
         let h = max(0, min(12, hours))
         let m = max(0, min(59, minutes))
         let s = max(0, min(59, seconds))
+        let hUnit = L10n.string("h_unit", locale: locale) == "h_unit" ? "h" : L10n.string("h_unit", locale: locale)
+        let mUnit = L10n.string("m_unit", locale: locale) == "m_unit" ? "m" : L10n.string("m_unit", locale: locale)
+        let sUnit = L10n.string("s_unit", locale: locale) == "s_unit" ? "s" : L10n.string("s_unit", locale: locale)
         if h > 0 {
-            return String(format: "%dh %02dm %02ds", h, m, s)
+            return String(format: "%d\(hUnit) %02d\(mUnit) %02d\(sUnit)", h, m, s)
         }
         if m > 0 {
-            return String(format: "%dm %02ds", m, s)
+            return String(format: "%d\(mUnit) %02d\(sUnit)", m, s)
         }
-        return "\(s)s"
+        return "\(s)\(sUnit)"
     }
 }
 
@@ -188,9 +191,9 @@ public struct WorkoutEditorSheet: View {
 
             VStack(spacing: 0) {
                 HStack(spacing: 0) {
-                    durationWheelColumn(title: "Hours", range: 0...12, selection: $durationHours, unit: "h")
-                    durationWheelColumn(title: "Min", range: 0...59, selection: $durationMinutes, unit: "m")
-                    durationWheelColumn(title: "Sec", range: 0...59, selection: $durationSeconds, unit: "s")
+                    durationWheelColumn(title: L10n.string("Hours"), range: 0...12, selection: $durationHours, unit: L10n.string("h_unit") == "h_unit" ? "h" : L10n.string("h_unit"))
+                    durationWheelColumn(title: L10n.string("Min"), range: 0...59, selection: $durationMinutes, unit: L10n.string("m_unit") == "m_unit" ? "m" : L10n.string("m_unit"))
+                    durationWheelColumn(title: L10n.string("Sec"), range: 0...59, selection: $durationSeconds, unit: L10n.string("s_unit") == "s_unit" ? "s" : L10n.string("s_unit"))
                 }
                 .padding(.top, 8)
                 .frame(height: 152, alignment: .top)
@@ -248,7 +251,7 @@ public struct WorkoutEditorSheet: View {
 
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
-                        Text(def?.name ?? exLog.exerciseId)
+                        Text(def.map { ExerciseLocalization.localizedName(for: $0) } ?? exLog.exerciseId)
                             .font(.system(size: 16, weight: .bold))
                             .foregroundStyle(.primary)
                             .lineLimit(1)
@@ -264,7 +267,7 @@ public struct WorkoutEditorSheet: View {
                         }
                     }
 
-                    Text("\(def?.muscleGroup.rawValue ?? "Strength") · \(def?.equipment ?? "Gym")")
+                    Text("\(def?.muscleGroup.localizedName ?? L10n.string("Strength")) · \(ExerciseLocalization.localizedEquipment(def?.equipment ?? "Gym"))")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -452,7 +455,7 @@ public struct WorkoutEditorSheet: View {
             )
         )
         cleaned.title = draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            ? "Workout Session"
+            ? L10n.string("Workout Session")
             : draft.title.trimmingCharacters(in: .whitespacesAndNewlines)
         cleaned.exercises = draft.exercises.compactMap { ex in
             guard !ex.sets.isEmpty else { return nil }

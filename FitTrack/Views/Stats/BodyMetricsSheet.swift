@@ -9,6 +9,7 @@ public struct BodyMetricsSheet: View {
         case bodyweight = "Bodyweight"
         case measurements = "Measurements"
         public var id: String { rawValue }
+        public var displayTitle: String { L10n.string(rawValue) }
     }
 
     @State private var subTab: SubTab = .bodyweight
@@ -36,7 +37,7 @@ public struct BodyMetricsSheet: View {
                 VStack(spacing: 16) {
                     Picker("Metrics Section", selection: $subTab) {
                         ForEach(SubTab.allCases) { tab in
-                            Text(tab == .measurements ? "Measurements (\(lUnit.rawValue))" : tab.rawValue).tag(tab)
+                            Text(tab == .measurements ? L10n.format("Measurements (%@)", lUnit.rawValue) : tab.displayTitle).tag(tab)
                         }
                     }
                     .pickerStyle(.segmented)
@@ -96,7 +97,7 @@ public struct BodyMetricsSheet: View {
             Button {
                 saveBodyweight()
             } label: {
-                Label(bwSaved ? "Saved Weigh-in" : "Save Weigh-in", systemImage: bwSaved ? "checkmark" : "square.and.arrow.down")
+                Label(bwSaved ? L10n.string("Saved Weigh-in") : L10n.string("Save Weigh-in"), systemImage: bwSaved ? "checkmark" : "square.and.arrow.down")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
@@ -163,18 +164,18 @@ public struct BodyMetricsSheet: View {
 
             let cols = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
             LazyVGrid(columns: cols, spacing: 10) {
-                measField("Chest (\(lUnit.rawValue))", text: $chestText)
-                measField("Waist (\(lUnit.rawValue))", text: $waistText)
-                measField("Hips (\(lUnit.rawValue))", text: $hipsText)
-                measField("Arm (\(lUnit.rawValue))", text: $armText)
-                measField("Thigh (\(lUnit.rawValue))", text: $thighText)
-                measField("Neck (\(lUnit.rawValue))", text: $neckText)
+                measField(L10n.format("Chest (%@)", lUnit.rawValue), text: $chestText)
+                measField(L10n.format("Waist (%@)", lUnit.rawValue), text: $waistText)
+                measField(L10n.format("Hips (%@)", lUnit.rawValue), text: $hipsText)
+                measField(L10n.format("Arm (%@)", lUnit.rawValue), text: $armText)
+                measField(L10n.format("Thigh (%@)", lUnit.rawValue), text: $thighText)
+                measField(L10n.format("Neck (%@)", lUnit.rawValue), text: $neckText)
             }
 
             Button {
                 saveMeasurements()
             } label: {
-                Label(measSaved ? "Saved Measurements" : "Save Measurements", systemImage: measSaved ? "checkmark" : "ruler")
+                Label(measSaved ? L10n.string("Saved Measurements") : L10n.string("Save Measurements"), systemImage: measSaved ? "checkmark" : "ruler")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
@@ -308,12 +309,12 @@ public struct BodyMetricsSheet: View {
 
     private func formatMeasurementParts(_ m: MeasurementEntry) -> String {
         var parts: [String] = []
-        if let v = m.chestCm { parts.append("Chest \(UnitConverter.formatLengthWithUnit(v, unit: lUnit))") }
-        if let v = m.waistCm { parts.append("Waist \(UnitConverter.formatLengthWithUnit(v, unit: lUnit))") }
-        if let v = m.hipsCm { parts.append("Hips \(UnitConverter.formatLengthWithUnit(v, unit: lUnit))") }
-        if let v = m.armCm { parts.append("Arm \(UnitConverter.formatLengthWithUnit(v, unit: lUnit))") }
-        if let v = m.thighCm { parts.append("Thigh \(UnitConverter.formatLengthWithUnit(v, unit: lUnit))") }
-        if let v = m.neckCm { parts.append("Neck \(UnitConverter.formatLengthWithUnit(v, unit: lUnit))") }
-        return parts.isEmpty ? "No values" : parts.joined(separator: " · ")
+        if let v = m.chestCm { parts.append("\(L10n.string("Chest")) \(UnitConverter.formatLengthWithUnit(v, unit: lUnit))") }
+        if let v = m.waistCm { parts.append("\(L10n.string("Waist")) \(UnitConverter.formatLengthWithUnit(v, unit: lUnit))") }
+        if let v = m.hipsCm { parts.append("\(L10n.string("Hips")) \(UnitConverter.formatLengthWithUnit(v, unit: lUnit))") }
+        if let v = m.armCm { parts.append("\(L10n.string("Arm")) \(UnitConverter.formatLengthWithUnit(v, unit: lUnit))") }
+        if let v = m.thighCm { parts.append("\(L10n.string("Thigh")) \(UnitConverter.formatLengthWithUnit(v, unit: lUnit))") }
+        if let v = m.neckCm { parts.append("\(L10n.string("Neck")) \(UnitConverter.formatLengthWithUnit(v, unit: lUnit))") }
+        return parts.isEmpty ? L10n.string("No values") : parts.joined(separator: " · ")
     }
 }

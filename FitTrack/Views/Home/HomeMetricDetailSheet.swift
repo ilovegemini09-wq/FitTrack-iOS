@@ -114,7 +114,7 @@ public struct HomeMetricDetailSheet: View {
     private var durationPills: some View {
         Picker("Timeframe", selection: $timeframe) {
             ForEach(DetailChartTimeframe.allCases) { preset in
-                Text(preset.rawValue).tag(preset)
+                Text(preset.displayLabel).tag(preset)
             }
         }
         .pickerStyle(.segmented)
@@ -145,11 +145,13 @@ public struct HomeMetricDetailSheet: View {
 
     private var exercisePickerRow: some View {
         let strengthExercises = store.appData.exercises.filter { $0.kind == .strength }
-        let currentName = strengthExercises.first(where: { $0.id == selectedExerciseID })?.name ?? "Select Exercise"
+        let currentName = strengthExercises.first(where: { $0.id == selectedExerciseID }).map {
+            ExerciseLocalization.localizedName(for: $0)
+        } ?? L10n.string("Select Exercise")
 
         return Menu {
             ForEach(strengthExercises) { ex in
-                Button(ex.name) {
+                Button(ExerciseLocalization.localizedName(for: ex)) {
                     selectedExerciseID = ex.id
                     store.updateExercise1RMBlock(id: item.id, exerciseId: ex.id)
                 }
@@ -318,10 +320,10 @@ public struct HomeMetricDetailSheet: View {
 
     private func summaryStrip(summary: MetricSummaryStats) -> some View {
         HStack(spacing: 10) {
-            summaryTile(title: "AVERAGE", value: summary.averageLabel, tint: .primary)
-            summaryTile(title: "PEAK / BEST", value: summary.peakLabel, tint: accentColor)
+            summaryTile(title: L10n.string("AVERAGE"), value: summary.averageLabel, tint: .primary)
+            summaryTile(title: L10n.string("PEAK / BEST"), value: summary.peakLabel, tint: accentColor)
             summaryTile(
-                title: "VS PREV PERIOD",
+                title: L10n.string("VS PREV PERIOD"),
                 value: summary.changePercentText,
                 tint: {
                     switch summary.changeIsPositive {

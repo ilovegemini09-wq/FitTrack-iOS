@@ -268,7 +268,7 @@ public struct BentoBlockCardView: View {
         }
         .buttonStyle(.plain)
         .offset(x: -6, y: -6)
-        .accessibilityLabel("Remove \(item.kind.title)")
+        .accessibilityLabel(L10n.format("Remove %@", item.kind.title))
 
         // Bottom-right curved corner resize grip
         VStack {
@@ -292,7 +292,7 @@ public struct BentoBlockCardView: View {
                                 onResizeDragEnded()
                             }
                     )
-                    .accessibilityLabel("Drag to resize \(item.kind.title)")
+                    .accessibilityLabel(L10n.format("Drag to resize %@", item.kind.title))
             }
             .padding(.trailing, 6)
             .padding(.bottom, 6)
@@ -364,7 +364,7 @@ public struct BentoBlockCardView: View {
         )
 
         VStack(alignment: .leading, spacing: item.size == .square ? 8 : 14) {
-            cardHeader(title: "Activity Ring", icon: item.kind.iconName, tint: AppTheme.coralOrange)
+            cardHeader(title: L10n.string("Activity Ring"), icon: item.kind.iconName, tint: AppTheme.coralOrange)
 
             if item.size == .square {
                 HStack(spacing: 10) {
@@ -441,8 +441,8 @@ public struct BentoBlockCardView: View {
                     BentoLargeEmbeddedChartView(
                         payload: chartPayload,
                         accentColor: AppTheme.coralOrange,
-                        timeframeLabel: "3M",
-                        emptyMessage: "Log workouts to see weekly trend",
+                        timeframeLabel: L10n.string("3M"),
+                        emptyMessage: L10n.string("Log workouts to see weekly trend"),
                         animProgress: animProgress
                     )
                     .frame(maxHeight: .infinity)
@@ -473,7 +473,9 @@ public struct BentoBlockCardView: View {
             exercises: store.appData.exercises
         )
         let monday = DateKey.mondayStartDate(for: Date())
-        let labels = ["M", "T", "W", "T", "F", "S", "S"]
+        let labels = AppLocalization.isVietnamese()
+            ? ["T2", "T3", "T4", "T5", "T6", "T7", "CN"]
+            : ["M", "T", "W", "T", "F", "S", "S"]
         let todayISO = DateKey.format(Date())
         let days: [(label: String, iso: String, val: Double)] = (0..<7).map { i in
             let iso = DateKey.format(DateKey.addDays(i, to: monday))
@@ -485,7 +487,7 @@ public struct BentoBlockCardView: View {
         let maxVol = max(1.0, days.map(\.val).max() ?? 1.0)
 
         VStack(alignment: .leading, spacing: 8) {
-            cardHeader(title: "Volume", icon: item.kind.iconName, tint: AppTheme.tealCyan)
+            cardHeader(title: L10n.string("Volume"), icon: item.kind.iconName, tint: AppTheme.tealCyan)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text("This Week")
@@ -511,8 +513,8 @@ public struct BentoBlockCardView: View {
                 BentoLargeEmbeddedChartView(
                     payload: chartPayload,
                     accentColor: AppTheme.tealCyan,
-                    timeframeLabel: "7D",
-                    emptyMessage: "Log workouts to see 7-day volume",
+                    timeframeLabel: L10n.string("7D"),
+                    emptyMessage: L10n.string("Log workouts to see 7-day volume"),
                     animProgress: animProgress
                 )
                 .frame(maxHeight: .infinity)
@@ -536,7 +538,7 @@ public struct BentoBlockCardView: View {
         let blue = AppTheme.adaptiveBlue(for: colorScheme)
 
         VStack(alignment: .leading, spacing: 8) {
-            cardHeader(title: "Target Weight", icon: item.kind.iconName, tint: blue)
+            cardHeader(title: L10n.string("Target Weight"), icon: item.kind.iconName, tint: blue)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text("Goal")
@@ -561,8 +563,8 @@ public struct BentoBlockCardView: View {
                 BentoLargeEmbeddedChartView(
                     payload: chartPayload,
                     accentColor: blue,
-                    timeframeLabel: "1M",
-                    emptyMessage: "Log weigh-ins to see trend",
+                    timeframeLabel: L10n.string("1M"),
+                    emptyMessage: L10n.string("Log weigh-ins to see trend"),
                     animProgress: animProgress
                 )
                 .frame(maxHeight: .infinity)
@@ -623,7 +625,7 @@ public struct BentoBlockCardView: View {
         let pct = min(1.0, todaySteps / 10000.0)
 
         VStack(alignment: .leading, spacing: 8) {
-            cardHeader(title: "Steps", icon: item.kind.iconName, tint: AppTheme.skyAccent)
+            cardHeader(title: L10n.string("Steps"), icon: item.kind.iconName, tint: AppTheme.skyAccent)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text("Today")
@@ -656,8 +658,8 @@ public struct BentoBlockCardView: View {
                 BentoLargeEmbeddedChartView(
                     payload: chartPayload,
                     accentColor: AppTheme.skyAccent,
-                    timeframeLabel: "7D",
-                    emptyMessage: "Sync Apple Health for daily steps",
+                    timeframeLabel: L10n.string("7D"),
+                    emptyMessage: L10n.string("Sync Apple Health for daily steps"),
                     animProgress: animProgress
                 )
                 .frame(maxHeight: .infinity)
@@ -679,7 +681,7 @@ public struct BentoBlockCardView: View {
         let weeklyTotal = days.reduce(0.0) { $0 + $1.val }
 
         VStack(alignment: .leading, spacing: 8) {
-            cardHeader(title: "Distance", icon: item.kind.iconName, tint: AppTheme.tealCyan)
+            cardHeader(title: L10n.string("Distance"), icon: item.kind.iconName, tint: AppTheme.tealCyan)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text("Today")
@@ -708,8 +710,8 @@ public struct BentoBlockCardView: View {
                 BentoLargeEmbeddedChartView(
                     payload: chartPayload,
                     accentColor: AppTheme.tealCyan,
-                    timeframeLabel: "7D",
-                    emptyMessage: "No distance logged this week",
+                    timeframeLabel: L10n.string("7D"),
+                    emptyMessage: L10n.string("No distance logged this week"),
                     animProgress: animProgress
                 )
                 .frame(maxHeight: .infinity)
@@ -733,7 +735,7 @@ public struct BentoBlockCardView: View {
         let maxCal = max(100.0, days.map(\.val).max() ?? 500.0)
 
         VStack(alignment: .leading, spacing: 8) {
-            cardHeader(title: "Calories", icon: item.kind.iconName, tint: AppTheme.coralOrange)
+            cardHeader(title: L10n.string("Calories"), icon: item.kind.iconName, tint: AppTheme.coralOrange)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text("Active Burn · \(summary.tier.badgeLabel)")
@@ -763,8 +765,8 @@ public struct BentoBlockCardView: View {
                 BentoLargeEmbeddedChartView(
                     payload: chartPayload,
                     accentColor: AppTheme.coralOrange,
-                    timeframeLabel: "7D",
-                    emptyMessage: "Log workouts or sync Health for burn trend",
+                    timeframeLabel: L10n.string("7D"),
+                    emptyMessage: L10n.string("Log workouts or sync Health for burn trend"),
                     animProgress: animProgress
                 )
                 .frame(maxHeight: .infinity)
@@ -787,7 +789,7 @@ public struct BentoBlockCardView: View {
         let amber = Color(hex: 0xF59E0B)
 
         VStack(alignment: .leading, spacing: 8) {
-            cardHeader(title: "Streak", icon: item.kind.iconName, tint: amber)
+            cardHeader(title: L10n.string("Streak"), icon: item.kind.iconName, tint: amber)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text("Active Streak")
@@ -810,8 +812,8 @@ public struct BentoBlockCardView: View {
                 BentoLargeEmbeddedChartView(
                     payload: chartPayload,
                     accentColor: amber,
-                    timeframeLabel: "3M",
-                    emptyMessage: "Complete workouts to build your streak",
+                    timeframeLabel: L10n.string("3M"),
+                    emptyMessage: L10n.string("Complete workouts to build your streak"),
                     animProgress: animProgress
                 )
                 .frame(maxHeight: .infinity)
@@ -834,7 +836,8 @@ public struct BentoBlockCardView: View {
     @ViewBuilder
     private var exercise1RMContent: some View {
         let exId = item.exerciseId ?? store.appData.workouts.first?.exercises.first?.exerciseId ?? "bench-press-barbell"
-        let exName = store.appData.exercises.first(where: { $0.id == exId })?.name ?? "Exercise 1RM"
+        let exDef = store.appData.exercises.first(where: { $0.id == exId })
+        let exName = exDef.map { ExerciseLocalization.localizedName(for: $0) } ?? L10n.string("Exercise 1RM")
         let series = AnalyticsEngine.computeExerciseProgressSeries(
             store.appData.workouts,
             exerciseId: exId,
@@ -871,8 +874,8 @@ public struct BentoBlockCardView: View {
                 BentoLargeEmbeddedChartView(
                     payload: chartPayload,
                     accentColor: blue,
-                    timeframeLabel: "3M",
-                    emptyMessage: "Log sets for \(exName) to chart 1RM",
+                    timeframeLabel: L10n.string("3M"),
+                    emptyMessage: L10n.format("Log sets for %@ to chart 1RM", exName),
                     animProgress: animProgress
                 )
                 .frame(maxHeight: .infinity)
@@ -899,7 +902,7 @@ public struct BentoBlockCardView: View {
         let topList = Array(split.prefix(item.size == .large ? 5 : 3))
 
         VStack(alignment: .leading, spacing: 8) {
-            cardHeader(title: "Muscle Split", icon: item.kind.iconName, tint: accentColor)
+            cardHeader(title: L10n.string("Muscle Split"), icon: item.kind.iconName, tint: accentColor)
 
             if topList.isEmpty {
                 Spacer(minLength: 0)
@@ -912,14 +915,14 @@ public struct BentoBlockCardView: View {
                 BentoLargeEmbeddedChartView(
                     payload: chartPayload,
                     accentColor: accentColor,
-                    timeframeLabel: "7D",
-                    emptyMessage: "Log a workout to see muscle distribution",
+                    timeframeLabel: L10n.string("7D"),
+                    emptyMessage: L10n.string("Log a workout to see muscle distribution"),
                     animProgress: animProgress
                 )
                 .frame(maxHeight: .infinity)
 
                 if let top = topList.first {
-                    Text("Top: \(top.muscleGroup.rawValue) (\(top.sets) sets · \(Int(top.percentage.rounded()))%)")
+                    Text("Top: \(top.muscleGroup.localizedName) (\(top.sets) sets · \(Int(top.percentage.rounded()))%)")
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
@@ -928,7 +931,7 @@ public struct BentoBlockCardView: View {
                 VStack(spacing: 6) {
                     ForEach(topList) { muscleItem in
                         HStack(spacing: 8) {
-                            Text(muscleItem.muscleGroup.rawValue)
+                            Text(muscleItem.muscleGroup.localizedName)
                                 .font(.system(size: 11, weight: .semibold))
                                 .frame(width: 82, alignment: .leading)
                                 .lineLimit(1)
@@ -954,7 +957,7 @@ public struct BentoBlockCardView: View {
         let lastMin = recent.last.map { max(1, $0.durationSec / 60) } ?? 0
 
         VStack(alignment: .leading, spacing: 8) {
-            cardHeader(title: "Duration", icon: item.kind.iconName, tint: accentColor)
+            cardHeader(title: L10n.string("Duration"), icon: item.kind.iconName, tint: accentColor)
 
             VStack(alignment: .leading, spacing: 2) {
                 Text("Avg Session")
@@ -977,8 +980,8 @@ public struct BentoBlockCardView: View {
                 BentoLargeEmbeddedChartView(
                     payload: chartPayload,
                     accentColor: accentColor,
-                    timeframeLabel: "1M",
-                    emptyMessage: "Log workouts to chart session duration",
+                    timeframeLabel: L10n.string("1M"),
+                    emptyMessage: L10n.string("Log workouts to chart session duration"),
                     animProgress: animProgress
                 )
                 .frame(maxHeight: .infinity)
@@ -1060,29 +1063,42 @@ public struct BentoBlockCardView: View {
         }
     }
 
+    private func compactWeekdayLabel(for date: Date, calendar: Calendar) -> String {
+        if AppLocalization.isVietnamese() {
+            let weekday = calendar.component(.weekday, from: date) // 1=Sun, 2=Mon...7=Sat
+            switch weekday {
+            case 2: return "T2"
+            case 3: return "T3"
+            case 4: return "T4"
+            case 5: return "T5"
+            case 6: return "T6"
+            case 7: return "T7"
+            default: return "CN"
+            }
+        }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "EEEEE"
+        return formatter.string(from: date)
+    }
+
     private func last7DaysHealthSeries(
         extract: (HealthKitDailySnapshot?) -> Double
     ) -> [(label: String, iso: String, val: Double)] {
         let cal = Calendar(identifier: .gregorian)
         let today = Date()
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = "EEEEE"
 
         return (-6...0).map { offset in
             let d = cal.date(byAdding: .day, value: offset, to: today) ?? today
             let iso = DateKey.format(d)
             let snap = store.healthKit.dailyHistoryByDateKey[iso] ?? (iso == DateKey.format(today) ? store.healthKit.todaySnapshot : nil)
-            return (formatter.string(from: d), iso, extract(snap))
+            return (compactWeekdayLabel(for: d, calendar: cal), iso, extract(snap))
         }
     }
 
     private func last7DaysCalorieSeries() -> [(label: String, iso: String, val: Double)] {
         let cal = Calendar(identifier: .gregorian)
         let today = Date()
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = "EEEEE"
         let biometrics = store.resolvedBiometrics(asOf: today)
 
         return (-6...0).map { offset in
@@ -1097,7 +1113,7 @@ public struct BentoBlockCardView: View {
                 dailySnapshot: snap,
                 workoutMetricsByID: store.healthKit.workoutMetricsByID
             )
-            return (formatter.string(from: d), iso, summary.activeKcal)
+            return (compactWeekdayLabel(for: d, calendar: cal), iso, summary.activeKcal)
         }
     }
 }

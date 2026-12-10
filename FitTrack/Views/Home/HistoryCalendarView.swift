@@ -11,6 +11,7 @@ public struct HistoryCalendarView: View {
         case month = "Month"
         case year = "Year"
         public var id: String { rawValue }
+        public var displayTitle: String { L10n.string(rawValue) }
     }
 
     @State private var viewMode: CalendarViewMode = .month
@@ -22,9 +23,23 @@ public struct HistoryCalendarView: View {
     @State private var isNewWorkout = false
     @Namespace private var selectedDayNamespace
 
-    private let weekdayHeaders = ["M", "T", "W", "T", "F", "S", "S"]
-    private let shortMonths = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-    private let fullMonths = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+    private var weekdayHeaders: [String] {
+        AppLocalization.isVietnamese()
+            ? ["T2", "T3", "T4", "T5", "T6", "T7", "CN"]
+            : ["M", "T", "W", "T", "F", "S", "S"]
+    }
+
+    private var shortMonths: [String] {
+        AppLocalization.isVietnamese()
+            ? ["Th1", "Th2", "Th3", "Th4", "Th5", "Th6", "Th7", "Th8", "Th9", "Th10", "Th11", "Th12"]
+            : ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    }
+
+    private var fullMonths: [String] {
+        AppLocalization.isVietnamese()
+            ? ["Tháng 1", "Tháng 2", "Tháng 3", "Tháng 4", "Tháng 5", "Tháng 6", "Tháng 7", "Tháng 8", "Tháng 9", "Tháng 10", "Tháng 11", "Tháng 12"]
+            : ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+    }
 
     public init(onNavigateWorkout: @escaping () -> Void) {
         self.onNavigateWorkout = onNavigateWorkout
@@ -94,7 +109,7 @@ public struct HistoryCalendarView: View {
 
                 Picker("Mode", selection: $viewMode) {
                     ForEach(CalendarViewMode.allCases) { mode in
-                        Text(mode.rawValue).tag(mode)
+                        Text(mode.displayTitle).tag(mode)
                     }
                 }
                 .pickerStyle(.segmented)
@@ -152,14 +167,18 @@ public struct HistoryCalendarView: View {
                 streakCard(
                     icon: "flame.fill",
                     tint: AppTheme.coralOrange,
-                    value: "\(calData.activeWeekStreak) \(calData.activeWeekStreak == 1 ? "Week" : "Weeks")",
-                    subtitle: "Active streak"
+                    value: calData.activeWeekStreak == 1
+                        ? L10n.format("%lld Week", calData.activeWeekStreak)
+                        : L10n.format("%lld Weeks", calData.activeWeekStreak),
+                    subtitle: L10n.string("Active streak")
                 )
                 streakCard(
                     icon: "trophy.fill",
                     tint: AppTheme.tealCyan,
-                    value: "\(calData.goalWeekStreak) \(calData.goalWeekStreak == 1 ? "Week" : "Weeks")",
-                    subtitle: "Goal streak (\(store.appData.goals.weeklyWorkouts)/wk)"
+                    value: calData.goalWeekStreak == 1
+                        ? L10n.format("%lld Week", calData.goalWeekStreak)
+                        : L10n.format("%lld Weeks", calData.goalWeekStreak),
+                    subtitle: L10n.format("Goal streak (%lld/wk)", store.appData.goals.weeklyWorkouts)
                 )
             }
 
@@ -181,8 +200,8 @@ public struct HistoryCalendarView: View {
                         .font(.system(size: 16, weight: .bold))
                     Text(
                         selectedDayWorkouts.isEmpty
-                            ? "Rest day or no workout logged"
-                            : "\(selectedDayWorkouts.count) workout\(selectedDayWorkouts.count == 1 ? "" : "s") logged"
+                            ? L10n.string("Rest day or no workout logged")
+                            : L10n.format("%lld workouts logged", selectedDayWorkouts.count)
                     )
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -463,7 +482,7 @@ public struct HistoryCalendarView: View {
             ForEach(session.exercises) { log in
                 let def = exerciseMap[log.exerciseId]
                 HStack(alignment: .top) {
-                    Text(def?.name ?? log.exerciseId)
+                    Text(def.map { ExerciseLocalization.localizedName(for: $0) } ?? log.exerciseId)
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
                     Spacer()
@@ -536,7 +555,7 @@ public struct HistoryCalendarView: View {
 
         let newSession = WorkoutSession(
             id: "wk_\(nowMs)",
-            title: "Workout Session",
+            title: L10n.string("Workout Session"),
             date: selectedDateKey,
             startedAt: "\(selectedDateKey)T12:00:00.000Z",
             durationSec: 2700,

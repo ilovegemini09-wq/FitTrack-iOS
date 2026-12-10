@@ -32,6 +32,7 @@ public struct SettingsTabView: View {
         case login = "Sign In"
         case register = "Create Account"
         public var id: String { rawValue }
+        public var displayTitle: String { L10n.string(rawValue) }
     }
 
     @State private var authMode: AuthMode = .login
@@ -101,7 +102,7 @@ public struct SettingsTabView: View {
                                     Image(systemName: store.cloudUserUID != nil ? "icloud.fill" : "icloud.slash")
                                         .font(.caption2)
                                         .foregroundStyle(store.cloudUserUID != nil ? AppTheme.tealCyan : .secondary)
-                                    Text(store.cloudUserUID != nil ? (store.cloudUserEmail ?? "Cloud Sync Connected") : "Local Only")
+                                    Text(store.cloudUserUID != nil ? (store.cloudUserEmail ?? L10n.string("Cloud Sync Connected")) : L10n.string("Local Only"))
                                         .font(.caption2.weight(.semibold))
                                         .foregroundStyle(store.cloudUserUID != nil ? AppTheme.tealCyan : .secondary)
                                         .lineLimit(1)
@@ -124,7 +125,7 @@ public struct SettingsTabView: View {
                         } label: {
                             HStack(spacing: 10) {
                                 Label(
-                                    store.healthKit.isSyncing ? "Syncing Apple Health..." : "Sync from Apple Health",
+                                    store.healthKit.isSyncing ? L10n.string("Syncing Apple Health...") : L10n.string("Sync from Apple Health"),
                                     systemImage: "heart.fill"
                                 )
                                 .foregroundStyle(AppTheme.coralOrange)
@@ -149,7 +150,7 @@ public struct SettingsTabView: View {
                             Task { await performManualSync() }
                         } label: {
                             HStack {
-                                Label(syncBusy ? "Syncing..." : "Sync Now", systemImage: "arrow.triangle.2.circlepath")
+                                Label(syncBusy ? L10n.string("Syncing...") : L10n.string("Sync Now"), systemImage: "arrow.triangle.2.circlepath")
                                 if syncBusy {
                                     Spacer()
                                     ProgressView()
@@ -161,16 +162,16 @@ public struct SettingsTabView: View {
                         Button("Sign Out", role: .destructive) {
                             do {
                                 try store.signOut()
-                                feedback = (false, "Signed out. Local data remains on this device.")
+                                feedback = (false, L10n.string("Signed out. Local data remains on this device."))
                             } catch {
-                                feedback = (true, "Failed to sign out.")
+                                feedback = (true, L10n.string("Failed to sign out."))
                             }
                         }
                     } else {
                         DisclosureGroup("Sign In / Cloud Sync", isExpanded: $showCloudAuthForm) {
                             Picker("Auth Mode", selection: $authMode) {
                                 ForEach(AuthMode.allCases) { m in
-                                    Text(m.rawValue).tag(m)
+                                    Text(m.displayTitle).tag(m)
                                 }
                             }
                             .pickerStyle(.segmented)
@@ -213,6 +214,17 @@ public struct SettingsTabView: View {
                         ForEach(AppAppearance.allCases) { mode in
                             Text(mode.displayName).tag(mode)
                         }
+                    }
+
+                    Picker(selection: Binding(
+                        get: { store.appLanguage },
+                        set: { store.appLanguage = $0 }
+                    )) {
+                        ForEach(AppLanguage.allCases) { lang in
+                            Text(lang.displayName).tag(lang)
+                        }
+                    } label: {
+                        Label("Language", systemImage: "globe")
                     }
 
                     Toggle(isOn: Binding(
@@ -263,7 +275,7 @@ public struct SettingsTabView: View {
                     Button {
                         copyJSONToClipboard()
                     } label: {
-                        Label(copiedBackup ? "Copied Backup JSON!" : "Copy Backup JSON", systemImage: copiedBackup ? "checkmark" : "doc.on.doc")
+                        Label(copiedBackup ? L10n.string("Copied Backup JSON!") : L10n.string("Copy Backup JSON"), systemImage: copiedBackup ? "checkmark" : "doc.on.doc")
                     }
 
                     Button {
@@ -342,7 +354,7 @@ public struct SettingsTabView: View {
                     } label: {
                         HStack {
                             Label(
-                                store.updateChecker.isChecking ? "Checking..." : "Check for Updates",
+                                store.updateChecker.isChecking ? L10n.string("Checking...") : L10n.string("Check for Updates"),
                                 systemImage: "arrow.clockwise"
                             )
                             if store.updateChecker.isChecking {
@@ -379,7 +391,7 @@ public struct SettingsTabView: View {
                             Label("Add Source in AltStore", systemImage: "plus.app.fill")
                         } else {
                             Label(
-                                copiedSourceURL ? "Copied SideStore Source URL!" : "Copy SideStore / AltStore Source URL",
+                                copiedSourceURL ? L10n.string("Copied SideStore Source URL!") : L10n.string("Copy SideStore / AltStore Source URL"),
                                 systemImage: copiedSourceURL ? "checkmark" : "link"
                             )
                         }
@@ -448,7 +460,7 @@ public struct SettingsTabView: View {
             ) { result in
                 switch result {
                 case .success:
-                    feedback = (false, "Exported \(store.appData.workouts.count) workouts.")
+                    feedback = (false, L10n.format("Exported %lld workouts.", store.appData.workouts.count))
                 case .failure(let err):
                     feedback = (true, err.localizedDescription)
                 }
@@ -479,7 +491,7 @@ public struct SettingsTabView: View {
                 Button("Cancel", role: .cancel) {}
                 Button("Confirm Clear", role: .destructive) {
                     store.clearAllLocalData()
-                    feedback = (false, "Cleared all local workouts, weigh-ins, and measurements.")
+                    feedback = (false, L10n.string("Cleared all local workouts, weigh-ins, and measurements."))
                 }
             } message: {
                 Text("This permanently erases all locally stored workouts, weigh-ins, and measurements on this device.")
@@ -504,11 +516,11 @@ public struct SettingsTabView: View {
                 }
                 Button("Copy Source Feed URL") {
                     UIPasteboard.general.string = UpdateCheckerService.sourceFeedURLString
-                    feedback = (false, "Copied SideStore / AltStore source URL.")
+                    feedback = (false, L10n.string("Copied SideStore / AltStore source URL."))
                 }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("Choose how to install \(store.updateChecker.latestRelease?.shortLabel ?? "the latest build"). If AltStore/SideStore still shows Open, pull down on Browse or My Apps to refresh sources.")
+                Text("Choose how to install \(store.updateChecker.latestRelease?.shortLabel ?? L10n.string("the latest build")). If AltStore/SideStore still shows Open, pull down on Browse or My Apps to refresh sources.")
             }
         }
     }
@@ -548,7 +560,7 @@ public struct SettingsTabView: View {
     private var biometricSummaryLine: String {
         var parts: [String] = []
         if let age = store.userProfile.effectiveAge() {
-            parts.append("\(age) yrs")
+            parts.append(L10n.format("%lld yrs", age))
         }
         if let height = store.userProfile.heightCm, height > 0 {
             parts.append(UnitConverter.formatHeight(height, unit: store.unitPreferences.length))
@@ -557,20 +569,20 @@ public struct SettingsTabView: View {
         if let weight, weight > 0 {
             parts.append(UnitConverter.formatWeightWithUnit(weight, unit: store.unitPreferences.weight))
         }
-        return parts.isEmpty ? "Tap to set gender, age, height & weight" : parts.joined(separator: " · ")
+        return parts.isEmpty ? L10n.string("Tap to set gender, age, height & weight") : parts.joined(separator: " · ")
     }
 
     private func handleAppleHealthSyncTap() async {
         let result = await store.syncFromAppleHealth()
         switch result {
         case .synced:
-            feedback = (false, "Synced profile and activity data from Apple Health.")
+            feedback = (false, L10n.string("Synced profile and activity data from Apple Health."))
         case .needsSettingsPermission:
             showHealthPermissionAlert = true
         case .missingEntitlement:
             showHealthEntitlementAlert = true
         case .unavailable:
-            feedback = (true, "Apple Health is not available on this device.")
+            feedback = (true, L10n.string("Apple Health is not available on this device."))
         case .failed(let message):
             feedback = (true, message)
         }
@@ -582,10 +594,10 @@ public struct SettingsTabView: View {
         do {
             if authMode == .login {
                 try await store.signIn(email: email, password: password)
-                feedback = (false, "Signed in as \(email.trimmingCharacters(in: .whitespacesAndNewlines)). Cloud sync active.")
+                feedback = (false, L10n.format("Signed in as %@. Cloud sync active.", email.trimmingCharacters(in: .whitespacesAndNewlines)))
             } else {
                 try await store.registerAndUpload(email: email, password: password)
-                feedback = (false, "Account created and local data uploaded to cloud.")
+                feedback = (false, L10n.string("Account created and local data uploaded to cloud."))
             }
             password = ""
         } catch {
@@ -598,9 +610,9 @@ public struct SettingsTabView: View {
         defer { syncBusy = false }
         do {
             try await store.pushManualSync()
-            feedback = (false, "Synced \(store.appData.workouts.count) workouts and \(store.appData.bodyweight.count) weigh-ins to cloud.")
+            feedback = (false, L10n.format("Synced %lld workouts and %lld weigh-ins to cloud.", store.appData.workouts.count, store.appData.bodyweight.count))
         } catch {
-            feedback = (true, "Could not reach cloud right now—changes are queued locally.")
+            feedback = (true, L10n.string("Could not reach cloud right now—changes are queued locally."))
         }
     }
 
@@ -610,7 +622,7 @@ public struct SettingsTabView: View {
             backupDocument = JSONBackupDocument(text: json)
             showExportSheet = true
         } catch {
-            feedback = (true, "Failed to serialize backup JSON.")
+            feedback = (true, L10n.string("Failed to serialize backup JSON."))
         }
     }
 
@@ -619,13 +631,13 @@ public struct SettingsTabView: View {
             let json = try AppDataValidator.serializeBackupJSON(store.appData)
             UIPasteboard.general.string = json
             copiedBackup = true
-            feedback = (false, "Copied full backup JSON to clipboard.")
+            feedback = (false, L10n.string("Copied full backup JSON to clipboard."))
             Task {
                 try? await Task.sleep(for: .seconds(2))
                 copiedBackup = false
             }
         } catch {
-            feedback = (true, "Failed to copy backup JSON.")
+            feedback = (true, L10n.string("Failed to copy backup JSON."))
         }
     }
 
@@ -641,7 +653,7 @@ public struct SettingsTabView: View {
                 let raw = try String(contentsOf: url, encoding: .utf8)
                 processImportedJSON(raw)
             } catch {
-                feedback = (true, "Failed to read selected JSON file.")
+                feedback = (true, L10n.string("Failed to read selected JSON file."))
             }
         case .failure(let err):
             feedback = (true, err.localizedDescription)
@@ -652,15 +664,9 @@ public struct SettingsTabView: View {
         switch AppDataValidator.validateAndParse(raw) {
         case .success(let parsed):
             store.importAppData(parsed)
-            feedback = (false, "Imported \(parsed.workouts.lengthDescription) and \(parsed.bodyweight.count) bodyweight entries.")
+            feedback = (false, L10n.format("Imported %lld workouts and %lld bodyweight entries.", parsed.workouts.count, parsed.bodyweight.count))
         case .failure(let err):
             feedback = (true, err.localizedDescription)
         }
-    }
-}
-
-private extension Array where Element == WorkoutSession {
-    var lengthDescription: String {
-        "\(count) workout\(count == 1 ? "" : "s")"
     }
 }

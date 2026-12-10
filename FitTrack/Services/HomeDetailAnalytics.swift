@@ -11,6 +11,10 @@ public enum DetailChartTimeframe: String, CaseIterable, Identifiable, Sendable {
 
     public var id: String { rawValue }
 
+    public var displayLabel: String {
+        L10n.string(rawValue)
+    }
+
     public var daysBack: Int {
         switch self {
         case .sevenDays: return 7
@@ -227,7 +231,7 @@ public enum HomeDetailAnalytics: Sendable {
                 dateKey: bucket.weekStart,
                 label: bucket.label,
                 value: Double(bucket.sessions),
-                detail: "\(bucket.sessions) sessions"
+                detail: L10n.format("%lld sessions", bucket.sessions)
             )
         }
 
@@ -243,23 +247,23 @@ public enum HomeDetailAnalytics: Sendable {
                     id: w.id,
                     title: w.title,
                     subtitle: DateKey.formatFull(w.date),
-                    valueLabel: "\(max(1, w.durationSec / 60)) min"
+                    valueLabel: L10n.format("%lld min", max(1, w.durationSec / 60))
                 )
             }
 
         return HomeBlockDetailPayload(
             kind: .activityRing,
-            title: "Activity Ring",
-            subtitle: "Weekly session target: \(appData.goals.weeklyWorkouts) workouts",
+            title: L10n.string("Activity Ring"),
+            subtitle: L10n.format("Weekly session target: %lld workouts", appData.goals.weeklyWorkouts),
             heroValue: "\(progress.weekSessionsDone)/\(progress.weekSessionsTarget)",
-            heroUnit: "SESSIONS",
+            heroUnit: L10n.string("SESSIONS"),
             chartStyle: .bar,
             referenceValue: Double(appData.goals.weeklyWorkouts),
-            referenceLabel: "Goal",
+            referenceLabel: L10n.string("Goal"),
             points: points,
             summary: MetricSummaryStats(
-                averageLabel: String(format: "%.1f /wk", avg),
-                peakLabel: "\(Int(peak)) /wk",
+                averageLabel: L10n.format("%.1f /wk", avg),
+                peakLabel: L10n.format("%lld /wk", Int(peak)),
                 changePercentText: prevPct,
                 changeIsPositive: prevPositive
             ),
@@ -334,8 +338,8 @@ public enum HomeDetailAnalytics: Sendable {
 
         return HomeBlockDetailPayload(
             kind: .volume,
-            title: "Training Volume",
-            subtitle: "This week's lifted tonnage",
+            title: L10n.string("Training Volume"),
+            subtitle: L10n.string("This week's lifted tonnage"),
             heroValue: UnitConverter.formatInteger(weekVolDisplay),
             heroUnit: wUnit.rawValue.uppercased(),
             chartStyle: .bar,
@@ -395,20 +399,20 @@ public enum HomeDetailAnalytics: Sendable {
                 MetricContributingLog(
                     id: entry.id,
                     title: DateKey.formatFull(entry.date),
-                    subtitle: entry.note ?? "Bodyweight log",
+                    subtitle: entry.note ?? L10n.string("Bodyweight log"),
                     valueLabel: UnitConverter.formatWeightWithUnit(entry.weightKg, unit: wUnit)
                 )
             }
 
         return HomeBlockDetailPayload(
             kind: .targetWeight,
-            title: "Target Weight",
-            subtitle: "Goal: \(UnitConverter.formatWeightWithUnit(appData.goals.targetBodyweightKg, unit: wUnit))",
+            title: L10n.string("Target Weight"),
+            subtitle: L10n.format("Goal: %@", UnitConverter.formatWeightWithUnit(appData.goals.targetBodyweightKg, unit: wUnit)),
             heroValue: UnitConverter.formatNumber(currentDisplay ?? targetDisplay),
             heroUnit: wUnit.rawValue.uppercased(),
             chartStyle: .lineArea,
             referenceValue: targetDisplay,
-            referenceLabel: "Target",
+            referenceLabel: L10n.string("Target"),
             points: points,
             summary: MetricSummaryStats(
                 averageLabel: "\(UnitConverter.formatNumber(avg)) \(wUnit.rawValue)",
@@ -438,7 +442,7 @@ public enum HomeDetailAnalytics: Sendable {
                 dateKey: key,
                 label: DateKey.formatShort(key),
                 value: steps,
-                detail: "\(UnitConverter.formatInteger(steps)) steps"
+                detail: L10n.format("%@ steps", UnitConverter.formatInteger(steps))
             )
         }
 
@@ -458,20 +462,20 @@ public enum HomeDetailAnalytics: Sendable {
             MetricContributingLog(
                 id: pt.dateKey,
                 title: DateKey.formatFull(pt.dateKey),
-                subtitle: "Apple Health daily steps",
+                subtitle: L10n.string("Apple Health daily steps"),
                 valueLabel: UnitConverter.formatInteger(pt.value)
             )
         }
 
         return HomeBlockDetailPayload(
             kind: .steps,
-            title: "Daily Steps",
-            subtitle: "Synced automatically from Apple Health",
+            title: L10n.string("Daily Steps"),
+            subtitle: L10n.string("Synced automatically from Apple Health"),
             heroValue: UnitConverter.formatInteger(todaySteps),
-            heroUnit: "STEPS",
+            heroUnit: L10n.string("STEPS"),
             chartStyle: .bar,
             referenceValue: 10000,
-            referenceLabel: "10k Goal",
+            referenceLabel: L10n.string("10k Goal"),
             points: points,
             summary: MetricSummaryStats(
                 averageLabel: UnitConverter.formatInteger(avg),
@@ -539,15 +543,15 @@ public enum HomeDetailAnalytics: Sendable {
             MetricContributingLog(
                 id: pt.dateKey,
                 title: DateKey.formatFull(pt.dateKey),
-                subtitle: "Walking + running distance",
+                subtitle: L10n.string("Walking + running distance"),
                 valueLabel: "\(UnitConverter.formatNumber(pt.value)) \(dUnit.rawValue)"
             )
         }
 
         return HomeBlockDetailPayload(
             kind: .distance,
-            title: "Distance",
-            subtitle: "Walking & running distance",
+            title: L10n.string("Distance"),
+            subtitle: L10n.string("Walking & running distance"),
             heroValue: UnitConverter.formatNumber(todayDisplay),
             heroUnit: dUnit.rawValue.uppercased(),
             chartStyle: .bar,
@@ -632,8 +636,8 @@ public enum HomeDetailAnalytics: Sendable {
 
         return HomeBlockDetailPayload(
             kind: .caloriesBurned,
-            title: "Calories Burned",
-            subtitle: "\(todaySummary.tier.rawValue) · BMR \(Int(todaySummary.bmrKcal)) kcal",
+            title: L10n.string("Calories Burned"),
+            subtitle: "\(todaySummary.tier.localizedTitle) · BMR \(Int(todaySummary.bmrKcal)) kcal",
             heroValue: UnitConverter.formatInteger(todaySummary.activeKcal),
             heroUnit: "KCAL",
             chartStyle: .bar,
@@ -671,7 +675,7 @@ public enum HomeDetailAnalytics: Sendable {
                 dateKey: bucket.weekStart,
                 label: bucket.label,
                 value: Double(bucket.sessions),
-                detail: "\(bucket.sessions) workouts"
+                detail: L10n.format("%lld workouts", bucket.sessions)
             )
         }
 
@@ -686,23 +690,23 @@ public enum HomeDetailAnalytics: Sendable {
                     id: w.id,
                     title: w.title,
                     subtitle: DateKey.formatFull(w.date),
-                    valueLabel: "\(AnalyticsEngine.computeWorkoutCompletedSets(w)) sets"
+                    valueLabel: L10n.format("%lld sets", AnalyticsEngine.computeWorkoutCompletedSets(w))
                 )
             }
 
         return HomeBlockDetailPayload(
             kind: .workoutStreak,
-            title: "Workout Streak",
-            subtitle: "Best week streak: \(calData.bestActiveWeekStreak)w · Daily streak: \(calData.currentDailyStreak)d",
+            title: L10n.string("Workout Streak"),
+            subtitle: L10n.format("Best week streak: %lldw · Daily streak: %lldd", calData.bestActiveWeekStreak, calData.currentDailyStreak),
             heroValue: "\(calData.activeWeekStreak)",
-            heroUnit: "WEEKS",
+            heroUnit: L10n.string("WEEKS"),
             chartStyle: .bar,
             referenceValue: Double(appData.goals.weeklyWorkouts),
-            referenceLabel: "Goal",
+            referenceLabel: L10n.string("Goal"),
             points: points,
             summary: MetricSummaryStats(
-                averageLabel: String(format: "%.1f /wk", avg),
-                peakLabel: "\(calData.bestActiveWeekStreak)w best",
+                averageLabel: L10n.format("%.1f /wk", avg),
+                peakLabel: L10n.format("%lldw best", calData.bestActiveWeekStreak),
                 changePercentText: chgText,
                 changeIsPositive: chgPos
             ),
@@ -722,7 +726,8 @@ public enum HomeDetailAnalytics: Sendable {
         let wUnit = units.weight
         let fallbackExId = appData.workouts.first?.exercises.first?.exerciseId ?? appData.exercises.first?.id ?? "bench-press-barbell"
         let targetExId = exerciseId ?? fallbackExId
-        let exName = appData.exercises.first(where: { $0.id == targetExId })?.name ?? "Exercise"
+        let exDef = appData.exercises.first(where: { $0.id == targetExId })
+        let exName = exDef.map { ExerciseLocalization.localizedName(for: $0) } ?? L10n.string("Exercise")
 
         let window = timeframe.resolvedWindow(now: now)
         let progressSeries = AnalyticsEngine.computeExerciseProgressSeries(
@@ -762,7 +767,7 @@ public enum HomeDetailAnalytics: Sendable {
         return HomeBlockDetailPayload(
             kind: .exercise1RM,
             title: exName,
-            subtitle: "Estimated 1-Rep Max progression",
+            subtitle: L10n.string("Estimated 1-Rep Max progression"),
             heroValue: UnitConverter.formatNumber(current1RM),
             heroUnit: wUnit.rawValue.uppercased(),
             chartStyle: .lineArea,
@@ -795,13 +800,13 @@ public enum HomeDetailAnalytics: Sendable {
             MetricChartPoint(
                 id: item.muscleGroup.rawValue,
                 dateKey: item.muscleGroup.rawValue,
-                label: item.muscleGroup.rawValue,
+                label: item.muscleGroup.localizedName,
                 value: Double(item.sets),
-                detail: "\(item.sets) sets (\(Int(item.percentage.rounded()))%)"
+                detail: L10n.format("%lld sets (%lld%%)", item.sets, Int(item.percentage.rounded()))
             )
         }
 
-        let topMuscle = split.first?.muscleGroup.rawValue ?? "—"
+        let topMuscle = split.first?.muscleGroup.localizedName ?? "—"
         let totalSets = split.reduce(0) { $0 + $1.sets }
         let avg = split.isEmpty ? 0 : Double(totalSets) / Double(split.count)
         let peak = Double(split.first?.sets ?? 0)
@@ -810,26 +815,26 @@ public enum HomeDetailAnalytics: Sendable {
             let vol = UnitConverter.displayVolume(item.volumeKg, unit: wUnit)
             return MetricContributingLog(
                 id: item.muscleGroup.rawValue,
-                title: item.muscleGroup.rawValue,
+                title: item.muscleGroup.localizedName,
                 subtitle: "\(UnitConverter.formatInteger(vol)) \(wUnit.rawValue) · \(Int(item.percentage.rounded()))%",
-                valueLabel: "\(item.sets) sets"
+                valueLabel: L10n.format("%lld sets", item.sets)
             )
         }
 
         return HomeBlockDetailPayload(
             kind: .muscleGroupSplit,
-            title: "Muscle Group Split",
-            subtitle: "Working sets distribution",
+            title: L10n.string("Muscle Group Split"),
+            subtitle: L10n.string("Working sets distribution"),
             heroValue: topMuscle,
-            heroUnit: "\(totalSets) SETS",
+            heroUnit: L10n.format("%lld SETS", totalSets),
             chartStyle: .bar,
             referenceValue: nil,
             referenceLabel: nil,
             points: points,
             summary: MetricSummaryStats(
-                averageLabel: String(format: "%.1f sets", avg),
-                peakLabel: "\(Int(peak)) sets",
-                changePercentText: "\(split.count) groups",
+                averageLabel: L10n.format("%.1f sets", avg),
+                peakLabel: L10n.format("%lld sets", Int(peak)),
+                changePercentText: L10n.format("%lld groups", split.count),
                 changeIsPositive: nil
             ),
             logs: logs
@@ -855,7 +860,7 @@ public enum HomeDetailAnalytics: Sendable {
                 dateKey: w.date,
                 label: DateKey.formatShort(w.date),
                 value: mins,
-                detail: "\(Int(mins)) min · \(w.title)"
+                detail: "\(L10n.format("%lld min", Int(mins))) · \(w.title)"
             )
         }
 
@@ -869,23 +874,23 @@ public enum HomeDetailAnalytics: Sendable {
                 id: w.id,
                 title: w.title,
                 subtitle: DateKey.formatFull(w.date),
-                valueLabel: "\(max(1, w.durationSec / 60)) min"
+                valueLabel: L10n.format("%lld min", max(1, w.durationSec / 60))
             )
         }
 
         return HomeBlockDetailPayload(
             kind: .sessionDuration,
-            title: "Session Duration",
-            subtitle: "Active workout duration per session",
+            title: L10n.string("Session Duration"),
+            subtitle: L10n.string("Active workout duration per session"),
             heroValue: "\(Int(avgMin.rounded()))",
-            heroUnit: "AVG MIN",
+            heroUnit: L10n.string("AVG MIN"),
             chartStyle: .bar,
             referenceValue: avgMin > 0 ? avgMin : nil,
-            referenceLabel: "Avg",
+            referenceLabel: L10n.string("Avg"),
             points: points,
             summary: MetricSummaryStats(
-                averageLabel: "\(Int(avgMin.rounded())) min",
-                peakLabel: "\(Int(peakMin.rounded())) min",
+                averageLabel: L10n.format("%lld min", Int(avgMin.rounded())),
+                peakLabel: L10n.format("%lld min", Int(peakMin.rounded())),
                 changePercentText: chgText,
                 changeIsPositive: chgPos
             ),

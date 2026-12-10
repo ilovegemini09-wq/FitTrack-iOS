@@ -56,16 +56,16 @@ public enum ExerciseAIService {
         public var errorDescription: String? {
             switch self {
             case .invalidEndpoint:
-                return "Invalid AI endpoint."
+                return L10n.string("Invalid AI endpoint.")
             case .invalidHTTPResponse(let code, let detail):
                 if let detail, !detail.isEmpty {
                     return detail
                 }
-                return "AI service returned HTTP \(code)."
+                return L10n.format("AI service returned HTTP %lld.", code)
             case .emptyContent:
-                return "AI service returned an empty response."
+                return L10n.string("AI service returned an empty response.")
             case .invalidJSONPayload:
-                return "Could not parse exercise details from AI response."
+                return L10n.string("Could not parse exercise details from AI response.")
             }
         }
     }
@@ -82,7 +82,7 @@ public enum ExerciseAIService {
 
     public static let hedgeDelaySeconds: TimeInterval = 3.5
     public static let requestTimeoutSeconds: TimeInterval = 35
-    private static let cacheDefaultsKey = "fittrack_ai_exercise_cache_v1"
+    private static let cacheDefaultsKey = "fittrack_ai_exercise_cache_v2"
 
     private static var urlSession: URLSession {
         let config = URLSessionConfiguration.default
@@ -96,21 +96,25 @@ public enum ExerciseAIService {
         UserDefaults.standard.removeObject(forKey: cacheDefaultsKey)
     }
 
-    private static func cachedSuggestion(for exerciseName: String) -> ExerciseAISuggestion? {
+    private static func cacheKey(for exerciseName: String, languageCode: String) -> String {
+        "\(languageCode)|\(exerciseName.lowercased())"
+    }
+
+    private static func cachedSuggestion(for exerciseName: String, languageCode: String) -> ExerciseAISuggestion? {
         guard let data = UserDefaults.standard.data(forKey: cacheDefaultsKey),
               let cache = try? JSONDecoder().decode([String: ExerciseAISuggestion].self, from: data) else {
             return nil
         }
-        return cache[exerciseName.lowercased()]
+        return cache[cacheKey(for: exerciseName, languageCode: languageCode)]
     }
 
-    private static func saveCachedSuggestion(_ suggestion: ExerciseAISuggestion, for exerciseName: String) {
+    private static func saveCachedSuggestion(_ suggestion: ExerciseAISuggestion, for exerciseName: String, languageCode: String) {
         var cache: [String: ExerciseAISuggestion] = [:]
         if let data = UserDefaults.standard.data(forKey: cacheDefaultsKey),
            let existing = try? JSONDecoder().decode([String: ExerciseAISuggestion].self, from: data) {
             cache = existing
         }
-        cache[exerciseName.lowercased()] = suggestion
+        cache[cacheKey(for: exerciseName, languageCode: languageCode)] = suggestion
         if let encoded = try? JSONEncoder().encode(cache) {
             UserDefaults.standard.set(encoded, forKey: cacheDefaultsKey)
         }
@@ -120,11 +124,11 @@ public enum ExerciseAIService {
         if let urlError = error as? URLError {
             switch urlError.code {
             case .notConnectedToInternet, .networkConnectionLost, .dataNotAllowed:
-                return "No internet connection"
+                return L10n.string("No internet connection")
             case .timedOut:
-                return "AI request timed out"
+                return L10n.string("AI request timed out")
             case .cannotFindHost, .cannotConnectToHost, .dnsLookupFailed:
-                return "AI server unreachable"
+                return L10n.string("AI server unreachable")
             default:
                 return urlError.localizedDescription
             }
@@ -133,11 +137,11 @@ public enum ExerciseAIService {
         if nsError.domain == NSURLErrorDomain {
             switch nsError.code {
             case NSURLErrorNotConnectedToInternet, NSURLErrorNetworkConnectionLost, NSURLErrorDataNotAllowed:
-                return "No internet connection"
+                return L10n.string("No internet connection")
             case NSURLErrorTimedOut:
-                return "AI request timed out"
+                return L10n.string("AI request timed out")
             case NSURLErrorCannotFindHost, NSURLErrorCannotConnectToHost, NSURLErrorDNSLookupFailed:
-                return "AI server unreachable"
+                return L10n.string("AI server unreachable")
             default:
                 break
             }
@@ -173,13 +177,16 @@ public enum ExerciseAIService {
 
     // MARK: - Main Entry Point
 
-    public static func suggest(for exerciseName: String) async -> ExerciseAISuggestion {
+    public static func suggest(
+        for exerciseName: String,
+        languageCode: String = AppLocalization.effectiveLanguageCode()
+    ) async -> ExerciseAISuggestion {
         let trimmed = exerciseName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
-            return offlineAnalyze(exerciseName: "Custom Exercise")
+            return offlineAnalyze(exerciseName: L10n.string("Custom Exercise"), languageCode: languageCode)
         }
 
-        if let cached = cachedSuggestion(for: trimmed) {
+        if let cached = cachedSuggestion(for: trimmed, languageCode: languageCode) {
             return cached
         }
 
@@ -187,8 +194,8 @@ public enum ExerciseAIService {
 
         if let proxyURL = resolvedProxyURL() {
             do {
-                let suggestion = try await fetchFromProxy(exerciseName: trimmed, url: proxyURL)
-                saveCachedSuggestion(suggestion, for: trimmed)
+                let suggestion = try await fetchFromProxy(exerciseName: trimmed, url: proxyURL, languageCode: languageCode)
+                saveCachedSuggestion(suggestion, for: trimmed, languageCode: languageCode)
                 return suggestion
             } catch {
                 lastError = error
@@ -197,15 +204,15 @@ public enum ExerciseAIService {
 
         if let apiKey = bundledAPIKey() {
             do {
-                let suggestion = try await raceGeminiModels(exerciseName: trimmed, apiKey: apiKey)
-                saveCachedSuggestion(suggestion, for: trimmed)
+                let suggestion = try await raceGeminiModels(exerciseName: trimmed, apiKey: apiKey, languageCode: languageCode)
+                saveCachedSuggestion(suggestion, for: trimmed, languageCode: languageCode)
                 return suggestion
             } catch {
                 lastError = error
             }
         }
 
-        var fallback = offlineAnalyze(exerciseName: trimmed)
+        var fallback = offlineAnalyze(exerciseName: trimmed, languageCode: languageCode)
         if let lastError {
             fallback.fallbackReason = friendlyErrorMessage(for: lastError)
         }
@@ -214,17 +221,28 @@ public enum ExerciseAIService {
 
     // MARK: - Proxy Client
 
-    public static func makeProxyRequest(exerciseName: String, url: URL) throws -> URLRequest {
+    public static func makeProxyRequest(
+        exerciseName: String,
+        url: URL,
+        languageCode: String = AppLocalization.effectiveLanguageCode()
+    ) throws -> URLRequest {
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.timeoutInterval = requestTimeoutSeconds
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try JSONSerialization.data(withJSONObject: ["exerciseName": exerciseName], options: [])
+        request.httpBody = try JSONSerialization.data(
+            withJSONObject: ["exerciseName": exerciseName, "language": languageCode],
+            options: []
+        )
         return request
     }
 
-    private static func fetchFromProxy(exerciseName: String, url: URL) async throws -> ExerciseAISuggestion {
-        let request = try makeProxyRequest(exerciseName: exerciseName, url: url)
+    private static func fetchFromProxy(
+        exerciseName: String,
+        url: URL,
+        languageCode: String
+    ) async throws -> ExerciseAISuggestion {
+        let request = try makeProxyRequest(exerciseName: exerciseName, url: url, languageCode: languageCode)
         let (data, response) = try await urlSession.data(for: request)
         guard let http = response as? HTTPURLResponse else {
             throw AIError.invalidHTTPResponse(-1)
@@ -251,7 +269,11 @@ public enum ExerciseAIService {
         case hedgeTick
     }
 
-    private static func raceGeminiModels(exerciseName: String, apiKey: String) async throws -> ExerciseAISuggestion {
+    private static func raceGeminiModels(
+        exerciseName: String,
+        apiKey: String,
+        languageCode: String
+    ) async throws -> ExerciseAISuggestion {
         return try await withThrowingTaskGroup(of: RaceEvent.self) { group in
             for spec in primaryModels {
                 group.addTask {
@@ -259,7 +281,8 @@ public enum ExerciseAIService {
                         let result = try await fetchSingleGeminiModel(
                             exerciseName: exerciseName,
                             spec: spec,
-                            apiKey: apiKey
+                            apiKey: apiKey,
+                            languageCode: languageCode
                         )
                         return .suggestion(result)
                     } catch {
@@ -285,7 +308,8 @@ public enum ExerciseAIService {
                             let result = try await fetchSingleGeminiModel(
                                 exerciseName: exerciseName,
                                 spec: spec,
-                                apiKey: apiKey
+                                apiKey: apiKey,
+                                languageCode: languageCode
                             )
                             return .suggestion(result)
                         } catch {
@@ -330,21 +354,25 @@ public enum ExerciseAIService {
     public static func makeGeminiRequest(
         exerciseName: String,
         spec: ModelSpec = primaryModels[0],
-        apiKey: String
+        apiKey: String,
+        languageCode: String = AppLocalization.effectiveLanguageCode()
     ) throws -> URLRequest {
         guard let url = URL(string: "https://generativelanguage.googleapis.com/v1beta/models/\(spec.model):generateContent") else {
             throw AIError.invalidEndpoint
         }
 
         let validMuscles = MuscleGroup.allFilterGroups.map(\.rawValue)
+        let instructionLanguageLine = languageCode == "vi"
+            ? #"- "instructions": array of 4 concise step-by-step form instructions written in natural Vietnamese for gym-goers (without leading numbers like "1." or "Bước 1:")."#
+            : #"- "instructions": array of 4 concise step-by-step form instructions written in English (without leading numbers like "1."). "#
         let promptText = """
-        Return ONLY valid JSON for the exercise "\(exerciseName)" with these exact keys:
-        - "muscleGroup": one string from [\(validMuscles.joined(separator: ", "))]
-        - "secondaryMuscles": array of 0 to 3 strings from [\(validMuscles.joined(separator: ", "))] (do not repeat muscleGroup)
-        - "kind": "cardio" for endurance/distance/time cardio, "reps" for pure bodyweight/calisthenics exercises (e.g., pull-ups, push-ups, dips, crunches), or "strength" for weighted exercises
-        - "equipment": short equipment name (e.g. "Dumbbell", "Barbell", "Cable", "Machine", "Bodyweight")
-        - "isUnilateral": boolean (true if performed one arm or one leg at a time, e.g., Single Arm Row, Bulgarian Split Squat, Concentration Curl; otherwise false)
-        - "instructions": array of 4 concise step-by-step form instructions (without leading numbers like "1.").
+        Return ONLY valid JSON for the exercise "\(exerciseName)" (the exercise name may be in English or Vietnamese) with these exact keys:
+        - "muscleGroup": one canonical English string from [\(validMuscles.joined(separator: ", "))]
+        - "secondaryMuscles": array of 0 to 3 canonical English strings from [\(validMuscles.joined(separator: ", "))] (do not repeat muscleGroup)
+        - "kind": "cardio" for endurance/distance/time cardio, "reps" for pure bodyweight/calisthenics exercises (e.g., pull-ups, push-ups, dips, crunches, chống đẩy, kéo xà), or "strength" for weighted exercises
+        - "equipment": short canonical English equipment name (e.g. "Dumbbell", "Barbell", "Cable", "Machine", "Bodyweight")
+        - "isUnilateral": boolean (true if performed one arm or one leg at a time, e.g., Single Arm Row, Bulgarian Split Squat, Concentration Curl, một tay, một chân; otherwise false)
+        \(instructionLanguageLine)
         """
 
         let body: [String: Any] = [
@@ -376,9 +404,15 @@ public enum ExerciseAIService {
     private static func fetchSingleGeminiModel(
         exerciseName: String,
         spec: ModelSpec,
-        apiKey: String
+        apiKey: String,
+        languageCode: String
     ) async throws -> ExerciseAISuggestion {
-        let request = try makeGeminiRequest(exerciseName: exerciseName, spec: spec, apiKey: apiKey)
+        let request = try makeGeminiRequest(
+            exerciseName: exerciseName,
+            spec: spec,
+            apiKey: apiKey,
+            languageCode: languageCode
+        )
 
         let (data, response) = try await urlSession.data(for: request)
         guard let http = response as? HTTPURLResponse else {
@@ -490,13 +524,42 @@ public enum ExerciseAIService {
         if migrated != .other || trimmed.caseInsensitiveCompare("Other") == .orderedSame {
             return migrated
         }
+        let folded = ExerciseLocalization.foldForSearch(trimmed)
+        let viMap: [String: MuscleGroup] = [
+            "nguc": .chest,
+            "vai truoc": .frontDelts,
+            "vai giua": .middleDelts,
+            "vai ngang": .middleDelts,
+            "vai sau": .rearDelts,
+            "tay truoc": .biceps,
+            "tay sau": .triceps,
+            "cang tay": .forearms,
+            "xo": .lats,
+            "lung tren": .upperBack,
+            "lung duoi": .lowerBack,
+            "co": .neck,
+            "bung": .abs,
+            "mong": .glutes,
+            "dui sau": .hamstrings,
+            "dui truoc": .quadriceps,
+            "dui ngoai": .abductors,
+            "dui trong": .adductors,
+            "bap chan": .calves,
+            "cu ta olympic": .olympic,
+            "toan than": .fullBody,
+            "khac": .other,
+            "cardio": .cardio,
+        ]
+        if let mapped = viMap[folded] {
+            return mapped
+        }
         return nil
     }
 
     private static func stripLeadingStepPrefix(_ line: String) -> String {
         let trimmed = line.trimmingCharacters(in: .whitespacesAndNewlines)
         return trimmed.replacingOccurrences(
-            of: #"^(?:step\s*\d+[:.\-\)]\s*|\d+[:.\-\)]\s*)"#,
+            of: #"^(?:(?:step|bước|buoc)\s*\d+[:.\-\)]\s*|\d+[:.\-\)]\s*)"#,
             with: "",
             options: [.regularExpression, .caseInsensitive]
         ).trimmingCharacters(in: .whitespacesAndNewlines)
@@ -504,114 +567,117 @@ public enum ExerciseAIService {
 
     // MARK: - Smart Offline Fallback Analyzer (Unit-Tested)
 
-    public static func offlineAnalyze(exerciseName: String) -> ExerciseAISuggestion {
-        let n = exerciseName.lowercased()
+    public static func offlineAnalyze(
+        exerciseName: String,
+        languageCode: String = AppLocalization.effectiveLanguageCode()
+    ) -> ExerciseAISuggestion {
+        let n = ExerciseLocalization.foldForSearch(exerciseName)
 
         func matches(_ pattern: String) -> Bool {
             n.range(of: pattern, options: .regularExpression) != nil
         }
 
-        // 1. Equipment detection
+        // 1. Equipment detection (English + Vietnamese keywords)
         let equipment: String = {
-            if matches(#"\b(dumbbell|db)\b"#) { return "Dumbbell" }
-            if matches(#"\b(barbell|bb|pendlay|landmine)\b"#) { return "Barbell" }
-            if matches(#"\b(ez[\s-]?bar)\b"#) { return "EZ Bar" }
-            if matches(#"\b(kettlebell|kb)\b"#) { return "Kettlebell" }
-            if matches(#"\b(cable|pulley|rope|v-bar)\b"#) { return "Cable" }
-            if matches(#"\bsmith\b"#) { return "Smith Machine" }
-            if matches(#"\b(treadmill|elliptical|stairmaster|bike|cycling|erg|rower|rowing\s*machine)\b"#) { return "Cardio Machine" }
-            if matches(#"\b(machine|pec\s*deck|hack|leg\s*press|smith)\b"#) { return "Machine" }
-            if matches(#"\b(band|banded|resistance)\b"#) { return "Resistance Band" }
-            if matches(#"\b(bodyweight|push[\s-]?up|pull[\s-]?up|chin[\s-]?up|plank|crunch|burpee|dip|pistol)\b"#) { return "Bodyweight" }
+            if matches(#"\b(dumbbell|db|ta\s*don)\b"#) { return "Dumbbell" }
+            if matches(#"\b(barbell|bb|pendlay|landmine|don\s*ta|thanh\s*don)\b"#) { return "Barbell" }
+            if matches(#"\b(ez[\s-]?bar|thanh\s*ez)\b"#) { return "EZ Bar" }
+            if matches(#"\b(kettlebell|kb|ta\s*am)\b"#) { return "Kettlebell" }
+            if matches(#"\b(cable|pulley|rope|v-bar|day\s*cap|cap)\b"#) { return "Cable" }
+            if matches(#"\b(smith|may\s*smith)\b"#) { return "Smith Machine" }
+            if matches(#"\b(treadmill|elliptical|stairmaster|bike|cycling|erg|rower|rowing\s*machine|may\s*chay|xe\s*dap)\b"#) { return "Cardio Machine" }
+            if matches(#"\b(machine|pec\s*deck|hack|leg\s*press|may\s*tap|may)\b"#) { return "Machine" }
+            if matches(#"\b(band|banded|resistance|day\s*khang\s*luc)\b"#) { return "Resistance Band" }
+            if matches(#"\b(bodyweight|push[\s-]?up|pull[\s-]?up|chin[\s-]?up|plank|crunch|burpee|dip|pistol|chong\s*day|hit\s*dat|keo\s*xa|hit\s*xa|xa\s*kep|gap\s*bung)\b"#) { return "Bodyweight" }
             return "Barbell"
         }()
 
-        // 2. Kind detection
+        // 2. Kind detection (English + Vietnamese keywords)
         let kind: ExerciseKind = {
-            if matches(#"\b(run|running|jog|sprint|cycling|cycle|bike|treadmill|elliptical|stair|swim|rowing\s*machine|erg)\b"#) {
+            if matches(#"\b(run|running|jog|sprint|cycling|cycle|bike|treadmill|elliptical|stair|swim|rowing\s*machine|erg|chay\s*bo|dap\s*xe|di\s*bo|boi)\b"#) {
                 return .cardio
             }
-            if equipment == "Bodyweight" && !matches(#"\bweighted\b"#) {
+            if equipment == "Bodyweight" && !matches(#"\b(weighted|deo\s*ta)\b"#) {
                 return .reps
             }
             return .strength
         }()
 
-        // 3. Unilateral detection
-        let isUnilateral = matches(#"\b(single[\s-]?arm|single[\s-]?leg|one[\s-]?arm|one[\s-]?leg|unilateral|bulgarian|split\s*squat|lunge|pistol|concentration|iso[\s-]?row|step[\s-]?up)\b"#)
+        // 3. Unilateral detection (English + Vietnamese keywords)
+        let isUnilateral = matches(#"\b(single[\s-]?arm|single[\s-]?leg|one[\s-]?arm|one[\s-]?leg|unilateral|bulgarian|split\s*squat|lunge|pistol|concentration|iso[\s-]?row|step[\s-]?up|mot\s*tay|mot\s*chan|1\s*tay|1\s*chan|tung\s*tay|tung\s*chan)\b"#)
 
-        // 4. Muscle group inference
+        // 4. Muscle group inference (English + Vietnamese keywords)
         let (primary, secondary): (MuscleGroup, [MuscleGroup]) = {
             if kind == .cardio {
                 return (.cardio, [.quadriceps, .hamstrings, .calves])
             }
-            if matches(#"\b(calf|calves)\b"#) {
+            if matches(#"\b(calf|calves|bap\s*chan|nhon\s*chan)\b"#) {
                 return (.calves, [])
             }
-            if matches(#"\b(hip\s*thrust|glute\s*bridge|kickback)\b"#) {
+            if matches(#"\b(hip\s*thrust|glute\s*bridge|kickback|day\s*hong|mong)\b"#) {
                 return (.glutes, [.hamstrings])
             }
-            if matches(#"\b(rdl|romanian|leg\s*curl|hamstring|good\s*morning)\b"#) {
+            if matches(#"\b(rdl|romanian|leg\s*curl|hamstring|good\s*morning|dui\s*sau|moc\s*dui)\b"#) {
                 return (.hamstrings, [.glutes, .lowerBack])
             }
             if matches(#"\bdeadlift\b"#) {
                 return (.hamstrings, [.glutes, .lowerBack, .upperBack])
             }
-            if matches(#"\b(squat|lunge|leg\s*press|leg\s*extension|split\s*squat|hack|step[\s-]?up)\b"#) {
+            if matches(#"\b(squat|lunge|leg\s*press|leg\s*extension|split\s*squat|hack|step[\s-]?up|dui\s*truoc|dap\s*dui|da\s*dui|nhun\s*chan)\b"#) {
                 return (.quadriceps, [.glutes, .hamstrings])
             }
-            if matches(#"\b(adductor|groin)\b"#) {
+            if matches(#"\b(adductor|groin|dui\s*trong)\b"#) {
                 return (.adductors, [.glutes])
             }
-            if matches(#"\b(abductor|band\s*walk)\b"#) {
+            if matches(#"\b(abductor|band\s*walk|dui\s*ngoai)\b"#) {
                 return (.abductors, [.glutes])
             }
-            if matches(#"\b(crunch|plank|sit[\s-]?up|leg\s*raise|knee\s*raise|ab\s*wheel|woodchop|woodchopper|russian\s*twist|hollow)\b"#) {
+            if matches(#"\b(crunch|plank|sit[\s-]?up|leg\s*raise|knee\s*raise|ab\s*wheel|woodchop|woodchopper|russian\s*twist|hollow|gap\s*bung|bung)\b"#) {
                 return (.abs, [.lowerBack])
             }
-            if matches(#"\b(back\s*extension|hyperextension)\b"#) {
+            if matches(#"\b(back\s*extension|hyperextension|lung\s*duoi)\b"#) {
                 return (.lowerBack, [.glutes, .hamstrings])
             }
-            if matches(#"\b(pulldown|pull[\s-]?up|chin[\s-]?up|pullover)\b"#) {
+            if matches(#"\b(pulldown|pull[\s-]?up|chin[\s-]?up|pullover|keo\s*xo|keo\s*xa|hit\s*xa|xo)\b"#) {
                 return (.lats, [.biceps, .upperBack])
             }
-            if matches(#"\b(pendlay|barbell\s*row|seated\s*row|t-bar|cable\s*row|chest[\s-]?supported)\b"#) {
+            if matches(#"\b(pendlay|barbell\s*row|seated\s*row|t-bar|cable\s*row|chest[\s-]?supported|lung\s*tren)\b"#) {
                 return (.upperBack, [.lats, .biceps, .rearDelts])
             }
-            if matches(#"\brow\b"#) {
+            if matches(#"\b(row|keo\s*lung|cheo\s*ta)\b"#) {
                 return (.lats, [.upperBack, .biceps, .rearDelts])
             }
-            if matches(#"\b(face\s*pull|rear\s*delt|reverse\s*fly)\b"#) {
+            if matches(#"\b(face\s*pull|rear\s*delt|reverse\s*fly|vai\s*sau)\b"#) {
                 return (.rearDelts, [.upperBack])
             }
-            if matches(#"\b(lateral\s*raise|upright\s*row)\b"#) {
+            if matches(#"\b(lateral\s*raise|upright\s*row|vai\s*giua|vai\s*ngang|bay\s*vai)\b"#) {
                 return (.middleDelts, [.upperBack, .frontDelts])
             }
-            if matches(#"\b(overhead|shoulder\s*press|military|arnold|front\s*raise)\b"#) {
+            if matches(#"\b(overhead|shoulder\s*press|military|arnold|front\s*raise|day\s*vai|vai\s*truoc|vai)\b"#) {
                 return (.frontDelts, [.middleDelts, .triceps])
             }
-            if matches(#"\b(shrug|neck)\b"#) {
+            if matches(#"\b(shrug|neck|cau\s*vai)\b"#) {
                 return (.upperBack, [.forearms])
             }
-            if matches(#"\b(hammer\s*curl|wrist\s*curl|farmer)\b"#) {
+            if matches(#"\b(hammer\s*curl|wrist\s*curl|farmer|cang\s*tay)\b"#) {
                 return (.forearms, [.biceps])
             }
-            if matches(#"\b(curl|preacher|spider)\b"#) {
+            if matches(#"\b(curl|preacher|spider|tay\s*truoc|cuon\s*tay)\b"#) {
                 return (.biceps, [.forearms])
             }
-            if matches(#"\b(pushdown|tricep|skull\s*crusher|french\s*press|jm\s*press|kickback)\b"#) {
+            if matches(#"\b(pushdown|tricep|skull\s*crusher|french\s*press|jm\s*press|kickback|tay\s*sau)\b"#) {
                 return (.triceps, [.frontDelts])
             }
-            if matches(#"\bdip\b"#) {
+            if matches(#"\b(dip|xa\s*kep)\b"#) {
                 return (.triceps, [.chest, .frontDelts])
             }
-            if matches(#"\b(bench|chest|pec|fly|flye|crossover|push[\s-]?up)\b"#) {
+            if matches(#"\b(bench|chest|pec|fly|flye|crossover|push[\s-]?up|nguc|day\s*nguc|ep\s*nguc|banh\s*nguc|chong\s*day|hit\s*dat)\b"#) {
                 return (.chest, [.triceps, .frontDelts])
             }
             if matches(#"\b(clean|snatch|jerk)\b"#) {
                 return (.olympic, [.quadriceps, .glutes, .upperBack])
             }
-            if matches(#"\b(burpee|thruster|turkish|sled)\b"#) {
+            if matches(#"\b(burpee|thruster|turkish|sled|toan\s*than)\b"#) {
                 return (.fullBody, [.quadriceps, .abs])
             }
             return (.other, [])
@@ -628,7 +694,7 @@ public enum ExerciseAIService {
             isUnilateral: isUnilateral ? true : nil,
             instructions: nil
         )
-        let instructions = ExerciseGuides.instructions(for: tempDef)
+        let instructions = ExerciseGuides.instructions(for: tempDef, languageCode: languageCode)
 
         return ExerciseAISuggestion(
             kind: kind,

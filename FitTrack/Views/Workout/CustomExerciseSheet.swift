@@ -2,6 +2,7 @@ import SwiftUI
 import UIKit
 
 public struct CustomExerciseSheet: View {
+    @Environment(DataStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
 
@@ -109,7 +110,7 @@ public struct CustomExerciseSheet: View {
                             } label: {
                                 HStack(spacing: 8) {
                                     MuscleThumbnailView(muscle: group)
-                                    Text(group.rawValue)
+                                    Text(group.localizedName)
                                         .font(.caption.weight(.semibold))
                                         .lineLimit(1)
                                     Spacer(minLength: 0)
@@ -141,7 +142,7 @@ public struct CustomExerciseSheet: View {
                                         secondaryMuscles.insert(group)
                                     }
                                 } label: {
-                                    Text(group.rawValue)
+                                    Text(group.localizedName)
                                         .font(.caption.weight(.semibold))
                                         .foregroundStyle(active ? .white : .primary)
                                         .padding(.horizontal, 10)
@@ -171,8 +172,7 @@ public struct CustomExerciseSheet: View {
                     ModalConfirmButton("Save & Add") {
                         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
                         guard !trimmed.isEmpty else { return }
-                        let slug = trimmed.lowercased()
-                            .replacingOccurrences(of: "[^a-z0-9]+", with: "-", options: .regularExpression)
+                        let slug = trimmed.slugifiedForExerciseID
                         let id = "custom-\(slug)-\(Int(Date().timeIntervalSince1970))"
                         let instructions = notesText
                             .components(separatedBy: .newlines)
@@ -206,7 +206,7 @@ public struct CustomExerciseSheet: View {
         isLoadingAI = true
         defer { isLoadingAI = false }
 
-        let suggestion = await ExerciseAIService.suggest(for: trimmed)
+        let suggestion = await ExerciseAIService.suggest(for: trimmed, languageCode: store.effectiveLanguageCode)
 
         withAnimation(.easeInOut(duration: 0.25)) {
             kind = suggestion.kind
@@ -217,11 +217,11 @@ public struct CustomExerciseSheet: View {
             notesText = suggestion.instructions.joined(separator: "\n")
 
             if suggestion.source == .geminiAI {
-                aiStatus = (true, "Filled with Gemini AI — review & edit below")
+                aiStatus = (true, L10n.string("Filled with Gemini AI — review & edit below"))
             } else if let reason = suggestion.fallbackReason {
-                aiStatus = (false, "Offline Smart Fill used (\(reason))")
+                aiStatus = (false, L10n.format("Offline Smart Fill used (%@)", reason))
             } else {
-                aiStatus = (false, "Offline Smart Fill used")
+                aiStatus = (false, L10n.string("Offline Smart Fill used"))
             }
         }
 
