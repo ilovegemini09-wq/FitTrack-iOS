@@ -158,7 +158,7 @@ public struct MusicTrackSnapshot: Equatable, Sendable {
 @MainActor
 @Observable
 public final class WorkoutMusicManager {
-    public static let previousTrackRestartThreshold: TimeInterval = 3.0
+    public nonisolated static let previousTrackRestartThreshold: TimeInterval = 3.0
 
     public var isBarEnabled: Bool {
         didSet {
@@ -223,11 +223,11 @@ public final class WorkoutMusicManager {
         volumeObservation?.invalidate()
     }
 
-    public static func shouldRestartCurrentTrack(playbackTime: TimeInterval) -> Bool {
+    public nonisolated static func shouldRestartCurrentTrack(playbackTime: TimeInterval) -> Bool {
         playbackTime.isFinite && playbackTime > previousTrackRestartThreshold
     }
 
-    public static func volumeSymbolName(for volume: Float) -> String {
+    public nonisolated static func volumeSymbolName(for volume: Float) -> String {
         if volume <= 0.01 {
             return "speaker.slash.fill"
         }
