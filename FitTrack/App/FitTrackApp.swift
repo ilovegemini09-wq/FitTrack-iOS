@@ -111,10 +111,22 @@ private struct FitTrackRootView: View {
                 )
             )
         } else {
+            let maxBarWidth: CGFloat = layout.isCompactHeight ? 320 : 440
+
             TabView(selection: $selectedTab) {
                 HomeTabView(
                     activationToken: tabActivation.homeToken,
                     onOpenSettings: { showSettings = true }
+                )
+                .modifier(
+                    LegacyOngoingWorkoutInsetModifier(
+                        isEnabled: showOngoingBar,
+                        draft: store.activeDraft,
+                        exercises: store.appData.exercises,
+                        maxWidth: maxBarWidth,
+                        onExpand: { selectedTab = .workout },
+                        onDiscard: { store.discardActiveWorkout() }
+                    )
                 )
                 .tabItem {
                     Label(FitTrackTab.home.title, systemImage: FitTrackTab.home.iconName)
@@ -137,24 +149,20 @@ private struct FitTrackRootView: View {
                     onNavigateWorkout: { selectedTab = .workout },
                     onOpenSettings: { showSettings = true }
                 )
+                .modifier(
+                    LegacyOngoingWorkoutInsetModifier(
+                        isEnabled: showOngoingBar,
+                        draft: store.activeDraft,
+                        exercises: store.appData.exercises,
+                        maxWidth: maxBarWidth,
+                        onExpand: { selectedTab = .workout },
+                        onDiscard: { store.discardActiveWorkout() }
+                    )
+                )
                 .tabItem {
                     Label(FitTrackTab.stats.title, systemImage: FitTrackTab.stats.iconName)
                 }
                 .tag(FitTrackTab.stats)
-            }
-            .safeAreaInset(edge: .bottom) {
-                if showOngoingBar, let draft = store.activeDraft {
-                    OngoingWorkoutBar(
-                        draft: draft,
-                        exercises: store.appData.exercises,
-                        onExpand: { selectedTab = .workout },
-                        onDiscard: { store.discardActiveWorkout() }
-                    )
-                    .frame(maxWidth: layout.isCompactHeight ? 320 : 440)
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 6)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
-                }
             }
         }
     }
@@ -193,6 +201,32 @@ private struct NativeOngoingWorkoutAccessoryModifier: ViewModifier {
             }
         } else {
             content
+        }
+    }
+}
+
+private struct LegacyOngoingWorkoutInsetModifier: ViewModifier {
+    let isEnabled: Bool
+    let draft: ActiveWorkoutDraft?
+    let exercises: [ExerciseDefinition]
+    let maxWidth: CGFloat
+    let onExpand: () -> Void
+    let onDiscard: () -> Void
+
+    func body(content: Content) -> some View {
+        content.safeAreaInset(edge: .bottom, spacing: 0) {
+            if isEnabled, let draft {
+                OngoingWorkoutBar(
+                    draft: draft,
+                    exercises: exercises,
+                    onExpand: onExpand,
+                    onDiscard: onDiscard
+                )
+                .frame(maxWidth: maxWidth)
+                .padding(.horizontal, 16)
+                .padding(.bottom, 8)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
         }
     }
 }

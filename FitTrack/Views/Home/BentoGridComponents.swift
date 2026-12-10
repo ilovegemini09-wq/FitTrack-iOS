@@ -73,6 +73,94 @@ public extension View {
     }
 }
 
+// MARK: - Scroll-Safe Hold-to-Drag Overlay (UIKit Gesture Recognizer)
+
+public struct BentoHoldToDragOverlay: UIViewRepresentable {
+    public let onBegan: () -> Void
+    public let onChanged: (CGSize) -> Void
+    public let onEnded: () -> Void
+
+    public init(
+        onBegan: @escaping () -> Void,
+        onChanged: @escaping (CGSize) -> Void,
+        onEnded: @escaping () -> Void
+    ) {
+        self.onBegan = onBegan
+        self.onChanged = onChanged
+        self.onEnded = onEnded
+    }
+
+    public func makeCoordinator() -> Coordinator {
+        Coordinator(onBegan: onBegan, onChanged: onChanged, onEnded: onEnded)
+    }
+
+    public func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        view.backgroundColor = .clear
+        view.isUserInteractionEnabled = true
+
+        let recognizer = UILongPressGestureRecognizer(
+            target: context.coordinator,
+            action: #selector(Coordinator.handleLongPress(_:))
+        )
+        recognizer.minimumPressDuration = 0.25
+        recognizer.allowableMovement = 10
+        recognizer.cancelsTouchesInView = true
+        recognizer.delegate = context.coordinator
+        view.addGestureRecognizer(recognizer)
+        return view
+    }
+
+    public func updateUIView(_ uiView: UIView, context: Context) {
+        context.coordinator.onBegan = onBegan
+        context.coordinator.onChanged = onChanged
+        context.coordinator.onEnded = onEnded
+    }
+
+    @MainActor
+    public final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        var onBegan: () -> Void
+        var onChanged: (CGSize) -> Void
+        var onEnded: () -> Void
+
+        private var startGlobalPoint: CGPoint = .zero
+        private var isDragging = false
+
+        init(
+            onBegan: @escaping () -> Void,
+            onChanged: @escaping (CGSize) -> Void,
+            onEnded: @escaping () -> Void
+        ) {
+            self.onBegan = onBegan
+            self.onChanged = onChanged
+            self.onEnded = onEnded
+        }
+
+        @objc func handleLongPress(_ recognizer: UILongPressGestureRecognizer) {
+            let currentGlobal = recognizer.location(in: nil)
+            switch recognizer.state {
+            case .began:
+                startGlobalPoint = currentGlobal
+                isDragging = true
+                onBegan()
+            case .changed:
+                guard isDragging else { return }
+                let delta = CGSize(
+                    width: currentGlobal.x - startGlobalPoint.x,
+                    height: currentGlobal.y - startGlobalPoint.y
+                )
+                onChanged(delta)
+            case .ended, .cancelled, .failed:
+                guard isDragging else { return }
+                isDragging = false
+                onEnded()
+            default:
+                break
+            }
+        }
+    }
+}
+
 // MARK: - Adaptive Bento Block Card
 
 public struct BentoBlockCardView: View {
@@ -83,38 +171,41 @@ public struct BentoBlockCardView: View {
     public let isEditing: Bool
     public let isDragging: Bool
     public let isResizing: Bool
-    public let previewSizeLabel: String?
     public let animProgress: Double
     public let activationToken: Int
     public let onRemove: () -> Void
-    public let onCycleSize: () -> Void
     public let onResizeDragChanged: (CGSize) -> Void
     public let onResizeDragEnded: () -> Void
+    public let onHoldDragBegan: () -> Void
+    public let onHoldDragChanged: (CGSize) -> Void
+    public let onHoldDragEnded: () -> Void
 
     public init(
         item: HomeBentoItem,
         isEditing: Bool,
         isDragging: Bool,
         isResizing: Bool,
-        previewSizeLabel: String?,
         animProgress: Double = 1.0,
         activationToken: Int = 0,
         onRemove: @escaping () -> Void,
-        onCycleSize: @escaping () -> Void,
         onResizeDragChanged: @escaping (CGSize) -> Void,
-        onResizeDragEnded: @escaping () -> Void
+        onResizeDragEnded: @escaping () -> Void,
+        onHoldDragBegan: @escaping () -> Void = {},
+        onHoldDragChanged: @escaping (CGSize) -> Void = { _ in },
+        onHoldDragEnded: @escaping () -> Void = {}
     ) {
         self.item = item
         self.isEditing = isEditing
         self.isDragging = isDragging
         self.isResizing = isResizing
-        self.previewSizeLabel = previewSizeLabel
         self.animProgress = animProgress
         self.activationToken = activationToken
         self.onRemove = onRemove
-        self.onCycleSize = onCycleSize
         self.onResizeDragChanged = onResizeDragChanged
         self.onResizeDragEnded = onResizeDragEnded
+        self.onHoldDragBegan = onHoldDragBegan
+        self.onHoldDragChanged = onHoldDragChanged
+        self.onHoldDragEnded = onHoldDragEnded
     }
 
     private var wUnit: WeightUnit { store.unitPreferences.weight }
@@ -137,6 +228,13 @@ public struct BentoBlockCardView: View {
                 )
 
             if isEditing {
+                BentoHoldToDragOverlay(
+                    onBegan: onHoldDragBegan,
+                    onChanged: onHoldDragChanged,
+                    onEnded: onHoldDragEnded
+                )
+                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+
                 editModeChrome
             }
         }
@@ -172,27 +270,11 @@ public struct BentoBlockCardView: View {
         .offset(x: -6, y: -6)
         .accessibilityLabel("Remove \(item.kind.title)")
 
-        // Bottom-right size pill ('S' / 'W' / 'L') + curved corner resize grip
+        // Bottom-right curved corner resize grip
         VStack {
             Spacer()
             HStack(alignment: .bottom, spacing: 6) {
                 Spacer()
-
-                Button {
-                    let generator = UIImpactFeedbackGenerator(style: .light)
-                    generator.impactOccurred()
-                    onCycleSize()
-                } label: {
-                    Text(previewSizeLabel ?? item.size.shortCode)
-                        .font(.system(size: 11, weight: .bold, design: .rounded))
-                        .foregroundStyle(.white)
-                        .frame(width: 24, height: 24)
-                        .background(AppTheme.electricBlue)
-                        .clipShape(Circle())
-                        .shadow(color: Color.black.opacity(0.18), radius: 3, x: 0, y: 1)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Cycle \(item.kind.title) size")
 
                 BentoResizeCornerArc()
                     .stroke(

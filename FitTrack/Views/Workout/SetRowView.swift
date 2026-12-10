@@ -45,6 +45,9 @@ public struct SetRowView: View {
     public let canDropSet: Bool
     public let canDeleteSet: Bool
     public let isWide: Bool
+    public let showPreviousColumn: Bool
+    public let showCompletionButton: Bool
+    public let showInlineUnits: Bool
     public let unitPreferences: UnitPreferences
     public let onUpdate: (WorkoutSet) -> Void
     public let onToggleComplete: (Bool) -> Void
@@ -86,6 +89,9 @@ public struct SetRowView: View {
         canDropSet: Bool,
         canDeleteSet: Bool,
         isWide: Bool = false,
+        showPreviousColumn: Bool = true,
+        showCompletionButton: Bool = true,
+        showInlineUnits: Bool = false,
         unitPreferences: UnitPreferences,
         onUpdate: @escaping (WorkoutSet) -> Void,
         onToggleComplete: @escaping (Bool) -> Void,
@@ -99,6 +105,9 @@ public struct SetRowView: View {
         self.canDropSet = canDropSet
         self.canDeleteSet = canDeleteSet
         self.isWide = isWide
+        self.showPreviousColumn = showPreviousColumn
+        self.showCompletionButton = showCompletionButton
+        self.showInlineUnits = showInlineUnits
         self.unitPreferences = unitPreferences
         self.onUpdate = onUpdate
         self.onToggleComplete = onToggleComplete
@@ -172,7 +181,9 @@ public struct SetRowView: View {
             HStack(spacing: isWide ? SetRowMetrics.wideSpacing : SetRowMetrics.compactSpacing) {
                 setTypeMenuButton
 
-                previousColumn
+                if showPreviousColumn {
+                    previousColumn
+                }
 
                 inputsSection
 
@@ -180,7 +191,9 @@ public struct SetRowView: View {
                     wideRPEMenu
                 }
 
-                completeButton
+                if showCompletionButton {
+                    completeButton
+                }
             }
 
             if !isWide {
@@ -194,11 +207,20 @@ public struct SetRowView: View {
         .padding(.vertical, 8)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(set.completed ? AppTheme.tealCyan.opacity(0.10) : Color.primary.opacity(0.02))
+                .fill(
+                    showCompletionButton && set.completed
+                        ? AppTheme.tealCyan.opacity(0.10)
+                        : Color.primary.opacity(showCompletionButton ? 0.02 : 0.025)
+                )
         )
         .overlay(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .stroke(set.completed ? AppTheme.tealCyan.opacity(0.35) : Color.primary.opacity(0.05), lineWidth: 1)
+                .stroke(
+                    showCompletionButton && set.completed
+                        ? AppTheme.tealCyan.opacity(0.35)
+                        : Color.primary.opacity(showCompletionButton ? 0.05 : 0.06),
+                    lineWidth: 1
+                )
         )
         .animation(.spring(response: 0.28, dampingFraction: 0.78), value: set.completed)
         .onChange(of: unitPreferences) { _, newPrefs in
@@ -271,7 +293,117 @@ public struct SetRowView: View {
     private var inputsSection: some View {
         let inputHeight: CGFloat = isWide ? 40 : 38
 
-        if kind == .cardio {
+        if showInlineUnits {
+            if kind == .cardio {
+                HStack(spacing: 4) {
+                    TextField("0", text: $distanceText)
+                        .keyboardType(.decimalPad)
+                        .focused($focusedField, equals: .distance)
+                        .multilineTextAlignment(.trailing)
+                        .roundedNumeric(size: 14, weight: .bold)
+                        .onChange(of: distanceText) { _, newVal in
+                            let clean = newVal.replacingOccurrences(of: ",", with: ".")
+                            if let d = Double(clean), d.isFinite {
+                                var next = set
+                                next.distanceKm = UnitConverter.canonicalDistance(d, unit: unitPreferences.distance)
+                                onUpdate(next)
+                            } else if clean.isEmpty {
+                                var next = set
+                                next.distanceKm = 0
+                                onUpdate(next)
+                            }
+                        }
+
+                    Text(unitPreferences.distance.rawValue)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .fixedSize()
+                }
+                .padding(.horizontal, 10)
+                .frame(maxWidth: .infinity, minHeight: inputHeight, maxHeight: inputHeight)
+                .background(AppTheme.secondarySurface(for: colorScheme))
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+
+                HStack(spacing: 4) {
+                    Image(systemName: "clock")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                    TextField("mm:ss", text: $durationText)
+                        .keyboardType(.numbersAndPunctuation)
+                        .focused($focusedField, equals: .duration)
+                        .multilineTextAlignment(.center)
+                        .roundedNumeric(size: 13, weight: .bold)
+                        .onChange(of: durationText) { _, newVal in
+                            var next = set
+                            next.durationSec = DateKey.parseDurationMMSS(newVal)
+                            onUpdate(next)
+                        }
+                }
+                .padding(.horizontal, 8)
+                .frame(width: isWide ? 110 : 96, height: inputHeight)
+                .background(AppTheme.secondarySurface(for: colorScheme))
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            } else {
+                if kind == .strength {
+                    HStack(spacing: 4) {
+                        TextField("0", text: $weightText)
+                            .keyboardType(.decimalPad)
+                            .focused($focusedField, equals: .weight)
+                            .multilineTextAlignment(.trailing)
+                            .roundedNumeric(size: 14, weight: .bold)
+                            .onChange(of: weightText) { _, newVal in
+                                let clean = newVal.replacingOccurrences(of: ",", with: ".")
+                                if let w = Double(clean), w.isFinite {
+                                    var next = set
+                                    next.weightKg = UnitConverter.canonicalWeight(w, unit: unitPreferences.weight)
+                                    onUpdate(next)
+                                } else if clean.isEmpty {
+                                    var next = set
+                                    next.weightKg = 0
+                                    onUpdate(next)
+                                }
+                            }
+
+                        Text(unitPreferences.weight.rawValue)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                            .fixedSize()
+                    }
+                    .padding(.horizontal, 10)
+                    .frame(maxWidth: .infinity, minHeight: inputHeight, maxHeight: inputHeight)
+                    .background(AppTheme.secondarySurface(for: colorScheme))
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                }
+
+                HStack(spacing: 4) {
+                    TextField("0", text: $repsText)
+                        .keyboardType(.numberPad)
+                        .focused($focusedField, equals: .reps)
+                        .multilineTextAlignment(.trailing)
+                        .roundedNumeric(size: 14, weight: .bold)
+                        .onChange(of: repsText) { _, newVal in
+                            if let r = Int(newVal) {
+                                var next = set
+                                next.reps = max(0, r)
+                                onUpdate(next)
+                            } else if newVal.isEmpty {
+                                var next = set
+                                next.reps = 0
+                                onUpdate(next)
+                            }
+                        }
+
+                    Text("reps")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .fixedSize()
+                }
+                .padding(.horizontal, 10)
+                .frame(maxWidth: kind == .reps ? .infinity : (isWide ? 110 : 96), minHeight: inputHeight, maxHeight: inputHeight)
+                .background(AppTheme.secondarySurface(for: colorScheme))
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            }
+        } else if kind == .cardio {
             TextField("0", text: $distanceText)
                 .keyboardType(.decimalPad)
                 .focused($focusedField, equals: .distance)
@@ -478,5 +610,115 @@ public struct SetRowView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
         }
         .buttonStyle(.liquidGlassPill)
+    }
+}
+
+public struct SetGroupContainerView<RowContent: View>: View {
+    @Environment(\.colorScheme) private var colorScheme
+
+    public let group: SetDisplayGroup
+    private let rowContent: (SetDisplayItem) -> RowContent
+
+    public init(
+        group: SetDisplayGroup,
+        @ViewBuilder rowContent: @escaping (SetDisplayItem) -> RowContent
+    ) {
+        self.group = group
+        self.rowContent = rowContent
+    }
+
+    public var body: some View {
+        if group.hasDrops {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text("Drop Set · No rest")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(AppTheme.coralOrange)
+                    Spacer()
+                    if group.parentType == .failure {
+                        Text("Failure")
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundStyle(.red)
+                    } else if group.parentType == .superset {
+                        Text("Superset")
+                            .font(.system(size: 10, weight: .bold))
+                            .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
+                    }
+                }
+                .padding(.horizontal, 4)
+
+                ForEach(group.items) { item in
+                    rowContent(item)
+                }
+            }
+            .padding(8)
+            .background(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(AppTheme.coralOrange.opacity(0.07))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .stroke(AppTheme.coralOrange.opacity(0.45), lineWidth: 1)
+            )
+        } else if group.parentType == .warmup {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Warm-up")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.orange)
+                    .padding(.horizontal, 4)
+                if let item = group.items.first {
+                    rowContent(item)
+                }
+            }
+            .padding(8)
+            .background(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(Color.yellow.opacity(0.08))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .stroke(Color.yellow.opacity(0.45), lineWidth: 1)
+            )
+        } else if group.parentType == .failure {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Failure")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(.red)
+                    .padding(.horizontal, 4)
+                if let item = group.items.first {
+                    rowContent(item)
+                }
+            }
+            .padding(8)
+            .background(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(Color.red.opacity(0.06))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .stroke(Color.red.opacity(0.42), lineWidth: 1)
+            )
+        } else if group.parentType == .superset {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Superset")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
+                    .padding(.horizontal, 4)
+                if let item = group.items.first {
+                    rowContent(item)
+                }
+            }
+            .padding(8)
+            .background(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(AppTheme.electricBlue.opacity(0.06))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .stroke(AppTheme.electricBlue.opacity(0.42), lineWidth: 1)
+            )
+        } else if let item = group.items.first {
+            rowContent(item)
+        }
     }
 }

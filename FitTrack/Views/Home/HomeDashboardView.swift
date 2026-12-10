@@ -9,6 +9,7 @@ public struct HomeDashboardView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @Binding public var isEditingBento: Bool
+    @Binding public var isBentoGestureActive: Bool
     public var activationToken: Int
 
     @State private var selectedDetailItem: HomeBentoItem?
@@ -32,8 +33,13 @@ public struct HomeDashboardView: View {
     @State private var liveResizeRect: CGRect?
     @State private var resizePreviewSize: HomeBlockSize?
 
-    public init(isEditingBento: Binding<Bool> = .constant(false), activationToken: Int = 0) {
+    public init(
+        isEditingBento: Binding<Bool> = .constant(false),
+        isBentoGestureActive: Binding<Bool> = .constant(false),
+        activationToken: Int = 0
+    ) {
         self._isEditingBento = isEditingBento
+        self._isBentoGestureActive = isBentoGestureActive
         self.activationToken = activationToken
     }
 
@@ -114,6 +120,25 @@ public struct HomeDashboardView: View {
             guard newToken > 0, newToken != lastAnimatedToken else { return }
             lastAnimatedToken = newToken
             replayHomeAnimations()
+        }
+        .onChange(of: draggingID) { _, _ in
+            isBentoGestureActive = (draggingID != nil || resizingID != nil)
+        }
+        .onChange(of: resizingID) { _, _ in
+            isBentoGestureActive = (draggingID != nil || resizingID != nil)
+        }
+        .onChange(of: isEditingBento) { _, editing in
+            if !editing {
+                draggingID = nil
+                dragTranslation = .zero
+                dragStartFrame = nil
+                lastSwapPoint = nil
+                resizingID = nil
+                resizeStartFrame = nil
+                liveResizeRect = nil
+                resizePreviewSize = nil
+                isBentoGestureActive = false
+            }
         }
         .onDisappear {
             if replayTask != nil {
@@ -206,17 +231,11 @@ public struct HomeDashboardView: View {
             isEditing: isEditingBento,
             isDragging: isDraggingThis,
             isResizing: isResizingThis,
-            previewSizeLabel: isResizingThis ? resizePreviewSize?.shortCode : nil,
             animProgress: appearProgress,
             activationToken: activationToken,
             onRemove: {
                 withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
                     store.removeHomeBentoBlock(id: item.id)
-                }
-            },
-            onCycleSize: {
-                withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
-                    store.resizeHomeBentoBlock(id: item.id, to: item.size.nextCycledSize)
                 }
             },
             onResizeDragChanged: { translation in
@@ -230,6 +249,21 @@ public struct HomeDashboardView: View {
             },
             onResizeDragEnded: {
                 handleResizeDragEnded(item: item)
+            },
+            onHoldDragBegan: {
+                beginReorderDrag(item: item, baseFrame: placement.frame)
+            },
+            onHoldDragChanged: { translation in
+                handleReorderDragChanged(
+                    item: item,
+                    baseFrame: placement.frame,
+                    translation: translation,
+                    gridLayout: gridLayout,
+                    gridWidth: gridWidth
+                )
+            },
+            onHoldDragEnded: {
+                endReorderDrag()
             }
         )
         .bentoJiggle(isEditing: isEditingBento, isDragging: isDraggingThis || isResizingThis, index: index)
@@ -244,21 +278,6 @@ public struct HomeDashboardView: View {
 
         if isEditingBento {
             cardView
-                .gesture(
-                    DragGesture(minimumDistance: 6, coordinateSpace: .named("bentoGrid"))
-                        .onChanged { value in
-                            handleReorderDragChanged(
-                                item: item,
-                                baseFrame: placement.frame,
-                                translation: value.translation,
-                                gridLayout: gridLayout,
-                                gridWidth: gridWidth
-                            )
-                        }
-                        .onEnded { _ in
-                            endReorderDrag()
-                        }
-                )
         } else {
             cardView
                 .matchedZoomSourceIfAvailable(id: item.id, in: bentoZoomNamespace)
@@ -269,15 +288,59 @@ public struct HomeDashboardView: View {
                     generator.impactOccurred()
                     selectedDetailItem = item
                 }
-                .onLongPressGesture(minimumDuration: 0.42, maximumDistance: 12) {
-                    lastEnteredEditModeAt = Date()
-                    let generator = UIImpactFeedbackGenerator(style: .medium)
-                    generator.impactOccurred()
-                    withAnimation(.spring(response: 0.26, dampingFraction: 0.80)) {
-                        isEditingBento = true
+                .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .contextMenu {
+                    Picker(
+                        "Resize Block",
+                        selection: Binding(
+                            get: { item.size },
+                            set: { newSize in
+                                guard newSize != item.size else { return }
+                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                withAnimation(.spring(response: 0.30, dampingFraction: 0.82)) {
+                                    store.resizeHomeBentoBlock(id: item.id, to: newSize)
+                                }
+                            }
+                        )
+                    ) {
+                        Label("Small", systemImage: "rectangle.inset.topleft.filled")
+                            .tag(HomeBlockSize.square)
+                        Label("Wide", systemImage: "rectangle.tophalf.inset.filled")
+                            .tag(HomeBlockSize.wide)
+                        Label("Large", systemImage: "rectangle.inset.filled")
+                            .tag(HomeBlockSize.large)
+                    }
+                    .pickerStyle(.palette)
+
+                    Button {
+                        lastEnteredEditModeAt = Date()
+                        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                        withAnimation(.spring(response: 0.28, dampingFraction: 0.80)) {
+                            isEditingBento = true
+                        }
+                    } label: {
+                        Label("Edit Home Layout", systemImage: "apps.iphone")
+                    }
+
+                    Button(role: .destructive) {
+                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
+                            store.removeHomeBentoBlock(id: item.id)
+                        }
+                    } label: {
+                        Label("Remove Block", systemImage: "minus.circle")
                     }
                 }
         }
+    }
+
+    private func beginReorderDrag(item: HomeBentoItem, baseFrame: CGRect) {
+        guard resizingID == nil else { return }
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        draggingID = item.id
+        dragStartFrame = baseFrame
+        dragTranslation = .zero
+        lastSwapPoint = nil
     }
 
     private func handleReorderDragChanged(

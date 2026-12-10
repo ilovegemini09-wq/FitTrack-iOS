@@ -271,71 +271,75 @@ public struct TopRightUtilityToolbarButtons: View {
     }
 
     public var body: some View {
-        Button {
-            let generator = UIImpactFeedbackGenerator(style: .light)
-            generator.impactOccurred()
-            withAnimation(.spring(response: 0.34, dampingFraction: 0.80)) {
-                store.appearance = (colorScheme == .dark) ? .light : .dark
-            }
-        } label: {
-            Image(systemName: colorScheme == .dark ? "sun.max.fill" : "moon.fill")
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(.primary)
-                .contentTransition(.symbolEffect(.replace.downUp))
-                .frame(width: 32, height: 32)
-                .contentShape(Circle())
-        }
-        .tint(.primary)
-        .accessibilityLabel(colorScheme == .dark ? "Switch to light mode" : "Switch to dark mode")
-
-        Button {
-            let generator = UIImpactFeedbackGenerator(style: .light)
-            generator.impactOccurred()
-            if !reduceMotion {
-                withAnimation(.spring(response: 0.38, dampingFraction: 0.68)) {
-                    gearRotation += 90
+        HStack(spacing: 2) {
+            Button {
+                let generator = UIImpactFeedbackGenerator(style: .light)
+                generator.impactOccurred()
+                withAnimation(.spring(response: 0.34, dampingFraction: 0.80)) {
+                    store.appearance = (colorScheme == .dark) ? .light : .dark
                 }
-            }
-            onOpenSettings()
-        } label: {
-            ZStack(alignment: .topTrailing) {
-                Image(systemName: "gearshape.fill")
-                    .font(.system(size: 14, weight: .semibold))
+            } label: {
+                Image(systemName: colorScheme == .dark ? "sun.max.fill" : "moon.fill")
+                    .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(.primary)
-                    .rotationEffect(.degrees(gearRotation))
-                    .frame(width: 32, height: 32)
+                    .contentTransition(.symbolEffect(.replace.downUp))
+                    .frame(width: 28, height: 28)
                     .contentShape(Circle())
+            }
+            .buttonStyle(.liquidGlassIcon)
+            .tint(.primary)
+            .accessibilityLabel(colorScheme == .dark ? "Switch to light mode" : "Switch to dark mode")
 
-                if store.updateChecker.isUpdateAvailable {
-                    ZStack {
-                        if !reduceMotion {
-                            Circle()
-                                .fill(AppTheme.coralOrange.opacity(updatePulse ? 0.0 : 0.45))
-                                .frame(width: updatePulse ? 16 : 8, height: updatePulse ? 16 : 8)
-                        }
-                        Circle()
-                            .fill(AppTheme.coralOrange)
-                            .frame(width: 8, height: 8)
-                            .overlay(
-                                Circle()
-                                    .stroke(
-                                        colorScheme == .dark ? Color(hex: 0x1C1C1E) : Color.white,
-                                        lineWidth: 1.5
-                                    )
-                            )
+            Button {
+                let generator = UIImpactFeedbackGenerator(style: .light)
+                generator.impactOccurred()
+                if !reduceMotion {
+                    withAnimation(.spring(response: 0.38, dampingFraction: 0.68)) {
+                        gearRotation += 90
                     }
-                    .offset(x: -3, y: 4)
-                    .onAppear {
-                        guard !reduceMotion, !updatePulse else { return }
-                        withAnimation(.easeOut(duration: 1.4).repeatForever(autoreverses: false)) {
-                            updatePulse = true
+                }
+                onOpenSettings()
+            } label: {
+                ZStack(alignment: .topTrailing) {
+                    Image(systemName: "gearshape.fill")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(.primary)
+                        .rotationEffect(.degrees(gearRotation))
+                        .frame(width: 28, height: 28)
+                        .contentShape(Circle())
+
+                    if store.updateChecker.isUpdateAvailable {
+                        ZStack {
+                            if !reduceMotion {
+                                Circle()
+                                    .fill(AppTheme.coralOrange.opacity(updatePulse ? 0.0 : 0.45))
+                                    .frame(width: updatePulse ? 16 : 8, height: updatePulse ? 16 : 8)
+                            }
+                            Circle()
+                                .fill(AppTheme.coralOrange)
+                                .frame(width: 8, height: 8)
+                                .overlay(
+                                    Circle()
+                                        .stroke(
+                                            colorScheme == .dark ? Color(hex: 0x1C1C1E) : Color.white,
+                                            lineWidth: 1.5
+                                        )
+                                )
+                        }
+                        .offset(x: -1, y: 2)
+                        .onAppear {
+                            guard !reduceMotion, !updatePulse else { return }
+                            withAnimation(.easeOut(duration: 1.4).repeatForever(autoreverses: false)) {
+                                updatePulse = true
+                            }
                         }
                     }
                 }
             }
+            .buttonStyle(.liquidGlassIcon)
+            .tint(.primary)
+            .accessibilityLabel(store.updateChecker.isUpdateAvailable ? "Open settings, update available" : "Open settings")
         }
-        .tint(.primary)
-        .accessibilityLabel(store.updateChecker.isUpdateAvailable ? "Open settings, update available" : "Open settings")
     }
 }
 
@@ -347,13 +351,10 @@ public struct TopRightUtilityPill: View {
     }
 
     public var body: some View {
-        HStack(spacing: 2) {
-            TopRightUtilityToolbarButtons(onOpenSettings: onOpenSettings)
-                .buttonStyle(.liquidGlassIcon)
-        }
-        .padding(.horizontal, 4)
-        .padding(.vertical, 3)
-        .liquidGlassCapsule()
+        TopRightUtilityToolbarButtons(onOpenSettings: onOpenSettings)
+            .padding(.horizontal, 3)
+            .padding(.vertical, 2)
+            .liquidGlassCapsule()
     }
 }
 

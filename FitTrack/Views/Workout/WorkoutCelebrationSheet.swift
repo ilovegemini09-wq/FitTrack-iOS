@@ -55,11 +55,12 @@ public struct WorkoutCelebrationSheet: View {
                                     VStack(spacing: 12) {
                                         trophyHeroHeader(compact: sheetLayout.isCompactHeight)
                                         keyTotalsRow(data: data)
-                                        effortRatingCard(data: data)
+                                        bodyweightQuickLogCard
                                     }
                                     .frame(maxWidth: .infinity)
 
                                     VStack(spacing: 12) {
+                                        effortRatingCard(data: data)
                                         if !data.brokenPRs.isEmpty {
                                             brokenPRsCard(data: data)
                                         }
@@ -69,7 +70,6 @@ public struct WorkoutCelebrationSheet: View {
                                         if !data.overloadTips.isEmpty {
                                             overloadTipsCard(data: data)
                                         }
-                                        bodyweightQuickLogCard
                                     }
                                     .frame(maxWidth: .infinity)
                                 }
@@ -77,6 +77,7 @@ public struct WorkoutCelebrationSheet: View {
                                 VStack(spacing: 16) {
                                     trophyHeroHeader(compact: false)
                                     keyTotalsRow(data: data)
+                                    bodyweightQuickLogCard
                                     effortRatingCard(data: data)
                                     if !data.brokenPRs.isEmpty {
                                         brokenPRsCard(data: data)
@@ -87,7 +88,6 @@ public struct WorkoutCelebrationSheet: View {
                                     if !data.overloadTips.isEmpty {
                                         overloadTipsCard(data: data)
                                     }
-                                    bodyweightQuickLogCard
                                 }
                             }
                         }

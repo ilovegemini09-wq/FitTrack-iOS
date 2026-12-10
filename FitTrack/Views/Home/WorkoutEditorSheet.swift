@@ -1,171 +1,468 @@
 import SwiftUI
 
+public enum WorkoutDurationComponents: Sendable {
+    public static func from(seconds: Int) -> (hours: Int, minutes: Int, seconds: Int) {
+        let clamped = max(0, seconds)
+        let maxSupported = (12 * 3600) + (59 * 60) + 59
+        let bounded = min(clamped, maxSupported)
+        let hours = bounded / 3600
+        let minutes = (bounded % 3600) / 60
+        let secs = bounded % 60
+        return (hours, minutes, secs)
+    }
+
+    public static func totalSeconds(hours: Int, minutes: Int, seconds: Int) -> Int {
+        let h = max(0, min(12, hours))
+        let m = max(0, min(59, minutes))
+        let s = max(0, min(59, seconds))
+        return h * 3600 + m * 60 + s
+    }
+
+    public static func formatted(hours: Int, minutes: Int, seconds: Int) -> String {
+        let h = max(0, min(12, hours))
+        let m = max(0, min(59, minutes))
+        let s = max(0, min(59, seconds))
+        if h > 0 {
+            return String(format: "%dh %02dm %02ds", h, m, s)
+        }
+        if m > 0 {
+            return String(format: "%dm %02ds", m, s)
+        }
+        return "\(s)s"
+    }
+}
+
+private struct SwapExerciseTarget: Identifiable {
+    let id: String
+}
+
 public struct WorkoutEditorSheet: View {
     @Environment(DataStore.self) private var store
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dismiss) private var dismiss
 
     @State private var draft: WorkoutSession
     @State private var selectedDate: Date
+    @State private var durationHours: Int
     @State private var durationMinutes: Int
-    @State private var exerciseToAddID: String
+    @State private var durationSeconds: Int
+    @State private var isDurationExpanded: Bool = false
+    @State private var showAddExercisePicker: Bool = false
+    @State private var swapTarget: SwapExerciseTarget?
 
     private let isNew: Bool
     private let onSave: (WorkoutSession) -> Void
 
     private var wUnit: WeightUnit { store.unitPreferences.weight }
+    private var dUnit: DistanceUnit { store.unitPreferences.distance }
+
+    private var exerciseMap: [String: ExerciseDefinition] {
+        Dictionary(uniqueKeysWithValues: store.appData.exercises.map { ($0.id, $0) })
+    }
 
     public init(session: WorkoutSession, isNew: Bool, onSave: @escaping (WorkoutSession) -> Void) {
         _draft = State(initialValue: session)
         _selectedDate = State(initialValue: DateKey.parse(session.date))
-        _durationMinutes = State(initialValue: max(1, session.durationSec / 60))
-        _exerciseToAddID = State(initialValue: session.exercises.first?.exerciseId ?? "bench-press-barbell")
+        let parts = WorkoutDurationComponents.from(seconds: max(1, session.durationSec))
+        _durationHours = State(initialValue: parts.hours)
+        _durationMinutes = State(initialValue: parts.minutes)
+        _durationSeconds = State(initialValue: parts.seconds)
         self.isNew = isNew
         self.onSave = onSave
     }
 
     public var body: some View {
-        NavigationStack {
-            Form {
-                Section("Session Details") {
-                    TextField("Workout Title", text: $draft.title)
-                    DatePicker("Date", selection: $selectedDate, displayedComponents: .date)
-                    Stepper("Duration: \(durationMinutes) min", value: $durationMinutes, in: 5...300, step: 5)
+        ResponsiveLayoutReader { sheetLayout in
+            NavigationStack {
+                ScrollView(.vertical) {
+                    VStack(spacing: 14) {
+                        sessionDetailsCard
+
+                        ForEach(draft.exercises) { exLog in
+                            exerciseCard(exLog: exLog, sheetLayout: sheetLayout)
+                        }
+
+                        Button {
+                            showAddExercisePicker = true
+                        } label: {
+                            Label("Add Exercise", systemImage: "plus.circle.fill")
+                                .font(.subheadline.weight(.bold))
+                                .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 46)
+                                .background(AppTheme.electricBlue.opacity(0.12))
+                                .clipShape(Capsule())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .responsivePageContainer(
+                        sheetLayout,
+                        topPadding: sheetLayout.isCompactHeight ? 8 : 14,
+                        bottomPadding: 28
+                    )
                 }
-
-                ForEach($draft.exercises) { $exLog in
-                    let def = store.appData.exercises.first(where: { $0.id == exLog.exerciseId })
-                    Section {
-                        Picker("Exercise", selection: $exLog.exerciseId) {
-                            ForEach(store.appData.exercises) { ex in
-                                Text(ex.name).tag(ex.id)
-                            }
+                .softTopAndBottomScrollEdgeEffect()
+                .background(AppTheme.canvasBackground(for: colorScheme).ignoresSafeArea())
+                .navigationTitle(isNew ? "Add Workout" : "Edit Workout")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        ModalCloseButton("Cancel") { dismiss() }
+                    }
+                    ToolbarItem(placement: .confirmationAction) {
+                        ModalConfirmButton("Save") {
+                            saveDraft()
                         }
-
-                        ForEach($exLog.sets) { $set in
-                            HStack(spacing: 10) {
-                                Menu {
-                                    ForEach(SetType.allCases) { st in
-                                        Button(st.displayName) { set.setType = st }
-                                    }
-                                } label: {
-                                    Text(set.setType?.badgeText ?? "#")
-                                        .font(.caption.weight(.bold))
-                                        .frame(width: 26, height: 26)
-                                        .background(Color.secondary.opacity(0.15))
-                                        .clipShape(RoundedRectangle(cornerRadius: 6))
-                                }
-
-                                if def?.kind == .cardio {
-                                    TextField("km", value: Binding(
-                                        get: { UnitConverter.displayDistance(set.distanceKm ?? 0, unit: store.unitPreferences.distance) },
-                                        set: { set.distanceKm = UnitConverter.canonicalDistance($0, unit: store.unitPreferences.distance) }
-                                    ), format: .number)
-                                    .keyboardType(.decimalPad)
-                                    Text(store.unitPreferences.distance.rawValue)
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                } else {
-                                    if def?.kind != .reps {
-                                        TextField(wUnit.rawValue, value: Binding(
-                                            get: { UnitConverter.displayWeight(set.weightKg, unit: wUnit) },
-                                            set: { set.weightKg = UnitConverter.canonicalWeight($0, unit: wUnit) }
-                                        ), format: .number)
-                                        .keyboardType(.decimalPad)
-                                        Text(wUnit.rawValue)
-                                            .font(.caption)
-                                            .foregroundStyle(.secondary)
-                                    }
-                                    TextField("Reps", value: $set.reps, format: .number)
-                                        .keyboardType(.numberPad)
-                                    Text("reps")
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                            }
-                        }
-                        .onDelete { offsets in
-                            exLog.sets.remove(atOffsets: offsets)
-                        }
-
-                        Button("Add Set") {
-                            let last = exLog.sets.last
-                            let newSet = WorkoutSet(
-                                id: "s_\(Int(Date().timeIntervalSince1970 * 1000))_\(UUID().uuidString.prefix(4))",
-                                weightKg: last?.weightKg ?? (def?.kind == .strength ? 20 : 0),
-                                reps: last?.reps ?? 10,
-                                distanceKm: last?.distanceKm,
-                                durationSec: last?.durationSec,
-                                completed: true
-                            )
-                            exLog.sets.append(newSet)
-                        }
-                    } header: {
-                        HStack {
-                            Text(def?.name ?? "Exercise")
-                            Spacer()
-                            Button("Remove", role: .destructive) {
-                                draft.exercises.removeAll { $0.id == exLog.id }
-                            }
-                            .font(.caption)
-                        }
+                        .disabled(draft.exercises.allSatisfy(\.sets.isEmpty))
                     }
                 }
-
-                Section {
-                    Picker("Exercise", selection: $exerciseToAddID) {
-                        ForEach(store.appData.exercises) { ex in
-                            Text(ex.name).tag(ex.id)
-                        }
-                    }
-                    Button("Add Exercise") {
-                        let def = store.appData.exercises.first(where: { $0.id == exerciseToAddID })
-                        let sets = def.map { store.buildPreFilledSets(for: $0) } ?? []
-                        let completedSets = sets.map { s -> WorkoutSet in
-                            var copy = s
-                            copy.completed = true
-                            return copy
-                        }
-                        draft.exercises.append(
-                            WorkoutExerciseLog(
-                                id: "we_\(Int(Date().timeIntervalSince1970 * 1000))_\(UUID().uuidString.prefix(4))",
-                                exerciseId: exerciseToAddID,
-                                sets: completedSets
-                            )
-                        )
+                .sheet(isPresented: $showAddExercisePicker) {
+                    ExercisePickerSheet { def in
+                        appendExercise(def)
                     }
                 }
-            }
-            .navigationTitle(isNew ? "Add Workout" : "Edit Workout")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    ModalCloseButton("Cancel") { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    ModalConfirmButton("Save") {
-                        var cleaned = draft
-                        cleaned.date = DateKey.format(selectedDate)
-                        cleaned.durationSec = max(60, durationMinutes * 60)
-                        cleaned.title = draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                            ? "Workout Session"
-                            : draft.title.trimmingCharacters(in: .whitespacesAndNewlines)
-                        cleaned.exercises = draft.exercises.compactMap { ex in
-                            guard !ex.sets.isEmpty else { return nil }
-                            var copy = ex
-                            copy.sets = ex.sets.map { s in
-                                var sc = s
-                                sc.completed = true
-                                return sc
-                            }
-                            return copy
-                        }
-                        onSave(cleaned)
-                        dismiss()
+                .sheet(item: $swapTarget) { target in
+                    ExercisePickerSheet { def in
+                        swapExercise(exLogID: target.id, to: def)
                     }
-                    .disabled(draft.exercises.allSatisfy(\.sets.isEmpty))
-                    .fontWeight(.semibold)
                 }
             }
         }
+    }
+
+    // MARK: - Session Details
+
+    private var sessionDetailsCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Session Details")
+                .font(.caption.weight(.bold))
+                .foregroundStyle(.secondary)
+                .textCase(.uppercase)
+
+            TextField("Workout Title", text: $draft.title)
+                .font(.system(size: 17, weight: .bold))
+                .padding(.horizontal, 12)
+                .padding(.vertical, 10)
+                .background(AppTheme.secondarySurface(for: colorScheme))
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+
+            DatePicker("Date", selection: $selectedDate, displayedComponents: .date)
+                .font(.subheadline.weight(.semibold))
+
+            Divider()
+
+            Button {
+                withAnimation(.spring(response: 0.30, dampingFraction: 0.84)) {
+                    isDurationExpanded.toggle()
+                }
+            } label: {
+                HStack {
+                    Text("Duration")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.primary)
+
+                    Spacer()
+
+                    Text(
+                        WorkoutDurationComponents.formatted(
+                            hours: durationHours,
+                            minutes: durationMinutes,
+                            seconds: durationSeconds
+                        )
+                    )
+                    .roundedNumeric(size: 14, weight: .bold)
+                    .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(AppTheme.electricBlue.opacity(0.12))
+                    .clipShape(Capsule())
+
+                    Image(systemName: isDurationExpanded ? "chevron.up" : "chevron.down")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(.secondary)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+
+            if isDurationExpanded {
+                HStack(spacing: 0) {
+                    durationWheelColumn(title: "Hours", range: 0...12, selection: $durationHours, unit: "h")
+                    durationWheelColumn(title: "Min", range: 0...59, selection: $durationMinutes, unit: "m")
+                    durationWheelColumn(title: "Sec", range: 0...59, selection: $durationSeconds, unit: "s")
+                }
+                .padding(.top, 4)
+                .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+        }
+        .fitTrackCard(padding: 16)
+    }
+
+    private func durationWheelColumn(
+        title: String,
+        range: ClosedRange<Int>,
+        selection: Binding<Int>,
+        unit: String
+    ) -> some View {
+        VStack(spacing: 2) {
+            Text(title)
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(.secondary)
+
+            Picker(title, selection: selection) {
+                ForEach(range, id: \.self) { val in
+                    Text("\(val)\(unit)")
+                        .font(.system(size: 15, weight: .semibold, design: .rounded))
+                        .tag(val)
+                }
+            }
+            .pickerStyle(.wheel)
+            .frame(height: 126)
+            .clipped()
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    // MARK: - Exercise Card
+
+    @ViewBuilder
+    private func exerciseCard(exLog: WorkoutExerciseLog, sheetLayout: ResponsiveLayout) -> some View {
+        let def = exerciseMap[exLog.exerciseId]
+        let kind = def?.kind ?? .strength
+        let isWide = sheetLayout.activeWorkoutCardWidth >= ResponsiveLayout.wideSetRowCardThreshold
+        let groups = SetGrouping.buildGroups(from: exLog.sets)
+
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .center, spacing: 10) {
+                Image(systemName: kind == .cardio ? "figure.run" : "dumbbell.fill")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
+                    .frame(width: 36, height: 36)
+                    .background(AppTheme.electricBlue.opacity(0.12))
+                    .clipShape(Circle())
+
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 6) {
+                        Text(def?.name ?? exLog.exerciseId)
+                            .font(.system(size: 16, weight: .bold))
+                            .foregroundStyle(.primary)
+                            .lineLimit(1)
+
+                        if def?.isUnilateral == true {
+                            Text("×2 vol")
+                                .font(.system(size: 10, weight: .bold))
+                                .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
+                                .background(AppTheme.electricBlue.opacity(0.12))
+                                .clipShape(Capsule())
+                        }
+                    }
+
+                    Text("\(def?.muscleGroup.rawValue ?? "Strength") · \(def?.equipment ?? "Gym")")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                Button {
+                    swapTarget = SwapExerciseTarget(id: exLog.id)
+                } label: {
+                    Image(systemName: "arrow.triangle.2.circlepath")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 32, height: 32)
+                        .background(AppTheme.secondarySurface(for: colorScheme))
+                        .clipShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Change exercise")
+
+                Button(role: .destructive) {
+                    withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
+                        draft.exercises.removeAll { $0.id == exLog.id }
+                    }
+                } label: {
+                    Image(systemName: "trash")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(.red)
+                        .frame(width: 32, height: 32)
+                        .background(Color.red.opacity(0.10))
+                        .clipShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Remove exercise")
+            }
+
+            if let note = exLog.note, !note.isEmpty {
+                TextField(
+                    "Note",
+                    text: Binding(
+                        get: { exLog.note ?? "" },
+                        set: { newVal in
+                            if let idx = draft.exercises.firstIndex(where: { $0.id == exLog.id }) {
+                                draft.exercises[idx].note = newVal
+                            }
+                        }
+                    )
+                )
+                .font(.caption)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 8)
+                .background(AppTheme.secondarySurface(for: colorScheme))
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            }
+
+            // Column Header aligned with SetRowView (no Previous or Done columns)
+            HStack(spacing: isWide ? SetRowMetrics.wideSpacing : SetRowMetrics.compactSpacing) {
+                Text("Set")
+                    .frame(width: isWide ? SetRowMetrics.wideBadgeWidth : SetRowMetrics.compactBadgeWidth)
+
+                if kind != .reps {
+                    Text(kind == .cardio ? "Dist (\(dUnit.rawValue))" : "Weight (\(wUnit.rawValue))")
+                        .frame(maxWidth: .infinity)
+                }
+
+                Text(kind == .cardio ? "Time" : "Reps")
+                    .frame(
+                        maxWidth: kind == .reps ? .infinity : (isWide ? 110 : 96)
+                    )
+
+                if isWide {
+                    Text("RPE")
+                        .frame(width: SetRowMetrics.wideRPEWidth)
+                }
+            }
+            .font(.system(size: 11, weight: .semibold))
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, isWide ? SetRowMetrics.wideHorizontalPadding : SetRowMetrics.compactHorizontalPadding)
+
+            // Grouped Set Rows (connected Drop Sets, Failure, Warm-up, Superset)
+            ForEach(groups) { group in
+                SetGroupContainerView(group: group) { item in
+                    SetRowView(
+                        set: item.workoutSet,
+                        index: item.index,
+                        workingNumber: item.workingNumber,
+                        kind: kind,
+                        prevSet: nil,
+                        canDropSet: item.canDropSet,
+                        canDeleteSet: exLog.sets.count > 1,
+                        isWide: isWide,
+                        showPreviousColumn: false,
+                        showCompletionButton: false,
+                        showInlineUnits: true,
+                        unitPreferences: store.unitPreferences,
+                        onUpdate: { updated in
+                            updateSet(exLogID: exLog.id, setID: item.workoutSet.id, with: updated)
+                        },
+                        onToggleComplete: { _ in },
+                        onDelete: {
+                            deleteSet(exLogID: exLog.id, setID: item.workoutSet.id)
+                        }
+                    )
+                }
+            }
+
+            Button {
+                appendSet(to: exLog.id, kind: kind)
+            } label: {
+                Label("Add Set", systemImage: "plus")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 36)
+                    .background(AppTheme.secondarySurface(for: colorScheme))
+                    .clipShape(Capsule())
+            }
+            .buttonStyle(.plain)
+        }
+        .fitTrackCard(padding: 16)
+    }
+
+    // MARK: - Mutations & Save
+
+    private func updateSet(exLogID: String, setID: String, with updated: WorkoutSet) {
+        guard let ei = draft.exercises.firstIndex(where: { $0.id == exLogID }),
+              let si = draft.exercises[ei].sets.firstIndex(where: { $0.id == setID }) else { return }
+        var copy = updated
+        copy.completed = true
+        draft.exercises[ei].sets[si] = copy
+    }
+
+    private func deleteSet(exLogID: String, setID: String) {
+        guard let ei = draft.exercises.firstIndex(where: { $0.id == exLogID }) else { return }
+        withAnimation(.spring(response: 0.25, dampingFraction: 0.82)) {
+            draft.exercises[ei].sets.removeAll { $0.id == setID }
+        }
+    }
+
+    private func appendSet(to exLogID: String, kind: ExerciseKind) {
+        guard let ei = draft.exercises.firstIndex(where: { $0.id == exLogID }) else { return }
+        let last = draft.exercises[ei].sets.last
+        let newSet = WorkoutSet(
+            id: "s_\(Int(Date().timeIntervalSince1970 * 1000))_\(UUID().uuidString.prefix(4))",
+            weightKg: last?.weightKg ?? (kind == .strength ? 20 : 0),
+            reps: last?.reps ?? 10,
+            distanceKm: last?.distanceKm,
+            durationSec: last?.durationSec,
+            rpe: last?.rpe,
+            setType: .normal,
+            completed: true
+        )
+        withAnimation(.spring(response: 0.25, dampingFraction: 0.82)) {
+            draft.exercises[ei].sets.append(newSet)
+        }
+    }
+
+    private func appendExercise(_ def: ExerciseDefinition) {
+        let sets = store.buildPreFilledSets(for: def).map { s -> WorkoutSet in
+            var copy = s
+            copy.completed = true
+            return copy
+        }
+        withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
+            draft.exercises.append(
+                WorkoutExerciseLog(
+                    id: "we_\(Int(Date().timeIntervalSince1970 * 1000))_\(UUID().uuidString.prefix(4))",
+                    exerciseId: def.id,
+                    sets: sets
+                )
+            )
+        }
+    }
+
+    private func swapExercise(exLogID: String, to def: ExerciseDefinition) {
+        guard let ei = draft.exercises.firstIndex(where: { $0.id == exLogID }) else { return }
+        draft.exercises[ei].exerciseId = def.id
+    }
+
+    private func saveDraft() {
+        var cleaned = draft
+        cleaned.date = DateKey.format(selectedDate)
+        cleaned.durationSec = max(
+            1,
+            WorkoutDurationComponents.totalSeconds(
+                hours: durationHours,
+                minutes: durationMinutes,
+                seconds: durationSeconds
+            )
+        )
+        cleaned.title = draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            ? "Workout Session"
+            : draft.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        cleaned.exercises = draft.exercises.compactMap { ex in
+            guard !ex.sets.isEmpty else { return nil }
+            var copy = ex
+            copy.sets = ex.sets.map { s in
+                var sc = s
+                sc.completed = true
+                return sc
+            }
+            return copy
+        }
+        onSave(cleaned)
+        dismiss()
     }
 }

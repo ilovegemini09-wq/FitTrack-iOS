@@ -10,6 +10,7 @@ public struct HomeTabView: View {
     public var onOpenSettings: () -> Void
 
     @State private var isEditingBento: Bool = false
+    @State private var isBentoGestureActive: Bool = false
     @State private var showAddBlockSheet: Bool = false
 
     public init(
@@ -22,7 +23,7 @@ public struct HomeTabView: View {
 
     private var subtitleText: String {
         if isEditingBento {
-            return "Drag to reorder · Tap S/W/L or drag corner to resize"
+            return "Hold a block to move · Drag corner to resize"
         }
         return "Weekly goal progress & training targets"
     }
@@ -36,7 +37,11 @@ public struct HomeTabView: View {
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
 
-                    HomeDashboardView(isEditingBento: $isEditingBento, activationToken: activationToken)
+                    HomeDashboardView(
+                        isEditingBento: $isEditingBento,
+                        isBentoGestureActive: $isBentoGestureActive,
+                        activationToken: activationToken
+                    )
                 }
                 .responsivePageContainer(
                     layout,
@@ -48,6 +53,7 @@ public struct HomeTabView: View {
                     )
                 )
             }
+            .scrollDisabled(isBentoGestureActive)
             .softTopScrollEdgeEffect()
             .progressiveTopBarBlur()
             .navigationBarTitleDisplayMode(.inline)

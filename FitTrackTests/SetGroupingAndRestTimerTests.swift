@@ -142,4 +142,34 @@ final class SetGroupingAndRestTimerTests: XCTestCase {
         XCTAssertEqual(manager.foregroundAlertCount, 2)
         manager.clear()
     }
+
+    func testWorkoutDurationComponentsRoundTripAndFormatting() {
+        let parts1 = WorkoutDurationComponents.from(seconds: 4523) // 1h 15m 23s
+        XCTAssertEqual(parts1.hours, 1)
+        XCTAssertEqual(parts1.minutes, 15)
+        XCTAssertEqual(parts1.seconds, 23)
+        XCTAssertEqual(
+            WorkoutDurationComponents.totalSeconds(hours: parts1.hours, minutes: parts1.minutes, seconds: parts1.seconds),
+            4523
+        )
+        XCTAssertEqual(
+            WorkoutDurationComponents.formatted(hours: parts1.hours, minutes: parts1.minutes, seconds: parts1.seconds),
+            "1h 15m 23s"
+        )
+
+        let parts2 = WorkoutDurationComponents.from(seconds: 2705) // 45m 05s
+        XCTAssertEqual(parts2.hours, 0)
+        XCTAssertEqual(parts2.minutes, 45)
+        XCTAssertEqual(parts2.seconds, 5)
+        XCTAssertEqual(
+            WorkoutDurationComponents.formatted(hours: parts2.hours, minutes: parts2.minutes, seconds: parts2.seconds),
+            "45m 05s"
+        )
+
+        let parts3 = WorkoutDurationComponents.from(seconds: -10)
+        XCTAssertEqual(parts3.hours, 0)
+        XCTAssertEqual(parts3.minutes, 0)
+        XCTAssertEqual(parts3.seconds, 0)
+        XCTAssertEqual(WorkoutDurationComponents.formatted(hours: 0, minutes: 0, seconds: 42), "42s")
+    }
 }
