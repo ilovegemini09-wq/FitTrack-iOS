@@ -102,12 +102,12 @@ public struct AudioRoutePickerView: UIViewRepresentable {
 }
 
 public struct AppleMusicPickerSheet: UIViewControllerRepresentable {
-    public let onPick: (MPMediaItemCollection) -> Void
-    public let onCancel: () -> Void
+    public let onPick: @MainActor (MPMediaItemCollection) -> Void
+    public let onCancel: @MainActor () -> Void
 
     public init(
-        onPick: @escaping (MPMediaItemCollection) -> Void,
-        onCancel: @escaping () -> Void
+        onPick: @escaping @MainActor (MPMediaItemCollection) -> Void,
+        onCancel: @escaping @MainActor () -> Void
     ) {
         self.onPick = onPick
         self.onCancel = onCancel
@@ -129,14 +129,13 @@ public struct AppleMusicPickerSheet: UIViewControllerRepresentable {
 
     public func updateUIViewController(_ uiViewController: MPMediaPickerController, context: Context) {}
 
-    @MainActor
     public final class Coordinator: NSObject, MPMediaPickerControllerDelegate {
-        private let onPick: (MPMediaItemCollection) -> Void
-        private let onCancel: () -> Void
+        private let onPick: @MainActor (MPMediaItemCollection) -> Void
+        private let onCancel: @MainActor () -> Void
 
         init(
-            onPick: @escaping (MPMediaItemCollection) -> Void,
-            onCancel: @escaping () -> Void
+            onPick: @escaping @MainActor (MPMediaItemCollection) -> Void,
+            onCancel: @escaping @MainActor () -> Void
         ) {
             self.onPick = onPick
             self.onCancel = onCancel
@@ -146,13 +145,17 @@ public struct AppleMusicPickerSheet: UIViewControllerRepresentable {
             _ mediaPicker: MPMediaPickerController,
             didPickMediaItems mediaItemCollection: MPMediaItemCollection
         ) {
-            onPick(mediaItemCollection)
-            mediaPicker.dismiss(animated: true)
+            MainActor.assumeIsolated {
+                onPick(mediaItemCollection)
+                mediaPicker.dismiss(animated: true)
+            }
         }
 
         public func mediaPickerDidCancel(_ mediaPicker: MPMediaPickerController) {
-            onCancel()
-            mediaPicker.dismiss(animated: true)
+            MainActor.assumeIsolated {
+                onCancel()
+                mediaPicker.dismiss(animated: true)
+            }
         }
     }
 }
