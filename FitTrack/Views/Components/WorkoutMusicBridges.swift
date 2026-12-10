@@ -145,15 +145,17 @@ public struct AppleMusicPickerSheet: UIViewControllerRepresentable {
             _ mediaPicker: MPMediaPickerController,
             didPickMediaItems mediaItemCollection: MPMediaItemCollection
         ) {
+            let pick = onPick
             MainActor.assumeIsolated {
-                onPick(mediaItemCollection)
+                pick(mediaItemCollection)
                 mediaPicker.dismiss(animated: true)
             }
         }
 
         public func mediaPickerDidCancel(_ mediaPicker: MPMediaPickerController) {
+            let cancel = onCancel
             MainActor.assumeIsolated {
-                onCancel()
+                cancel()
                 mediaPicker.dismiss(animated: true)
             }
         }
