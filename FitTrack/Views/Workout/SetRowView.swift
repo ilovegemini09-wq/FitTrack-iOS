@@ -18,6 +18,11 @@ public enum SetRowMetrics: Sendable {
 
     public static let wideRPEWidth: CGFloat = 82
 
+    public static let compactInlineRepsWidth: CGFloat = 82
+    public static let compactInlineDurationWidth: CGFloat = 90
+    public static let compactInlineRPEWidth: CGFloat = 64
+    public static let wideInlineRepsWidth: CGFloat = 110
+
     public static let compactCompleteSize: CGFloat = 36
     public static let wideCompleteSize: CGFloat = 38
 
@@ -48,6 +53,7 @@ public struct SetRowView: View {
     public let showPreviousColumn: Bool
     public let showCompletionButton: Bool
     public let showInlineUnits: Bool
+    public let useInlineRPEMenu: Bool
     public let unitPreferences: UnitPreferences
     public let onUpdate: (WorkoutSet) -> Void
     public let onToggleComplete: (Bool) -> Void
@@ -92,6 +98,7 @@ public struct SetRowView: View {
         showPreviousColumn: Bool = true,
         showCompletionButton: Bool = true,
         showInlineUnits: Bool = false,
+        useInlineRPEMenu: Bool = false,
         unitPreferences: UnitPreferences,
         onUpdate: @escaping (WorkoutSet) -> Void,
         onToggleComplete: @escaping (Bool) -> Void,
@@ -108,6 +115,7 @@ public struct SetRowView: View {
         self.showPreviousColumn = showPreviousColumn
         self.showCompletionButton = showCompletionButton
         self.showInlineUnits = showInlineUnits
+        self.useInlineRPEMenu = useInlineRPEMenu
         self.unitPreferences = unitPreferences
         self.onUpdate = onUpdate
         self.onToggleComplete = onToggleComplete
@@ -187,7 +195,7 @@ public struct SetRowView: View {
 
                 inputsSection
 
-                if isWide {
+                if isWide || useInlineRPEMenu {
                     wideRPEMenu
                 }
 
@@ -196,7 +204,7 @@ public struct SetRowView: View {
                 }
             }
 
-            if !isWide {
+            if !isWide && !useInlineRPEMenu {
                 Divider()
                     .opacity(0.6)
 
@@ -339,8 +347,8 @@ public struct SetRowView: View {
                             onUpdate(next)
                         }
                 }
-                .padding(.horizontal, 8)
-                .frame(width: isWide ? 110 : 96, height: inputHeight)
+                .padding(.horizontal, isWide ? 8 : 6)
+                .frame(width: isWide ? SetRowMetrics.wideInlineRepsWidth : SetRowMetrics.compactInlineDurationWidth, height: inputHeight)
                 .background(AppTheme.secondarySurface(for: colorScheme))
                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             } else {
@@ -369,7 +377,7 @@ public struct SetRowView: View {
                             .foregroundStyle(.secondary)
                             .fixedSize()
                     }
-                    .padding(.horizontal, 10)
+                    .padding(.horizontal, isWide ? 10 : 8)
                     .frame(maxWidth: .infinity, minHeight: inputHeight, maxHeight: inputHeight)
                     .background(AppTheme.secondarySurface(for: colorScheme))
                     .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -398,8 +406,14 @@ public struct SetRowView: View {
                         .foregroundStyle(.secondary)
                         .fixedSize()
                 }
-                .padding(.horizontal, 10)
-                .frame(maxWidth: kind == .reps ? .infinity : (isWide ? 110 : 96), minHeight: inputHeight, maxHeight: inputHeight)
+                .padding(.horizontal, isWide ? 10 : 8)
+                .frame(
+                    maxWidth: kind == .reps
+                        ? .infinity
+                        : (isWide ? SetRowMetrics.wideInlineRepsWidth : SetRowMetrics.compactInlineRepsWidth),
+                    minHeight: inputHeight,
+                    maxHeight: inputHeight
+                )
                 .background(AppTheme.secondarySurface(for: colorScheme))
                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             }
@@ -530,8 +544,8 @@ public struct SetRowView: View {
                     .font(.system(size: 10, weight: .semibold))
                     .foregroundStyle(.secondary)
             }
-            .padding(.horizontal, 8)
-            .frame(width: SetRowMetrics.wideRPEWidth, height: 40)
+            .padding(.horizontal, isWide ? 8 : 6)
+            .frame(width: isWide ? SetRowMetrics.wideRPEWidth : SetRowMetrics.compactInlineRPEWidth, height: isWide ? 40 : 38)
             .background(AppTheme.secondarySurface(for: colorScheme))
             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         }

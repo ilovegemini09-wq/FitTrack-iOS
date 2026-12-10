@@ -152,7 +152,7 @@ public struct WorkoutEditorSheet: View {
             Divider()
 
             Button {
-                withAnimation(.spring(response: 0.30, dampingFraction: 0.84)) {
+                withAnimation(.spring(response: 0.34, dampingFraction: 0.86)) {
                     isDurationExpanded.toggle()
                 }
             } label: {
@@ -177,23 +177,28 @@ public struct WorkoutEditorSheet: View {
                     .background(AppTheme.electricBlue.opacity(0.12))
                     .clipShape(Capsule())
 
-                    Image(systemName: isDurationExpanded ? "chevron.up" : "chevron.down")
+                    Image(systemName: "chevron.down")
                         .font(.system(size: 11, weight: .bold))
                         .foregroundStyle(.secondary)
+                        .rotationEffect(.degrees(isDurationExpanded ? 180 : 0))
                 }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
 
-            if isDurationExpanded {
+            VStack(spacing: 0) {
                 HStack(spacing: 0) {
                     durationWheelColumn(title: "Hours", range: 0...12, selection: $durationHours, unit: "h")
                     durationWheelColumn(title: "Min", range: 0...59, selection: $durationMinutes, unit: "m")
                     durationWheelColumn(title: "Sec", range: 0...59, selection: $durationSeconds, unit: "s")
                 }
-                .padding(.top, 4)
-                .transition(.opacity.combined(with: .move(edge: .top)))
+                .padding(.top, 8)
+                .frame(height: 152, alignment: .top)
             }
+            .frame(height: isDurationExpanded ? 152 : 0, alignment: .top)
+            .clipped()
+            .allowsHitTesting(isDurationExpanded)
+            .accessibilityHidden(!isDurationExpanded)
         }
         .fitTrackCard(padding: 16)
     }
@@ -314,7 +319,7 @@ public struct WorkoutEditorSheet: View {
                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             }
 
-            // Column Header aligned with SetRowView (no Previous or Done columns)
+            // Column Header aligned with 1-line SetRowView (no Previous or Done columns)
             HStack(spacing: isWide ? SetRowMetrics.wideSpacing : SetRowMetrics.compactSpacing) {
                 Text("Set")
                     .frame(width: isWide ? SetRowMetrics.wideBadgeWidth : SetRowMetrics.compactBadgeWidth)
@@ -326,13 +331,13 @@ public struct WorkoutEditorSheet: View {
 
                 Text(kind == .cardio ? "Time" : "Reps")
                     .frame(
-                        maxWidth: kind == .reps ? .infinity : (isWide ? 110 : 96)
+                        maxWidth: kind == .reps
+                            ? .infinity
+                            : (isWide ? SetRowMetrics.wideInlineRepsWidth : (kind == .cardio ? SetRowMetrics.compactInlineDurationWidth : SetRowMetrics.compactInlineRepsWidth))
                     )
 
-                if isWide {
-                    Text("RPE")
-                        .frame(width: SetRowMetrics.wideRPEWidth)
-                }
+                Text("RPE")
+                    .frame(width: isWide ? SetRowMetrics.wideRPEWidth : SetRowMetrics.compactInlineRPEWidth)
             }
             .font(.system(size: 11, weight: .semibold))
             .foregroundStyle(.secondary)
@@ -353,6 +358,7 @@ public struct WorkoutEditorSheet: View {
                         showPreviousColumn: false,
                         showCompletionButton: false,
                         showInlineUnits: true,
+                        useInlineRPEMenu: true,
                         unitPreferences: store.unitPreferences,
                         onUpdate: { updated in
                             updateSet(exLogID: exLog.id, setID: item.workoutSet.id, with: updated)

@@ -271,74 +271,65 @@ public struct TopRightUtilityToolbarButtons: View {
     }
 
     public var body: some View {
-        HStack(spacing: 2) {
-            Button {
-                let generator = UIImpactFeedbackGenerator(style: .light)
-                generator.impactOccurred()
-                withAnimation(.spring(response: 0.34, dampingFraction: 0.80)) {
-                    store.appearance = (colorScheme == .dark) ? .light : .dark
-                }
-            } label: {
-                Image(systemName: colorScheme == .dark ? "sun.max.fill" : "moon.fill")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(.primary)
-                    .contentTransition(.symbolEffect(.replace.downUp))
-                    .frame(width: 28, height: 28)
-                    .contentShape(Circle())
+        Button {
+            let generator = UIImpactFeedbackGenerator(style: .light)
+            generator.impactOccurred()
+            withAnimation(.spring(response: 0.34, dampingFraction: 0.80)) {
+                store.appearance = (colorScheme == .dark) ? .light : .dark
             }
-            .buttonStyle(.liquidGlassIcon)
-            .tint(.primary)
-            .accessibilityLabel(colorScheme == .dark ? "Switch to light mode" : "Switch to dark mode")
+        } label: {
+            Image(systemName: colorScheme == .dark ? "sun.max.fill" : "moon.fill")
+                .contentTransition(.symbolEffect(.replace.downUp))
+        }
+        .tint(.primary)
+        .accessibilityLabel(colorScheme == .dark ? "Switch to light mode" : "Switch to dark mode")
 
-            Button {
-                let generator = UIImpactFeedbackGenerator(style: .light)
-                generator.impactOccurred()
-                if !reduceMotion {
-                    withAnimation(.spring(response: 0.38, dampingFraction: 0.68)) {
-                        gearRotation += 90
-                    }
+        Button {
+            let generator = UIImpactFeedbackGenerator(style: .light)
+            generator.impactOccurred()
+            if !reduceMotion {
+                withAnimation(.spring(response: 0.38, dampingFraction: 0.68)) {
+                    gearRotation += 90
                 }
-                onOpenSettings()
-            } label: {
-                ZStack(alignment: .topTrailing) {
-                    Image(systemName: "gearshape.fill")
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(.primary)
-                        .rotationEffect(.degrees(gearRotation))
-                        .frame(width: 28, height: 28)
-                        .contentShape(Circle())
-
+            }
+            onOpenSettings()
+        } label: {
+            Image(systemName: "gearshape.fill")
+                .rotationEffect(.degrees(gearRotation))
+                .overlay(alignment: .topTrailing) {
                     if store.updateChecker.isUpdateAvailable {
-                        ZStack {
-                            if !reduceMotion {
-                                Circle()
-                                    .fill(AppTheme.coralOrange.opacity(updatePulse ? 0.0 : 0.45))
-                                    .frame(width: updatePulse ? 16 : 8, height: updatePulse ? 16 : 8)
-                            }
-                            Circle()
-                                .fill(AppTheme.coralOrange)
-                                .frame(width: 8, height: 8)
-                                .overlay(
-                                    Circle()
-                                        .stroke(
-                                            colorScheme == .dark ? Color(hex: 0x1C1C1E) : Color.white,
-                                            lineWidth: 1.5
-                                        )
-                                )
-                        }
-                        .offset(x: -1, y: 2)
-                        .onAppear {
-                            guard !reduceMotion, !updatePulse else { return }
-                            withAnimation(.easeOut(duration: 1.4).repeatForever(autoreverses: false)) {
-                                updatePulse = true
-                            }
-                        }
+                        updateDotBadge
+                            .offset(x: 4, y: -4)
                     }
                 }
+        }
+        .tint(.primary)
+        .accessibilityLabel(store.updateChecker.isUpdateAvailable ? "Open settings, update available" : "Open settings")
+    }
+
+    private var updateDotBadge: some View {
+        ZStack {
+            if !reduceMotion {
+                Circle()
+                    .fill(AppTheme.coralOrange.opacity(updatePulse ? 0.0 : 0.45))
+                    .frame(width: updatePulse ? 16 : 8, height: updatePulse ? 16 : 8)
             }
-            .buttonStyle(.liquidGlassIcon)
-            .tint(.primary)
-            .accessibilityLabel(store.updateChecker.isUpdateAvailable ? "Open settings, update available" : "Open settings")
+            Circle()
+                .fill(AppTheme.coralOrange)
+                .frame(width: 8, height: 8)
+                .overlay(
+                    Circle()
+                        .stroke(
+                            colorScheme == .dark ? Color(hex: 0x1C1C1E) : Color.white,
+                            lineWidth: 1.5
+                        )
+                )
+        }
+        .onAppear {
+            guard !reduceMotion, !updatePulse else { return }
+            withAnimation(.easeOut(duration: 1.4).repeatForever(autoreverses: false)) {
+                updatePulse = true
+            }
         }
     }
 }
@@ -351,10 +342,15 @@ public struct TopRightUtilityPill: View {
     }
 
     public var body: some View {
-        TopRightUtilityToolbarButtons(onOpenSettings: onOpenSettings)
-            .padding(.horizontal, 3)
-            .padding(.vertical, 2)
-            .liquidGlassCapsule()
+        HStack(spacing: 12) {
+            TopRightUtilityToolbarButtons(onOpenSettings: onOpenSettings)
+        }
+        .font(.system(size: 15, weight: .semibold))
+        .foregroundStyle(.primary)
+        .buttonStyle(.liquidGlassIcon)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 7)
+        .liquidGlassCapsule()
     }
 }
 
