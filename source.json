@@ -17,6 +17,16 @@
       "category": "health",
       "versions": [
         {
+          "version": "2.2.47",
+          "buildVersion": "47",
+          "date": "2026-12-10T17:09:12Z",
+          "downloadURL": "https://github.com/ilovegemini09-wq/FitTrack-iOS/releases/download/v2.2.47-b47/FitTrack-unsigned.ipa",
+          "size": 8826514,
+          "sha256": "9d54c345acc1ecfbf2b415e319254fbaebe5b697bf50cdc9503b6161c9111c06",
+          "minOSVersion": "17.0",
+          "localizedDescription": "FitTrack v2.2.47 (Build 47)"
+        },
+        {
           "version": "2.2.46",
           "buildVersion": "46",
           "date": "2026-12-10T15:49:05Z",
@@ -105,24 +115,14 @@
           "sha256": "ee8e23a556d09c19d026508b92cd16acd121fafc575d7cab8d6e3bc14d9d2c3f",
           "minOSVersion": "17.0",
           "localizedDescription": "FitTrack v2.2.38 (Build 38)"
-        },
-        {
-          "version": "2.2.37",
-          "buildVersion": "37",
-          "date": "2026-12-09T07:54:39Z",
-          "downloadURL": "https://github.com/ilovegemini09-wq/FitTrack-iOS/releases/download/v2.2.37-b37/FitTrack-unsigned.ipa",
-          "size": 8445546,
-          "sha256": "1e1ca9a4af9ae5a145725de7883001805b223e62c5ac9f4b86ce29ca4a628d6f",
-          "minOSVersion": "17.0",
-          "localizedDescription": "FitTrack v2.2.37 (Build 37)"
         }
       ],
-      "version": "2.2.46",
-      "buildVersion": "46",
-      "versionDate": "2026-12-10T15:49:05Z",
-      "downloadURL": "https://github.com/ilovegemini09-wq/FitTrack-iOS/releases/download/v2.2.46-b46/FitTrack-unsigned.ipa",
-      "size": 8727368,
-      "sha256": "823fe8e41ac723a82a0bae08c91d6d5ba47f792c9f8a63ed7d7f351d0baebad6",
+      "version": "2.2.47",
+      "buildVersion": "47",
+      "versionDate": "2026-12-10T17:09:12Z",
+      "downloadURL": "https://github.com/ilovegemini09-wq/FitTrack-iOS/releases/download/v2.2.47-b47/FitTrack-unsigned.ipa",
+      "size": 8826514,
+      "sha256": "9d54c345acc1ecfbf2b415e319254fbaebe5b697bf50cdc9503b6161c9111c06",
       "minOSVersion": "17.0"
     }
   ]
