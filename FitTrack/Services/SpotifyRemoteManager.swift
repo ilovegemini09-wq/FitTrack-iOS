@@ -253,7 +253,7 @@ public final class SpotifyRemoteManager {
             connect()
             return
         }
-        playerAPI.skipToNext(nil)
+        playerAPI.skip(toNext: nil)
     }
 
     public func skipPrevious() {
@@ -261,7 +261,7 @@ public final class SpotifyRemoteManager {
             connect()
             return
         }
-        playerAPI.skipToPrevious(nil)
+        playerAPI.skip(toPrevious: nil)
     }
 
     // MARK: - Delegate Callbacks
