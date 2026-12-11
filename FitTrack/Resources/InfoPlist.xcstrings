@@ -34,6 +34,23 @@
           }
         }
       }
+    },
+    "NSMotionUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FitTrack uses Motion & Fitness data from your iPhone to track daily steps, walking and running distance, and floors climbed for your activity charts and calorie estimates."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FitTrack sử dụng dữ liệu Chuyển động & Thể chất trên iPhone để theo dõi số bước chân hằng ngày, quãng đường đi/chạy bộ và số tầng đã leo cho biểu đồ hoạt động và ước tính calo."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -15,6 +15,8 @@ public struct DiagnosticsSheet: View {
                     LabeledContent("Workouts", value: "\(store.appData.workouts.count)")
                     LabeledContent("Exercises", value: "\(store.appData.exercises.count)")
                     LabeledContent("Bodyweight Entries", value: "\(store.appData.bodyweight.count)")
+                    LabeledContent("Active Activity Source", value: store.primaryActivitySource.localizedTitle)
+                    LabeledContent("Pedometer History", value: "\(store.pedometer.storedDaysCount)d · \(store.pedometer.authorizationStatus.rawValue)")
                 }
 
                 Section("Recent Logs (\(store.diagnostics.entries.count))") {

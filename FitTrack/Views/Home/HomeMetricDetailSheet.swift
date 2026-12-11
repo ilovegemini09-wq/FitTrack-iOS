@@ -12,6 +12,7 @@ public struct HomeMetricDetailSheet: View {
     @State private var timeframe: DetailChartTimeframe = .sevenDays
     @State private var selectedPointID: String?
     @State private var showGoalEditor = false
+    @State private var showMotionPermissionAlert = false
     @State private var selectedExerciseID: String = ""
 
     public init(item: HomeBentoItem) {
@@ -19,6 +20,13 @@ public struct HomeMetricDetailSheet: View {
     }
 
     private var accentColor: Color { Color(hex: item.kind.accentHex) }
+
+    private var shouldShowMotionBanner: Bool {
+        (item.kind == .steps || item.kind == .distance)
+            && !store.isHealthKitActivelyAuthorized
+            && store.pedometer.authorizationStatus != .authorized
+            && store.pedometer.isStepCountingAvailable
+    }
 
     private var payload: HomeBlockDetailPayload {
         let exId = item.kind == .exercise1RM
@@ -30,7 +38,7 @@ public struct HomeMetricDetailSheet: View {
             timeframe: timeframe,
             appData: store.appData,
             userProfile: store.userProfile,
-            healthKitDaily: store.healthKit.dailyHistoryByDateKey,
+            healthKitDaily: store.resolvedDailyActivityHistory,
             healthKitWorkouts: store.healthKit.workoutMetricsByID,
             bodyMeasurements: store.healthKit.bodyMeasurements,
             units: store.unitPreferences,
@@ -53,6 +61,10 @@ public struct HomeMetricDetailSheet: View {
 
                     heroHeader(payload: currentPayload)
 
+                    if shouldShowMotionBanner {
+                        motionEnableBanner
+                    }
+
                     if item.kind == .exercise1RM {
                         exercisePickerRow
                     }
@@ -65,6 +77,12 @@ public struct HomeMetricDetailSheet: View {
                 }
                 .padding(16)
             }
+            .modifier(ActivityDetailRefreshModifier(
+                isEnabled: item.kind == .steps || item.kind == .distance || item.kind == .caloriesBurned,
+                onRefresh: { [store] in
+                    await store.refreshActivitySourcesOnLaunchOrForeground()
+                }
+            ))
             .softTopScrollEdgeEffect()
             .background(AppTheme.canvasBackground(for: colorScheme).ignoresSafeArea())
             .navigationTitle(currentPayload.title)
@@ -94,8 +112,18 @@ public struct HomeMetricDetailSheet: View {
             }
             .task(id: timeframe) {
                 if item.kind == .steps || item.kind == .distance || item.kind == .caloriesBurned {
-                    await store.healthKit.ensureDailyHistory(daysBack: timeframe.daysBack)
+                    await store.ensureDailyActivityHistory(daysBack: timeframe.daysBack)
                 }
+            }
+            .alert("Motion & Fitness Access Needed", isPresented: $showMotionPermissionAlert) {
+                Button("Open Settings") {
+                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                        UIApplication.shared.open(url)
+                    }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Allow Motion & Fitness access in Settings → Privacy & Security → Motion & Fitness → FitTrack to track steps, distance, and floors climbed.")
             }
             .onChange(of: timeframe) { _, _ in
                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -123,7 +151,7 @@ public struct HomeMetricDetailSheet: View {
     // MARK: - Hero Header
 
     private func heroHeader(payload: HomeBlockDetailPayload) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 6) {
             Text(payload.subtitle)
                 .font(.caption.weight(.medium))
                 .foregroundStyle(.secondary)
@@ -136,9 +164,107 @@ public struct HomeMetricDetailSheet: View {
                     .font(.caption.weight(.bold))
                     .foregroundStyle(accentColor)
             }
+
+            if let floorsBadgeText = payload.floorsBadgeText {
+                HStack(spacing: 5) {
+                    Image(systemName: "figure.stairs")
+                        .font(.caption2.weight(.bold))
+                    Text(floorsBadgeText)
+                        .font(.caption.weight(.semibold))
+                }
+                .foregroundStyle(accentColor)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+                .background(accentColor.opacity(0.12))
+                .clipShape(Capsule())
+                .padding(.top, 2)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .fitTrackCard(padding: 16)
+    }
+
+    @ViewBuilder
+    private var motionEnableBanner: some View {
+        let isDenied = store.pedometer.authorizationStatus == .denied
+            || store.pedometer.authorizationStatus == .restricted
+        let isSyncing = store.pedometer.isSyncing
+
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                Image(systemName: "figure.walk.motion")
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(accentColor)
+                    .frame(width: 34, height: 34)
+                    .background(accentColor.opacity(0.14))
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(isDenied ? "Motion & Fitness Access Needed" : "Enable Motion & Steps")
+                        .font(.subheadline.weight(.bold))
+                    Text("Track daily steps, walking distance, and floors climbed directly from iPhone sensors—no Apple Health entitlement required.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+
+            motionBannerActionButton(isDenied: isDenied, isSyncing: isSyncing)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .fitTrackCard(padding: 14)
+    }
+
+    @ViewBuilder
+    private func motionBannerActionButton(isDenied: Bool, isSyncing: Bool) -> some View {
+        let actionLabel = HStack(spacing: 6) {
+            if isSyncing {
+                ProgressView()
+                    .controlSize(.small)
+            } else {
+                Image(systemName: isDenied ? "gearshape.fill" : "figure.walk")
+            }
+            Text(
+                isSyncing
+                    ? L10n.string("Syncing Motion & Steps...")
+                    : (isDenied ? L10n.string("Open Settings") : L10n.string("Enable Motion & Steps"))
+            )
+            .font(.subheadline.weight(.semibold))
+        }
+        .frame(maxWidth: .infinity)
+
+        if #available(iOS 26.0, *) {
+            Button {
+                handleMotionBannerTap(isDenied: isDenied)
+            } label: {
+                actionLabel
+            }
+            .buttonStyle(.glassProminent)
+            .tint(accentColor)
+            .disabled(isSyncing)
+        } else {
+            Button {
+                handleMotionBannerTap(isDenied: isDenied)
+            } label: {
+                actionLabel
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(accentColor)
+            .disabled(isSyncing)
+        }
+    }
+
+    private func handleMotionBannerTap(isDenied: Bool) {
+        if isDenied {
+            showMotionPermissionAlert = true
+            return
+        }
+        Task {
+            let result = await store.syncFromPedometer()
+            if result == .needsSettingsPermission {
+                showMotionPermissionAlert = true
+            }
+        }
     }
 
     // MARK: - Exercise Picker (for Exercise 1RM)
@@ -395,6 +521,21 @@ public struct HomeMetricDetailSheet: View {
                 }
                 .fitTrackCard(padding: 0)
             }
+        }
+    }
+}
+
+private struct ActivityDetailRefreshModifier: ViewModifier {
+    let isEnabled: Bool
+    let onRefresh: @MainActor @Sendable () async -> Void
+
+    func body(content: Content) -> some View {
+        if isEnabled {
+            content.refreshable {
+                await onRefresh()
+            }
+        } else {
+            content
         }
     }
 }

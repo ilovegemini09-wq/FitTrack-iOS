@@ -37,12 +37,14 @@ public final class DataStore {
     public let diagnostics: DiagnosticsLog
     public let updateChecker: UpdateCheckerService
     public let healthKit: HealthKitManager
+    public let pedometer: PedometerManager
     public let spotify: SpotifyRemoteManager
     public let workoutMusic: WorkoutMusicManager
 
     public var isFirebaseConfigured: Bool { syncService.isConfigured }
 
     private var lastAppliedRemoteAppDataJSON: String?
+    private var lastAppliedRemotePedometerJSON: String?
 
     public convenience init() {
         let persistence = LocalPersistence()
@@ -64,6 +66,7 @@ public final class DataStore {
         diagnostics: DiagnosticsLog,
         updateChecker: UpdateCheckerService? = nil,
         healthKit: HealthKitManager? = nil,
+        pedometer: PedometerManager? = nil,
         spotify: SpotifyRemoteManager? = nil,
         workoutMusic: WorkoutMusicManager? = nil
     ) {
@@ -75,6 +78,7 @@ public final class DataStore {
         self.diagnostics = diagnostics
         self.updateChecker = updateChecker ?? UpdateCheckerService()
         self.healthKit = healthKit ?? HealthKitManager()
+        self.pedometer = pedometer ?? PedometerManager(persistence: persistence)
         let spotifyManager = spotify ?? SpotifyRemoteManager()
         self.spotify = spotifyManager
         self.workoutMusic = workoutMusic ?? WorkoutMusicManager(persistence: persistence, spotify: spotifyManager)
@@ -119,6 +123,9 @@ public final class DataStore {
             self.syncService.subscribeCloudData(uid: uid, key: StorageKeys.unitPreferences) { [weak self] remoteUnitsJSON in
                 self?.applyRemoteUnitPreferences(remoteUnitsJSON)
             }
+            self.syncService.subscribeCloudData(uid: uid, key: StorageKeys.pedometerHistory) { [weak self] remotePedometerJSON in
+                self?.applyRemotePedometerHistory(remotePedometerJSON)
+            }
         }
     }
 
@@ -145,6 +152,12 @@ public final class DataStore {
         guard decoded != unitPreferences else { return }
         unitPreferences = decoded
         persistence.saveUnitPreferences(decoded)
+    }
+
+    public func applyRemotePedometerHistory(_ remoteJSON: String) {
+        guard remoteJSON != lastAppliedRemotePedometerJSON else { return }
+        lastAppliedRemotePedometerJSON = remoteJSON
+        _ = pedometer.applyRemoteHistoryJSON(remoteJSON)
     }
 
     // MARK: - Local Mutations + Cloud Push
@@ -197,6 +210,11 @@ public final class DataStore {
             try await syncService.pushCloudData(uid: user.uid, key: StorageKeys.appData, jsonValue: json)
             lastSyncDate = Date()
         }
+        if !pedometer.historyPayload.days.isEmpty,
+           let pedometerJSON = try? PedometerHistoryPayload.serializeCompactJSON(pedometer.historyPayload) {
+            lastAppliedRemotePedometerJSON = pedometerJSON
+            try? await syncService.pushCloudData(uid: user.uid, key: StorageKeys.pedometerHistory, jsonValue: pedometerJSON)
+        }
     }
 
     public func pushManualSync() async throws {
@@ -204,6 +222,11 @@ public final class DataStore {
         let json = try AppDataValidator.serializeCompactJSON(appData)
         lastAppliedRemoteAppDataJSON = json
         try await syncService.pushCloudData(uid: uid, key: StorageKeys.appData, jsonValue: json)
+        if !pedometer.historyPayload.days.isEmpty,
+           let pedometerJSON = try? PedometerHistoryPayload.serializeCompactJSON(pedometer.historyPayload) {
+            lastAppliedRemotePedometerJSON = pedometerJSON
+            try? await syncService.pushCloudData(uid: uid, key: StorageKeys.pedometerHistory, jsonValue: pedometerJSON)
+        }
         lastSyncDate = Date()
     }
 
@@ -507,9 +530,57 @@ public final class DataStore {
         }
     }
 
+    public var isHealthKitActivelyAuthorized: Bool {
+        healthKit.isHealthDataAvailable
+            && healthKit.authorizationRequestStatus == .unnecessary
+            && healthKit.hasReadableHealthData
+    }
+
+    public var primaryActivitySource: ActivityDataSource {
+        if isHealthKitActivelyAuthorized {
+            return .healthKit
+        }
+        if pedometer.authorizationStatus == .authorized || !pedometer.dailyRecordsByDateKey.isEmpty {
+            return .coreMotion
+        }
+        return .none
+    }
+
+    public var resolvedDailyActivityHistory: [String: HealthKitDailySnapshot] {
+        var hkDaily = healthKit.dailyHistoryByDateKey
+        if healthKit.todaySnapshot.hasAnyValue, hkDaily[healthKit.todaySnapshot.dateKey] == nil {
+            hkDaily[healthKit.todaySnapshot.dateKey] = healthKit.todaySnapshot
+        }
+        return ActivitySnapshotResolver.resolveHistory(
+            healthKitAuthorized: isHealthKitActivelyAuthorized,
+            healthKitDaily: hkDaily,
+            pedometerHistory: pedometer.dailyRecordsByDateKey
+        )
+    }
+
+    public func resolvedTodayActivitySnapshot(now: Date = Date()) -> HealthKitDailySnapshot {
+        let todayKey = DateKey.format(now)
+        let hkSnap = healthKit.dailyHistoryByDateKey[todayKey]
+            ?? (healthKit.todaySnapshot.dateKey == todayKey ? healthKit.todaySnapshot : nil)
+        return ActivitySnapshotResolver.resolveDay(
+            dateKey: todayKey,
+            healthKitAuthorized: isHealthKitActivelyAuthorized,
+            healthKitSnapshot: hkSnap,
+            pedometerRecord: pedometer.dailyRecordsByDateKey[todayKey]
+        )
+    }
+
     public func refreshHealthKitOnLaunchOrForeground() async {
         await healthKit.refreshIfAuthorized(workouts: appData.workouts)
         applyHealthKitBodyMeasurementsIfUnoverridden()
+    }
+
+    public func refreshActivitySourcesOnLaunchOrForeground(now: Date = Date()) async {
+        await refreshHealthKitOnLaunchOrForeground()
+        let changed = await pedometer.refreshIfAuthorized(now: now)
+        if changed {
+            pushPedometerHistoryToCloudIfSignedIn()
+        }
     }
 
     @discardableResult
@@ -517,6 +588,48 @@ public final class DataStore {
         let result = await healthKit.requestAuthorizationAndRefresh(workouts: appData.workouts)
         applyHealthKitBodyMeasurementsIfUnoverridden()
         return result
+    }
+
+    @discardableResult
+    public func syncFromPedometer(now: Date = Date()) async -> PedometerSyncAttemptResult {
+        let (result, changed) = await pedometer.requestAuthorizationAndRefresh(now: now)
+        if result == .synced && (changed || !pedometer.historyPayload.days.isEmpty) {
+            pushPedometerHistoryToCloudIfSignedIn()
+        }
+        return result
+    }
+
+    public func ensureDailyActivityHistory(daysBack: Int, now: Date = Date()) async {
+        await healthKit.ensureDailyHistory(daysBack: daysBack, now: now)
+        let changed = await pedometer.refreshIfAuthorized(now: now)
+        if changed {
+            pushPedometerHistoryToCloudIfSignedIn()
+        }
+    }
+
+    public func handleEnteredBackground() {
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            if await self.pedometer.handleEnteredBackground() {
+                self.pushPedometerHistoryToCloudIfSignedIn()
+            }
+        }
+    }
+
+    private func pushPedometerHistoryToCloudIfSignedIn() {
+        guard let uid = cloudUserUID,
+              !pedometer.historyPayload.days.isEmpty,
+              let json = try? PedometerHistoryPayload.serializeCompactJSON(pedometer.historyPayload) else {
+            return
+        }
+        lastAppliedRemotePedometerJSON = json
+        Task {
+            do {
+                try await syncService.pushCloudData(uid: uid, key: StorageKeys.pedometerHistory, jsonValue: json)
+            } catch {
+                diagnostics.record(source: "firestore.push.pedometer", message: error.localizedDescription)
+            }
+        }
     }
 
     public func resolvedBiometrics(asOf date: Date = Date()) -> BiometricProfileInput {
@@ -534,7 +647,7 @@ public final class DataStore {
             workouts: appData.workouts,
             exercises: appData.exercises,
             biometrics: resolvedBiometrics(asOf: now),
-            dailySnapshot: healthKit.todaySnapshot,
+            dailySnapshot: resolvedTodayActivitySnapshot(now: now),
             workoutMetricsByID: healthKit.workoutMetricsByID
         )
     }

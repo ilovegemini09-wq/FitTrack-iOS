@@ -10,26 +10,120 @@ public enum HealthKitAuthRequestStatus: Equatable, Sendable {
     case unnecessary
 }
 
+public enum ActivityDataSource: String, Codable, Equatable, Sendable {
+    case healthKit
+    case coreMotion
+    case none
+
+    public var localizedTitle: String {
+        switch self {
+        case .healthKit: return L10n.string("Apple Health")
+        case .coreMotion: return L10n.string("Motion & Fitness")
+        case .none: return L10n.string("None")
+        }
+    }
+}
+
 public struct HealthKitDailySnapshot: Equatable, Sendable {
     public let dateKey: String
     public let steps: Double?
     public let walkingRunningDistanceKm: Double?
     public let activeEnergyKcal: Double?
+    public let floorsAscended: Int?
+    public let source: ActivityDataSource
 
     public init(
         dateKey: String = DateKey.format(Date()),
         steps: Double? = nil,
         walkingRunningDistanceKm: Double? = nil,
-        activeEnergyKcal: Double? = nil
+        activeEnergyKcal: Double? = nil,
+        floorsAscended: Int? = nil,
+        source: ActivityDataSource = .healthKit
     ) {
         self.dateKey = dateKey
         self.steps = steps
         self.walkingRunningDistanceKm = walkingRunningDistanceKm
         self.activeEnergyKcal = activeEnergyKcal
+        self.floorsAscended = floorsAscended
+        self.source = source
     }
 
     public var hasAnyValue: Bool {
-        (steps ?? 0) > 0 || (walkingRunningDistanceKm ?? 0) > 0 || (activeEnergyKcal ?? 0) > 0
+        (steps ?? 0) > 0
+            || (walkingRunningDistanceKm ?? 0) > 0
+            || (activeEnergyKcal ?? 0) > 0
+            || (floorsAscended ?? 0) > 0
+    }
+}
+
+// MARK: - Unified Activity Snapshot Resolver (HealthKit-First + CoreMotion Fallback)
+
+public enum ActivitySnapshotResolver: Sendable {
+    public static func resolveDay(
+        dateKey: String,
+        healthKitAuthorized: Bool,
+        healthKitSnapshot: HealthKitDailySnapshot?,
+        pedometerRecord: PedometerDailyRecord?
+    ) -> HealthKitDailySnapshot {
+        let hkHasData = healthKitAuthorized && (
+            (healthKitSnapshot?.steps ?? 0) > 0
+                || (healthKitSnapshot?.walkingRunningDistanceKm ?? 0) > 0
+                || (healthKitSnapshot?.activeEnergyKcal ?? 0) > 0
+        )
+
+        if hkHasData, let hk = healthKitSnapshot {
+            return HealthKitDailySnapshot(
+                dateKey: dateKey,
+                steps: hk.steps,
+                walkingRunningDistanceKm: hk.walkingRunningDistanceKm,
+                activeEnergyKcal: hk.activeEnergyKcal,
+                floorsAscended: hk.floorsAscended ?? pedometerRecord?.floorsAscended,
+                source: .healthKit
+            )
+        }
+
+        if let pm = pedometerRecord, pm.hasAnyValue {
+            return HealthKitDailySnapshot(
+                dateKey: dateKey,
+                steps: pm.steps,
+                walkingRunningDistanceKm: pm.distanceKm,
+                activeEnergyKcal: nil,
+                floorsAscended: pm.floorsAscended,
+                source: .coreMotion
+            )
+        }
+
+        return HealthKitDailySnapshot(
+            dateKey: dateKey,
+            steps: nil,
+            walkingRunningDistanceKm: nil,
+            activeEnergyKcal: nil,
+            floorsAscended: nil,
+            source: .none
+        )
+    }
+
+    public static func resolveHistory(
+        healthKitAuthorized: Bool,
+        healthKitDaily: [String: HealthKitDailySnapshot],
+        pedometerHistory: [String: PedometerDailyRecord]
+    ) -> [String: HealthKitDailySnapshot] {
+        let allKeys = Set(healthKitDaily.keys).union(pedometerHistory.keys)
+        var resolved: [String: HealthKitDailySnapshot] = [:]
+        resolved.reserveCapacity(allKeys.count)
+
+        for key in allKeys {
+            let snap = resolveDay(
+                dateKey: key,
+                healthKitAuthorized: healthKitAuthorized,
+                healthKitSnapshot: healthKitDaily[key],
+                pedometerRecord: pedometerHistory[key]
+            )
+            if snap.hasAnyValue {
+                resolved[key] = snap
+            }
+        }
+        return resolved
     }
 }
 

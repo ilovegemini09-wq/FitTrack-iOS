@@ -116,6 +116,35 @@ public struct HomeBlockDetailPayload: Equatable, Sendable {
     public let points: [MetricChartPoint]
     public let summary: MetricSummaryStats
     public let logs: [MetricContributingLog]
+    public let floorsBadgeText: String?
+
+    public init(
+        kind: HomeBlockKind,
+        title: String,
+        subtitle: String,
+        heroValue: String,
+        heroUnit: String,
+        chartStyle: DetailChartStyle,
+        referenceValue: Double?,
+        referenceLabel: String?,
+        points: [MetricChartPoint],
+        summary: MetricSummaryStats,
+        logs: [MetricContributingLog],
+        floorsBadgeText: String? = nil
+    ) {
+        self.kind = kind
+        self.title = title
+        self.subtitle = subtitle
+        self.heroValue = heroValue
+        self.heroUnit = heroUnit
+        self.chartStyle = chartStyle
+        self.referenceValue = referenceValue
+        self.referenceLabel = referenceLabel
+        self.points = points
+        self.summary = summary
+        self.logs = logs
+        self.floorsBadgeText = floorsBadgeText
+    }
 }
 
 // MARK: - Detail Analytics Engine
@@ -426,6 +455,25 @@ public enum HomeDetailAnalytics: Sendable {
 
     // MARK: - 4. Steps
 
+    private static func resolvedFloorsBadge(
+        todayKey: String,
+        keys: [String],
+        dailySnapshots: [String: HealthKitDailySnapshot]
+    ) -> String? {
+        let todayFloors = dailySnapshots[todayKey]?.floorsAscended ?? 0
+        let periodFloors = keys.reduce(0) { $0 + ($1 == todayKey ? todayFloors : (dailySnapshots[$1]?.floorsAscended ?? 0)) }
+        if todayFloors > 0 && periodFloors > todayFloors {
+            return L10n.format("%lld floors today · %lld in period", todayFloors, periodFloors)
+        }
+        if todayFloors > 0 {
+            return L10n.format("%lld floors today", todayFloors)
+        }
+        if periodFloors > 0 {
+            return L10n.format("%lld floors in period", periodFloors)
+        }
+        return nil
+    }
+
     private static func buildStepsPayload(
         timeframe: DetailChartTimeframe,
         healthKitDaily: [String: HealthKitDailySnapshot],
@@ -435,14 +483,33 @@ public enum HomeDetailAnalytics: Sendable {
         let todayKey = DateKey.format(now)
         let todaySteps = healthKitDaily[todayKey]?.steps ?? 0
 
+        let activeSource: ActivityDataSource = {
+            if let todaySrc = healthKitDaily[todayKey]?.source, todaySrc != .none, (healthKitDaily[todayKey]?.steps ?? 0) > 0 {
+                return todaySrc
+            }
+            for key in keys.reversed() {
+                if let snap = healthKitDaily[key], (snap.steps ?? 0) > 0, snap.source != .none {
+                    return snap.source
+                }
+            }
+            return .none
+        }()
+
         let points = keys.map { key in
-            let steps = (healthKitDaily[key]?.steps ?? 0).rounded()
+            let snap = healthKitDaily[key]
+            let steps = (snap?.steps ?? 0).rounded()
+            let floors = snap?.floorsAscended ?? 0
+            let detailText: String = if floors > 0 {
+                L10n.format("%@ steps · %lld floors", UnitConverter.formatInteger(steps), floors)
+            } else {
+                L10n.format("%@ steps", UnitConverter.formatInteger(steps))
+            }
             return MetricChartPoint(
                 id: key,
                 dateKey: key,
                 label: DateKey.formatShort(key),
                 value: steps,
-                detail: L10n.format("%@ steps", UnitConverter.formatInteger(steps))
+                detail: detailText
             )
         }
 
@@ -459,18 +526,35 @@ public enum HomeDetailAnalytics: Sendable {
         let (chgText, chgPos) = formatPercentChange(current: total, previous: prevTotal)
 
         let logs = points.reversed().filter { $0.value > 0 }.prefix(15).map { pt in
-            MetricContributingLog(
+            let snap = healthKitDaily[pt.dateKey]
+            let sourceName = (snap?.source == .coreMotion)
+                ? L10n.string("Motion & Fitness")
+                : L10n.string("Apple Health daily steps")
+            let floors = snap?.floorsAscended ?? 0
+            let logSubtitle = floors > 0
+                ? "\(sourceName) · \(L10n.format("%lld floors", floors))"
+                : sourceName
+            return MetricContributingLog(
                 id: pt.dateKey,
                 title: DateKey.formatFull(pt.dateKey),
-                subtitle: L10n.string("Apple Health daily steps"),
+                subtitle: logSubtitle,
                 valueLabel: UnitConverter.formatInteger(pt.value)
             )
+        }
+
+        let headerSubtitle: String = switch activeSource {
+        case .healthKit:
+            L10n.string("Synced automatically from Apple Health")
+        case .coreMotion:
+            L10n.string("Tracked via iPhone Motion & Fitness")
+        case .none:
+            L10n.string("Enable Apple Health or Motion & Fitness to track steps")
         }
 
         return HomeBlockDetailPayload(
             kind: .steps,
             title: L10n.string("Daily Steps"),
-            subtitle: L10n.string("Synced automatically from Apple Health"),
+            subtitle: headerSubtitle,
             heroValue: UnitConverter.formatInteger(todaySteps),
             heroUnit: L10n.string("STEPS"),
             chartStyle: .bar,
@@ -483,7 +567,8 @@ public enum HomeDetailAnalytics: Sendable {
                 changePercentText: chgText,
                 changeIsPositive: chgPos
             ),
-            logs: Array(logs)
+            logs: Array(logs),
+            floorsBadgeText: resolvedFloorsBadge(todayKey: todayKey, keys: keys, dailySnapshots: healthKitDaily)
         )
     }
 
@@ -511,16 +596,33 @@ public enum HomeDetailAnalytics: Sendable {
             }
         }
 
+        let activeSource: ActivityDataSource = {
+            if let todaySrc = healthKitDaily[todayKey]?.source, todaySrc != .none,
+               (healthKitDaily[todayKey]?.walkingRunningDistanceKm ?? 0) > 0 {
+                return todaySrc
+            }
+            for key in keys.reversed() {
+                if let snap = healthKitDaily[key], (snap.walkingRunningDistanceKm ?? 0) > 0, snap.source != .none {
+                    return snap.source
+                }
+            }
+            return .none
+        }()
+
         let points = keys.map { key in
-            let hkKm = healthKitDaily[key]?.walkingRunningDistanceKm ?? 0
+            let snap = healthKitDaily[key]
+            let hkKm = snap?.walkingRunningDistanceKm ?? 0
             let km = max(hkKm, cardioByDate[key] ?? 0)
             let display = UnitConverter.displayDistance(km, unit: dUnit)
+            let floors = snap?.floorsAscended ?? 0
+            let baseDetail = "\(UnitConverter.formatNumber(display)) \(dUnit.rawValue)"
+            let detailText = floors > 0 ? "\(baseDetail) · \(L10n.format("%lld floors", floors))" : baseDetail
             return MetricChartPoint(
                 id: key,
                 dateKey: key,
                 label: DateKey.formatShort(key),
                 value: display,
-                detail: "\(UnitConverter.formatNumber(display)) \(dUnit.rawValue)"
+                detail: detailText
             )
         }
 
@@ -540,18 +642,35 @@ public enum HomeDetailAnalytics: Sendable {
         let (chgText, chgPos) = formatPercentChange(current: total, previous: prevTotal)
 
         let logs = points.reversed().filter { $0.value > 0 }.prefix(15).map { pt in
-            MetricContributingLog(
+            let snap = healthKitDaily[pt.dateKey]
+            let baseSub: String = if (snap?.walkingRunningDistanceKm ?? 0) > 0, snap?.source == .coreMotion {
+                L10n.string("Motion & Fitness")
+            } else if (snap?.walkingRunningDistanceKm ?? 0) > 0, snap?.source == .healthKit {
+                L10n.string("Apple Health")
+            } else {
+                L10n.string("Walking + running distance")
+            }
+            let floors = snap?.floorsAscended ?? 0
+            let logSub = floors > 0 ? "\(baseSub) · \(L10n.format("%lld floors", floors))" : baseSub
+            return MetricContributingLog(
                 id: pt.dateKey,
                 title: DateKey.formatFull(pt.dateKey),
-                subtitle: L10n.string("Walking + running distance"),
+                subtitle: logSub,
                 valueLabel: "\(UnitConverter.formatNumber(pt.value)) \(dUnit.rawValue)"
             )
+        }
+
+        let headerSubtitle: String = switch activeSource {
+        case .coreMotion:
+            L10n.string("Tracked via iPhone Motion & Fitness")
+        case .healthKit, .none:
+            L10n.string("Walking & running distance")
         }
 
         return HomeBlockDetailPayload(
             kind: .distance,
             title: L10n.string("Distance"),
-            subtitle: L10n.string("Walking & running distance"),
+            subtitle: headerSubtitle,
             heroValue: UnitConverter.formatNumber(todayDisplay),
             heroUnit: dUnit.rawValue.uppercased(),
             chartStyle: .bar,
@@ -564,7 +683,8 @@ public enum HomeDetailAnalytics: Sendable {
                 changePercentText: chgText,
                 changeIsPositive: chgPos
             ),
-            logs: Array(logs)
+            logs: Array(logs),
+            floorsBadgeText: resolvedFloorsBadge(todayKey: todayKey, keys: keys, dailySnapshots: healthKitDaily)
         )
     }
 

@@ -25,5 +25,7 @@
 	<string>FitTrack optionally accesses your Apple Music library to display Now Playing track info and let you pick workout songs or playlists without leaving your active workout.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>FitTrack reads your steps, walking and running distance, active energy burned, workout heart rate, and body measurements from Apple Health to calculate accurate calories burned and keep your profile up to date.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>FitTrack uses Motion &amp; Fitness data from your iPhone to track daily steps, walking and running distance, and floors climbed for your activity charts and calorie estimates.</string>
 </dict>
 </plist>

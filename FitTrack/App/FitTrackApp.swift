@@ -39,7 +39,7 @@ private struct FitTrackRootView: View {
         .preferredColorScheme(store.appearance.colorScheme)
         .task {
             store.bootstrapCloudSync()
-            await store.refreshHealthKitOnLaunchOrForeground()
+            await store.refreshActivitySourcesOnLaunchOrForeground()
             await store.updateChecker.checkForUpdates(force: false)
         }
         .onChange(of: selectedTab) { oldTab, newTab in
@@ -53,6 +53,7 @@ private struct FitTrackRootView: View {
             case .background:
                 store.restTimer.markEnteredBackground()
                 store.spotify.disconnect()
+                store.handleEnteredBackground()
             case .active:
                 store.restTimer.markBecameActive()
                 store.syncRestTimerMetadataToDraft()
@@ -61,7 +62,7 @@ private struct FitTrackRootView: View {
                     store.spotify.reconnectSilentlyIfAuthorized()
                 }
                 Task {
-                    await store.refreshHealthKitOnLaunchOrForeground()
+                    await store.refreshActivitySourcesOnLaunchOrForeground()
                 }
             default:
                 break

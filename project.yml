@@ -62,6 +62,7 @@ targets:
       - package: SpotifyiOS
         product: SpotifyiOS
       - sdk: HealthKit.framework
+      - sdk: CoreMotion.framework
       - sdk: WebKit.framework
       - sdk: MediaPlayer.framework
       - sdk: AVKit.framework

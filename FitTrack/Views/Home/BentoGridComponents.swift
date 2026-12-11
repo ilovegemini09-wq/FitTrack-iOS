@@ -619,7 +619,9 @@ public struct BentoBlockCardView: View {
 
     @ViewBuilder
     private var stepsContent: some View {
-        let todaySteps = store.healthKit.todaySnapshot.steps ?? 0
+        let todaySnap = store.resolvedTodayActivitySnapshot()
+        let todaySteps = todaySnap.steps ?? 0
+        let todayFloors = todaySnap.floorsAscended ?? 0
         let days = last7DaysHealthSeries { $0?.steps ?? 0 }
         let maxSteps = max(1000.0, days.map(\.val).max() ?? 10000.0)
         let pct = min(1.0, todaySteps / 10000.0)
@@ -628,9 +630,23 @@ public struct BentoBlockCardView: View {
             cardHeader(title: L10n.string("Steps"), icon: item.kind.iconName, tint: AppTheme.skyAccent)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text("Today")
-                    .font(.system(size: 12))
+                if todayFloors > 0 {
+                    HStack(spacing: 4) {
+                        Text("Today")
+                        Text("·")
+                        Image(systemName: "figure.stairs")
+                            .font(.system(size: 10, weight: .semibold))
+                        Text(L10n.format("%lld floors", todayFloors))
+                    }
+                    .font(.system(size: 11))
                     .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                } else {
+                    Text("Today")
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                }
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     CountingNumberText(value: todaySteps * animProgress) { val in
                         UnitConverter.formatInteger(val)
@@ -659,7 +675,7 @@ public struct BentoBlockCardView: View {
                     payload: chartPayload,
                     accentColor: AppTheme.skyAccent,
                     timeframeLabel: L10n.string("7D"),
-                    emptyMessage: L10n.string("Sync Apple Health for daily steps"),
+                    emptyMessage: L10n.string("Enable Motion & Steps or Apple Health"),
                     animProgress: animProgress
                 )
                 .frame(maxHeight: .infinity)
@@ -674,7 +690,7 @@ public struct BentoBlockCardView: View {
 
     @ViewBuilder
     private var distanceContent: some View {
-        let todayKm = store.healthKit.todaySnapshot.walkingRunningDistanceKm ?? 0
+        let todayKm = store.resolvedTodayActivitySnapshot().walkingRunningDistanceKm ?? 0
         let todayDisplay = UnitConverter.displayDistance(todayKm, unit: dUnit)
         let days = last7DaysHealthSeries { UnitConverter.displayDistance($0?.walkingRunningDistanceKm ?? 0, unit: dUnit) }
         let maxDist = max(1.0, days.map(\.val).max() ?? 5.0)
@@ -1006,7 +1022,7 @@ public struct BentoBlockCardView: View {
             timeframe: timeframe,
             appData: store.appData,
             userProfile: store.userProfile,
-            healthKitDaily: store.healthKit.dailyHistoryByDateKey,
+            healthKitDaily: store.resolvedDailyActivityHistory,
             healthKitWorkouts: store.healthKit.workoutMetricsByID,
             bodyMeasurements: store.healthKit.bodyMeasurements,
             units: store.unitPreferences,
@@ -1087,11 +1103,14 @@ public struct BentoBlockCardView: View {
     ) -> [(label: String, iso: String, val: Double)] {
         let cal = Calendar(identifier: .gregorian)
         let today = Date()
+        let todayISO = DateKey.format(today)
+        let history = store.resolvedDailyActivityHistory
+        let todaySnap = store.resolvedTodayActivitySnapshot(now: today)
 
         return (-6...0).map { offset in
             let d = cal.date(byAdding: .day, value: offset, to: today) ?? today
             let iso = DateKey.format(d)
-            let snap = store.healthKit.dailyHistoryByDateKey[iso] ?? (iso == DateKey.format(today) ? store.healthKit.todaySnapshot : nil)
+            let snap = history[iso] ?? (iso == todayISO ? todaySnap : nil)
             return (compactWeekdayLabel(for: d, calendar: cal), iso, extract(snap))
         }
     }
@@ -1100,11 +1119,12 @@ public struct BentoBlockCardView: View {
         let cal = Calendar(identifier: .gregorian)
         let today = Date()
         let biometrics = store.resolvedBiometrics(asOf: today)
+        let history = store.resolvedDailyActivityHistory
 
         return (-6...0).map { offset in
             let d = cal.date(byAdding: .day, value: offset, to: today) ?? today
             let iso = DateKey.format(d)
-            let snap = store.healthKit.dailyHistoryByDateKey[iso] ?? HealthKitDailySnapshot(dateKey: iso)
+            let snap = history[iso] ?? HealthKitDailySnapshot(dateKey: iso, source: .none)
             let summary = CalorieEngine.computeDailySummary(
                 dateKey: iso,
                 workouts: store.appData.workouts,

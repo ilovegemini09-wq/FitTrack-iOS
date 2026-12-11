@@ -37,7 +37,7 @@ public enum HomeBlockKind: String, Codable, CaseIterable, Identifiable, Hashable
         case .activityRing: return L10n.string("Weekly workout & volume goals")
         case .volume: return L10n.string("Weekly training tonnage")
         case .targetWeight: return L10n.string("Bodyweight progress toward goal")
-        case .steps: return L10n.string("Daily steps from Apple Health")
+        case .steps: return L10n.string("Daily steps & floors climbed")
         case .distance: return L10n.string("Walking & running distance")
         case .caloriesBurned: return L10n.string("3-tier active calorie burn")
         case .workoutStreak: return L10n.string("Active weeks & daily streak")

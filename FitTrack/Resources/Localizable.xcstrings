@@ -10906,6 +10906,181 @@
         "en": { "stringUnit": { "state": "translated", "value": "Tap a playlist or track to play in Spotify" } },
         "vi": { "stringUnit": { "state": "translated", "value": "Chạm vào danh sách phát hoặc bài hát để phát trên Spotify" } }
       }
+    },
+    "Motion & Fitness": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Motion & Fitness" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chuyển động & Thể chất" } }
+      }
+    },
+    "None": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "None" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không có" } }
+      }
+    },
+    "Daily steps & floors climbed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Daily steps & floors climbed" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bước chân & số tầng leo mỗi ngày" } }
+      }
+    },
+    "%lld floors": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%lld floors" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%lld tầng" } }
+      }
+    },
+    "%lld floors today": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%lld floors today" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%lld tầng hôm nay" } }
+      }
+    },
+    "%lld floors in period": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%lld floors in period" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%lld tầng trong kỳ" } }
+      }
+    },
+    "%lld floors today · %lld in period": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%lld floors today · %lld in period" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%lld tầng hôm nay · %lld trong kỳ" } }
+      }
+    },
+    "%@ steps · %lld floors": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ steps · %lld floors" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%@ bước · %lld tầng" } }
+      }
+    },
+    "Tracked via iPhone Motion & Fitness": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Tracked via iPhone Motion & Fitness" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Theo dõi qua Chuyển động & Thể chất iPhone" } }
+      }
+    },
+    "Enable Apple Health or Motion & Fitness to track steps": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Enable Apple Health or Motion & Fitness to track steps" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bật Apple Health hoặc Chuyển động & Thể chất để theo dõi bước chân" } }
+      }
+    },
+    "Enable Motion & Steps or Apple Health": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Enable Motion & Steps or Apple Health" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bật Chuyển động & Bước chân hoặc Apple Health" } }
+      }
+    },
+    "Enable Motion & Steps": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Enable Motion & Steps" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bật Chuyển động & Bước chân" } }
+      }
+    },
+    "Motion & Steps": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Motion & Steps" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chuyển động & Bước chân" } }
+      }
+    },
+    "Syncing Motion & Steps...": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Syncing Motion & Steps..." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang đồng bộ Chuyển động & Bước chân..." } }
+      }
+    },
+    "Motion & Fitness Access Needed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Motion & Fitness Access Needed" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Cần quyền Chuyển động & Thể chất" } }
+      }
+    },
+    "Active": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Active" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang hoạt động" } }
+      }
+    },
+    "Active · %lldd": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Active · %lldd" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Hoạt động · %lld ngày" } }
+      }
+    },
+    "Track daily steps, walking distance, and floors climbed directly from iPhone sensors—no Apple Health entitlement required.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Track daily steps, walking distance, and floors climbed directly from iPhone sensors—no Apple Health entitlement required." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Theo dõi số bước chân hằng ngày, quãng đường đi bộ và số tầng đã leo trực tiếp từ cảm biến iPhone—không cần quyền Apple Health." } }
+      }
+    },
+    "Allow Motion & Fitness access in Settings → Privacy & Security → Motion & Fitness → FitTrack to track steps, distance, and floors climbed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Allow Motion & Fitness access in Settings → Privacy & Security → Motion & Fitness → FitTrack to track steps, distance, and floors climbed." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Hãy cấp quyền Chuyển động & Thể chất trong Cài đặt → Quyền riêng tư & Bảo mật → Chuyển động & Thể chất → FitTrack để theo dõi bước chân, quãng đường và số tầng đã leo." } }
+      }
+    },
+    "FitTrack's IPA includes the HealthKit entitlement, which works with TrollStore or a paid Apple Developer account. Free Apple ID sideloading (SideStore / AltStore) strips HealthKit during signing. Enable Motion & Steps to track daily steps, distance, and floors climbed with zero special entitlements.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "FitTrack's IPA includes the HealthKit entitlement, which works with TrollStore or a paid Apple Developer account. Free Apple ID sideloading (SideStore / AltStore) strips HealthKit during signing. Enable Motion & Steps to track daily steps, distance, and floors climbed with zero special entitlements." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bản IPA của FitTrack có kèm quyền HealthKit, hoạt động với TrollStore hoặc tài khoản Apple Developer trả phí. Cài đặt bằng Apple ID miễn phí (SideStore / AltStore) sẽ gỡ bỏ HealthKit khi ký. Hãy bật Chuyển động & Bước chân để theo dõi bước chân, quãng đường và số tầng đã leo mà không cần quyền đặc biệt." } }
+      }
+    },
+    "Synced Motion & Steps (%@ steps today).": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Synced Motion & Steps (%@ steps today)." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã đồng bộ Chuyển động & Bước chân (%@ bước hôm nay)." } }
+      }
+    },
+    "Motion & Steps enabled and synced.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Motion & Steps enabled and synced." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã bật và đồng bộ Chuyển động & Bước chân." } }
+      }
+    },
+    "Motion & Fitness step counting is not available on this device.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Motion & Fitness step counting is not available on this device." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thiết bị này không hỗ trợ đếm bước Chuyển động & Thể chất." } }
+      }
+    },
+    "Active Activity Source": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Active Activity Source" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nguồn hoạt động đang dùng" } }
+      }
+    },
+    "Pedometer History": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pedometer History" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Lịch sử bộ đếm bước" } }
+      }
     }
   },
   "version": "1.0"

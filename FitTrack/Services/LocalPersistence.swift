@@ -13,15 +13,20 @@ public enum StorageKeys {
     public static let workoutMusicBarEnabled = "fittrack_workout_music_bar_enabled"
     public static let workoutMusicBarExpanded = "fittrack_workout_music_bar_expanded"
     public static let lastMusicAppShortcut = "fittrack_last_music_app_shortcut"
+    public static let pedometerHistory = "fittrack_pedometer_history_v1"
 }
 
 public final class LocalPersistence: Sendable {
     private let baseDirectory: URL
 
-    public init(fileManager: FileManager = .default) {
-        let appSupport = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
-            ?? fileManager.temporaryDirectory
-        self.baseDirectory = appSupport.appendingPathComponent("FitTrack", isDirectory: true)
+    public init(fileManager: FileManager = .default, baseDirectory: URL? = nil) {
+        if let baseDirectory {
+            self.baseDirectory = baseDirectory
+        } else {
+            let appSupport = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+                ?? fileManager.temporaryDirectory
+            self.baseDirectory = appSupport.appendingPathComponent("FitTrack", isDirectory: true)
+        }
     }
 
     private func ensureDirectory() {
@@ -216,5 +221,25 @@ public final class LocalPersistence: Sendable {
         if let data = try? JSONEncoder().encode(items) {
             UserDefaults.standard.set(data, forKey: StorageKeys.homeBentoLayout)
         }
+    }
+
+    // MARK: - Pedometer History
+
+    public func loadPedometerHistory() -> PedometerHistoryPayload {
+        let url = fileURL(for: StorageKeys.pedometerHistory)
+        guard let raw = try? String(contentsOf: url, encoding: .utf8),
+              let parsed = PedometerHistoryPayload.parseJSON(raw) else {
+            return PedometerHistoryPayload()
+        }
+        return parsed
+    }
+
+    public func savePedometerHistory(_ payload: PedometerHistoryPayload) {
+        ensureDirectory()
+        guard let json = try? PedometerHistoryPayload.serializeCompactJSON(payload),
+              let bytes = json.data(using: .utf8) else {
+            return
+        }
+        try? bytes.write(to: fileURL(for: StorageKeys.pedometerHistory), options: .atomic)
     }
 }

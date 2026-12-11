@@ -46,6 +46,7 @@ public struct SettingsTabView: View {
     @State private var showCloudAuthForm = false
     @State private var showHealthPermissionAlert = false
     @State private var showHealthEntitlementAlert = false
+    @State private var showMotionPermissionAlert = false
     @State private var showExportSheet = false
     @State private var showImportPicker = false
     @State private var showPasteSheet = false
@@ -139,6 +140,10 @@ public struct SettingsTabView: View {
                             }
                         }
                         .disabled(store.healthKit.isSyncing)
+                    }
+
+                    if store.pedometer.isStepCountingAvailable {
+                        motionAndStepsRow
                     }
 
                     if !store.isFirebaseConfigured {
@@ -490,9 +495,24 @@ public struct SettingsTabView: View {
                 Text("No readable Apple Health data was found. Enable read access in Settings → Health → Data Access & Devices → FitTrack, then return to FitTrack.")
             }
             .alert("Apple Health Unavailable in This Signature", isPresented: $showHealthEntitlementAlert) {
+                if store.pedometer.isStepCountingAvailable && store.pedometer.authorizationStatus != .authorized {
+                    Button("Enable Motion & Steps") {
+                        Task { await handleMotionSyncTap() }
+                    }
+                }
                 Button("OK", role: .cancel) {}
             } message: {
-                Text("FitTrack's IPA includes the HealthKit entitlement, which works with TrollStore or a paid Apple Developer account. Free Apple ID sideloading (SideStore / AltStore) strips HealthKit during signing. Manual logs and the 3-tier calorie engine continue to work normally.")
+                Text("FitTrack's IPA includes the HealthKit entitlement, which works with TrollStore or a paid Apple Developer account. Free Apple ID sideloading (SideStore / AltStore) strips HealthKit during signing. Enable Motion & Steps to track daily steps, distance, and floors climbed with zero special entitlements.")
+            }
+            .alert("Motion & Fitness Access Needed", isPresented: $showMotionPermissionAlert) {
+                Button("Open Settings") {
+                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                        UIApplication.shared.open(url)
+                    }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Allow Motion & Fitness access in Settings → Privacy & Security → Motion & Fitness → FitTrack to track steps, distance, and floors climbed.")
             }
             .alert("Clear All Local Data?", isPresented: $confirmResetAlert) {
                 Button("Cancel", role: .cancel) {}
@@ -579,6 +599,55 @@ public struct SettingsTabView: View {
         return parts.isEmpty ? L10n.string("Tap to set gender, age, height & weight") : parts.joined(separator: " · ")
     }
 
+    @ViewBuilder
+    private var motionAndStepsRow: some View {
+        let status = store.pedometer.authorizationStatus
+        let isSyncing = store.pedometer.isSyncing
+        let isDenied = (status == .denied || status == .restricted)
+        let isAuthorized = (status == .authorized)
+
+        Button {
+            if isDenied {
+                showMotionPermissionAlert = true
+            } else {
+                Task { await handleMotionSyncTap() }
+            }
+        } label: {
+            HStack(spacing: 10) {
+                Label {
+                    if isSyncing {
+                        Text("Syncing Motion & Steps...")
+                    } else if isAuthorized {
+                        Text("Motion & Steps")
+                    } else if isDenied {
+                        Text("Motion & Fitness Access Needed")
+                    } else {
+                        Text("Enable Motion & Steps")
+                    }
+                } icon: {
+                    Image(systemName: "figure.walk.motion")
+                }
+                .foregroundStyle(isDenied ? .orange : (isAuthorized ? AppTheme.tealCyan : AppTheme.skyAccent))
+                .font(.subheadline.weight(.semibold))
+
+                Spacer()
+
+                if isSyncing {
+                    ProgressView()
+                } else if isAuthorized {
+                    Text(
+                        store.pedometer.storedDaysCount > 0
+                            ? L10n.format("Active · %lldd", store.pedometer.storedDaysCount)
+                            : L10n.string("Active")
+                    )
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                }
+            }
+        }
+        .disabled(isSyncing)
+    }
+
     private func handleAppleHealthSyncTap() async {
         let result = await store.syncFromAppleHealth()
         switch result {
@@ -590,6 +659,25 @@ public struct SettingsTabView: View {
             showHealthEntitlementAlert = true
         case .unavailable:
             feedback = (true, L10n.string("Apple Health is not available on this device."))
+        case .failed(let message):
+            feedback = (true, message)
+        }
+    }
+
+    private func handleMotionSyncTap() async {
+        let result = await store.syncFromPedometer()
+        switch result {
+        case .synced:
+            let todaySteps = Int((store.pedometer.todayRecord()?.steps ?? 0).rounded())
+            if todaySteps > 0 {
+                feedback = (false, L10n.format("Synced Motion & Steps (%@ steps today).", UnitConverter.formatInteger(Double(todaySteps))))
+            } else {
+                feedback = (false, L10n.string("Motion & Steps enabled and synced."))
+            }
+        case .needsSettingsPermission:
+            showMotionPermissionAlert = true
+        case .unavailable:
+            feedback = (true, L10n.string("Motion & Fitness step counting is not available on this device."))
         case .failed(let message):
             feedback = (true, message)
         }
