@@ -10595,491 +10595,2874 @@
     "Workout Music": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Workout Music" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Nhạc tập luyện" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workout Music"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhạc tập luyện"
+          }
+        }
       }
     },
     "Workout Music Bar": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Workout Music Bar" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Thanh nhạc khi tập" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workout Music Bar"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thanh nhạc khi tập"
+          }
+        }
       }
     },
     "Browse Music": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Browse Music" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Chọn nhạc" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Browse Music"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chọn nhạc"
+          }
+        }
       }
     },
     "Browse": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Browse" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Chọn" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Browse"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chọn"
+          }
+        }
       }
     },
     "Connect Apple Music": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Connect Apple Music" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Kết nối Apple Music" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect Apple Music"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kết nối Apple Music"
+          }
+        }
       }
     },
     "Apple Music": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Apple Music" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Apple Music" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Music"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Music"
+          }
+        }
       }
     },
     "YouTube Music": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "YouTube Music" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "YouTube Music" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube Music"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube Music"
+          }
+        }
       }
     },
     "YT Music": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "YT Music" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "YT Music" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YT Music"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YT Music"
+          }
+        }
       }
     },
     "Spotify": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Spotify" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Spotify" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spotify"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spotify"
+          }
+        }
       }
     },
     "External Audio Playing": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "External Audio Playing" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Đang phát nhạc ngoài" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "External Audio Playing"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang phát nhạc ngoài"
+          }
+        }
       }
     },
     "Audio Playing": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Audio Playing" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Đang phát nhạc" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio Playing"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang phát nhạc"
+          }
+        }
       }
     },
     "Paused": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Paused" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Đã tạm dừng" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paused"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã tạm dừng"
+          }
+        }
       }
     },
     "Ready for Music": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Ready for Music" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Sẵn sàng phát nhạc" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ready for Music"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sẵn sàng phát nhạc"
+          }
+        }
       }
     },
     "Speaker": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Speaker" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Loa ngoài" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speaker"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loa ngoài"
+          }
+        }
       }
     },
     "Headphones": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Headphones" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Tai nghe" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Headphones"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tai nghe"
+          }
+        }
       }
     },
     "Bluetooth": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Bluetooth" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Bluetooth" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bluetooth"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bluetooth"
+          }
+        }
       }
     },
     "AirPlay": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "AirPlay" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "AirPlay" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AirPlay"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AirPlay"
+          }
+        }
       }
     },
     "Audio Output": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Audio Output" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Đầu ra âm thanh" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio Output"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đầu ra âm thanh"
+          }
+        }
       }
     },
     "Open Music App": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Open Music App" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Mở ứng dụng nhạc" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Music App"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở ứng dụng nhạc"
+          }
+        }
       }
     },
     "Pick songs or a playlist for your workout": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Pick songs or a playlist for your workout" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Chọn bài hát hoặc danh sách phát cho buổi tập" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick songs or a playlist for your workout"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chọn bài hát hoặc danh sách phát cho buổi tập"
+          }
+        }
       }
     },
     "Apple Music Access Needed": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Apple Music Access Needed" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Cần quyền truy cập Apple Music" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Music Access Needed"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cần quyền truy cập Apple Music"
+          }
+        }
       }
     },
     "Allow Media & Apple Music access in Settings → FitTrack to display live Apple Music tracks and pick workout playlists in-app. Universal volume, audio output, and app switcher controls continue to work without it.": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Allow Media & Apple Music access in Settings → FitTrack to display live Apple Music tracks and pick workout playlists in-app. Universal volume, audio output, and app switcher controls continue to work without it." } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Hãy bật quyền Phương tiện & Apple Music trong Cài đặt → FitTrack để hiển thị bài hát đang phát và chọn nhạc ngay trong ứng dụng. Thanh âm lượng, đầu ra âm thanh và phím mở nhanh ứng dụng nhạc vẫn hoạt động bình thường." } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow Media & Apple Music access in Settings → FitTrack to display live Apple Music tracks and pick workout playlists in-app. Universal volume, audio output, and app switcher controls continue to work without it."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hãy bật quyền Phương tiện & Apple Music trong Cài đặt → FitTrack để hiển thị bài hát đang phát và chọn nhạc ngay trong ứng dụng. Thanh âm lượng, đầu ra âm thanh và phím mở nhanh ứng dụng nhạc vẫn hoạt động bình thường."
+          }
+        }
       }
     },
     "Show workout music bar": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Show workout music bar" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Hiện thanh nhạc khi tập" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show workout music bar"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện thanh nhạc khi tập"
+          }
+        }
       }
     },
     "Hide workout music bar": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Hide workout music bar" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Ẩn thanh nhạc khi tập" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide workout music bar"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ẩn thanh nhạc khi tập"
+          }
+        }
       }
     },
     "Expand music controls": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Expand music controls" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Mở rộng điều khiển nhạc" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expand music controls"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở rộng điều khiển nhạc"
+          }
+        }
       }
     },
     "Collapse music controls": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Collapse music controls" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Thu gọn điều khiển nhạc" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collapse music controls"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thu gọn điều khiển nhạc"
+          }
+        }
       }
     },
     "Previous track": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Previous track" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Bài trước" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previous track"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bài trước"
+          }
+        }
       }
     },
     "Next track": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Next track" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Bài tiếp theo" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next track"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bài tiếp theo"
+          }
+        }
       }
     },
     "Play": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Play" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Phát" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phát"
+          }
+        }
       }
     },
     "Pause": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Pause" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Tạm dừng" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tạm dừng"
+          }
+        }
       }
     },
     "Connect Spotify": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Connect Spotify" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Kết nối Spotify" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect Spotify"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kết nối Spotify"
+          }
+        }
       }
     },
     "Reconnect Spotify": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Reconnect Spotify" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Kết nối lại Spotify" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reconnect Spotify"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kết nối lại Spotify"
+          }
+        }
       }
     },
     "Spotify not configured": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Spotify not configured" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Chưa cấu hình Spotify" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spotify not configured"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa cấu hình Spotify"
+          }
+        }
       }
     },
     "Open Spotify to play music": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Open Spotify to play music" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Mở Spotify để phát nhạc" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Spotify to play music"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở Spotify để phát nhạc"
+          }
+        }
       }
     },
     "Nothing playing": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Nothing playing" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Chưa có bài hát" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing playing"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa có bài hát"
+          }
+        }
       }
     },
     "Next": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Next" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Tiếp theo" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiếp theo"
+          }
+        }
       }
     },
     "Playing in %@": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Playing in %@" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Đang phát trong %@" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playing in %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang phát trong %@"
+          }
+        }
       }
     },
     "Playing in Spotify": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Playing in Spotify" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Đang phát trong Spotify" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playing in Spotify"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang phát trong Spotify"
+          }
+        }
       }
     },
     "Tap to connect Spotify": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Tap to connect Spotify" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Chạm để kết nối Spotify" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to connect Spotify"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chạm để kết nối Spotify"
+          }
+        }
       }
     },
     "Spotify Library": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Spotify Library" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Thư viện Spotify" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spotify Library"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thư viện Spotify"
+          }
+        }
       }
     },
     "Loading playlists...": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Loading playlists..." } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Đang tải danh sách phát..." } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loading playlists..."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang tải danh sách phát..."
+          }
+        }
       }
     },
     "No Spotify playlists available right now": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "No Spotify playlists available right now" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Hiện chưa tải được danh sách phát Spotify" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Spotify playlists available right now"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện chưa tải được danh sách phát Spotify"
+          }
+        }
       }
     },
     "Open Spotify": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Open Spotify" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Mở Spotify" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Spotify"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở Spotify"
+          }
+        }
       }
     },
     "Retry": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Retry" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Thử lại" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retry"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thử lại"
+          }
+        }
       }
     },
     "Tap a playlist or track to play in Spotify": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Tap a playlist or track to play in Spotify" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Chạm vào danh sách phát hoặc bài hát để phát trên Spotify" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap a playlist or track to play in Spotify"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chạm vào danh sách phát hoặc bài hát để phát trên Spotify"
+          }
+        }
       }
     },
     "Motion & Fitness": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Motion & Fitness" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Chuyển động & Thể chất" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Motion & Fitness"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chuyển động & Thể chất"
+          }
+        }
       }
     },
     "None": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "None" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Không có" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có"
+          }
+        }
       }
     },
     "Daily steps & floors climbed": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Daily steps & floors climbed" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Bước chân & số tầng leo mỗi ngày" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daily steps & floors climbed"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bước chân & số tầng leo mỗi ngày"
+          }
+        }
       }
     },
     "%lld floors": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "%lld floors" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "%lld tầng" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld floors"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld tầng"
+          }
+        }
       }
     },
     "%lld floors today": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "%lld floors today" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "%lld tầng hôm nay" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld floors today"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld tầng hôm nay"
+          }
+        }
       }
     },
     "%lld floors in period": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "%lld floors in period" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "%lld tầng trong kỳ" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld floors in period"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld tầng trong kỳ"
+          }
+        }
       }
     },
     "%lld floors today · %lld in period": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "%lld floors today · %lld in period" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "%lld tầng hôm nay · %lld trong kỳ" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld floors today · %lld in period"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld tầng hôm nay · %lld trong kỳ"
+          }
+        }
       }
     },
     "%@ steps · %lld floors": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "%@ steps · %lld floors" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "%@ bước · %lld tầng" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ steps · %lld floors"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ bước · %lld tầng"
+          }
+        }
       }
     },
     "Tracked via iPhone Motion & Fitness": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Tracked via iPhone Motion & Fitness" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Theo dõi qua Chuyển động & Thể chất iPhone" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tracked via iPhone Motion & Fitness"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Theo dõi qua Chuyển động & Thể chất iPhone"
+          }
+        }
       }
     },
     "Enable Apple Health or Motion & Fitness to track steps": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Enable Apple Health or Motion & Fitness to track steps" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Bật Apple Health hoặc Chuyển động & Thể chất để theo dõi bước chân" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enable Apple Health or Motion & Fitness to track steps"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bật Apple Health hoặc Chuyển động & Thể chất để theo dõi bước chân"
+          }
+        }
       }
     },
     "Enable Motion & Steps or Apple Health": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Enable Motion & Steps or Apple Health" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Bật Chuyển động & Bước chân hoặc Apple Health" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enable Motion & Steps or Apple Health"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bật Chuyển động & Bước chân hoặc Apple Health"
+          }
+        }
       }
     },
     "Enable Motion & Steps": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Enable Motion & Steps" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Bật Chuyển động & Bước chân" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enable Motion & Steps"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bật Chuyển động & Bước chân"
+          }
+        }
       }
     },
     "Motion & Steps": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Motion & Steps" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Chuyển động & Bước chân" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Motion & Steps"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chuyển động & Bước chân"
+          }
+        }
       }
     },
     "Syncing Motion & Steps...": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Syncing Motion & Steps..." } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Đang đồng bộ Chuyển động & Bước chân..." } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Syncing Motion & Steps..."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang đồng bộ Chuyển động & Bước chân..."
+          }
+        }
       }
     },
     "Motion & Fitness Access Needed": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Motion & Fitness Access Needed" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Cần quyền Chuyển động & Thể chất" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Motion & Fitness Access Needed"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cần quyền Chuyển động & Thể chất"
+          }
+        }
       }
     },
     "Active": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Active" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Đang hoạt động" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang hoạt động"
+          }
+        }
       }
     },
     "Active · %lldd": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Active · %lldd" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Hoạt động · %lld ngày" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active · %lldd"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoạt động · %lld ngày"
+          }
+        }
       }
     },
     "Track daily steps, walking distance, and floors climbed directly from iPhone sensors—no Apple Health entitlement required.": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Track daily steps, walking distance, and floors climbed directly from iPhone sensors—no Apple Health entitlement required." } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Theo dõi số bước chân hằng ngày, quãng đường đi bộ và số tầng đã leo trực tiếp từ cảm biến iPhone—không cần quyền Apple Health." } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Track daily steps, walking distance, and floors climbed directly from iPhone sensors—no Apple Health entitlement required."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Theo dõi số bước chân hằng ngày, quãng đường đi bộ và số tầng đã leo trực tiếp từ cảm biến iPhone—không cần quyền Apple Health."
+          }
+        }
       }
     },
     "Allow Motion & Fitness access in Settings → Privacy & Security → Motion & Fitness → FitTrack to track steps, distance, and floors climbed.": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Allow Motion & Fitness access in Settings → Privacy & Security → Motion & Fitness → FitTrack to track steps, distance, and floors climbed." } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Hãy cấp quyền Chuyển động & Thể chất trong Cài đặt → Quyền riêng tư & Bảo mật → Chuyển động & Thể chất → FitTrack để theo dõi bước chân, quãng đường và số tầng đã leo." } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow Motion & Fitness access in Settings → Privacy & Security → Motion & Fitness → FitTrack to track steps, distance, and floors climbed."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hãy cấp quyền Chuyển động & Thể chất trong Cài đặt → Quyền riêng tư & Bảo mật → Chuyển động & Thể chất → FitTrack để theo dõi bước chân, quãng đường và số tầng đã leo."
+          }
+        }
       }
     },
     "FitTrack's IPA includes the HealthKit entitlement, which works with TrollStore or a paid Apple Developer account. Free Apple ID sideloading (SideStore / AltStore) strips HealthKit during signing. Enable Motion & Steps to track daily steps, distance, and floors climbed with zero special entitlements.": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "FitTrack's IPA includes the HealthKit entitlement, which works with TrollStore or a paid Apple Developer account. Free Apple ID sideloading (SideStore / AltStore) strips HealthKit during signing. Enable Motion & Steps to track daily steps, distance, and floors climbed with zero special entitlements." } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Bản IPA của FitTrack có kèm quyền HealthKit, hoạt động với TrollStore hoặc tài khoản Apple Developer trả phí. Cài đặt bằng Apple ID miễn phí (SideStore / AltStore) sẽ gỡ bỏ HealthKit khi ký. Hãy bật Chuyển động & Bước chân để theo dõi bước chân, quãng đường và số tầng đã leo mà không cần quyền đặc biệt." } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FitTrack's IPA includes the HealthKit entitlement, which works with TrollStore or a paid Apple Developer account. Free Apple ID sideloading (SideStore / AltStore) strips HealthKit during signing. Enable Motion & Steps to track daily steps, distance, and floors climbed with zero special entitlements."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản IPA của FitTrack có kèm quyền HealthKit, hoạt động với TrollStore hoặc tài khoản Apple Developer trả phí. Cài đặt bằng Apple ID miễn phí (SideStore / AltStore) sẽ gỡ bỏ HealthKit khi ký. Hãy bật Chuyển động & Bước chân để theo dõi bước chân, quãng đường và số tầng đã leo mà không cần quyền đặc biệt."
+          }
+        }
       }
     },
     "Synced Motion & Steps (%@ steps today).": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Synced Motion & Steps (%@ steps today)." } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Đã đồng bộ Chuyển động & Bước chân (%@ bước hôm nay)." } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synced Motion & Steps (%@ steps today)."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã đồng bộ Chuyển động & Bước chân (%@ bước hôm nay)."
+          }
+        }
       }
     },
     "Motion & Steps enabled and synced.": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Motion & Steps enabled and synced." } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Đã bật và đồng bộ Chuyển động & Bước chân." } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Motion & Steps enabled and synced."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã bật và đồng bộ Chuyển động & Bước chân."
+          }
+        }
       }
     },
     "Motion & Fitness step counting is not available on this device.": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Motion & Fitness step counting is not available on this device." } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Thiết bị này không hỗ trợ đếm bước Chuyển động & Thể chất." } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Motion & Fitness step counting is not available on this device."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thiết bị này không hỗ trợ đếm bước Chuyển động & Thể chất."
+          }
+        }
       }
     },
     "Active Activity Source": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Active Activity Source" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Nguồn hoạt động đang dùng" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active Activity Source"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nguồn hoạt động đang dùng"
+          }
+        }
       }
     },
     "Pedometer History": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Pedometer History" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Lịch sử bộ đếm bước" } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pedometer History"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lịch sử bộ đếm bước"
+          }
+        }
+      }
+    },
+    "Programs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Programs"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chương trình tập"
+          }
+        }
+      }
+    },
+    "Structured Programs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Structured Programs"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chương trình bài bản"
+          }
+        }
+      }
+    },
+    "Browse All": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Browse All"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xem tất cả"
+          }
+        }
+      }
+    },
+    "Program Day": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Program Day"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ngày tập"
+          }
+        }
+      }
+    },
+    "Pin": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pin"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ghim"
+          }
+        }
+      }
+    },
+    "Import": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lưu mẫu"
+          }
+        }
+      }
+    },
+    "Imported": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imported"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã lưu"
+          }
+        }
+      }
+    },
+    "Start Day %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start Day %lld"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bắt đầu Ngày %lld"
+          }
+        }
+      }
+    },
+    "Day %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Day %lld"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ngày %lld"
+          }
+        }
+      }
+    },
+    "Up Next · %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up Next · %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiếp theo · %@"
+          }
+        }
+      }
+    },
+    "~%lld min": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~%lld min"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~%lld phút"
+          }
+        }
+      }
+    },
+    "%lld wks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld wks"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld tuần"
+          }
+        }
+      }
+    },
+    "No rest": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No rest"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không nghỉ"
+          }
+        }
+      }
+    },
+    "%lldm rest": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lldm rest"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nghỉ %lldp"
+          }
+        }
+      }
+    },
+    "%llds rest": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%llds rest"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nghỉ %llds"
+          }
+        }
+      }
+    },
+    "Target: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Target: %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mục tiêu: %@"
+          }
+        }
+      }
+    },
+    "Muscle Building": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muscle Building"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tăng cơ"
+          }
+        }
+      }
+    },
+    "Glutes & Toning": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glutes & Toning"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mông & Săn chắc"
+          }
+        }
+      }
+    },
+    "Fat Loss & Recomp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fat Loss & Recomp"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giảm mỡ & Tái cấu trúc"
+          }
+        }
+      }
+    },
+    "Muscle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muscle"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tăng cơ"
+          }
+        }
+      }
+    },
+    "Fat Loss": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fat Loss"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giảm mỡ"
+          }
+        }
+      }
+    },
+    "Beginner": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beginner"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cơ bản"
+          }
+        }
+      }
+    },
+    "Intermediate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intermediate"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trung cấp"
+          }
+        }
+      }
+    },
+    "All Levels": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All Levels"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mọi trình độ"
+          }
+        }
+      }
+    },
+    "Men & Women": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Men & Women"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nam & Nữ"
+          }
+        }
+      }
+    },
+    "Women-Friendly · Lower Focus": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Women-Friendly · Lower Focus"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phù hợp Nữ · Trọng tâm thân dưới"
+          }
+        }
+      }
+    },
+    "4 days/wk": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4 days/wk"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4 buổi/tuần"
+          }
+        }
+      }
+    },
+    "3 or 6 days/wk": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 or 6 days/wk"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 hoặc 6 buổi/tuần"
+          }
+        }
+      }
+    },
+    "3 days/wk": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 days/wk"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 buổi/tuần"
+          }
+        }
+      }
+    },
+    "20 min": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "20 min"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "20 phút"
+          }
+        }
+      }
+    },
+    "15 min": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15 min"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15 phút"
+          }
+        }
+      }
+    },
+    "12 min": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "12 min"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "12 phút"
+          }
+        }
+      }
+    },
+    "45s": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "45s"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "45 giây"
+          }
+        }
+      }
+    },
+    "30s": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30s"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "30 giây"
+          }
+        }
+      }
+    },
+    "Pause 1s at top lockout": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause 1s at top lockout"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dừng 1 giây ở đỉnh động tác"
+          }
+        }
+      }
+    },
+    "Zone 2 aerobic pace": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zone 2 aerobic pace"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhịp hiếu khí Zone 2"
+          }
+        }
+      }
+    },
+    "Steady rhythmic steps": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steady rhythmic steps"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bước đều nhịp nhàng"
+          }
+        }
+      }
+    },
+    "Moderate-brisk finisher": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moderate-brisk finisher"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tăng tốc vừa phải cuối buổi"
+          }
+        }
+      }
+    },
+    "Steady-to-brisk intervals": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steady-to-brisk intervals"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chèo đều xen tăng tốc"
+          }
+        }
+      }
+    },
+    "Upper / Lower Hypertrophy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upper / Lower Hypertrophy"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upper / Lower Tăng cơ"
+          }
+        }
+      }
+    },
+    "Balanced 4-day strength & hypertrophy split": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balanced 4-day strength & hypertrophy split"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lịch 4 buổi cân bằng sức mạnh & phì đại cơ"
+          }
+        }
+      }
+    },
+    "Hits every major muscle group twice weekly with heavy compounds first and stretch-mediated hypertrophy accessories after—ideal for sustainable muscle growth.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hits every major muscle group twice weekly with heavy compounds first and stretch-mediated hypertrophy accessories after—ideal for sustainable muscle growth."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tác động mọi nhóm cơ lớn 2 lần/tuần với bài đa khớp nặng trước và bài cô lập giãn cơ sâu sau — tối ưu phát triển cơ bền vững."
+          }
+        }
+      }
+    },
+    "Upper A · Strength & Chest": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upper A · Strength & Chest"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thân trên A · Sức mạnh & Ngực"
+          }
+        }
+      }
+    },
+    "Horizontal press, chest-supported pull, arms": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horizontal press, chest-supported pull, arms"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đẩy ngang, kéo lưng tựa ngực, tay"
+          }
+        }
+      }
+    },
+    "Lower A · Quads & Strength": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lower A · Quads & Strength"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thân dưới A · Đùi trước & Sức mạnh"
+          }
+        }
+      }
+    },
+    "Squat pattern, RDL hinge, calves & abs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Squat pattern, RDL hinge, calves & abs"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Squat, RDL, bắp chân & bụng"
+          }
+        }
+      }
+    },
+    "Upper B · Vertical & Arms": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upper B · Vertical & Arms"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thân trên B · Đẩy dọc & Tay"
+          }
+        }
+      }
+    },
+    "Overhead press, pull-ups, pec & rear delt isolation": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overhead press, pull-ups, pec & rear delt isolation"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đẩy vai, kéo xà, ép ngực & vai sau"
+          }
+        }
+      }
+    },
+    "Lower B · Glutes & Unilateral": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lower B · Glutes & Unilateral"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thân dưới B · Mông & Một chân"
+          }
+        }
+      }
+    },
+    "Hip thrust, hack squat, lunges & seated calves": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hip thrust, hack squat, lunges & seated calves"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hip thrust, hack squat, lunge & bắp chân ngồi"
+          }
+        }
+      }
+    },
+    "Push / Pull / Legs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Push / Pull / Legs"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Push / Pull / Legs (Đẩy / Kéo / Chân)"
+          }
+        }
+      }
+    },
+    "Repeatable 3-day or 6-day hypertrophy rotation": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repeatable 3-day or 6-day hypertrophy rotation"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chu kỳ 3 buổi hoặc 6 buổi/tuần linh hoạt"
+          }
+        }
+      }
+    },
+    "Groups synergistic pushing, pulling, and lower-body muscles so joints recover smoothly. Run 3 days/week for busy schedules or 6 days/week for maximum hypertrophy.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Groups synergistic pushing, pulling, and lower-body muscles so joints recover smoothly. Run 3 days/week for busy schedules or 6 days/week for maximum hypertrophy."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gom nhóm cơ đẩy, kéo và thân dưới cùng chuỗi vận động giúp khớp phục hồi tối ưu. Tập 3 buổi/tuần khi bận rộn hoặc 6 buổi/tuần để tối đa hóa tăng cơ."
+          }
+        }
+      }
+    },
+    "Push · Chest, Delts & Triceps": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Push · Chest, Delts & Triceps"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Push · Ngực, Vai & Tay sau"
+          }
+        }
+      }
+    },
+    "Incline press, flyes, lateral delts & triceps": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incline press, flyes, lateral delts & triceps"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đẩy ngực dốc, ép ngực, vai giữa & tay sau"
+          }
+        }
+      }
+    },
+    "Pull · Back, Rear Delts & Biceps": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pull · Back, Rear Delts & Biceps"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pull · Lưng, Vai sau & Tay trước"
+          }
+        }
+      }
+    },
+    "Lat width, mid-back thickness, traps & curls": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lat width, mid-back thickness, traps & curls"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Độ rộng xô, độ dày lưng, cầu vai & tay trước"
+          }
+        }
+      }
+    },
+    "Legs · Quads, Hams & Calves": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legs · Quads, Hams & Calves"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legs · Đùi trước, Đùi sau & Bắp chân"
+          }
+        }
+      }
+    },
+    "Hack squat, RDL, split squats & calves": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hack squat, RDL, split squats & calves"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hack squat, RDL, split squat & bắp chân"
+          }
+        }
+      }
+    },
+    "Full Body Foundations": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full Body Foundations"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toàn thân Nền tảng"
+          }
+        }
+      }
+    },
+    "3-day full-body strength & muscle builder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3-day full-body strength & muscle builder"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lịch toàn thân 3 buổi xây dựng sức mạnh & cơ bắp"
+          }
+        }
+      }
+    },
+    "Trains all fundamental movement patterns 3 days per week with clean progression—perfect for beginners, busy lifters, or returning after a break.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trains all fundamental movement patterns 3 days per week with clean progression—perfect for beginners, busy lifters, or returning after a break."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rèn luyện đầy đủ các chuyển động nền tảng 3 buổi/tuần với lộ trình tăng tiến rõ ràng — lý tưởng cho người mới, người bận rộn hoặc quay lại tập luyện."
+          }
+        }
+      }
+    },
+    "Full Body A · Squat & Press": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full Body A · Squat & Press"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toàn thân A · Squat & Đẩy ngực"
+          }
+        }
+      }
+    },
+    "Squat, bench press, seated row & core": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Squat, bench press, seated row & core"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Squat, đẩy ngực, kéo cáp & cơ lõi"
+          }
+        }
+      }
+    },
+    "Full Body B · Hinge & Vertical": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full Body B · Hinge & Vertical"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toàn thân B · Gập hông & Đẩy dọc"
+          }
+        }
+      }
+    },
+    "Deadlift, overhead press, pulldown & arms": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deadlift, overhead press, pulldown & arms"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deadlift, đẩy vai, kéo xô & tay"
+          }
+        }
+      }
+    },
+    "Full Body C · Hypertrophy Balance": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full Body C · Hypertrophy Balance"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toàn thân C · Cân bằng Tăng cơ"
+          }
+        }
+      }
+    },
+    "Leg press, incline press, hip thrust & posture": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leg press, incline press, hip thrust & posture"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đạp đùi, đẩy dốc, hip thrust & tư thế"
+          }
+        }
+      }
+    },
+    "Glute & Lower Focus + Upper Toning": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glute & Lower Focus + Upper Toning"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Độ Mông & Thân dưới + Săn chắc Thân trên"
+          }
+        }
+      }
+    },
+    "3× glute/lower frequency + sculpted upper body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3× glute/lower frequency + sculpted upper body"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 buổi mông/thân dưới + 1 buổi thân trên thon gọn"
+          }
+        }
+      }
+    },
+    "Built around glute biomechanics (bridge/thrust, hinge, abduction, and unilateral work) 3 times a week, balanced with 1 dedicated upper-body toning & posture session.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Built around glute biomechanics (bridge/thrust, hinge, abduction, and unilateral work) 3 times a week, balanced with 1 dedicated upper-body toning & posture session."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thiết kế theo cơ sinh học cơ mông (đẩy hông, gập hông, mở hông và tập từng chân) 3 lần/tuần, cân bằng cùng 1 buổi làm săn chắc thân trên & cải thiện tư thế."
+          }
+        }
+      }
+    },
+    "Glutes & Quads Sculpt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glutes & Quads Sculpt"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Điêu khắc Mông & Đùi trước"
+          }
+        }
+      }
+    },
+    "Hip thrust, split squats, step-ups & abduction": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hip thrust, split squats, step-ups & abduction"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hip thrust, split squat, bước bục & mở đùi"
+          }
+        }
+      }
+    },
+    "Upper Toning & Posture": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upper Toning & Posture"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Săn chắc Thân trên & Tư thế"
+          }
+        }
+      }
+    },
+    "Sculpted shoulders, back posture & toned arms": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sculpted shoulders, back posture & toned arms"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vai thon, lưng thẳng dáng & cánh tay gọn"
+          }
+        }
+      }
+    },
+    "Glutes & Posterior Chain": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glutes & Posterior Chain"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mông & Chuỗi cơ sau"
+          }
+        }
+      }
+    },
+    "Sumo deadlift, RDL, glute bridge & adductors": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sumo deadlift, RDL, glute bridge & adductors"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sumo deadlift, RDL, glute bridge & khép đùi"
+          }
+        }
+      }
+    },
+    "Glute Pump, Upper & Core": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glute Pump, Upper & Core"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bơm Mông, Thân trên & Cơ lõi"
+          }
+        }
+      }
+    },
+    "Metabolic glute pump, upper finishers & anti-rotation": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metabolic glute pump, upper finishers & anti-rotation"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siết mông tối đa, thân trên & lõi chống xoay"
+          }
+        }
+      }
+    },
+    "Strength + Zone 2 Conditioning": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strength + Zone 2 Conditioning"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sức mạnh + Cardio Zone 2 Đốt mỡ"
+          }
+        }
+      }
+    },
+    "Lean muscle retention + aerobic fat-loss engine": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lean muscle retention + aerobic fat-loss engine"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giữ cơ nạc tối đa + đốt mỡ hiếu khí bền vững"
+          }
+        }
+      }
+    },
+    "Pairs compound lifting to preserve lean mass during a calorie deficit with low-impact Zone 2 cardio (incline walk, rowing, stair climber, bike) that won't crush recovery.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pairs compound lifting to preserve lean mass during a calorie deficit with low-impact Zone 2 cardio (incline walk, rowing, stair climber, bike) that won't crush recovery."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kết hợp tập tạ đa khớp giữ cơ khi thâm hụt calo cùng cardio Zone 2 ít áp lực khớp (đi bộ dốc, chèo thuyền, leo cầu thang, đạp xe) giúp phục hồi tốt."
+          }
+        }
+      }
+    },
+    "Upper Strength + Incline Walk": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upper Strength + Incline Walk"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sức mạnh Thân trên + Đi bộ dốc"
+          }
+        }
+      }
+    },
+    "Compound upper strength + 20m incline Zone 2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compound upper strength + 20m incline Zone 2"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đa khớp thân trên + 20 phút đi bộ dốc Zone 2"
+          }
+        }
+      }
+    },
+    "Lower Strength + Core": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lower Strength + Core"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sức mạnh Thân dưới + Cơ lõi"
+          }
+        }
+      }
+    },
+    "Quad & posterior strength + anti-rotation core": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quad & posterior strength + anti-rotation core"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sức mạnh đùi mông + cơ lõi chống xoay"
+          }
+        }
+      }
+    },
+    "Zone 2 Aerobic & Core Engine": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zone 2 Aerobic & Core Engine"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cardio Zone 2 & Sức bền Cơ lõi"
+          }
+        }
+      }
+    },
+    "Rowing, stair climber & deep core stability": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rowing, stair climber & deep core stability"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chèo thuyền, leo cầu thang & ổn định lõi sâu"
+          }
+        }
+      }
+    },
+    "Full Body + Zone 2 Cycling": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full Body + Zone 2 Cycling"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toàn thân + Đạp xe Zone 2"
+          }
+        }
+      }
+    },
+    "Full-body hypertrophy + 20m stationary bike": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full-body hypertrophy + 20m stationary bike"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toàn thân giữ cơ + 20 phút đạp xe tại chỗ"
+          }
+        }
+      }
+    },
+    "Metabolic Full Body + Core/HIIT": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metabolic Full Body + Core/HIIT"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toàn thân Đốt calo + Core/HIIT"
+          }
+        }
+      }
+    },
+    "High-output 3-day fat-loss & conditioning split": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "High-output 3-day fat-loss & conditioning split"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lịch 3 buổi cường độ cao đốt mỡ & tăng thể lực"
+          }
+        }
+      }
+    },
+    "Time-efficient 40-minute sessions combining big compound movements with kettlebell swings, jump rope, burpees, and rotational core for maximum calorie burn.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time-efficient 40-minute sessions combining big compound movements with kettlebell swings, jump rope, burpees, and rotational core for maximum calorie burn."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các buổi tập gọn 40 phút kết hợp bài đa khớp cùng vung tạ ấm, nhảy dây, burpee và cơ lõi xoay giúp tiêu hao năng lượng tối đa."
+          }
+        }
+      }
+    },
+    "Metabolic A · Conditioning & Core": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metabolic A · Conditioning & Core"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đốt calo A · Thể lực & Cơ lõi"
+          }
+        }
+      }
+    },
+    "Goblet squat, swings, jump rope & core": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goblet squat, swings, jump rope & core"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goblet squat, vung tạ ấm, nhảy dây & bụng"
+          }
+        }
+      }
+    },
+    "Metabolic B · Posterior & HIIT": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metabolic B · Posterior & HIIT"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đốt calo B · Chuỗi sau & HIIT"
+          }
+        }
+      }
+    },
+    "RDL, Arnold press, burpees & elliptical finisher": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RDL, Arnold press, burpees & elliptical finisher"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RDL, đẩy vai Arnold, burpee & máy Elliptical"
+          }
+        }
+      }
+    },
+    "Metabolic C · Glutes, Row & Core": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metabolic C · Glutes, Row & Core"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đốt calo C · Mông, Chèo & Cơ lõi"
+          }
+        }
+      }
+    },
+    "Glute bridge, step-ups, rowing & jacks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glute bridge, step-ups, rowing & jacks"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glute bridge, bước bục, chèo thuyền & bật nhảy"
+          }
+        }
       }
     }
   },

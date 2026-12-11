@@ -14,6 +14,8 @@ public enum StorageKeys {
     public static let workoutMusicBarExpanded = "fittrack_workout_music_bar_expanded"
     public static let lastMusicAppShortcut = "fittrack_last_music_app_shortcut"
     public static let pedometerHistory = "fittrack_pedometer_history_v1"
+    public static let deletedDefaultExerciseIDs = "fittrack_deleted_default_exercises_v1"
+    public static let activeProgramState = "fittrack_active_program_state_v1"
 }
 
 public final class LocalPersistence: Sendable {
@@ -98,6 +100,51 @@ public final class LocalPersistence: Sendable {
         ensureDirectory()
         if let data = try? JSONEncoder().encode(routines) {
             try? data.write(to: fileURL(for: StorageKeys.routines), options: .atomic)
+        }
+    }
+
+    // MARK: - Deleted Default Exercises & Active Program State
+
+    public func loadDeletedDefaultExerciseIDs() -> Set<String> {
+        let url = fileURL(for: StorageKeys.deletedDefaultExerciseIDs)
+        guard let data = try? Data(contentsOf: url),
+              let decoded = try? JSONDecoder().decode([String].self, from: data) else {
+            return []
+        }
+        return Set(decoded)
+    }
+
+    public func saveDeletedDefaultExerciseIDs(_ ids: Set<String>) {
+        let url = fileURL(for: StorageKeys.deletedDefaultExerciseIDs)
+        if ids.isEmpty {
+            try? FileManager.default.removeItem(at: url)
+            return
+        }
+        ensureDirectory()
+        if let data = try? JSONEncoder().encode(Array(ids).sorted()) {
+            try? data.write(to: url, options: .atomic)
+        }
+    }
+
+    public func loadActiveProgramState() -> ActiveProgramState? {
+        let url = fileURL(for: StorageKeys.activeProgramState)
+        guard let data = try? Data(contentsOf: url) else { return nil }
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return try? decoder.decode(ActiveProgramState.self, from: data)
+    }
+
+    public func saveActiveProgramState(_ state: ActiveProgramState?) {
+        let url = fileURL(for: StorageKeys.activeProgramState)
+        guard let state else {
+            try? FileManager.default.removeItem(at: url)
+            return
+        }
+        ensureDirectory()
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        if let data = try? encoder.encode(state) {
+            try? data.write(to: url, options: .atomic)
         }
     }
 

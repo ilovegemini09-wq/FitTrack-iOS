@@ -314,7 +314,7 @@ public enum ExerciseGuides {
         ]
     }
 
-    // MARK: - Curated Guides (All 59 Built-in Exercises)
+    // MARK: - Curated Guides (All 112 Built-in Exercises)
 
     public static let curatedGuides: [String: [String]] = [
         // CHEST
@@ -378,6 +378,12 @@ public enum ExerciseGuides {
             "Bring the handles together in a wide arc until they meet in front of your sternum, squeezing your pecs hard.",
             "Open your arms slowly under control back to a comfortable chest stretch without letting your shoulders roll forward.",
         ],
+        "pec-deck": [
+            "Set the seat height so your forearms or handles align cleanly with mid-chest and press your upper back into the pad.",
+            "Pin your shoulder blades back and down before gripping the handles or resting forearms on the pads.",
+            "Squeeze your pecs to bring the arms together in front of your sternum and hold the contraction for a beat.",
+            "Open slowly under control until you feel a comfortable chest stretch without letting your shoulders roll forward.",
+        ],
         "push-up": [
             "Place hands slightly wider than shoulder width and form a straight rigid line from head to heels.",
             "Brace your abs and glutes so your hips neither sag nor pike upward.",
@@ -410,11 +416,29 @@ public enum ExerciseGuides {
             "Drive your elbow straight back close to your hip until your hand reaches your lower ribs, squeezing your lat at peak contraction.",
             "Extend your arm slowly forward to a full lat stretch without twisting your torso away from the pad.",
         ],
+        "chest-supported-row": [
+            "Adjust the seat and chest pad so your upper chest rests firmly on the pad while your arms reach the handles at full stretch.",
+            "Grip the handles, depress your shoulder blades, and keep your chest glued to the pad throughout the set.",
+            "Pull your elbows back smoothly toward your ribs and squeeze your mid-back at peak contraction.",
+            "Lower the weight slowly under control back to full arm extension.",
+        ],
+        "t-bar-row": [
+            "Stand over the T-bar or landmine setup with feet shoulder-width apart and hinge your hips back to a flat 45-degree torso angle.",
+            "Grip the handles with straight arms, depress your lats, and brace your core tightly.",
+            "Row the weight smoothly toward your upper abdomen while keeping your chest lifted and lower back neutral.",
+            "Lower the bar under control to full arm extension without jerking your torso upright.",
+        ],
         "lat-pulldown": [
             "Lock your thighs firmly under the pad and grip the bar slightly wider than shoulder width.",
             "Lean back slightly, lift your chest, and pull your shoulder blades down before bending your elbows.",
             "Drive your elbows down toward your sides to pull the bar to your upper chest.",
             "Control the bar smoothly back up to a full overhead stretch.",
+        ],
+        "straight-arm-pulldown": [
+            "Attach a straight bar or rope to a high pulley, step back, and hinge slightly at the hips with a flat back.",
+            "Lock a soft, fixed bend into your elbows and engage your lats to pull your shoulders down.",
+            "Sweep the bar downward in a smooth arc toward your thighs while keeping your arms nearly straight.",
+            "Control the bar slowly back overhead until you feel a deep stretch across your lats.",
         ],
         "pull-up-bodyweight": [
             "Hang from the bar with an overhand grip slightly wider than shoulder width and shoulders engaged.",
@@ -520,6 +544,18 @@ public enum ExerciseGuides {
             "Sweep your arms out wide to the sides until upper arms align with your torso.",
             "Pause briefly to squeeze your rear delts, then lower with control.",
         ],
+        "reverse-pec-deck": [
+            "Face the pec deck pad with the seat adjusted so the handles sit directly at shoulder height.",
+            "Grip the handles with palms facing inward or downward, shoulders relaxed away from your ears, and elbows softly bent.",
+            "Sweep your arms back in a wide horizontal arc until your upper arms align with your torso.",
+            "Pause for a beat to squeeze your rear delts, then return slowly without letting the stack touch.",
+        ],
+        "shrugs-dumbbell": [
+            "Stand upright holding dumbbells at your sides with arms straight, chest proud, and core braced.",
+            "Elevate your shoulders straight up toward your ears (and slightly back) without rolling them in circles.",
+            "Hold the peak trap squeeze at the top for a full second.",
+            "Lower the dumbbells slowly under control to a complete shoulder-blade stretch.",
+        ],
 
         // ARMS
         "bicep-curl-barbell": [
@@ -570,6 +606,24 @@ public enum ExerciseGuides {
             "Curl the weights upward smoothly without letting your elbows drift forward or swinging your torso.",
             "Lower the dumbbells slowly all the way back to a full stretch at the bottom of every rep.",
         ],
+        "preacher-curl": [
+            "Adjust the preacher bench seat so your armpits rest comfortably over the top edge of the pad and your upper arms sit flat.",
+            "Grip the EZ bar with an underhand grip and brace your torso against the pad.",
+            "Curl the bar smoothly upward toward your shoulders without lifting your elbows off the pad.",
+            "Lower slowly over 2–3 seconds to near-full extension without hyperextending your elbows.",
+        ],
+        "concentration-curl": [
+            "Sit on a bench with legs wide and brace the back of your working upper arm firmly against your inner thigh.",
+            "Let the dumbbell hang with arm extended and palm facing forward.",
+            "Curl the weight smoothly toward your shoulder while keeping your upper arm completely pinned against your leg.",
+            "Squeeze your bicep at the top, then lower slowly under full control.",
+        ],
+        "hammer-curl-dumbbell": [
+            "Stand or sit tall holding dumbbells at your sides with a neutral (palms-facing-each-other) grip.",
+            "Pin your elbows close to your ribs and brace your core so your torso stays still.",
+            "Curl the dumbbells smoothly upward toward your shoulders without rotating your wrists.",
+            "Lower the weights slowly back to full arm extension.",
+        ],
         "dip-bodyweight": [
             "Support yourself on parallel bars with arms locked out and shoulders pushed down.",
             "Keep your torso upright to emphasize triceps or lean slightly forward for lower chest.",
@@ -581,6 +635,12 @@ public enum ExerciseGuides {
             "Depress your shoulder blades and brace your core to keep the weight steady.",
             "Descend under control until your elbows reach roughly 90 degrees.",
             "Drive straight back up to full lockout without shrugging.",
+        ],
+        "close-grip-bench-press": [
+            "Lie flat on the bench and grip the barbell at roughly shoulder width with wrists stacked over forearms.",
+            "Unrack the bar and tuck your elbows close to your sides at roughly 30 degrees as you lower.",
+            "Touch the lower chest or sternum lightly under full control.",
+            "Drive the bar smoothly back up to lockout by extending forcefully through your triceps.",
         ],
         "tricep-pushdown": [
             "Attach a straight bar or rope to a high pulley and pin your elbows tight to your sides.",
@@ -611,6 +671,12 @@ public enum ExerciseGuides {
             "Angle your upper arms slightly back behind vertical to keep continuous tension.",
             "Bend at the elbows to lower the dumbbells beside your head.",
             "Press your forearms back up to lockout without moving your upper arms.",
+        ],
+        "tricep-kickback-dumbbell": [
+            "Hinge forward at the hips with a flat back (or brace one hand on a bench) and raise your upper arm parallel to your torso.",
+            "Keep your upper arm pinned tightly beside your ribs throughout the entire set.",
+            "Extend your forearm straight back until your arm is fully locked out and squeeze your tricep.",
+            "Lower the dumbbell slowly back to a 90-degree elbow angle without swinging.",
         ],
         "skull-crusher-barbell": [
             "Lie flat on a bench holding a barbell or EZ bar above your upper chest with shoulder-width grip.",
@@ -662,6 +728,12 @@ public enum ExerciseGuides {
             "Lower the carriage under control until thighs approach your torso without lumbar rounding.",
             "Drive evenly through heels and mid-foot back to the starting position.",
         ],
+        "hack-squat-machine": [
+            "Press your upper back and hips flat against the pad and place feet shoulder-width apart on the footplate.",
+            "Release the safety stops, brace your core tightly, and keep your heels glued to the platform.",
+            "Lower smoothly into deep knee flexion until your hamstrings approach your calves without your lower back lifting.",
+            "Drive evenly through your mid-foot back to near-full lockout.",
+        ],
         "leg-extension": [
             "Align your knee joint with the machine pivot point and set the ankle pad just above your shoes.",
             "Grip the side handles and keep your hips planted firmly in the seat.",
@@ -679,6 +751,18 @@ public enum ExerciseGuides {
             "Lower your back knee smoothly toward the ground with your front shin nearly vertical.",
             "Push through your front heel and mid-foot to step directly into the next stride.",
             "Keep your torso upright and core braced throughout every step.",
+        ],
+        "step-up-dumbbell": [
+            "Stand facing a sturdy box or bench (knee height or slightly below) holding dumbbells at your sides.",
+            "Plant one full foot squarely on the box and lean your torso slightly forward over that front foot.",
+            "Drive firmly through your elevated heel and mid-foot without pushing off your back toes.",
+            "Lower yourself slowly back down under full control and complete all reps before switching sides.",
+        ],
+        "reverse-lunge-dumbbell": [
+            "Stand tall holding dumbbells at your sides with feet hip-width apart and core braced.",
+            "Step one foot smoothly backward and lower your back knee toward the floor while keeping your front shin near vertical.",
+            "Keep a slight forward torso lean for glute engagement or upright posture for more quads.",
+            "Drive through your front mid-foot and heel to return to standing.",
         ],
         "deadlift-barbell": [
             "Stand with mid-foot under the barbell, hinge down to grip just outside your knees, and flatten your back.",
@@ -710,6 +794,12 @@ public enum ExerciseGuides {
             "Pause briefly at peak hamstring contraction.",
             "Control the return smoothly to keep continuous tension on the hamstrings.",
         ],
+        "seated-leg-curl": [
+            "Adjust the backrest and align your knees with the machine pivot, then lock the lap pad snugly over your thighs.",
+            "Start with legs extended out in front to feel a deep hamstring stretch.",
+            "Pull your heels smoothly down and under the seat through a full range of motion.",
+            "Control the return slowly back to the starting stretch without letting the stack rest.",
+        ],
         "single-leg-lying-leg-curl": [
             "Lie face down with your knee aligned to the machine pivot and hips pressed into the bench.",
             "Curl one heel smoothly toward your glute while keeping your pelvis flat.",
@@ -722,11 +812,29 @@ public enum ExerciseGuides {
             "Snap your hips forward explosively to float the kettlebell to chest height with straight arms.",
             "Let the bell fall back into your hip hinge and absorb the momentum smoothly.",
         ],
+        "hip-abduction-machine": [
+            "Sit upright (or lean slightly forward for extra upper-glute bias) with outer knees resting against the pads.",
+            "Brace your core and keep your pelvis anchored against the seat.",
+            "Press your knees outward smoothly as wide as your hip mobility comfortably allows.",
+            "Hold the peak outer-glute squeeze for a beat, then return slowly under control.",
+        ],
+        "hip-adduction-machine": [
+            "Sit firmly against the backrest with the inner pads positioned cleanly against your inner knees or thighs.",
+            "Start from a controlled, comfortable stretch without forcing your hip joints.",
+            "Squeeze your inner thighs together smoothly until the pads meet in front of you.",
+            "Open your legs slowly under control back to the starting stretch.",
+        ],
         "standing-calf-raise": [
             "Place the balls of your feet on the platform edge with shoulders snug under the pads.",
             "Lower your heels slowly into a deep ankle stretch at the bottom for a 1-second pause.",
             "Drive straight up onto your big toes as high as possible and squeeze your calves.",
             "Lower back down under control without bouncing at the bottom.",
+        ],
+        "seated-calf-raise": [
+            "Sit with the balls of your feet on the footplate and lock the knee pad snugly over your lower thighs.",
+            "Lower your heels all the way down into a deep stretch and pause for 1 second to eliminate bounce.",
+            "Press up forcefully through the balls of your feet and squeeze your calves at the top.",
+            "Lower smoothly over 2–3 seconds for full soleus tension.",
         ],
 
         // GLUTES
@@ -741,6 +849,36 @@ public enum ExerciseGuides {
             "Place your feet flat on the platform with shins vertical at top lockout.",
             "Push through your heels to extend your hips fully and hold the glute squeeze for a beat.",
             "Control the weight back down to the bottom without losing pelvic control.",
+        ],
+        "cable-glute-kickback": [
+            "Secure an ankle cuff to a low pulley, face the machine, and brace both hands on the frame with a slight torso lean.",
+            "Keep your standing knee soft, core braced, and lower back completely neutral.",
+            "Kick your cuffed leg smoothly backward and slightly outward by squeezing your glute—not arching your spine.",
+            "Pause briefly at peak extension, then return slowly under control.",
+        ],
+        "glute-bridge-barbell": [
+            "Lie flat on the floor with knees bent, feet planted shoulder-width apart, and a padded barbell across your hip crease.",
+            "Brace your abs and tuck your ribs down so your lower back stays neutral.",
+            "Drive through your heels to lift your hips until thighs and torso form a straight line, squeezing glutes hard.",
+            "Lower your hips smoothly back toward the floor under control.",
+        ],
+        "glute-bridge-dumbbell": [
+            "Lie on your back with knees bent, feet flat on the floor, and a dumbbell resting securely across your hip crease.",
+            "Tuck your pelvis slightly and brace your core before pressing.",
+            "Drive through your heels to bridge your hips upward and squeeze your glutes at peak lockout.",
+            "Lower smoothly under control without losing abdominal tension.",
+        ],
+        "sumo-deadlift-barbell": [
+            "Take a wide stance with toes pointed out 30–45 degrees and grip the barbell inside your knees with straight arms.",
+            "Push your knees out over your toes, drop your hips into position, and lift your chest with a flat spine.",
+            "Push the floor apart with your feet while keeping the bar close to your body.",
+            "Lock out your hips and glutes smoothly at the top, then hinge back down under control.",
+        ],
+        "cable-pull-through": [
+            "Attach a rope to a low pulley, face away from the machine, and straddle the cable with a shoulder-width stance.",
+            "Hinge your hips straight back with soft knees and a flat spine until you feel a deep stretch in your hamstrings and glutes.",
+            "Keep your arms straight between your legs like passive hooks.",
+            "Snap your hips forward by squeezing your glutes hard at lockout without hyperextending your lower back.",
         ],
 
         // CORE
@@ -774,6 +912,36 @@ public enum ExerciseGuides {
             "Exhale and curl your ribcage downward toward your pelvis until your elbows approach your thighs.",
             "Return slowly to the starting upright torso position while keeping tension on your abs.",
         ],
+        "ab-wheel-rollout": [
+            "Kneel on a mat holding the ab wheel handles directly beneath your shoulders with pelvis tucked slightly.",
+            "Brace your abs and glutes tightly before rolling forward so your lower back never sags.",
+            "Roll forward smoothly as far as you can maintain a rigid, neutral spine.",
+            "Pull back to the starting kneeling position by squeezing your abs and lats.",
+        ],
+        "pallof-press": [
+            "Set a cable handle at chest height, stand sideways to the stack, and hold the handle at your sternum with both hands.",
+            "Step away for tension, soften your knees, and brace your abs and glutes squarely forward.",
+            "Press the handle straight out in front of your chest without letting your torso rotate toward the cable.",
+            "Hold for 1–2 seconds with arms extended, then bring your hands back under control.",
+        ],
+        "russian-twist": [
+            "Sit on the floor with knees bent, lean your torso back roughly 45 degrees with a flat spine, and brace your core.",
+            "Keep your chest lifted (feet grounded or slightly elevated) to maintain abdominal tension.",
+            "Rotate your ribcage smoothly from side to side rather than just swinging your arms.",
+            "Keep breathing rhythmically and control every rotation without rounding your lower back.",
+        ],
+        "side-plank": [
+            "Lie on one side with your forearm flat on the floor and elbow stacked directly under your shoulder.",
+            "Stack or stagger your feet, lift your hips off the ground, and form a straight line from head to heels.",
+            "Squeeze your obliques and glutes so your hips stay elevated without twisting forward or back.",
+            "Breathe steadily while holding, then repeat evenly on the opposite side.",
+        ],
+        "dead-bug": [
+            "Lie flat on your back with arms extended toward the ceiling and knees bent at 90 degrees over your hips.",
+            "Press your lower back gently into the floor and exhale to engage your deep core.",
+            "Slowly extend one arm overhead and the opposite leg straight out just above the floor without lifting your lower back.",
+            "Return to center smoothly and alternate sides with full control.",
+        ],
 
         // CARDIO
         "outdoor-running": [
@@ -799,6 +967,42 @@ public enum ExerciseGuides {
             "Jump your feet out past shoulder width while simultaneously swinging both arms overhead.",
             "Land softly on the balls of your feet with knees slightly bent to absorb impact.",
             "Immediately jump your feet back together and lower your arms to the starting position in a smooth, continuous rhythm.",
+        ],
+        "incline-treadmill-walk": [
+            "Set the treadmill incline between 6% and 12% and choose a brisk walking speed without holding onto the handrails.",
+            "Stand tall with a slight natural forward lean from your ankles and drive smoothly through your glutes and calves.",
+            "Keep a steady nasal or conversational Zone 2 breathing pace throughout the session.",
+            "Lower the incline to flat for 2–3 minutes at the end to cool down.",
+        ],
+        "stair-climber": [
+            "Step onto the machine with an upright posture and rest fingertips lightly on the rails for balance only—avoid leaning on your forearms.",
+            "Place your whole foot squarely on each step and drive up through your heel and mid-foot to engage your glutes and quads.",
+            "Maintain a steady, rhythmic pace aligned with your target heart-rate zone.",
+            "Slow the step rate for the final 2–3 minutes to cool down safely.",
+        ],
+        "rowing-machine": [
+            "Strap your feet in snugly and grip the handle lightly with shoulders relaxed and back flat.",
+            "Initiate each stroke by pushing powerfully through your legs, then lean back slightly and pull the handle to your lower ribs.",
+            "Recover smoothly in reverse order: extend arms forward first, hinge torso forward, then bend knees back to the catch.",
+            "Maintain a steady stroke rate (22–28 SPM) with strong, rhythmic breathing.",
+        ],
+        "elliptical": [
+            "Step onto the pedals securely and stand tall with core engaged and shoulders relaxed.",
+            "Drive evenly through your full feet while pushing and pulling the moving handles in rhythm.",
+            "Avoid bouncing on your toes or hunching forward onto the console.",
+            "Reduce resistance for the last 2–3 minutes to bring your heart rate down smoothly.",
+        ],
+        "jump-rope": [
+            "Hold the handles lightly at hip height with elbows tucked near your ribs and knees softly bent.",
+            "Turn the rope primarily from your wrists—not your shoulders—in smooth, compact circles.",
+            "Jump just high enough (1–2 inches) to clear the rope and land softly on the balls of your feet.",
+            "Keep your core braced and breathe rhythmically across timed intervals or rep sets.",
+        ],
+        "burpees": [
+            "Start standing tall, squat down to plant both hands shoulder-width apart on the floor, and jump or step feet back into a plank.",
+            "Keep your core braced so your hips stay level—optionally lower your chest to the floor for a full push-up.",
+            "Snap your feet back outside your hands into an athletic squat stance.",
+            "Explode upward into a controlled vertical jump (or stand tall) with soft knees on landing.",
         ],
     ]
 
@@ -1002,7 +1206,7 @@ public enum ExerciseGuides {
         ]
     }
 
-    // MARK: - Curated Vietnamese Guides (All 59 Built-in Exercises)
+    // MARK: - Curated Vietnamese Guides (All 112 Built-in Exercises)
 
     public static let curatedGuidesVI: [String: [String]] = [
         // CHEST
@@ -1066,6 +1270,12 @@ public enum ExerciseGuides {
             "Khép hai tay cầm theo vòng cung rộng đến khi gặp nhau trước xương ức, siết chặt ngực.",
             "Mở tay chậm rãi có kiểm soát về vị trí căng ngực, không để vai đổ về trước.",
         ],
+        "pec-deck": [
+            "Chỉnh độ cao ghế sao cho cẳng tay hoặc tay cầm ngang với giữa ngực và ép lưng trên vào đệm tựa.",
+            "Ép hai bả vai ra sau và xuống dưới trước khi nắm tay cầm hoặc đặt cẳng tay lên đệm.",
+            "Siết cơ ngực để khép hai tay về trước xương ức và giữ điểm siết trong một nhịp.",
+            "Mở tay ra chậm rãi có kiểm soát cho đến khi thấy ngực căng thoải mái mà không để vai đổ về trước.",
+        ],
         "push-up": [
             "Đặt hai tay rộng hơn vai một chút và giữ thân người thẳng hàng từ đầu đến gót chân.",
             "Gồng chặt cơ bụng và mông để hông không bị võng xuống hoặc nhô cao.",
@@ -1098,11 +1308,29 @@ public enum ExerciseGuides {
             "Kéo khuỷu tay thẳng ra sau sát hông đến khi tay ngang sườn dưới, siết chặt cơ xô.",
             "Duỗi tay chậm rãi về trước đến khi xô căng hết cỡ mà không xoay người rời khỏi đệm.",
         ],
+        "chest-supported-row": [
+            "Chỉnh ghế và đệm ngực sao cho ngực trên tì chắc vào đệm khi hai tay duỗi hết cỡ tới tay cầm.",
+            "Nắm tay cầm, hạ bả vai xuống và giữ ngực áp sát đệm suốt cả hiệp tập.",
+            "Kéo khuỷu tay ra sau mượt mà về phía sườn và siết chặt cơ lưng giữa ở điểm đỉnh.",
+            "Hạ tạ xuống chậm rãi có kiểm soát về vị trí duỗi thẳng tay hoàn toàn.",
+        ],
+        "t-bar-row": [
+            "Đứng trên bệ T-bar hoặc thanh đòn landmine rộng bằng vai, gập hông ra sau với lưng phẳng góc khoảng 45 độ.",
+            "Nắm tay cầm với tay thẳng, hạ bả vai kích hoạt cơ xô và gồng chặt cơ lõi.",
+            "Kéo tạ mượt mà về phía bụng trên trong khi giữ ngực mở và lưng dưới trung tính.",
+            "Hạ tạ có kiểm soát về duỗi thẳng tay mà không giật thân người đứng dậy.",
+        ],
         "lat-pulldown": [
             "Khóa chắc đùi dưới đệm cố định và nắm thanh đòn rộng hơn vai một chút.",
             "Hơi ngả người nhẹ ra sau, nâng ngực và kéo bả vai xuống trước khi gập khuỷu tay.",
             "Kéo khuỷu tay hướng xuống hai bên sườn để đưa thanh đòn về vùng ngực trên.",
             "Kiểm soát thanh đòn đi lên mượt mà về vị trí duỗi thẳng tay qua đầu.",
+        ],
+        "straight-arm-pulldown": [
+            "Gắn thanh thẳng hoặc dây thừng vào ròng rọc cao, lùi lại và hơi gập hông với lưng giữ phẳng.",
+            "Giữ độ gập nhẹ cố định ở khuỷu tay và hạ vai để kích hoạt cơ xô.",
+            "Quét thanh đòn xuống theo vòng cung mượt mà về phía đùi với hai tay gần như thẳng.",
+            "Kiểm soát thanh đòn đi lên chậm rãi qua đầu cho đến khi cảm nhận cơ xô kéo giãn sâu.",
         ],
         "pull-up-bodyweight": [
             "Treo người trên xà với tay nắm sấp rộng hơn vai một chút và giữ khớp vai chủ động.",
@@ -1208,6 +1436,18 @@ public enum ExerciseGuides {
             "Dang hai tay rộng sang hai bên cho đến khi cánh tay trên ngang hàng thân người.",
             "Dừng nhẹ để siết cơ vai sau, rồi hạ xuống có kiểm soát.",
         ],
+        "reverse-pec-deck": [
+            "Ngồi úp mặt vào đệm máy Pec Deck với ghế chỉnh sao cho tay cầm ngang đúng tầm vai.",
+            "Nắm tay cầm với lòng bàn tay hướng vào trong hoặc xuống dưới, vai thả lỏng và khuỷu tay hơi gập nhẹ.",
+            "Dang hai tay ra sau theo vòng cung ngang rộng đến khi cánh tay trên thẳng hàng thân người.",
+            "Dừng một nhịp để siết cơ vai sau, sau đó trả tay cầm về chậm rãi mà không để chồng tạ chạm đáy.",
+        ],
+        "shrugs-dumbbell": [
+            "Đứng thẳng cầm hai quả tạ đơn bên hông với tay thẳng, ngực mở và cơ bụng gồng chặt.",
+            "Nhún thẳng hai vai lên hướng về phía tai (và hơi ra sau) mà không xoay tròn khớp vai.",
+            "Giữ điểm siết cầu vai cao nhất trong trọn vẹn 1 giây.",
+            "Hạ tạ xuống chậm rãi có kiểm soát để bả vai giãn hết biên độ.",
+        ],
 
         // ARMS
         "bicep-curl-barbell": [
@@ -1258,6 +1498,24 @@ public enum ExerciseGuides {
             "Cuộn tạ lên mượt mà, không để khuỷu tay trôi về trước hay đung đưa thân người.",
             "Hạ tạ chậm rãi hết biên độ về điểm căng tối đa ở đáy mỗi lần lặp.",
         ],
+        "preacher-curl": [
+            "Chỉnh ghế tập tay trước sao cho nách tựa thoải mái qua mép trên đệm và mặt sau cánh tay áp phẳng vào đệm.",
+            "Nắm thanh EZ bằng tay ngửa và ép sát thân người vào đệm tựa.",
+            "Cuộn thanh đòn mượt mà lên phía vai mà không nhấc khuỷu tay rời khỏi đệm.",
+            "Hạ chậm rãi trong 2–3 giây về gần duỗi thẳng tay, tránh khóa cứng khuỷu tay.",
+        ],
+        "concentration-curl": [
+            "Ngồi trên ghế với hai chân mở rộng và tì chắc mặt sau cánh tay trên vào mặt trong đùi cùng bên.",
+            "Để tạ đơn buông thẳng xuống với lòng bàn tay hướng về trước.",
+            "Cuộn tạ mượt mà hướng lên vai trong khi giữ cánh tay trên ép chặt cố định vào đùi.",
+            "Siết chặt cơ tay trước ở đỉnh, sau đó hạ xuống chậm rãi có kiểm soát.",
+        ],
+        "hammer-curl-dumbbell": [
+            "Đứng hoặc ngồi thẳng lưng giữ hai quả tạ đơn bên hông với lòng bàn tay hướng vào nhau.",
+            "Ép khuỷu tay sát bên sườn và gồng cơ lõi để thân người giữ yên.",
+            "Cuộn tạ mượt mà lên hướng về vai mà không xoay cổ tay.",
+            "Hạ tạ xuống chậm rãi về tư thế duỗi thẳng tay.",
+        ],
         "dip-bodyweight": [
             "Chống thẳng hai tay trên xà kép và ghì vai xuống xa tai.",
             "Giữ thân người thẳng đứng để tập trung vào tay sau hoặc hơi nghiêng trước để vào ngực dưới.",
@@ -1269,6 +1527,12 @@ public enum ExerciseGuides {
             "Hạ bả vai xuống và gồng cơ lõi để giữ khối tạ ổn định.",
             "Hạ người có kiểm soát cho đến khi khuỷu tay gập khoảng 90 độ.",
             "Đẩy thẳng người lên khóa khớp mà không nhún vai.",
+        ],
+        "close-grip-bench-press": [
+            "Nằm phẳng trên ghế và nắm thanh đòn rộng xấp xỉ bằng vai với cổ tay thẳng hàng trên cẳng tay.",
+            "Nhấc tạ khỏi giá và giữ khuỷu tay khép sát sườn góc khoảng 30 độ khi hạ xuống.",
+            "Chạm nhẹ thanh đòn vào ngực dưới hoặc xương ức dưới sự kiểm soát hoàn toàn.",
+            "Đẩy tạ lên mượt mà về khóa khớp bằng cách duỗi mạnh cơ tay sau.",
         ],
         "tricep-pushdown": [
             "Gắn thanh thẳng hoặc dây thừng vào ròng rọc cao và ép chặt khuỷu tay sát sườn.",
@@ -1299,6 +1563,12 @@ public enum ExerciseGuides {
             "Chếch nhẹ cánh tay trên ra sau phương thẳng đứng để giữ lực căng liên tục.",
             "Gập khuỷu tay để hạ tạ xuống hai bên đầu.",
             "Duỗi cẳng tay lên khóa khớp mà không di chuyển cánh tay trên.",
+        ],
+        "tricep-kickback-dumbbell": [
+            "Gập hông về trước với lưng phẳng (hoặc chống một tay lên ghế) và nâng cánh tay trên song song thân người.",
+            "Giữ cánh tay trên ép chặt cố định sát bên sườn trong suốt cả hiệp.",
+            "Duỗi thẳng cẳng tay ra sau hết cỡ và siết chặt cơ tay sau ở đỉnh.",
+            "Hạ tạ chậm rãi về góc khuỷu tay 90 độ mà không đung đưa.",
         ],
         "skull-crusher-barbell": [
             "Nằm phẳng trên ghế giữ thanh đòn hoặc thanh EZ phía trên ngực trên với tay nắm rộng bằng vai.",
@@ -1350,6 +1620,12 @@ public enum ExerciseGuides {
             "Hạ xe tạ có kiểm soát cho đến khi đùi gần chạm thân người mà không cong lưng dưới.",
             "Đạp đều qua gót chân và giữa bàn chân trở về vị trí ban đầu.",
         ],
+        "hack-squat-machine": [
+            "Ép phẳng lưng trên và hông vào đệm tựa, đặt hai bàn chân rộng bằng vai trên bệ đạp.",
+            "Mở chốt an toàn, gồng chặt cơ bụng và giữ gót chân bám chặt xuống bệ.",
+            "Hạ người mượt mà vào tư thế gập gối sâu cho đến khi đùi sau gần chạm bắp chân mà không nhấc lưng dưới.",
+            "Đạp đều qua giữa bàn chân trở về gần khóa khớp gối.",
+        ],
         "leg-extension": [
             "Căn chỉnh khớp gối thẳng hàng với trục xoay của máy và đặt đệm ngay trên mũi giày.",
             "Nắm chặt tay cầm hai bên và giữ hông ép sát mặt ghế.",
@@ -1367,6 +1643,18 @@ public enum ExerciseGuides {
             "Hạ gối sau mượt mà xuống gần sàn với cẳng chân trước gần như thẳng đứng.",
             "Đạp qua gót chân và giữa bàn chân trước để bước thẳng vào sải chân tiếp theo.",
             "Giữ thân người thẳng đứng và cơ bụng gồng chặt suốt từng bước.",
+        ],
+        "step-up-dumbbell": [
+            "Đứng đối diện bục hoặc ghế chắc chắn (ngang tầm gối hoặc thấp hơn một chút), hai tay cầm tạ đơn bên hông.",
+            "Đặt trọn một bàn chân vững vàng lên bục và hơi nghiêng thân người về trước trên bàn chân trụ.",
+            "Đạp mạnh qua gót chân và giữa bàn chân trên bục mà không bật đẩy bằng mũi chân sau.",
+            "Hạ người xuống chậm rãi có kiểm soát và hoàn thành đủ số lần trước khi đổi bên.",
+        ],
+        "reverse-lunge-dumbbell": [
+            "Đứng thẳng cầm tạ đơn hai bên với hai chân rộng bằng hông và cơ bụng gồng chặt.",
+            "Bước lùi một chân ra sau mượt mà và hạ gối sau xuống gần sàn trong khi giữ cẳng chân trước gần thẳng đứng.",
+            "Hơi đổ người về trước nhẹ để vào mông nhiều hơn hoặc giữ lưng thẳng để nhấn mạnh đùi trước.",
+            "Đạp qua giữa bàn chân và gót chân trước để trở về tư thế đứng thẳng.",
         ],
         "deadlift-barbell": [
             "Đứng với giữa bàn chân dưới thanh đòn, gập hông nắm tạ ngay ngoài đầu gối và giữ lưng phẳng.",
@@ -1398,6 +1686,12 @@ public enum ExerciseGuides {
             "Dừng nhẹ ở điểm co cơ đùi sau tối đa.",
             "Kiểm soát nhịp trả về mượt mà để giữ lực căng liên tục lên đùi sau.",
         ],
+        "seated-leg-curl": [
+            "Chỉnh tựa lưng và căn đầu gối thẳng hàng với trục xoay máy, sau đó khóa đệm đùi vừa khít phía trên đùi.",
+            "Bắt đầu với hai chân duỗi thẳng về trước để cảm nhận độ căng sâu của cơ đùi sau.",
+            "Kéo gót chân mượt mà xuống dưới mặt ghế qua hết biên độ chuyển động.",
+            "Trả về chậm rãi có kiểm soát đến điểm giãn ban đầu mà không để chồng tạ nghỉ.",
+        ],
         "single-leg-lying-leg-curl": [
             "Nằm sấp với đầu gối trùng trục xoay máy và hông ép sát xuống ghế.",
             "Cuộn một gót chân mượt mà về phía mông trong khi giữ khung chậu phẳng.",
@@ -1410,11 +1704,29 @@ public enum ExerciseGuides {
             "Đánh hông về trước dứt khoát để đưa tạ ấm bay lên ngang ngực với tay giữ thẳng.",
             "Để tạ rơi tự nhiên trở lại vào nhịp gập hông và hấp thụ xung lực mượt mà.",
         ],
+        "hip-abduction-machine": [
+            "Ngồi thẳng lưng (hoặc hơi ngả nhẹ về trước để tăng kích thích mông trên) với mặt ngoài đầu gối tựa vào đệm.",
+            "Gồng cơ bụng và giữ khung chậu cố định sát vào ghế.",
+            "Đẩy hai đầu gối mở rộng sang hai bên mượt mà hết mức khớp hông cho phép.",
+            "Giữ điểm siết mông ngoài một nhịp, sau đó thu về chậm rãi có kiểm soát.",
+        ],
+        "hip-adduction-machine": [
+            "Ngồi tựa chắc vào lưng ghế với đệm trong đặt gọn vào mặt trong đầu gối hoặc đùi.",
+            "Bắt đầu từ độ mở căng thoải mái có kiểm soát, không ép giãn khớp hông quá mức.",
+            "Siết đùi trong khép hai chân lại mượt mà cho đến khi hai đệm chạm nhau phía trước.",
+            "Mở chân ra chậm rãi có kiểm soát trở về vị trí giãn ban đầu.",
+        ],
         "standing-calf-raise": [
             "Đặt mũi bàn chân lên mép bệ đứng với hai vai tì chắc dưới đệm vai.",
             "Hạ gót chân chậm rãi xuống hết cỡ để kéo giãn cổ chân và dừng 1 giây ở đáy.",
             "Nhón thẳng lên các ngón chân cái cao nhất có thể và siết chặt bắp chân.",
             "Hạ xuống có kiểm soát, không nhún nảy ở điểm dưới cùng.",
+        ],
+        "seated-calf-raise": [
+            "Ngồi đặt phần mũi bàn chân lên bệ đạp và khóa đệm gối vừa khít phía trên đùi dưới.",
+            "Hạ gót chân xuống sâu hết cỡ để kéo giãn cổ chân và dừng 1 giây nhằm triệt tiêu đà nảy.",
+            "Nhấn mạnh qua mũi bàn chân và siết chặt bắp chân ở điểm cao nhất.",
+            "Hạ xuống mượt mà trong 2–3 giây để giữ căng tối đa nhóm cơ dép (soleus).",
         ],
 
         // GLUTES
@@ -1429,6 +1741,36 @@ public enum ExerciseGuides {
             "Đặt bàn chân phẳng trên bệ với cẳng chân thẳng đứng ở đỉnh động tác.",
             "Đạp qua gót chân để duỗi hông hoàn toàn và giữ siết mông một nhịp.",
             "Kiểm soát tạ hạ xuống đáy mà vẫn giữ khung chậu ổn định.",
+        ],
+        "cable-glute-kickback": [
+            "Đeo vòng cổ chân vào ròng rọc thấp, đứng quay mặt vào máy và chống hai tay lên khung với thân hơi nghiêng nhẹ.",
+            "Giữ gối chân trụ hơi mềm, cơ bụng gồng chặt và lưng dưới hoàn toàn trung tính.",
+            "Đá chân có dây cáp mượt mà ra sau và hơi chếch ra ngoài bằng lực siết mông — tránh võng lưng.",
+            "Dừng nhẹ ở điểm duỗi tối đa, sau đó thu chân về chậm rãi có kiểm soát.",
+        ],
+        "glute-bridge-barbell": [
+            "Nằm phẳng trên sàn với gối gập, hai bàn chân đặt rộng bằng vai và thanh đòn có đệm ngang nếp gấp hông.",
+            "Gồng chặt cơ bụng và thu xương sườn xuống để lưng dưới luôn trung tính.",
+            "Đạp lực qua gót chân để nâng hông lên thành đường thẳng từ vai đến gối, siết chặt cơ mông.",
+            "Hạ hông xuống sàn mượt mà có kiểm soát.",
+        ],
+        "glute-bridge-dumbbell": [
+            "Nằm ngửa trên sàn với gối gập, bàn chân phẳng và giữ một quả tạ đơn chắc chắn ngang nếp gấp hông.",
+            "Hơi cuộn xương chậu và gồng chặt cơ lõi trước khi đẩy lên.",
+            "Đạp qua gót chân để nâng hông lên cao và siết chặt cơ mông ở điểm đỉnh.",
+            "Hạ xuống mượt mà có kiểm soát mà vẫn giữ lực gồng cơ bụng.",
+        ],
+        "sumo-deadlift-barbell": [
+            "Đứng chân rộng với mũi chân xoay ra 30–45 độ và nắm thanh đòn bên trong hai đầu gối với tay thẳng.",
+            "Đẩy đầu gối mở hướng theo mũi chân, hạ hông vào thế và nâng ngực với cột sống phẳng.",
+            "Đạp tách sàn sang hai bên bằng lực bàn chân trong khi giữ thanh đòn sát cơ thể.",
+            "Khóa khớp hông và siết mông mượt mà ở đỉnh, rồi gập hông hạ tạ có kiểm soát.",
+        ],
+        "cable-pull-through": [
+            "Gắn dây thừng vào ròng rọc thấp, quay lưng lại với máy và đứng chân rộng bằng vai kẹp dây giữa hai chân.",
+            "Đẩy hông thẳng ra sau với đầu gối hơi chùng và lưng phẳng cho đến khi căng sâu đùi sau và mông.",
+            "Giữ hai tay thẳng giữa hai chân như hai móc treo thụ động.",
+            "Đánh hông về trước dứt khoát bằng cách siết chặt cơ mông ở đỉnh mà không ưỡn võng lưng dưới.",
         ],
 
         // CORE
@@ -1462,6 +1804,36 @@ public enum ExerciseGuides {
             "Thở ra và cuộn lồng ngực xuống hướng về hông cho đến khi khuỷu tay gần chạm đùi.",
             "Trở lại tư thế thẳng lưng ban đầu chậm rãi trong khi vẫn giữ cơ bụng căng.",
         ],
+        "ab-wheel-rollout": [
+            "Quỳ trên thảm, nắm tay cầm con lăn ngay dưới vai với xương chậu hơi cuộn vào.",
+            "Gồng chặt cơ bụng và mông trước khi lăn về trước để lưng dưới không bao giờ bị võng.",
+            "Lăn người thẳng về trước mượt mà đến giới hạn vẫn giữ được cột sống trung tính vững vàng.",
+            "Kéo người trở lại tư thế quỳ ban đầu bằng cách siết mạnh cơ bụng và cơ xô.",
+        ],
+        "pallof-press": [
+            "Đặt tay cầm dây cáp ngang tầm ngực, đứng nghiêng vuông góc với máy và giữ tay cầm trước xương ức bằng hai tay.",
+            "Bước sang ngang tạo lực căng, hơi chùng gối và gồng chặt bụng mông hướng thẳng về trước.",
+            "Đẩy thẳng tay cầm ra trước ngực mà không để thân người bị xoay về phía ròng rọc.",
+            "Giữ 1–2 giây với tay duỗi thẳng, sau đó thu tay về có kiểm soát.",
+        ],
+        "russian-twist": [
+            "Ngồi trên sàn gập gối, ngả thân người ra sau khoảng 45 độ với lưng phẳng và gồng chặt cơ bụng.",
+            "Giữ ngực mở (bàn chân chạm sàn hoặc nhấc nhẹ lên) để duy trì lực căng cơ lõi.",
+            "Xoay lồng ngực mượt mà từ bên này sang bên kia thay vì chỉ vung hai cánh tay.",
+            "Hít thở nhịp nhàng và kiểm soát từng nhịp xoay, không để lưng dưới cong tròn.",
+        ],
+        "side-plank": [
+            "Nằm nghiêng một bên với cẳng tay đặt phẳng trên sàn và khuỷu tay thẳng hàng ngay dưới vai.",
+            "Xếp chồng hoặc đặt so le hai bàn chân, nhấc hông khỏi sàn tạo đường thẳng từ đầu đến gót chân.",
+            "Siết chặt cơ liên sườn và mông để giữ hông nâng cao mà không xoay đổ về trước hay sau.",
+            "Hít thở đều trong lúc giữ tư thế, sau đó thực hiện đều cho bên còn lại.",
+        ],
+        "dead-bug": [
+            "Nằm ngửa trên sàn với hai tay giơ thẳng lên trần và hai gối gập 90 độ ngay trên hông.",
+            "Ép nhẹ lưng dưới chạm sàn và thở ra để kích hoạt cơ lõi sâu.",
+            "Duỗi chậm một tay qua đầu cùng chân đối diện thẳng ra ngay sát mặt sàn mà không nhấc lưng dưới.",
+            "Thu về giữa mượt mà và đổi bên luân phiên với sự kiểm soát hoàn toàn.",
+        ],
 
         // CARDIO
         "outdoor-running": [
@@ -1487,6 +1859,42 @@ public enum ExerciseGuides {
             "Bật nhảy tách hai chân rộng hơn vai đồng thời vung hai tay lên cao qua đầu.",
             "Tiếp đất nhẹ nhàng bằng mũi bàn chân với gối hơi chùng để giảm chấn động.",
             "Nhảy khép chân và hạ tay về tư thế ban đầu ngay lập tức theo nhịp liên tục mượt mà.",
+        ],
+        "incline-treadmill-walk": [
+            "Chỉnh độ dốc máy chạy từ 6% đến 12% và chọn tốc độ đi bộ nhanh vừa phải mà không vịn chặt vào tay nắm.",
+            "Giữ thân người thẳng tự nhiên với độ nghiêng nhẹ từ cổ chân và đạp mượt qua cơ mông cùng bắp chân.",
+            "Duy trì nhịp thở mũi hoặc cường độ Zone 2 ổn định suốt buổi tập.",
+            "Hạ độ dốc về phẳng trong 2–3 phút cuối để hạ nhiệt.",
+        ],
+        "stair-climber": [
+            "Bước lên máy với tư thế thẳng người, chỉ đặt nhẹ đầu ngón tay lên tay vịn để giữ thăng bằng — tránh tì đè cả cẳng tay.",
+            "Đặt trọn bàn chân lên từng bậc và đạp qua gót chân cùng giữa bàn chân để kích hoạt mông và đùi trước.",
+            "Duy trì nhịp bước đều đặn phù hợp với vùng nhịp tim mục tiêu.",
+            "Giảm tốc độ bậc thang trong 2–3 phút cuối để hạ nhiệt an toàn.",
+        ],
+        "rowing-machine": [
+            "Cài dây bàn chân vừa khít và nắm tay cầm nhẹ nhàng với vai thả lỏng, lưng giữ phẳng.",
+            "Bắt đầu mỗi nhịp kéo bằng cách đạp mạnh qua hai chân, sau đó ngả nhẹ lưng và kéo tay cầm về sườn dưới.",
+            "Thu về mượt mà theo thứ tự ngược lại: duỗi tay về trước, gập thân theo hông, rồi co gối về vị trí chuẩn bị.",
+            "Duy trì nhịp kéo ổn định (22–28 nhịp/phút) với hơi thở mạnh mẽ nhịp nhàng.",
+        ],
+        "elliptical": [
+            "Bước chắc chắn lên bàn đạp, đứng thẳng lưng với cơ bụng gồng nhẹ và vai thả lỏng.",
+            "Đạp đều qua cả bàn chân đồng thời đẩy và kéo hai tay cầm di động theo nhịp đồng bộ.",
+            "Tránh nhón nảy trên mũi chân hoặc khom người tì vào bảng điều khiển.",
+            "Giảm mức kháng lực trong 2–3 phút cuối để đưa nhịp tim xuống từ từ.",
+        ],
+        "jump-rope": [
+            "Giữ tay cầm nhẹ ngang tầm hông với khuỷu tay khép gần sườn và đầu gối hơi chùng mềm.",
+            "Quay dây chủ yếu bằng cổ tay — không dùng cả khớp vai — theo vòng quay gọn và đều.",
+            "Bật nhảy vừa đủ cao (2–5 cm) để dây lướt qua và tiếp đất êm ái trên mũi bàn chân.",
+            "Gồng nhẹ cơ lõi và hít thở nhịp nhàng theo từng hiệp thời gian hoặc số lần nhảy.",
+        ],
+        "burpees": [
+            "Bắt đầu đứng thẳng, hạ người đặt hai tay rộng bằng vai xuống sàn rồi bật hoặc bước chân ra sau vào tư thế plank.",
+            "Gồng chặt cơ lõi giữ hông ngang bằng — có thể hạ ngực chạm sàn chống đẩy để tăng thử thách.",
+            "Thu bật hai chân về ngay ngoài hai tay vào tư thế squat chuẩn bị.",
+            "Bật nhảy thẳng lên có kiểm soát (hoặc đứng thẳng dậy) và tiếp đất êm với gối hơi chùng.",
         ],
     ]
 }

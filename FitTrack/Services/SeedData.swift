@@ -13,6 +13,7 @@ public enum SeedData {
         ExerciseDefinition(id: "chest-press-machine", name: "Chest Press (Machine)", muscleGroup: .chest, secondaryMuscles: [.triceps, .frontDelts], equipment: "Machine", kind: .strength),
         ExerciseDefinition(id: "incline-chest-press-machine", name: "Incline Chest Press (Machine)", muscleGroup: .chest, secondaryMuscles: [.frontDelts, .triceps], equipment: "Machine", kind: .strength),
         ExerciseDefinition(id: "chest-fly-machine", name: "Chest Fly (Machine)", muscleGroup: .chest, secondaryMuscles: [.frontDelts], equipment: "Machine", kind: .strength),
+        ExerciseDefinition(id: "pec-deck", name: "Pec Deck", muscleGroup: .chest, secondaryMuscles: [.frontDelts], equipment: "Machine", kind: .strength),
         ExerciseDefinition(id: "push-up", name: "Push Up", muscleGroup: .chest, secondaryMuscles: [.triceps, .frontDelts, .abs], equipment: "Bodyweight", kind: .reps),
 
         // MARK: BACK
@@ -20,7 +21,10 @@ public enum SeedData {
         ExerciseDefinition(id: "dumbbell-row", name: "Dumbbell Row", muscleGroup: .lats, secondaryMuscles: [.upperBack, .biceps, .rearDelts], equipment: "Dumbbell", kind: .strength, isUnilateral: true),
         ExerciseDefinition(id: "seated-row-cable", name: "Seated Row (Cable)", muscleGroup: .upperBack, secondaryMuscles: [.lats, .biceps, .rearDelts], equipment: "Cable", kind: .strength),
         ExerciseDefinition(id: "single-arm-iso-row", name: "Single Arm Iso Row", muscleGroup: .lats, secondaryMuscles: [.upperBack, .biceps, .rearDelts], equipment: "Machine", kind: .strength, isUnilateral: true),
+        ExerciseDefinition(id: "chest-supported-row", name: "Chest-Supported Row", muscleGroup: .upperBack, secondaryMuscles: [.lats, .biceps, .rearDelts], equipment: "Machine", kind: .strength),
+        ExerciseDefinition(id: "t-bar-row", name: "T-Bar Row", muscleGroup: .upperBack, secondaryMuscles: [.lats, .biceps, .lowerBack], equipment: "Barbell", kind: .strength),
         ExerciseDefinition(id: "lat-pulldown", name: "Lat Pulldown", muscleGroup: .lats, secondaryMuscles: [.biceps, .upperBack, .forearms], equipment: "Cable", kind: .strength),
+        ExerciseDefinition(id: "straight-arm-pulldown", name: "Straight-Arm Pulldown (Cable)", muscleGroup: .lats, secondaryMuscles: [.triceps, .abs], equipment: "Cable", kind: .strength),
         ExerciseDefinition(id: "pull-up-bodyweight", name: "Pull-Up (Bodyweight)", muscleGroup: .lats, secondaryMuscles: [.biceps, .upperBack, .forearms], equipment: "Bodyweight", kind: .reps),
         ExerciseDefinition(id: "pull-up", name: "Pull-Up (Weighted)", muscleGroup: .lats, secondaryMuscles: [.biceps, .upperBack, .forearms], equipment: "Bodyweight", kind: .strength),
         ExerciseDefinition(id: "pull-up-assisted", name: "Pull-Up (Assisted)", muscleGroup: .lats, secondaryMuscles: [.biceps, .upperBack], equipment: "Machine", kind: .strength),
@@ -40,6 +44,8 @@ public enum SeedData {
         ExerciseDefinition(id: "lateral-raise-cable", name: "Lateral Raise (Cable)", muscleGroup: .middleDelts, secondaryMuscles: [.upperBack], equipment: "Cable", kind: .strength),
         ExerciseDefinition(id: "lateral-raise-machine", name: "Lateral Raise (Machine)", muscleGroup: .middleDelts, secondaryMuscles: [.upperBack], equipment: "Machine", kind: .strength),
         ExerciseDefinition(id: "rear-delt-fly-dumbbell", name: "Rear Delt Fly (Dumbbell)", muscleGroup: .rearDelts, secondaryMuscles: [.upperBack], equipment: "Dumbbell", kind: .strength),
+        ExerciseDefinition(id: "reverse-pec-deck", name: "Reverse Pec Deck", muscleGroup: .rearDelts, secondaryMuscles: [.upperBack], equipment: "Machine", kind: .strength),
+        ExerciseDefinition(id: "shrugs-dumbbell", name: "Shrugs (Dumbbell)", muscleGroup: .upperBack, secondaryMuscles: [.forearms, .neck], equipment: "Dumbbell", kind: .strength),
 
         // MARK: ARMS
         ExerciseDefinition(id: "bicep-curl-barbell", name: "Bicep Curl (Barbell)", muscleGroup: .biceps, secondaryMuscles: [.forearms], equipment: "Barbell", kind: .strength),
@@ -50,13 +56,18 @@ public enum SeedData {
         ExerciseDefinition(id: "ez-bar-curl", name: "Bicep Curl (EZ Bar)", muscleGroup: .biceps, secondaryMuscles: [.forearms], equipment: "EZ Bar", kind: .strength),
         ExerciseDefinition(id: "bicep-curl-machine", name: "Bicep Curl (Machine)", muscleGroup: .biceps, secondaryMuscles: [.forearms], equipment: "Machine", kind: .strength),
         ExerciseDefinition(id: "incline-hammer-curl-dumbbell", name: "Incline Hammer Curl (Dumbbell)", muscleGroup: .biceps, secondaryMuscles: [.forearms], equipment: "Dumbbell", kind: .strength),
+        ExerciseDefinition(id: "preacher-curl", name: "Preacher Curl (EZ Bar)", muscleGroup: .biceps, secondaryMuscles: [.forearms], equipment: "EZ Bar", kind: .strength),
+        ExerciseDefinition(id: "concentration-curl", name: "Concentration Curl (Dumbbell)", muscleGroup: .biceps, secondaryMuscles: [.forearms], equipment: "Dumbbell", kind: .strength, isUnilateral: true),
+        ExerciseDefinition(id: "hammer-curl-dumbbell", name: "Hammer Curl (Dumbbell)", muscleGroup: .biceps, secondaryMuscles: [.forearms], equipment: "Dumbbell", kind: .strength),
         ExerciseDefinition(id: "dip-bodyweight", name: "Dip (Bodyweight)", muscleGroup: .triceps, secondaryMuscles: [.chest, .frontDelts], equipment: "Bodyweight", kind: .reps),
         ExerciseDefinition(id: "dip-weighted", name: "Dip (Weighted)", muscleGroup: .triceps, secondaryMuscles: [.chest, .frontDelts], equipment: "Bodyweight", kind: .strength),
+        ExerciseDefinition(id: "close-grip-bench-press", name: "Close-Grip Bench Press (Barbell)", muscleGroup: .triceps, secondaryMuscles: [.chest, .frontDelts], equipment: "Barbell", kind: .strength),
         ExerciseDefinition(id: "tricep-pushdown", name: "Tricep Pushdown (Cable)", muscleGroup: .triceps, equipment: "Cable", kind: .strength),
         ExerciseDefinition(id: "v-handle-tricep-pushdown-cable", name: "V-Handle Tricep Pushdown (Cable)", muscleGroup: .triceps, equipment: "Cable", kind: .strength),
         ExerciseDefinition(id: "overhead-tricep-extension-cable", name: "Overhead Tricep Extension (Cable)", muscleGroup: .triceps, equipment: "Cable", kind: .strength),
         ExerciseDefinition(id: "tricep-extension-dumbbell", name: "Tricep Extension (Dumbbell)", muscleGroup: .triceps, equipment: "Dumbbell", kind: .strength),
         ExerciseDefinition(id: "incline-tricep-extension-dumbbell", name: "Incline Tricep Extension (Dumbbell)", muscleGroup: .triceps, equipment: "Dumbbell", kind: .strength),
+        ExerciseDefinition(id: "tricep-kickback-dumbbell", name: "Tricep Kickback (Dumbbell)", muscleGroup: .triceps, equipment: "Dumbbell", kind: .strength, isUnilateral: true),
         ExerciseDefinition(id: "skull-crusher-barbell", name: "Skull Crusher (Barbell)", muscleGroup: .triceps, secondaryMuscles: [.forearms], equipment: "Barbell", kind: .strength),
         ExerciseDefinition(id: "french-press", name: "French Press", muscleGroup: .triceps, equipment: "EZ Bar", kind: .strength),
 
@@ -67,21 +78,33 @@ public enum SeedData {
         ExerciseDefinition(id: "bulgarian-split-squat", name: "Bulgarian Split Squat (Dumbbell)", muscleGroup: .quadriceps, secondaryMuscles: [.glutes, .hamstrings], equipment: "Dumbbell", kind: .strength, isUnilateral: true),
         ExerciseDefinition(id: "leg-press", name: "Leg Press", muscleGroup: .quadriceps, secondaryMuscles: [.glutes, .hamstrings], equipment: "Machine", kind: .strength),
         ExerciseDefinition(id: "leg-press-45-degrees", name: "Leg Press (45 Degrees)", muscleGroup: .quadriceps, secondaryMuscles: [.glutes, .hamstrings], equipment: "Machine", kind: .strength),
+        ExerciseDefinition(id: "hack-squat-machine", name: "Hack Squat (Machine)", muscleGroup: .quadriceps, secondaryMuscles: [.glutes], equipment: "Machine", kind: .strength),
         ExerciseDefinition(id: "leg-extension", name: "Leg Extension", muscleGroup: .quadriceps, equipment: "Machine", kind: .strength),
         ExerciseDefinition(id: "single-leg-leg-extension", name: "Single-Leg Leg Extension", muscleGroup: .quadriceps, equipment: "Machine", kind: .strength, isUnilateral: true),
         ExerciseDefinition(id: "walking-lunge-dumbbell", name: "Walking Lunge (Dumbbell)", muscleGroup: .quadriceps, secondaryMuscles: [.glutes, .hamstrings], equipment: "Dumbbell", kind: .strength, isUnilateral: true),
+        ExerciseDefinition(id: "step-up-dumbbell", name: "Step-Up (Dumbbell)", muscleGroup: .quadriceps, secondaryMuscles: [.glutes, .hamstrings], equipment: "Dumbbell", kind: .strength, isUnilateral: true),
+        ExerciseDefinition(id: "reverse-lunge-dumbbell", name: "Reverse Lunge (Dumbbell)", muscleGroup: .quadriceps, secondaryMuscles: [.glutes, .hamstrings], equipment: "Dumbbell", kind: .strength, isUnilateral: true),
         ExerciseDefinition(id: "deadlift-barbell", name: "Deadlift (Barbell)", muscleGroup: .hamstrings, secondaryMuscles: [.glutes, .lowerBack, .upperBack], equipment: "Barbell", kind: .strength),
         ExerciseDefinition(id: "romanian-deadlift", name: "Romanian Deadlift (Barbell)", muscleGroup: .hamstrings, secondaryMuscles: [.glutes, .lowerBack], equipment: "Barbell", kind: .strength),
         ExerciseDefinition(id: "romanian-deadlift-dumbbell", name: "Romanian Deadlift (Dumbbell)", muscleGroup: .hamstrings, secondaryMuscles: [.glutes, .lowerBack], equipment: "Dumbbell", kind: .strength),
         ExerciseDefinition(id: "hamstring-curl", name: "Hamstring Curl", muscleGroup: .hamstrings, secondaryMuscles: [.calves], equipment: "Machine", kind: .strength),
         ExerciseDefinition(id: "leg-curl", name: "Leg Curl", muscleGroup: .hamstrings, secondaryMuscles: [.calves], equipment: "Machine", kind: .strength),
+        ExerciseDefinition(id: "seated-leg-curl", name: "Seated Leg Curl", muscleGroup: .hamstrings, secondaryMuscles: [.calves], equipment: "Machine", kind: .strength),
         ExerciseDefinition(id: "single-leg-lying-leg-curl", name: "Single-Leg Lying Leg Curl", muscleGroup: .hamstrings, secondaryMuscles: [.calves], equipment: "Machine", kind: .strength, isUnilateral: true),
         ExerciseDefinition(id: "kettlebell-swing", name: "Kettlebell Swing", muscleGroup: .hamstrings, secondaryMuscles: [.glutes, .lowerBack, .abs], equipment: "Kettlebell", kind: .strength),
+        ExerciseDefinition(id: "hip-abduction-machine", name: "Hip Abduction (Machine)", muscleGroup: .abductors, secondaryMuscles: [.glutes], equipment: "Machine", kind: .strength),
+        ExerciseDefinition(id: "hip-adduction-machine", name: "Hip Adduction (Machine)", muscleGroup: .adductors, secondaryMuscles: [.quadriceps], equipment: "Machine", kind: .strength),
         ExerciseDefinition(id: "standing-calf-raise", name: "Standing Calf Raise", muscleGroup: .calves, equipment: "Machine", kind: .strength),
+        ExerciseDefinition(id: "seated-calf-raise", name: "Seated Calf Raise", muscleGroup: .calves, equipment: "Machine", kind: .strength),
 
         // MARK: GLUTES
         ExerciseDefinition(id: "hip-thrust-barbell", name: "Hip Thrust (Barbell)", muscleGroup: .glutes, secondaryMuscles: [.hamstrings], equipment: "Barbell", kind: .strength),
         ExerciseDefinition(id: "hip-thrust-machine", name: "Hip Thrust (Machine)", muscleGroup: .glutes, secondaryMuscles: [.hamstrings], equipment: "Machine", kind: .strength),
+        ExerciseDefinition(id: "cable-glute-kickback", name: "Cable Glute Kickback", muscleGroup: .glutes, secondaryMuscles: [.hamstrings], equipment: "Cable", kind: .strength, isUnilateral: true),
+        ExerciseDefinition(id: "glute-bridge-barbell", name: "Glute Bridge (Barbell)", muscleGroup: .glutes, secondaryMuscles: [.hamstrings], equipment: "Barbell", kind: .strength),
+        ExerciseDefinition(id: "glute-bridge-dumbbell", name: "Glute Bridge (Dumbbell)", muscleGroup: .glutes, secondaryMuscles: [.hamstrings], equipment: "Dumbbell", kind: .strength),
+        ExerciseDefinition(id: "sumo-deadlift-barbell", name: "Sumo Deadlift (Barbell)", muscleGroup: .glutes, secondaryMuscles: [.quadriceps, .hamstrings, .adductors, .lowerBack], equipment: "Barbell", kind: .strength),
+        ExerciseDefinition(id: "cable-pull-through", name: "Cable Pull-Through", muscleGroup: .glutes, secondaryMuscles: [.hamstrings, .lowerBack], equipment: "Cable", kind: .strength),
 
         // MARK: CORE
         ExerciseDefinition(id: "plank", name: "Plank", muscleGroup: .abs, secondaryMuscles: [.lowerBack], equipment: "Bodyweight", kind: .reps),
@@ -89,13 +112,37 @@ public enum SeedData {
         ExerciseDefinition(id: "sit-up", name: "Sit Up", muscleGroup: .abs, equipment: "Bodyweight", kind: .reps),
         ExerciseDefinition(id: "reverse-abs-crunch", name: "Reverse Abs Crunch (Bodyweight)", muscleGroup: .abs, equipment: "Bodyweight", kind: .reps),
         ExerciseDefinition(id: "cable-crunch", name: "Cable Crunch", muscleGroup: .abs, equipment: "Cable", kind: .strength),
+        ExerciseDefinition(id: "ab-wheel-rollout", name: "Ab Wheel Rollout", muscleGroup: .abs, secondaryMuscles: [.lats, .lowerBack], equipment: "Bodyweight", kind: .reps),
+        ExerciseDefinition(id: "pallof-press", name: "Pallof Press (Cable)", muscleGroup: .abs, secondaryMuscles: [.frontDelts], equipment: "Cable", kind: .strength, isUnilateral: true),
+        ExerciseDefinition(id: "russian-twist", name: "Russian Twist", muscleGroup: .abs, equipment: "Bodyweight", kind: .reps),
+        ExerciseDefinition(id: "side-plank", name: "Side Plank", muscleGroup: .abs, secondaryMuscles: [.glutes, .lowerBack], equipment: "Bodyweight", kind: .reps),
+        ExerciseDefinition(id: "dead-bug", name: "Dead Bug", muscleGroup: .abs, secondaryMuscles: [.lowerBack], equipment: "Bodyweight", kind: .reps),
 
         // MARK: CARDIO
         ExerciseDefinition(id: "outdoor-running", name: "Running", muscleGroup: .cardio, secondaryMuscles: [.quadriceps, .hamstrings, .calves], equipment: "Outdoor / Treadmill", kind: .cardio),
         ExerciseDefinition(id: "zone2-cycling", name: "Zone 2 Cycling", muscleGroup: .cardio, secondaryMuscles: [.quadriceps, .calves], equipment: "Stationary Bike", kind: .cardio),
         ExerciseDefinition(id: "walk", name: "Walk", muscleGroup: .cardio, secondaryMuscles: [.quadriceps, .hamstrings, .calves], equipment: "Outdoor / Treadmill", kind: .cardio),
         ExerciseDefinition(id: "jumping-jack", name: "Jumping Jack", muscleGroup: .cardio, secondaryMuscles: [.fullBody, .calves, .middleDelts], equipment: "Bodyweight", kind: .reps),
+        ExerciseDefinition(id: "incline-treadmill-walk", name: "Incline Treadmill Walk", muscleGroup: .cardio, secondaryMuscles: [.glutes, .hamstrings, .calves], equipment: "Treadmill", kind: .cardio),
+        ExerciseDefinition(id: "stair-climber", name: "Stair Climber", muscleGroup: .cardio, secondaryMuscles: [.glutes, .quadriceps, .calves], equipment: "Stair Climber", kind: .cardio),
+        ExerciseDefinition(id: "rowing-machine", name: "Rowing Machine", muscleGroup: .cardio, secondaryMuscles: [.fullBody, .lats, .quadriceps], equipment: "Rowing Machine", kind: .cardio),
+        ExerciseDefinition(id: "elliptical", name: "Elliptical", muscleGroup: .cardio, secondaryMuscles: [.quadriceps, .glutes, .hamstrings], equipment: "Elliptical", kind: .cardio),
+        ExerciseDefinition(id: "jump-rope", name: "Jump Rope", muscleGroup: .cardio, secondaryMuscles: [.calves, .fullBody, .middleDelts], equipment: "Jump Rope", kind: .reps),
+        ExerciseDefinition(id: "burpees", name: "Burpees", muscleGroup: .cardio, secondaryMuscles: [.fullBody, .quadriceps, .chest], equipment: "Bodyweight", kind: .reps),
     ]
+
+    public static let defaultExerciseIDs: Set<String> = Set(defaultExercises.map(\.id))
+
+    /// Non-destructively appends any built-in exercises missing from `existing` (preserving order, custom exercises, and user edits).
+    public static func mergingMissingDefaultExercises(
+        into existing: [ExerciseDefinition],
+        excludedIDs: Set<String> = []
+    ) -> (exercises: [ExerciseDefinition], addedCount: Int) {
+        let existingIDs = Set(existing.map(\.id))
+        let missing = defaultExercises.filter { !existingIDs.contains($0.id) && !excludedIDs.contains($0.id) }
+        guard !missing.isEmpty else { return (existing, 0) }
+        return (existing + missing, missing.count)
+    }
 
     public static func createEmptyAppData() -> AppData {
         AppData(

@@ -8,6 +8,9 @@ public struct WorkoutHubView: View {
     @State private var editingRoutine: RoutineTemplate?
     @State private var isNewRoutine = false
     @State private var expandedWorkoutIDs: Set<String> = []
+    @State private var showProgramLibrary = false
+    @State private var selectedProgram: WorkoutProgram?
+    @Namespace private var programZoomNamespace
 
     private var exerciseMap: [String: ExerciseDefinition] {
         Dictionary(uniqueKeysWithValues: store.appData.exercises.map { ($0.id, $0) })
@@ -76,6 +79,9 @@ public struct WorkoutHubView: View {
                     }
                 }
 
+                // Structured Programs
+                programsSection
+
                 // Recent Workouts
                 VStack(alignment: .leading, spacing: 12) {
                     HStack {
@@ -136,6 +142,13 @@ public struct WorkoutHubView: View {
                 onSave: { store.saveRoutine($0) },
                 onDelete: { store.deleteRoutine(id: $0) }
             )
+        }
+        .sheet(isPresented: $showProgramLibrary) {
+            ProgramLibrarySheet()
+        }
+        .sheet(item: $selectedProgram) { program in
+            ProgramDetailSheet(program: program)
+                .zoomSheetTransitionIfAvailable(sourceID: program.id, in: programZoomNamespace)
         }
     }
 
@@ -230,7 +243,7 @@ public struct WorkoutHubView: View {
                 Spacer()
 
                 Button {
-                    store.startRoutine(title: routine.title, exerciseIDs: routine.ids)
+                    store.startRoutine(routine)
                 } label: {
                     Image(systemName: "play.fill")
                         .font(.system(size: 14, weight: .bold))
@@ -271,9 +284,220 @@ public struct WorkoutHubView: View {
         }
         .contentShape(Rectangle())
         .onTapGesture {
-            store.startRoutine(title: routine.title, exerciseIDs: routine.ids)
+            store.startRoutine(routine)
         }
         .fitTrackCard(padding: 14)
+    }
+
+    @ViewBuilder
+    private var programsSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("Structured Programs")
+                    .font(.system(size: 18, weight: .bold))
+                Spacer()
+                browseProgramsPillButton
+            }
+
+            if let activeState = store.activeProgramState,
+               let activeProgram = ProgramCatalog.program(id: activeState.programId),
+               let nextDay = activeState.nextDay(in: activeProgram) {
+                activeProgramUpNextCard(program: activeProgram, state: activeState, nextDay: nextDay)
+            }
+
+            if layout.usesSideBySideDashboard {
+                let cols = Array(repeating: GridItem(.flexible(), spacing: 12), count: layout.usableWidth >= 860 ? 3 : 2)
+                LazyVGrid(columns: cols, spacing: 12) {
+                    ForEach(ProgramCatalog.allPrograms) { program in
+                        programShowcaseCard(program)
+                            .frame(maxWidth: .infinity)
+                    }
+                }
+            } else {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 12) {
+                        ForEach(ProgramCatalog.allPrograms) { program in
+                            programShowcaseCard(program)
+                                .frame(width: 266)
+                        }
+                    }
+                    .padding(.vertical, 2)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var browseProgramsPillButton: some View {
+        if #available(iOS 26.0, *) {
+            Button {
+                showProgramLibrary = true
+            } label: {
+                Label("Browse All", systemImage: "square.grid.2x2")
+                    .font(.caption.weight(.semibold))
+            }
+            .buttonStyle(.glass)
+        } else {
+            Button {
+                showProgramLibrary = true
+            } label: {
+                Label("Browse All", systemImage: "square.grid.2x2")
+                    .font(.caption.weight(.semibold))
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 7)
+                    .background(AppTheme.secondarySurface(for: colorScheme))
+                    .clipShape(Capsule())
+            }
+            .buttonStyle(.liquidGlassPill)
+        }
+    }
+
+    private func activeProgramUpNextCard(
+        program: WorkoutProgram,
+        state: ActiveProgramState,
+        nextDay: ProgramDay
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                Image(systemName: program.iconName)
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(program.goal.accentColor)
+                    .frame(width: 36, height: 36)
+                    .background(program.goal.accentColor.opacity(0.14))
+                    .clipShape(Circle())
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(L10n.format("Up Next · %@", program.localizedTitle()))
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(program.goal.accentColor)
+                        .lineLimit(1)
+                    Text(nextDay.localizedTitle())
+                        .font(.system(size: 16, weight: .bold))
+                        .lineLimit(1)
+                }
+
+                Spacer()
+
+                Button {
+                    let generator = UIImpactFeedbackGenerator(style: .medium)
+                    generator.impactOccurred()
+                    store.startProgramDay(nextDay, program: program)
+                } label: {
+                    Image(systemName: "play.fill")
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundStyle(.white)
+                        .frame(width: 36, height: 36)
+                        .background(program.goal.accentColor)
+                        .clipShape(Circle())
+                }
+                .buttonStyle(.liquidGlassIcon)
+            }
+
+            HStack(spacing: 6) {
+                ForEach(program.days) { day in
+                    let done = state.completedDayIDs.contains(day.id)
+                    let isNext = day.id == nextDay.id
+                    HStack(spacing: 3) {
+                        if done {
+                            Image(systemName: "checkmark")
+                                .font(.system(size: 9, weight: .bold))
+                        }
+                        Text("D\(day.dayNumber)")
+                            .font(.system(size: 11, weight: .bold, design: .rounded))
+                    }
+                    .foregroundStyle(done ? .white : (isNext ? program.goal.accentColor : .secondary))
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(
+                        done
+                            ? AppTheme.tealCyan
+                            : (isNext ? program.goal.accentColor.opacity(0.14) : AppTheme.secondarySurface(for: colorScheme))
+                    )
+                    .clipShape(Capsule())
+                }
+                Spacer()
+                Text(nextDay.localizedFocus())
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+        }
+        .contentShape(Rectangle())
+        .onTapGesture {
+            selectedProgram = program
+        }
+        .fitTrackCard(padding: 14)
+    }
+
+    private func programShowcaseCard(_ program: WorkoutProgram) -> some View {
+        Button {
+            selectedProgram = program
+        } label: {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 8) {
+                    Image(systemName: program.iconName)
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(program.goal.accentColor)
+                        .frame(width: 34, height: 34)
+                        .background(program.goal.accentColor.opacity(0.14))
+                        .clipShape(Circle())
+
+                    Text(program.goal.localizedShortBadge())
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(program.goal.accentColor)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(program.goal.accentColor.opacity(0.12))
+                        .clipShape(Capsule())
+
+                    Spacer()
+
+                    Text(program.localizedScheduleBadge())
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                }
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(program.localizedTitle())
+                        .font(.system(size: 16, weight: .bold))
+                        .foregroundStyle(.primary)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                        .frame(height: 40, alignment: .topLeading)
+
+                    Text(program.localizedSubtitle())
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                        .frame(height: 32, alignment: .topLeading)
+                }
+
+                HStack(spacing: 6) {
+                    Text(program.level.localizedTitle())
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(AppTheme.secondarySurface(for: colorScheme))
+                        .clipShape(Capsule())
+
+                    Text(L10n.format("~%lld min", program.minutesPerSession))
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(AppTheme.secondarySurface(for: colorScheme))
+                        .clipShape(Capsule())
+
+                    Spacer()
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .fitTrackCard(padding: 14)
+        }
+        .buttonStyle(.liquidGlassCard)
+        .matchedZoomSourceIfAvailable(id: program.id, in: programZoomNamespace)
     }
 
     @ViewBuilder

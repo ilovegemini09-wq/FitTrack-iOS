@@ -7,6 +7,8 @@ public struct ActiveWorkoutDraft: Codable, Equatable, Sendable {
     public var restEndDate: Date?
     public var restTotalSec: Int?
     public var restExerciseName: String?
+    public var programId: String?
+    public var programDayId: String?
 
     public init(
         title: String,
@@ -14,7 +16,9 @@ public struct ActiveWorkoutDraft: Codable, Equatable, Sendable {
         exercises: [WorkoutExerciseLog] = [],
         restEndDate: Date? = nil,
         restTotalSec: Int? = nil,
-        restExerciseName: String? = nil
+        restExerciseName: String? = nil,
+        programId: String? = nil,
+        programDayId: String? = nil
     ) {
         self.title = title
         self.startedAt = startedAt
@@ -22,6 +26,8 @@ public struct ActiveWorkoutDraft: Codable, Equatable, Sendable {
         self.restEndDate = restEndDate
         self.restTotalSec = restTotalSec
         self.restExerciseName = restExerciseName
+        self.programId = programId
+        self.programDayId = programDayId
     }
 }
 
@@ -30,12 +36,26 @@ public struct RoutineTemplate: Codable, Identifiable, Equatable, Hashable, Senda
     public var title: String
     public var subtitle: String
     public var ids: [String]
+    public var programId: String?
+    public var programDayId: String?
+    public var prescriptions: [ProgramExercisePrescription]?
 
-    public init(id: String, title: String, subtitle: String, ids: [String]) {
+    public init(
+        id: String,
+        title: String,
+        subtitle: String,
+        ids: [String],
+        programId: String? = nil,
+        programDayId: String? = nil,
+        prescriptions: [ProgramExercisePrescription]? = nil
+    ) {
         self.id = id
         self.title = title
         self.subtitle = subtitle
         self.ids = ids
+        self.programId = programId
+        self.programDayId = programDayId
+        self.prescriptions = prescriptions
     }
 
     public static let defaults: [RoutineTemplate] = [
@@ -69,12 +89,22 @@ public struct RoutineTemplate: Codable, Identifiable, Equatable, Hashable, Senda
         if let match = Self.defaults.first(where: { $0.id == id && $0.title == title }) {
             return L10n.string(match.title, locale: locale)
         }
+        if let programId, let programDayId,
+           let (_, day) = ProgramCatalog.day(programId: programId, dayId: programDayId),
+           day.titleKey == title {
+            return day.localizedTitle(locale: locale)
+        }
         return title
     }
 
     public func localizedSubtitle(locale: Locale = AppLocalization.currentLocale) -> String {
         if let match = Self.defaults.first(where: { $0.id == id && $0.subtitle == subtitle }) {
             return L10n.string(match.subtitle, locale: locale)
+        }
+        if let programId, let programDayId,
+           let (_, day) = ProgramCatalog.day(programId: programId, dayId: programDayId),
+           day.focusKey == subtitle {
+            return day.localizedFocus(locale: locale)
         }
         return subtitle
     }

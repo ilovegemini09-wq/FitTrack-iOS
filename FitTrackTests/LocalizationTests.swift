@@ -86,6 +86,20 @@ final class LocalizationTests: XCTestCase {
         XCTAssertTrue(ExerciseLocalization.matchesSearch(pushUp, query: "chong day"))
         XCTAssertTrue(ExerciseLocalization.matchesSearch(bench, query: "nguc"))
         XCTAssertTrue(ExerciseLocalization.matchesSearch(bench, query: "ngực"))
+
+        // New exercises & bilingual aliases
+        let ropeHammer = SeedData.defaultExercises.first { $0.id == "hammer-curl-cable" }!
+        let stairClimber = SeedData.defaultExercises.first { $0.id == "stair-climber" }!
+        let kickback = SeedData.defaultExercises.first { $0.id == "cable-glute-kickback" }!
+        let abduction = SeedData.defaultExercises.first { $0.id == "hip-abduction-machine" }!
+
+        XCTAssertEqual(ExerciseLocalization.localizedName(for: stairClimber, locale: vi), "Leo cầu thang (Máy tập)")
+        XCTAssertEqual(ExerciseLocalization.localizedName(for: kickback, locale: vi), "Đá mông dây cáp")
+        XCTAssertTrue(ExerciseLocalization.matchesSearch(ropeHammer, query: "rope hammer"))
+        XCTAssertTrue(ExerciseLocalization.matchesSearch(stairClimber, query: "stairmaster"))
+        XCTAssertTrue(ExerciseLocalization.matchesSearch(stairClimber, query: "leo cau thang"))
+        XCTAssertTrue(ExerciseLocalization.matchesSearch(kickback, query: "da mong"))
+        XCTAssertTrue(ExerciseLocalization.matchesSearch(abduction, query: "banh dui"))
     }
 
     func testVietnameseSlugGeneration() {
@@ -94,8 +108,10 @@ final class LocalizationTests: XCTestCase {
     }
 
     func testAllBuiltInExercisesHaveVietnameseGuides() {
-        XCTAssertEqual(SeedData.defaultExercises.count, 78)
+        XCTAssertEqual(SeedData.defaultExercises.count, 112)
         for ex in SeedData.defaultExercises {
+            XCTAssertNotNil(ExerciseGuides.curatedGuides[ex.id], "Curated EN guide missing for \(ex.id)")
+            XCTAssertNotNil(ExerciseGuides.curatedGuidesVI[ex.id], "Curated VI guide missing for \(ex.id)")
             let enSteps = ExerciseGuides.instructions(for: ex, languageCode: "en")
             let viSteps = ExerciseGuides.instructions(for: ex, languageCode: "vi")
             XCTAssertFalse(viSteps.isEmpty, "Vietnamese guide missing for \(ex.id)")

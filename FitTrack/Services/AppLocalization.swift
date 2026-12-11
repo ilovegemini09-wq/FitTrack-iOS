@@ -137,6 +137,54 @@ public enum ExerciseLocalization: Sendable {
         "outdoor-running": "Chạy bộ",
         "zone2-cycling": "Đạp xe Zone 2",
         "walk": "Đi bộ",
+        "seated-calf-raise": "Nhón bắp chân ngồi",
+        "glute-bridge-barbell": "Nâng hông Glute Bridge (Đòn tạ)",
+        "glute-bridge-dumbbell": "Nâng hông Glute Bridge (Tạ đơn)",
+        "cable-glute-kickback": "Đá mông dây cáp",
+        "hip-abduction-machine": "Mở đùi ngoài (Máy tập)",
+        "hip-adduction-machine": "Khép đùi trong (Máy tập)",
+        "step-up-dumbbell": "Bước lên bục (Tạ đơn)",
+        "reverse-lunge-dumbbell": "Lunge lùi (Tạ đơn)",
+        "shrugs-dumbbell": "Nhún vai (Tạ đơn)",
+        "ab-wheel-rollout": "Con lăn tập bụng",
+        "side-plank": "Plank nghiêng",
+        "incline-treadmill-walk": "Đi bộ dốc máy chạy",
+        "stair-climber": "Leo cầu thang (Máy tập)",
+        "rowing-machine": "Chèo thuyền (Máy tập)",
+        "elliptical": "Xe trượt tuyết Elliptical",
+        "jump-rope": "Nhảy dây",
+    ]
+
+    public static let searchAliasesByID: [String: [String]] = [
+        "hammer-curl-cable": ["Rope Hammer Curl", "Rope Curl", "Cuốn tạ dây thừng", "Búa dây cáp"],
+        "pec-deck": ["Butterfly", "Chest Fly Machine", "Ép ngực máy"],
+        "reverse-pec-deck": ["Rear Delt Machine", "Reverse Fly", "Ép vai sau máy"],
+        "chest-supported-row": ["Seal Row", "Machine Row", "Kéo lưng tựa ngực"],
+        "t-bar-row": ["Landmine Row", "Kéo T-Bar"],
+        "straight-arm-pulldown": ["Lat Pushdown", "Kéo xô thẳng tay"],
+        "preacher-curl": ["Scott Curl", "Cuốn tay ghế dốc"],
+        "concentration-curl": ["Cuốn tay tập trung"],
+        "hammer-curl-dumbbell": ["Cuốn tạ búa tạ đơn"],
+        "close-grip-bench-press": ["CGBP", "Đẩy ngực hẹp tay"],
+        "tricep-kickback-dumbbell": ["Đá tay sau tạ đơn"],
+        "shrugs-dumbbell": ["Trap Shrugs", "Cầu vai"],
+        "cable-glute-kickback": ["Glute Kickback", "Cable Kickback", "Đá mông"],
+        "hip-abduction-machine": ["Abductor", "Banh đùi", "Mở hông"],
+        "hip-adduction-machine": ["Adductor", "Khép đùi", "Khép hông"],
+        "hack-squat-machine": ["Hack Squat", "Squat máy trượt"],
+        "sumo-deadlift-barbell": ["Sumo Deadlift", "Deadlift chân rộng"],
+        "seated-leg-curl": ["Cuốn đùi sau ngồi"],
+        "cable-pull-through": ["Kéo cáp qua háng", "Pull Through"],
+        "ab-wheel-rollout": ["Ab Roller", "Lăn bụng"],
+        "pallof-press": ["Anti-Rotation", "Ép cáp chống xoay"],
+        "russian-twist": ["Xoay eo Nga", "Vặn bụng"],
+        "dead-bug": ["Bọ chết", "Ổn định lõi"],
+        "incline-treadmill-walk": ["12-3-30", "Treadmill Incline", "Đi bộ máy dốc"],
+        "stair-climber": ["StairMaster", "StepMill", "Leo bậc thang"],
+        "rowing-machine": ["Concept2", "Erg", "Máy chèo thuyền"],
+        "elliptical": ["Cross Trainer", "Máy đi bộ trên không"],
+        "jump-rope": ["Skipping", "Nhảy dây đốt mỡ"],
+        "burpees": ["Bật nhảy chống đẩy", "HIIT Burpee"],
     ]
 
     public static func localizedName(
@@ -176,6 +224,11 @@ public enum ExerciseLocalization: Sendable {
         "outdoor / treadmill": "Ngoài trời / Máy chạy",
         "stationary bike": "Xe đạp tại chỗ",
         "gym": "Phòng tập",
+        "treadmill": "Máy chạy bộ",
+        "stair climber": "Máy leo cầu thang",
+        "rowing machine": "Máy chèo thuyền",
+        "elliptical": "Máy Elliptical",
+        "jump rope": "Dây nhảy",
     ]
 
     public static func localizedEquipment(
@@ -204,7 +257,7 @@ public enum ExerciseLocalization: Sendable {
             exercise.equipment,
             localizedEquipment(exercise.equipment, locale: viLocale),
             exercise.id,
-        ]
+        ] + (searchAliasesByID[exercise.id] ?? [])
 
         return candidates.contains { candidate in
             !candidate.isEmpty && foldForSearch(candidate).contains(foldedQuery)

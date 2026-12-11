@@ -22,6 +22,7 @@ public final class DataStore {
         didSet { persistence.saveActiveDraft(activeDraft) }
     }
     public private(set) var routines: [RoutineTemplate]
+    public private(set) var activeProgramState: ActiveProgramState?
     public private(set) var userProfile: UserProfile
     public private(set) var homeBentoItems: [HomeBentoItem]
 
@@ -84,7 +85,16 @@ public final class DataStore {
         self.workoutMusic = workoutMusic ?? WorkoutMusicManager(persistence: persistence, spotify: spotifyManager)
 
         if let saved = persistence.loadAppData() {
-            self.appData = saved
+            let deletedIDs = persistence.loadDeletedDefaultExerciseIDs()
+            let merged = SeedData.mergingMissingDefaultExercises(into: saved.exercises, excludedIDs: deletedIDs)
+            if merged.addedCount > 0 {
+                var updated = saved
+                updated.exercises = merged.exercises
+                self.appData = updated
+                persistence.saveAppData(updated)
+            } else {
+                self.appData = saved
+            }
         } else {
             let seeded = SeedData.generateSampleData()
             self.appData = seeded
@@ -95,6 +105,7 @@ public final class DataStore {
         self.appearance = persistence.loadAppearance()
         self.appLanguage = persistence.loadAppLanguage()
         self.routines = persistence.loadRoutines()
+        self.activeProgramState = persistence.loadActiveProgramState()
         self.userProfile = persistence.loadUserProfile()
         self.homeBentoItems = persistence.loadHomeBentoLayout()
         let restoredDraft = persistence.loadActiveDraft()
@@ -136,8 +147,14 @@ public final class DataStore {
         switch AppDataValidator.validateAndParse(remoteJSON) {
         case .success(let parsed):
             lastAppliedRemoteAppDataJSON = remoteJSON
-            appData = parsed
-            persistence.saveAppData(parsed)
+            let deletedIDs = persistence.loadDeletedDefaultExerciseIDs()
+            let merged = SeedData.mergingMissingDefaultExercises(into: parsed.exercises, excludedIDs: deletedIDs)
+            var finalData = parsed
+            if merged.addedCount > 0 {
+                finalData.exercises = merged.exercises
+            }
+            appData = finalData
+            persistence.saveAppData(finalData)
             lastSyncDate = Date()
         case .failure(let err):
             diagnostics.record(source: "firestore.remote", message: "Skipped invalid remote AppData: \(err.localizedDescription)")
@@ -267,6 +284,12 @@ public final class DataStore {
     }
 
     public func deleteExercise(id: String) {
+        if SeedData.defaultExerciseIDs.contains(id) {
+            var deletedIDs = persistence.loadDeletedDefaultExerciseIDs()
+            if deletedIDs.insert(id).inserted {
+                persistence.saveDeletedDefaultExerciseIDs(deletedIDs)
+            }
+        }
         commitLocalAppData { data in
             data.exercises.removeAll { $0.id == id }
         }
@@ -316,14 +339,21 @@ public final class DataStore {
     }
 
     public func importAppData(_ imported: AppData) {
+        let deletedIDs = persistence.loadDeletedDefaultExerciseIDs()
+        let merged = SeedData.mergingMissingDefaultExercises(into: imported.exercises, excludedIDs: deletedIDs)
+        var finalImported = imported
+        if merged.addedCount > 0 {
+            finalImported.exercises = merged.exercises
+        }
         commitLocalAppData { data in
-            data = imported
+            data = finalImported
         }
         activeDraft = nil
         restTimer.clear()
     }
 
     public func clearAllLocalData() {
+        persistence.saveDeletedDefaultExerciseIDs([])
         commitLocalAppData { data in
             data = SeedData.createEmptyAppData()
         }
@@ -338,26 +368,97 @@ public final class DataStore {
         activeDraft = ActiveWorkoutDraft(title: L10n.string("Quick Workout"), startedAt: Date(), exercises: [])
     }
 
-    public func startRoutine(title: String, exerciseIDs: [String]) {
+    public func startRoutine(
+        title: String,
+        exerciseIDs: [String],
+        prescriptions: [ProgramExercisePrescription]? = nil,
+        programId: String? = nil,
+        programDayId: String? = nil
+    ) {
         audioManager.configureAudioSession()
+        ensureDefaultExercisesAvailable(for: exerciseIDs)
         let exMap = Dictionary(uniqueKeysWithValues: appData.exercises.map { ($0.id, $0) })
+        let prescriptionByID: [String: ProgramExercisePrescription] = Dictionary(
+            (prescriptions ?? []).map { ($0.exerciseId, $0) },
+            uniquingKeysWith: { first, _ in first }
+        )
+        let nowMs = Int(Date().timeIntervalSince1970 * 1000)
+
         let logs: [WorkoutExerciseLog] = exerciseIDs.enumerated().compactMap { idx, exID in
             guard let def = exMap[exID] else { return nil }
+            let prescription = (prescriptions?.indices.contains(idx) == true && prescriptions?[idx].exerciseId == exID)
+                ? prescriptions?[idx]
+                : prescriptionByID[exID]
+            let restSec = prescription?.restSec ?? (def.kind == .cardio ? 0 : 90)
+            let note = prescription?.workoutLogNote(locale: resolvedLocale)
             return WorkoutExerciseLog(
-                id: "we_\(Int(Date().timeIntervalSince1970 * 1000))_\(idx)",
+                id: "we_\(nowMs)_\(idx)",
                 exerciseId: def.id,
-                restSec: def.kind == .cardio ? 0 : 90,
-                sets: buildPreFilledSets(for: def)
+                note: note,
+                restSec: restSec,
+                sets: buildPreFilledSets(for: def, prescription: prescription)
             )
         }
-        activeDraft = ActiveWorkoutDraft(title: title, startedAt: Date(), exercises: logs)
+        activeDraft = ActiveWorkoutDraft(
+            title: title,
+            startedAt: Date(),
+            exercises: logs,
+            programId: programId,
+            programDayId: programDayId
+        )
     }
 
-    public func buildPreFilledSets(for exercise: ExerciseDefinition) -> [WorkoutSet] {
+    public func startRoutine(_ routine: RoutineTemplate) {
+        startRoutine(
+            title: routine.localizedTitle(locale: resolvedLocale),
+            exerciseIDs: routine.ids,
+            prescriptions: routine.prescriptions,
+            programId: routine.programId,
+            programDayId: routine.programDayId
+        )
+    }
+
+    public func startProgramDay(_ day: ProgramDay, program: WorkoutProgram) {
+        startRoutine(
+            title: day.localizedTitle(locale: resolvedLocale),
+            exerciseIDs: day.exerciseIDs,
+            prescriptions: day.prescriptions,
+            programId: program.id,
+            programDayId: day.id
+        )
+    }
+
+    private func ensureDefaultExercisesAvailable(for exerciseIDs: [String]) {
+        let existingIDs = Set(appData.exercises.map(\.id))
+        let missingIDs = exerciseIDs.filter { !existingIDs.contains($0) }
+        guard !missingIDs.isEmpty else { return }
+
+        let defaultsByID = Dictionary(uniqueKeysWithValues: SeedData.defaultExercises.map { ($0.id, $0) })
+        let toRestore = missingIDs.compactMap { defaultsByID[$0] }
+        guard !toRestore.isEmpty else { return }
+
+        var deletedIDs = persistence.loadDeletedDefaultExerciseIDs()
+        for ex in toRestore {
+            deletedIDs.remove(ex.id)
+        }
+        persistence.saveDeletedDefaultExerciseIDs(deletedIDs)
+
+        commitLocalAppData { data in
+            let currentIDs = Set(data.exercises.map(\.id))
+            for ex in toRestore where !currentIDs.contains(ex.id) {
+                data.exercises.append(ex)
+            }
+        }
+    }
+
+    public func buildPreFilledSets(
+        for exercise: ExerciseDefinition,
+        prescription: ProgramExercisePrescription? = nil
+    ) -> [WorkoutSet] {
         let prev = AnalyticsEngine.getLastExerciseSets(workouts: appData.workouts, exerciseId: exercise.id)
         let nowMs = Int(Date().timeIntervalSince1970 * 1000)
         if !prev.isEmpty {
-            return prev.enumerated().map { idx, s in
+            var copied = prev.enumerated().map { idx, s in
                 WorkoutSet(
                     id: "set_\(nowMs)_\(idx)_\(UUID().uuidString.prefix(4))",
                     weightKg: s.weightKg,
@@ -368,14 +469,45 @@ public final class DataStore {
                     completed: false
                 )
             }
+            if let prescription, exercise.kind != .cardio {
+                let targetCount = max(1, prescription.sets)
+                if copied.count > targetCount {
+                    copied = Array(copied.prefix(targetCount))
+                } else if copied.count < targetCount, let templateSet = copied.last {
+                    for idx in copied.count..<targetCount {
+                        copied.append(
+                            WorkoutSet(
+                                id: "set_\(nowMs)_\(idx)_\(UUID().uuidString.prefix(4))",
+                                weightKg: templateSet.weightKg,
+                                reps: templateSet.reps,
+                                distanceKm: templateSet.distanceKm,
+                                durationSec: templateSet.durationSec,
+                                setType: templateSet.setType,
+                                completed: false
+                            )
+                        )
+                    }
+                }
+            }
+            return copied
         }
+
+        let targetCount = max(1, prescription?.sets ?? 1)
         switch exercise.kind {
         case .cardio:
-            return [WorkoutSet(id: "set_\(nowMs)_0", weightKg: 0, reps: 1, distanceKm: 5.0, durationSec: 1680, completed: false)]
+            let duration = (prescription?.targetDurationMin ?? 28) * 60
+            let defaultDist = prescription?.targetDurationMin != nil ? 0.0 : 5.0
+            return [WorkoutSet(id: "set_\(nowMs)_0", weightKg: 0, reps: 1, distanceKm: defaultDist, durationSec: duration, completed: false)]
         case .reps:
-            return [WorkoutSet(id: "set_\(nowMs)_0", weightKg: 0, reps: 10, completed: false)]
+            let targetReps = prescription?.defaultRepsValue ?? 10
+            return (0..<targetCount).map { idx in
+                WorkoutSet(id: "set_\(nowMs)_\(idx)", weightKg: 0, reps: targetReps, completed: false)
+            }
         case .strength:
-            return [WorkoutSet(id: "set_\(nowMs)_0", weightKg: 20, reps: 10, completed: false)]
+            let targetReps = prescription?.defaultRepsValue ?? 10
+            return (0..<targetCount).map { idx in
+                WorkoutSet(id: "set_\(nowMs)_\(idx)", weightKg: 20, reps: targetReps, completed: false)
+            }
         }
     }
 
@@ -422,6 +554,11 @@ public final class DataStore {
         )
 
         saveWorkout(session)
+        if let draftProgramId = draft.programId,
+           let draftDayId = draft.programDayId,
+           activeProgramState?.programId == draftProgramId {
+            markActiveProgramDayCompleted(draftDayId)
+        }
         let latestBw = userProfile.currentWeightKg ?? appData.bodyweight.first?.weightKg ?? 75.0
         addBodyweight(BodyweightEntry(id: "bw_\(Int(now.timeIntervalSince1970 * 1000))", date: DateKey.format(now), weightKg: latestBw))
 
@@ -459,6 +596,78 @@ public final class DataStore {
         let next = filtered.isEmpty ? RoutineTemplate.defaults : filtered
         routines = next
         persistence.saveRoutines(next)
+    }
+
+    // MARK: - Structured Programs & Active Program Tracker
+
+    @discardableResult
+    public func importProgramToRoutines(_ program: WorkoutProgram) -> Int {
+        var next = routines
+        var addedCount = 0
+
+        for day in program.days {
+            let routineID = "prog-\(day.id)"
+            let template = RoutineTemplate(
+                id: routineID,
+                title: day.titleKey,
+                subtitle: day.focusKey,
+                ids: day.exerciseIDs,
+                programId: program.id,
+                programDayId: day.id,
+                prescriptions: day.prescriptions
+            )
+            if let existingIdx = next.firstIndex(where: { $0.id == routineID }) {
+                next[existingIdx] = template
+            } else {
+                next.append(template)
+                addedCount += 1
+            }
+        }
+
+        routines = next
+        persistence.saveRoutines(next)
+        return addedCount
+    }
+
+    public func isProgramImported(_ program: WorkoutProgram) -> Bool {
+        let routineIDs = Set(routines.map(\.id))
+        return program.days.allSatisfy { routineIDs.contains("prog-\($0.id)") }
+    }
+
+    public func pinActiveProgram(_ program: WorkoutProgram?) {
+        if let program {
+            if activeProgramState?.programId == program.id { return }
+            let next = ActiveProgramState(programId: program.id)
+            activeProgramState = next
+            persistence.saveActiveProgramState(next)
+        } else {
+            activeProgramState = nil
+            persistence.saveActiveProgramState(nil)
+        }
+    }
+
+    public func markActiveProgramDayCompleted(_ dayId: String) {
+        guard var state = activeProgramState,
+              let program = ProgramCatalog.program(id: state.programId) else {
+            return
+        }
+        if !state.completedDayIDs.contains(dayId) {
+            state.completedDayIDs.append(dayId)
+        }
+        let allIDs = Set(program.days.map(\.id))
+        if !allIDs.isEmpty && allIDs.isSubset(of: Set(state.completedDayIDs)) {
+            state.completedDayIDs = []
+            state.completedCycles += 1
+        }
+        activeProgramState = state
+        persistence.saveActiveProgramState(state)
+    }
+
+    public func resetActiveProgramWeek() {
+        guard var state = activeProgramState else { return }
+        state.completedDayIDs = []
+        activeProgramState = state
+        persistence.saveActiveProgramState(state)
     }
 
     // MARK: - Personal Profile, HealthKit & 3-Tier Calorie Engine
