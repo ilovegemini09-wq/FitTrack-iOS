@@ -78,7 +78,7 @@ public struct TrackBeatProfile: Equatable, Sendable {
     }
 
     public static let defaultFallback = TrackBeatProfile(
-        bpm: 120.0,
+        bpm: 84.0,
         energy: 0.72,
         trackSeed: 0x9E37_79B9_7F4A_7C15,
         source: .fallback
@@ -166,9 +166,19 @@ public actor TrackBeatAnalysisService {
     public nonisolated static func fallbackProfile(trackKey: String, gain: Double? = nil) -> TrackBeatProfile {
         let seed = deterministicSeed(for: trackKey)
         let energyVal = energy(fromGain: gain)
-        let baseBPM = 96.0 + energyVal * 34.0
-        let jitter = Double(seed % 17) - 8.0
-        let bpm = min(148.0, max(88.0, baseBPM + jitter))
+        let jitter = Double(seed % 13) - 6.0
+
+        let bpm: Double
+        if energyVal <= 0.80 {
+            let t = max(0.0, min(1.0, (energyVal - 0.35) / 0.45))
+            let baseBPM = 72.0 + t * 18.0
+            bpm = min(96.0, max(68.0, baseBPM + jitter))
+        } else {
+            let t = max(0.0, min(1.0, (energyVal - 0.80) / 0.20))
+            let baseBPM = 94.0 + t * 22.0
+            bpm = min(122.0, max(88.0, baseBPM + jitter))
+        }
+
         return TrackBeatProfile(
             bpm: bpm,
             energy: energyVal,

@@ -407,14 +407,18 @@ final class WorkoutMusicTests: XCTestCase {
         XCTAssertEqual(deezerProfile.bpm, 128.5, accuracy: 0.001)
         XCTAssertGreaterThan(deezerProfile.energy, 0.85)
 
-        // When Deezer returns bpm: 0, fallback BPM stays musical while preserving gain-based energy
+        // When Deezer returns bpm: 0 for calm/mid-energy tracks, fallback BPM stays in calm 68-96 range while preserving gain-based energy
         let zeroBPMJSON = Data(#"{"id":4412638081,"bpm":0,"gain":-6.5}"#.utf8)
         let zeroMetrics = try XCTUnwrap(TrackBeatAnalysisService.decodeTrackMetrics(from: zeroBPMJSON))
         let fallbackProfile = TrackBeatAnalysisService.profile(from: zeroMetrics, trackKey: "spotify:track:zero")
         XCTAssertEqual(fallbackProfile.source, .fallback)
-        XCTAssertGreaterThanOrEqual(fallbackProfile.bpm, 88.0)
-        XCTAssertLessThanOrEqual(fallbackProfile.bpm, 148.0)
+        XCTAssertGreaterThanOrEqual(fallbackProfile.bpm, 68.0)
+        XCTAssertLessThanOrEqual(fallbackProfile.bpm, 96.0)
         XCTAssertEqual(fallbackProfile.energy, TrackBeatAnalysisService.energy(fromGain: -6.5), accuracy: 0.001)
+
+        let loudFallback = TrackBeatAnalysisService.fallbackProfile(trackKey: "spotify:track:loud", gain: -12.0)
+        XCTAssertGreaterThanOrEqual(loudFallback.bpm, 88.0)
+        XCTAssertLessThanOrEqual(loudFallback.bpm, 122.0)
 
         XCTAssertEqual(
             TrackBeatAnalysisService.cleanedSearchQuery(artist: "Daft Punk (feat. Pharrell)", title: "Get Lucky [Radio Edit]"),
@@ -422,7 +426,7 @@ final class WorkoutMusicTests: XCTestCase {
         )
     }
 
-    func testBeatPhaseAndVisualizerPulse() {
+    func testBeatPhaseAndVisualizerPulse() throws {
         XCTAssertEqual(MusicVisualizerView.beatPhase(elapsedSeconds: 1.0, bpm: 120.0), 2.0, accuracy: 0.001)
         XCTAssertEqual(MusicVisualizerView.beatPhase(elapsedSeconds: 0.5, bpm: 120.0), 1.0, accuracy: 0.001)
 
@@ -449,6 +453,30 @@ final class WorkoutMusicTests: XCTestCase {
             reduceMotion: false
         )
         XCTAssertGreaterThan(onBeatCenter, offBeatCenter)
+        XCTAssertGreaterThanOrEqual(onBeatCenter, 0.85)
+        XCTAssertLessThanOrEqual(onBeatCenter, 1.0)
+
+        // Calm/ballad fallback track flows smoothly with expressive travel without harsh frame-to-frame spikes
+        let balladProfile = TrackBeatProfile(bpm: 76.0, energy: 0.50, trackSeed: 404, source: .fallback)
+        let balladSamples = stride(from: 0.0, through: 2.0, by: 0.05).map { t in
+            MusicVisualizerView.barHeightFraction(
+                barIndex: 7,
+                barCount: 14,
+                elapsedSeconds: t,
+                durationSeconds: 180.0,
+                beatProfile: balladProfile,
+                isPlaying: true,
+                reduceMotion: false
+            )
+        }
+        let balladMin = try XCTUnwrap(balladSamples.min())
+        let balladMax = try XCTUnwrap(balladSamples.max())
+        XCTAssertGreaterThanOrEqual(balladMin, 0.16)
+        XCTAssertLessThanOrEqual(balladMax, 1.0)
+        XCTAssertGreaterThanOrEqual(balladMax - balladMin, 0.35)
+        for i in 1..<balladSamples.count {
+            XCTAssertLessThanOrEqual(abs(balladSamples[i] - balladSamples[i - 1]), 0.18)
+        }
 
         // Different track seeds yield distinct bar shapes
         let barsA = (0..<5).map {

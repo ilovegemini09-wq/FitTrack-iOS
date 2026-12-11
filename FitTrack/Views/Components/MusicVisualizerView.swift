@@ -41,7 +41,7 @@ public struct MusicVisualizerView: View {
     }
 
     private var maxHeight: CGFloat {
-        style == .compact ? 18 : 28
+        style == .compact ? 22 : 38
     }
 
     public nonisolated static func beatPhase(elapsedSeconds: TimeInterval, bpm: Double) -> Double {
@@ -74,7 +74,7 @@ public struct MusicVisualizerView: View {
         let count = max(1, barCount)
         let idx = max(0, min(count - 1, barIndex))
         let normalizedPos = count > 1 ? Double(idx) / Double(count - 1) : 0.5
-        let envelope = 0.65 + 0.35 * sin(normalizedPos * .pi)
+        let envelope = 0.76 + 0.24 * sin(normalizedPos * .pi)
 
         if !isPlaying {
             let calm = 0.18 + 0.08 * sin(normalizedPos * .pi)
@@ -82,13 +82,14 @@ public struct MusicVisualizerView: View {
         }
 
         if reduceMotion {
-            let staticPattern = 0.36 + 0.44 * abs(sin(Double(idx + 1) * 1.37 + Double(beatProfile.trackSeed % 7)))
+            let staticPattern = 0.38 + 0.48 * abs(sin(Double(idx + 1) * 1.37 + Double(beatProfile.trackSeed % 7)))
             return CGFloat(min(1.0, max(0.22, staticPattern * envelope)))
         }
 
         let phase = beatPhase(elapsedSeconds: elapsedSeconds, bpm: beatProfile.bpm)
         let beatFrac = phase - floor(phase)
         let beatKick = pow(1.0 - beatFrac, 2.2)
+        let smoothKick = 0.85 * beatKick + 0.15 * (0.5 + 0.5 * cos(beatFrac * .pi * 2.0))
 
         let halfPhase = phase * 2.0
         let halfFrac = halfPhase - floor(halfPhase)
@@ -96,26 +97,46 @@ public struct MusicVisualizerView: View {
 
         let downbeatBoost = (Int(floor(phase)) % 4 == 0) ? 1.12 : 1.0
 
+        // Blend toward smooth flowing motion for calm/ballad or fallback-tempo songs
+        var flowBlend = 0.0
+        if beatProfile.source == .fallback {
+            flowBlend = beatProfile.bpm < 95.0 ? 1.0 : 0.75
+        } else if beatProfile.bpm < 95.0 {
+            flowBlend = min(1.0, max(0.55, ((95.0 - beatProfile.bpm) / 25.0) + 0.55))
+        } else if beatProfile.energy < 0.62 {
+            flowBlend = min(0.75, ((0.62 - beatProfile.energy) / 0.27) * 0.75)
+        }
+
         // Deterministic per-bar phase & band weighting seeded from the track
         let barHash = beatProfile.trackSeed &+ UInt64(idx + 1) &* 0x9E37_79B9_7F4A_7C15
         let seededPhase = Double(barHash % 360) * (.pi / 180.0)
-        let bandGain = 0.82 + 0.30 * (Double((barHash >> 8) % 100) / 100.0)
+        let bandGain = 0.86 + 0.30 * (Double((barHash >> 8) % 100) / 100.0)
 
         let centerDist = abs(normalizedPos - 0.5) * 2.0
         let bassWeight = max(0.0, 1.0 - centerDist * 0.85)
         let trebleWeight = centerDist
         let shimmer = 0.5 + 0.5 * sin(phase * .pi * 4.0 + seededPhase)
+        let shimmerGain = 0.38 * (1.0 - flowBlend * 0.78)
 
-        let rawPulse =
-            bassWeight * (beatKick * downbeatBoost) +
-            (1.0 - centerDist * 0.4) * 0.42 * subBeat +
-            trebleWeight * (0.48 * subBeat + 0.38 * shimmer)
+        let snappyPulse =
+            bassWeight * (smoothKick * downbeatBoost) +
+            (1.0 - centerDist * 0.4) * 0.46 * subBeat +
+            trebleWeight * (0.50 * subBeat + shimmerGain * shimmer)
+
+        let breathWave = 0.5 - 0.5 * cos(phase * .pi * 2.0 + seededPhase * 0.35)
+        let travelingWave = 0.5 + 0.5 * sin(phase * .pi - normalizedPos * .pi * 1.4 + seededPhase * 0.25)
+        let smoothPulse = 0.58 * breathWave + 0.42 * travelingWave
+
+        let blendedPulse = snappyPulse * (1.0 - flowBlend) + smoothPulse * flowBlend
 
         let progress = durationSeconds > 0 ? min(1.0, max(0.0, elapsedSeconds / durationSeconds)) : 0.5
         let progressScale = songProgressEnergy(progress: progress)
         let energyScale = min(1.0, max(0.35, beatProfile.energy))
 
-        let height = 0.18 + min(1.0, rawPulse * bandGain * 0.62) * 0.82 * envelope * progressScale * energyScale
+        let scaledInput = max(0.0, blendedPulse * bandGain * 1.28)
+        let compressed = pow(min(1.35, scaledInput) / 1.35, 0.74)
+        let dynamicWeight = envelope * (0.86 + 0.14 * progressScale) * (0.82 + 0.18 * energyScale)
+        let height = 0.16 + compressed * 0.84 * dynamicWeight
         return CGFloat(min(1.0, max(0.16, height)))
     }
 
