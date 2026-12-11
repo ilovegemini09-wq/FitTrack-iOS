@@ -116,6 +116,8 @@ public struct WorkoutMusicBarView: View {
                     Spacer(minLength: 4)
                     MusicVisualizerView(
                         style: .compact,
+                        timeline: musicManager.playbackTimeline,
+                        beatProfile: musicManager.currentBeatProfile,
                         isPlaying: isVisualizerActive,
                         accentColors: visualizerColors
                     )
@@ -235,15 +237,19 @@ public struct WorkoutMusicBarView: View {
     }
 
     private var transportAndVisualizerRow: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 10) {
             transportControlButtons
+
+            Spacer(minLength: 8)
 
             MusicVisualizerView(
                 style: .expanded,
+                timeline: musicManager.playbackTimeline,
+                beatProfile: musicManager.currentBeatProfile,
                 isPlaying: isVisualizerActive,
                 accentColors: visualizerColors
             )
-            .frame(maxWidth: .infinity, alignment: .center)
+            .padding(.trailing, 4)
         }
     }
 

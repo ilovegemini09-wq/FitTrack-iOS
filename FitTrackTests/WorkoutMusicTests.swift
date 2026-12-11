@@ -370,30 +370,145 @@ final class WorkoutMusicTests: XCTestCase {
         XCTAssertEqual(deduped[1].uri, "spotify:track:2")
     }
 
-    func testMusicVisualizerBarHeightFractionBoundsAndStates() {
+    func testPlaybackTimelineInterpolationAndPause() {
+        let ref = Date(timeIntervalSince1970: 1_000)
+        let playing = PlaybackTimelineSnapshot(
+            trackKey: "spotify:track:1",
+            basePositionSec: 30.0,
+            durationSec: 180.0,
+            playbackRate: 1.0,
+            referenceDate: ref,
+            isPlaying: true
+        )
+        XCTAssertEqual(playing.interpolatedPosition(at: ref.addingTimeInterval(12.5)), 42.5, accuracy: 0.001)
+        XCTAssertEqual(playing.interpolatedPosition(at: ref.addingTimeInterval(200.0)), 180.0, accuracy: 0.001)
+        XCTAssertEqual(playing.progressFraction(at: ref.addingTimeInterval(60.0)), 0.5, accuracy: 0.001)
+
+        let paused = PlaybackTimelineSnapshot(
+            trackKey: "spotify:track:1",
+            basePositionSec: 30.0,
+            durationSec: 180.0,
+            playbackRate: 0.0,
+            referenceDate: ref,
+            isPlaying: false
+        )
+        XCTAssertEqual(paused.interpolatedPosition(at: ref.addingTimeInterval(25.0)), 30.0, accuracy: 0.001)
+    }
+
+    func testDeezerJSONDecodingAndEnergyMapping() throws {
+        let searchJSON = Data(#"{"data":[{"id":4412638081,"title":"GiiiRIP"}]}"#.utf8)
+        XCTAssertEqual(TrackBeatAnalysisService.decodeSearchTrackID(from: searchJSON), 4412638081)
+        XCTAssertNil(TrackBeatAnalysisService.decodeSearchTrackID(from: Data("invalid".utf8)))
+
+        let validTrackJSON = Data(#"{"id":12345,"bpm":128.5,"gain":-11.2}"#.utf8)
+        let validMetrics = try XCTUnwrap(TrackBeatAnalysisService.decodeTrackMetrics(from: validTrackJSON))
+        let deezerProfile = TrackBeatAnalysisService.profile(from: validMetrics, trackKey: "spotify:track:abc")
+        XCTAssertEqual(deezerProfile.source, .deezer)
+        XCTAssertEqual(deezerProfile.bpm, 128.5, accuracy: 0.001)
+        XCTAssertGreaterThan(deezerProfile.energy, 0.85)
+
+        // When Deezer returns bpm: 0, fallback BPM stays musical while preserving gain-based energy
+        let zeroBPMJSON = Data(#"{"id":4412638081,"bpm":0,"gain":-6.5}"#.utf8)
+        let zeroMetrics = try XCTUnwrap(TrackBeatAnalysisService.decodeTrackMetrics(from: zeroBPMJSON))
+        let fallbackProfile = TrackBeatAnalysisService.profile(from: zeroMetrics, trackKey: "spotify:track:zero")
+        XCTAssertEqual(fallbackProfile.source, .fallback)
+        XCTAssertGreaterThanOrEqual(fallbackProfile.bpm, 88.0)
+        XCTAssertLessThanOrEqual(fallbackProfile.bpm, 148.0)
+        XCTAssertEqual(fallbackProfile.energy, TrackBeatAnalysisService.energy(fromGain: -6.5), accuracy: 0.001)
+
+        XCTAssertEqual(
+            TrackBeatAnalysisService.cleanedSearchQuery(artist: "Daft Punk (feat. Pharrell)", title: "Get Lucky [Radio Edit]"),
+            "Daft Punk Get Lucky"
+        )
+    }
+
+    func testBeatPhaseAndVisualizerPulse() {
+        XCTAssertEqual(MusicVisualizerView.beatPhase(elapsedSeconds: 1.0, bpm: 120.0), 2.0, accuracy: 0.001)
+        XCTAssertEqual(MusicVisualizerView.beatPhase(elapsedSeconds: 0.5, bpm: 120.0), 1.0, accuracy: 0.001)
+
+        let profileA = TrackBeatProfile(bpm: 120.0, energy: 0.9, trackSeed: 101, source: .deezer)
+        let profileB = TrackBeatProfile(bpm: 120.0, energy: 0.9, trackSeed: 9999, source: .deezer)
+
+        // On-beat (t=1.0s at 120 BPM -> beatFrac = 0.0) should pulse higher than late-beat decay (t=1.42s -> beatFrac = 0.84)
+        let onBeatCenter = MusicVisualizerView.barHeightFraction(
+            barIndex: 7,
+            barCount: 14,
+            elapsedSeconds: 1.0,
+            durationSeconds: 180.0,
+            beatProfile: profileA,
+            isPlaying: true,
+            reduceMotion: false
+        )
+        let offBeatCenter = MusicVisualizerView.barHeightFraction(
+            barIndex: 7,
+            barCount: 14,
+            elapsedSeconds: 1.42,
+            durationSeconds: 180.0,
+            beatProfile: profileA,
+            isPlaying: true,
+            reduceMotion: false
+        )
+        XCTAssertGreaterThan(onBeatCenter, offBeatCenter)
+
+        // Different track seeds yield distinct bar shapes
+        let barsA = (0..<5).map {
+            MusicVisualizerView.barHeightFraction(
+                barIndex: $0,
+                barCount: 5,
+                elapsedSeconds: 1.1,
+                durationSeconds: 180.0,
+                beatProfile: profileA,
+                isPlaying: true,
+                reduceMotion: false
+            )
+        }
+        let barsB = (0..<5).map {
+            MusicVisualizerView.barHeightFraction(
+                barIndex: $0,
+                barCount: 5,
+                elapsedSeconds: 1.1,
+                durationSeconds: 180.0,
+                beatProfile: profileB,
+                isPlaying: true,
+                reduceMotion: false
+            )
+        }
+        XCTAssertNotEqual(barsA, barsB)
+
         // Paused bars stay in calm resting range
         for i in 0..<14 {
-            let h = MusicVisualizerView.barHeightFraction(barIndex: i, barCount: 14, time: 1.5, isPlaying: false, reduceMotion: false)
+            let h = MusicVisualizerView.barHeightFraction(
+                barIndex: i,
+                barCount: 14,
+                elapsedSeconds: 10.0,
+                durationSeconds: 180.0,
+                beatProfile: profileA,
+                isPlaying: false,
+                reduceMotion: false
+            )
             XCTAssertGreaterThanOrEqual(h, 0.16)
             XCTAssertLessThanOrEqual(h, 0.30)
         }
 
-        // Playing bars stay bounded and animate over time
-        var t1Values: [CGFloat] = []
-        var t2Values: [CGFloat] = []
-        for i in 0..<5 {
-            let h1 = MusicVisualizerView.barHeightFraction(barIndex: i, barCount: 5, time: 1.0, isPlaying: true, reduceMotion: false)
-            let h2 = MusicVisualizerView.barHeightFraction(barIndex: i, barCount: 5, time: 2.3, isPlaying: true, reduceMotion: false)
-            XCTAssertGreaterThanOrEqual(h1, 0.16)
-            XCTAssertLessThanOrEqual(h1, 1.0)
-            t1Values.append(h1)
-            t2Values.append(h2)
-        }
-        XCTAssertNotEqual(t1Values, t2Values)
-
-        // Reduce motion stays static across time
-        let r1 = MusicVisualizerView.barHeightFraction(barIndex: 2, barCount: 5, time: 1.0, isPlaying: true, reduceMotion: true)
-        let r2 = MusicVisualizerView.barHeightFraction(barIndex: 2, barCount: 5, time: 5.0, isPlaying: true, reduceMotion: true)
+        // Reduce motion stays static across timestamps
+        let r1 = MusicVisualizerView.barHeightFraction(
+            barIndex: 2,
+            barCount: 5,
+            elapsedSeconds: 1.0,
+            durationSeconds: 180.0,
+            beatProfile: profileA,
+            isPlaying: true,
+            reduceMotion: true
+        )
+        let r2 = MusicVisualizerView.barHeightFraction(
+            barIndex: 2,
+            barCount: 5,
+            elapsedSeconds: 5.0,
+            durationSeconds: 180.0,
+            beatProfile: profileA,
+            isPlaying: true,
+            reduceMotion: true
+        )
         XCTAssertEqual(r1, r2)
     }
 }

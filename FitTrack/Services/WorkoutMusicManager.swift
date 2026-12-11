@@ -197,6 +197,7 @@ public final class WorkoutMusicManager {
     public private(set) var visibleShortcuts: [MusicAppShortcut] = MusicAppShortcut.allCases
     public private(set) var lastAppShortcut: MusicAppShortcut?
     public private(set) var isAppleMusicInstalled: Bool = false
+    public private(set) var currentBeatProfile: TrackBeatProfile = .defaultFallback
 
     public var isAppleMusicAuthorized: Bool {
         authorizationStatus == .authorized
@@ -204,6 +205,19 @@ public final class WorkoutMusicManager {
 
     public var isAppleMusicPlaying: Bool {
         playbackState == .playing
+    }
+
+    public var playbackTimeline: PlaybackTimelineSnapshot {
+        switch activeSource {
+        case .spotify:
+            return spotify.playbackTimeline
+        case .appleMusic:
+            return appleMusicTimeline
+        case .unknownExternal:
+            return externalFallbackTimeline
+        case .none:
+            return .idle()
+        }
     }
 
     public var activeSource: ActiveMusicSource {
@@ -313,19 +327,39 @@ public final class WorkoutMusicManager {
     }
 
     private let persistence: LocalPersistence
+    private let beatService: TrackBeatAnalysisService
     private var isMonitoring = false
     private var cachedArtworkPersistentID: UInt64?
+    private var appleMusicTimeline: PlaybackTimelineSnapshot = .idle()
+    private var externalFallbackTimeline = PlaybackTimelineSnapshot(
+        trackKey: "external",
+        basePositionSec: 0,
+        durationSec: 0,
+        playbackRate: 1.0,
+        referenceDate: Date(),
+        isPlaying: true
+    )
+    private var activeBeatLookupKey: String?
+    private var beatLookupTask: Task<Void, Never>?
     nonisolated(unsafe) private var notificationTokens: [NSObjectProtocol] = []
 
-    public init(persistence: LocalPersistence, spotify: SpotifyRemoteManager? = nil) {
+    public init(
+        persistence: LocalPersistence,
+        spotify: SpotifyRemoteManager? = nil,
+        beatService: TrackBeatAnalysisService = TrackBeatAnalysisService()
+    ) {
         self.persistence = persistence
         self.spotify = spotify ?? SpotifyRemoteManager()
+        self.beatService = beatService
         self.isBarEnabled = persistence.loadWorkoutMusicBarEnabled()
         self.isExpanded = persistence.loadWorkoutMusicBarExpanded()
         self.authorizationStatus = MPMediaLibrary.authorizationStatus()
         self.outputRouteName = L10n.string("Speaker")
         if let rawShortcut = persistence.loadLastMusicAppShortcut() {
             self.lastAppShortcut = MusicAppShortcut(rawValue: rawShortcut)
+        }
+        self.spotify.onTrackMetadataChanged = { [weak self] uri, artist, title in
+            self?.resolveBeatProfileIfNeeded(trackKey: uri, artist: artist, title: title)
         }
         refreshAudioSessionState()
         refreshVisibleShortcuts()
@@ -422,6 +456,8 @@ public final class WorkoutMusicManager {
         if isAppleMusicAuthorized {
             MPMusicPlayerController.systemMusicPlayer.endGeneratingPlaybackNotifications()
         }
+        beatLookupTask?.cancel()
+        beatLookupTask = nil
     }
 
     public func refreshState() {
@@ -470,6 +506,7 @@ public final class WorkoutMusicManager {
             spotify.skipNext()
         case .appleMusic:
             MPMusicPlayerController.systemMusicPlayer.skipToNextItem()
+            refreshAppleMusicState()
         case .unknownExternal, .none:
             break
         }
@@ -486,6 +523,7 @@ public final class WorkoutMusicManager {
             } else {
                 player.skipToPreviousItem()
             }
+            refreshAppleMusicState()
         case .unknownExternal, .none:
             break
         }
@@ -543,6 +581,7 @@ public final class WorkoutMusicManager {
             currentTrack = nil
             currentArtwork = nil
             cachedArtworkPersistentID = nil
+            appleMusicTimeline = .idle()
             return
         }
 
@@ -553,6 +592,7 @@ public final class WorkoutMusicManager {
             currentTrack = nil
             currentArtwork = nil
             cachedArtworkPersistentID = nil
+            appleMusicTimeline = .idle()
             return
         }
 
@@ -568,9 +608,44 @@ public final class WorkoutMusicManager {
             albumTitle: item.albumTitle
         )
 
+        let rawPos = player.currentPlaybackTime
+        let pos = (rawPos.isFinite && rawPos >= 0) ? rawPos : 0
+        let rawDur = item.playbackDuration
+        let dur = (rawDur.isFinite && rawDur > 0) ? rawDur : 0
+        let rawRate = Double(player.currentPlaybackRate)
+        let rate = (playbackState == .playing) ? (rawRate > 0 ? rawRate : 1.0) : 0.0
+        let appleKey = "apple:\(item.persistentID)"
+
+        appleMusicTimeline = PlaybackTimelineSnapshot(
+            trackKey: appleKey,
+            basePositionSec: pos,
+            durationSec: dur,
+            playbackRate: rate,
+            referenceDate: Date(),
+            isPlaying: playbackState == .playing
+        )
+
+        if activeSource == .appleMusic {
+            resolveBeatProfileIfNeeded(trackKey: appleKey, artist: artist, title: title)
+        }
+
         if cachedArtworkPersistentID != item.persistentID {
             cachedArtworkPersistentID = item.persistentID
             currentArtwork = item.artwork?.image(at: CGSize(width: 96, height: 96))
+        }
+    }
+
+    private func resolveBeatProfileIfNeeded(trackKey: String, artist: String, title: String) {
+        guard !trackKey.isEmpty, trackKey != activeBeatLookupKey else { return }
+        activeBeatLookupKey = trackKey
+        beatLookupTask?.cancel()
+
+        currentBeatProfile = TrackBeatAnalysisService.fallbackProfile(trackKey: trackKey)
+        beatLookupTask = Task { [weak self] in
+            guard let self else { return }
+            let fetched = await self.beatService.fetchProfile(trackKey: trackKey, artist: artist, title: title)
+            guard !Task.isCancelled, self.activeBeatLookupKey == trackKey else { return }
+            self.currentBeatProfile = fetched
         }
     }
 }

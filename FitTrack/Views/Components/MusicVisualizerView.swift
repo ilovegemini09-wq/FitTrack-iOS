@@ -9,15 +9,21 @@ public struct MusicVisualizerView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public let style: MusicVisualizerStyle
+    public let timeline: PlaybackTimelineSnapshot
+    public let beatProfile: TrackBeatProfile
     public let isPlaying: Bool
     public let accentColors: [Color]
 
     public init(
         style: MusicVisualizerStyle,
+        timeline: PlaybackTimelineSnapshot,
+        beatProfile: TrackBeatProfile,
         isPlaying: Bool,
         accentColors: [Color] = [AppTheme.electricBlue, AppTheme.tealCyan]
     ) {
         self.style = style
+        self.timeline = timeline
+        self.beatProfile = beatProfile
         self.isPlaying = isPlaying
         self.accentColors = accentColors
     }
@@ -35,43 +41,87 @@ public struct MusicVisualizerView: View {
     }
 
     private var maxHeight: CGFloat {
-        style == .compact ? 18 : 26
+        style == .compact ? 18 : 28
+    }
+
+    public nonisolated static func beatPhase(elapsedSeconds: TimeInterval, bpm: Double) -> Double {
+        guard elapsedSeconds.isFinite, elapsedSeconds >= 0, bpm.isFinite, bpm > 0 else {
+            return 0
+        }
+        return elapsedSeconds * (bpm / 60.0)
+    }
+
+    public nonisolated static func songProgressEnergy(progress: Double) -> Double {
+        let p = min(1.0, max(0.0, progress.isFinite ? progress : 0.5))
+        if p < 0.08 {
+            return 0.74 + (p / 0.08) * 0.26
+        }
+        if p > 0.90 {
+            return 1.0 - ((p - 0.90) / 0.10) * 0.24
+        }
+        return 0.94 + 0.08 * sin(((p - 0.08) / 0.82) * .pi * 2.0)
     }
 
     public nonisolated static func barHeightFraction(
         barIndex: Int,
         barCount: Int,
-        time: TimeInterval,
+        elapsedSeconds: TimeInterval,
+        durationSeconds: TimeInterval,
+        beatProfile: TrackBeatProfile,
         isPlaying: Bool,
         reduceMotion: Bool
     ) -> CGFloat {
         let count = max(1, barCount)
         let idx = max(0, min(count - 1, barIndex))
         let normalizedPos = count > 1 ? Double(idx) / Double(count - 1) : 0.5
-        // Gentle bell curve so center bars rise slightly higher than outer bars
-        let envelope = 0.68 + 0.32 * sin(normalizedPos * .pi)
+        let envelope = 0.65 + 0.35 * sin(normalizedPos * .pi)
 
         if !isPlaying {
-            let calm = 0.20 + 0.06 * sin(normalizedPos * .pi)
+            let calm = 0.18 + 0.08 * sin(normalizedPos * .pi)
             return CGFloat(min(0.30, max(0.16, calm)))
         }
 
         if reduceMotion {
-            let staticPattern = 0.42 + 0.36 * abs(sin(Double(idx + 1) * 1.3))
+            let staticPattern = 0.36 + 0.44 * abs(sin(Double(idx + 1) * 1.37 + Double(beatProfile.trackSeed % 7)))
             return CGFloat(min(1.0, max(0.22, staticPattern * envelope)))
         }
 
-        let safeTime = time.isFinite ? time : 0
-        let waveA = sin(safeTime * 6.2 + Double(idx) * 0.85)
-        let waveB = sin(safeTime * 9.4 - Double(idx) * 1.15)
-        let combined = (waveA * 0.55 + waveB * 0.45 + 1.0) * 0.5
-        let height = 0.22 + combined * 0.78 * envelope
+        let phase = beatPhase(elapsedSeconds: elapsedSeconds, bpm: beatProfile.bpm)
+        let beatFrac = phase - floor(phase)
+        let beatKick = pow(1.0 - beatFrac, 2.2)
+
+        let halfPhase = phase * 2.0
+        let halfFrac = halfPhase - floor(halfPhase)
+        let subBeat = pow(1.0 - halfFrac, 2.5)
+
+        let downbeatBoost = (Int(floor(phase)) % 4 == 0) ? 1.12 : 1.0
+
+        // Deterministic per-bar phase & band weighting seeded from the track
+        let barHash = beatProfile.trackSeed &+ UInt64(idx + 1) &* 0x9E37_79B9_7F4A_7C15
+        let seededPhase = Double(barHash % 360) * (.pi / 180.0)
+        let bandGain = 0.82 + 0.30 * (Double((barHash >> 8) % 100) / 100.0)
+
+        let centerDist = abs(normalizedPos - 0.5) * 2.0
+        let bassWeight = max(0.0, 1.0 - centerDist * 0.85)
+        let trebleWeight = centerDist
+        let shimmer = 0.5 + 0.5 * sin(phase * .pi * 4.0 + seededPhase)
+
+        let rawPulse =
+            bassWeight * (beatKick * downbeatBoost) +
+            (1.0 - centerDist * 0.4) * 0.42 * subBeat +
+            trebleWeight * (0.48 * subBeat + 0.38 * shimmer)
+
+        let progress = durationSeconds > 0 ? min(1.0, max(0.0, elapsedSeconds / durationSeconds)) : 0.5
+        let progressScale = songProgressEnergy(progress: progress)
+        let energyScale = min(1.0, max(0.35, beatProfile.energy))
+
+        let height = 0.18 + min(1.0, rawPulse * bandGain * 0.62) * 0.82 * envelope * progressScale * energyScale
         return CGFloat(min(1.0, max(0.16, height)))
     }
 
     public var body: some View {
         TimelineView(.animation(paused: !isPlaying || reduceMotion)) { context in
-            let time = context.date.timeIntervalSinceReferenceDate
+            let elapsed = timeline.interpolatedPosition(at: context.date)
             let gradient = LinearGradient(
                 colors: accentColors.isEmpty ? [AppTheme.electricBlue, AppTheme.tealCyan] : accentColors,
                 startPoint: .bottom,
@@ -83,7 +133,9 @@ public struct MusicVisualizerView: View {
                     let fraction = Self.barHeightFraction(
                         barIndex: idx,
                         barCount: barCount,
-                        time: time,
+                        elapsedSeconds: elapsed,
+                        durationSeconds: timeline.durationSec,
+                        beatProfile: beatProfile,
                         isPlaying: isPlaying,
                         reduceMotion: reduceMotion
                     )
@@ -94,14 +146,6 @@ public struct MusicVisualizerView: View {
                 }
             }
             .frame(height: maxHeight)
-            .padding(.horizontal, style == .expanded ? 12 : 0)
-            .padding(.vertical, style == .expanded ? 5 : 0)
-            .background {
-                if style == .expanded {
-                    Capsule()
-                        .fill(Color.primary.opacity(0.06))
-                }
-            }
         }
         .accessibilityHidden(true)
     }

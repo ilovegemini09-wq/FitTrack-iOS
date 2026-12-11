@@ -86,6 +86,9 @@ private final class SpotifyDelegateBridge: NSObject, SPTAppRemoteDelegate, SPTAp
         let name = playerState.track.name
         let artist = playerState.track.artist.name
         let paused = playerState.isPaused
+        let positionSec = Double(max(0, playerState.playbackPosition)) / 1000.0
+        let durationSec = Double(playerState.track.duration) / 1000.0
+        let playbackSpeed = Double(playerState.playbackSpeed)
 
         if !uri.isEmpty, uri != lastFetchedArtworkURI {
             lastFetchedArtworkURI = uri
@@ -99,7 +102,15 @@ private final class SpotifyDelegateBridge: NSObject, SPTAppRemoteDelegate, SPTAp
         }
 
         Task { @MainActor [weak manager] in
-            manager?.handlePlayerState(uri: uri, name: name, artist: artist, paused: paused)
+            manager?.handlePlayerState(
+                uri: uri,
+                name: name,
+                artist: artist,
+                paused: paused,
+                positionSec: positionSec,
+                durationSec: durationSec,
+                playbackSpeed: playbackSpeed
+            )
         }
     }
 
@@ -199,10 +210,12 @@ public final class SpotifyRemoteManager {
     public private(set) var artwork: UIImage?
     public private(set) var lastError: String?
     public private(set) var hasSavedToken: Bool
+    public private(set) var playbackTimeline: PlaybackTimelineSnapshot = .idle()
     public private(set) var recommendedItems: [SpotifyContentItemSnapshot] = []
     public private(set) var contentArtworkByURI: [String: UIImage] = [:]
     public private(set) var isLoadingContent: Bool = false
     public private(set) var contentError: String?
+    public var onTrackMetadataChanged: (@MainActor (_ trackKey: String, _ artist: String, _ title: String) -> Void)?
 
     public var hasTrack: Bool {
         guard let trackName, !trackName.isEmpty else { return false }
@@ -320,11 +333,13 @@ public final class SpotifyRemoteManager {
     public func disconnect() {
         guard let appRemote, appRemote.isConnected else {
             isConnected = false
+            freezeTimeline()
             return
         }
         appRemote.playerAPI?.unsubscribe(toPlayerState: nil)
         appRemote.disconnect()
         isConnected = false
+        freezeTimeline()
     }
 
     @discardableResult
@@ -361,12 +376,30 @@ public final class SpotifyRemoteManager {
             connect()
             return
         }
+        let now = Date()
+        let currentPos = playbackTimeline.interpolatedPosition(at: now)
         if isPaused {
             playerAPI.resume(nil)
             isPaused = false
+            playbackTimeline = PlaybackTimelineSnapshot(
+                trackKey: playbackTimeline.trackKey,
+                basePositionSec: currentPos,
+                durationSec: playbackTimeline.durationSec,
+                playbackRate: 1.0,
+                referenceDate: now,
+                isPlaying: true
+            )
         } else {
             playerAPI.pause(nil)
             isPaused = true
+            playbackTimeline = PlaybackTimelineSnapshot(
+                trackKey: playbackTimeline.trackKey,
+                basePositionSec: currentPos,
+                durationSec: playbackTimeline.durationSec,
+                playbackRate: 0.0,
+                referenceDate: now,
+                isPlaying: false
+            )
         }
     }
 
@@ -422,19 +455,56 @@ public final class SpotifyRemoteManager {
 
     fileprivate func handleDidDisconnect(message: String?) {
         isConnected = false
+        freezeTimeline()
         if let message, !message.isEmpty {
             lastError = message
         }
     }
 
-    fileprivate func handlePlayerState(uri: String, name: String, artist: String, paused: Bool) {
-        if trackURI != uri {
+    fileprivate func handlePlayerState(
+        uri: String,
+        name: String,
+        artist: String,
+        paused: Bool,
+        positionSec: TimeInterval,
+        durationSec: TimeInterval,
+        playbackSpeed: Double
+    ) {
+        let normalizedURI = uri.isEmpty ? nil : uri
+        let trackChanged = (trackURI != normalizedURI)
+        if trackChanged {
             artwork = nil
         }
-        trackURI = uri.isEmpty ? nil : uri
+        trackURI = normalizedURI
         trackName = name.isEmpty ? nil : name
         artistName = artist.isEmpty ? nil : artist
         isPaused = paused
+
+        let effectiveRate = paused ? 0.0 : (playbackSpeed > 0 ? playbackSpeed : 1.0)
+        playbackTimeline = PlaybackTimelineSnapshot(
+            trackKey: normalizedURI ?? "",
+            basePositionSec: positionSec,
+            durationSec: durationSec,
+            playbackRate: effectiveRate,
+            referenceDate: Date(),
+            isPlaying: !paused
+        )
+
+        if trackChanged, let normalizedURI, !name.isEmpty {
+            onTrackMetadataChanged?(normalizedURI, artist, name)
+        }
+    }
+
+    private func freezeTimeline() {
+        let now = Date()
+        playbackTimeline = PlaybackTimelineSnapshot(
+            trackKey: playbackTimeline.trackKey,
+            basePositionSec: playbackTimeline.interpolatedPosition(at: now),
+            durationSec: playbackTimeline.durationSec,
+            playbackRate: 0.0,
+            referenceDate: now,
+            isPlaying: false
+        )
     }
 
     fileprivate func updateArtwork(_ image: UIImage?, forURI uri: String) {
@@ -469,8 +539,19 @@ public final class SpotifyRemoteManager {
                 let name = state.track.name
                 let artist = state.track.artist.name
                 let paused = state.isPaused
+                let positionSec = Double(max(0, state.playbackPosition)) / 1000.0
+                let durationSec = Double(state.track.duration) / 1000.0
+                let playbackSpeed = Double(state.playbackSpeed)
                 Task { @MainActor [weak self] in
-                    self?.handlePlayerState(uri: uri, name: name, artist: artist, paused: paused)
+                    self?.handlePlayerState(
+                        uri: uri,
+                        name: name,
+                        artist: artist,
+                        paused: paused,
+                        positionSec: positionSec,
+                        durationSec: durationSec,
+                        playbackSpeed: playbackSpeed
+                    )
                 }
             }
         }
