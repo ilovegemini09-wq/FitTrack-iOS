@@ -10,6 +10,7 @@ public struct WorkoutMusicBarView: View {
     public let audioManager: AudioManager
 
     @State private var showMediaPicker = false
+    @State private var showSpotifyPicker = false
     @State private var showPermissionDeniedAlert = false
     @Namespace private var musicNamespace
 
@@ -24,6 +25,21 @@ public struct WorkoutMusicBarView: View {
 
     private var canTapPlayAction: Bool {
         musicManager.canControlPlayback || (musicManager.spotify.isConfigured && !musicManager.spotify.isConnected)
+    }
+
+    private var isVisualizerActive: Bool {
+        musicManager.isPlaying && (musicManager.canControlPlayback || musicManager.activeSource == .unknownExternal)
+    }
+
+    private var visualizerColors: [Color] {
+        switch musicManager.activeSource {
+        case .spotify:
+            return [Color(hex: MusicAppShortcut.spotify.accentHex), AppTheme.tealCyan]
+        case .appleMusic:
+            return [Color(hex: MusicAppShortcut.appleMusic.accentHex), AppTheme.electricBlue]
+        case .unknownExternal, .none:
+            return [AppTheme.electricBlue, AppTheme.tealCyan]
+        }
     }
 
     private var effectiveSubtitle: String {
@@ -45,7 +61,7 @@ public struct WorkoutMusicBarView: View {
                     .transition(.opacity.combined(with: .scale(scale: 0.97, anchor: .bottom)))
             }
         }
-        .sheet(isPresented: $showMediaPicker) {
+        .fullScreenCover(isPresented: $showMediaPicker) {
             AppleMusicPickerSheet(
                 onPick: { collection in
                     musicManager.playPickedCollection(collection)
@@ -56,6 +72,15 @@ public struct WorkoutMusicBarView: View {
                 }
             )
             .ignoresSafeArea()
+        }
+        .sheet(isPresented: $showSpotifyPicker) {
+            SpotifyContentPickerSheet(
+                spotify: musicManager.spotify,
+                audioManager: audioManager,
+                onOpenSpotify: {
+                    musicManager.openMusicApp(.spotify)
+                }
+            )
         }
         .alert("Apple Music Access Needed", isPresented: $showPermissionDeniedAlert) {
             Button("Open Settings") {
@@ -76,7 +101,7 @@ public struct WorkoutMusicBarView: View {
             Button {
                 toggleExpanded(true)
             } label: {
-                HStack(spacing: 9) {
+                HStack(spacing: 8) {
                     artworkOrLogoTile(size: compact ? 30 : 34, cornerRadius: 8)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(musicManager.nowPlayingTitle)
@@ -88,7 +113,12 @@ public struct WorkoutMusicBarView: View {
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                     }
-                    Spacer(minLength: 0)
+                    Spacer(minLength: 4)
+                    MusicVisualizerView(
+                        style: .compact,
+                        isPlaying: isVisualizerActive,
+                        accentColors: visualizerColors
+                    )
                 }
                 .contentShape(Rectangle())
             }
@@ -169,8 +199,8 @@ public struct WorkoutMusicBarView: View {
     private var expandedDeck: some View {
         VStack(spacing: compact ? 8 : 10) {
             expandedHeaderRow
-            transportAndRouteRow
-            appSwitcherRow
+            transportAndVisualizerRow
+            appSwitcherAndRouteRow
         }
         .padding(.horizontal, compact ? 12 : 14)
         .padding(.vertical, compact ? 10 : 12)
@@ -196,7 +226,7 @@ public struct WorkoutMusicBarView: View {
 
             if musicManager.spotify.isConfigured && !musicManager.spotify.isConnected && musicManager.activeSource != .appleMusic {
                 connectSpotifyPillButton
-            } else {
+            } else if musicManager.browseMode != .hidden {
                 browseMusicButton
             }
 
@@ -204,26 +234,16 @@ public struct WorkoutMusicBarView: View {
         }
     }
 
-    private var transportAndRouteRow: some View {
-        HStack(spacing: 10) {
+    private var transportAndVisualizerRow: some View {
+        HStack(spacing: 12) {
             transportControlButtons
 
-            Spacer(minLength: 4)
-
-            HStack(spacing: 5) {
-                AudioRoutePickerView()
-                    .frame(width: 24, height: 24)
-                Text(musicManager.outputRouteName)
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(.primary)
-                    .lineLimit(1)
-                    .frame(maxWidth: 84, alignment: .leading)
-            }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 5)
-            .background(Color.primary.opacity(0.08))
-            .clipShape(Capsule())
-            .accessibilityLabel(L10n.string("Audio Output"))
+            MusicVisualizerView(
+                style: .expanded,
+                isPlaying: isVisualizerActive,
+                accentColors: visualizerColors
+            )
+            .frame(maxWidth: .infinity, alignment: .center)
         }
     }
 
@@ -363,6 +383,10 @@ public struct WorkoutMusicBarView: View {
 
     @ViewBuilder
     private var browseMusicButton: some View {
+        let tintColor: Color = musicManager.browseMode == .spotifyLibrary
+            ? Color(hex: MusicAppShortcut.spotify.accentHex)
+            : AppTheme.electricBlue
+
         if #available(iOS 26.0, *) {
             Button {
                 handleBrowseMusicTap()
@@ -371,7 +395,7 @@ public struct WorkoutMusicBarView: View {
                     .font(.caption.weight(.semibold))
             }
             .buttonStyle(.glass)
-            .tint(AppTheme.electricBlue)
+            .tint(tintColor)
             .accessibilityLabel(L10n.string("Browse Music"))
         } else {
             Button {
@@ -379,10 +403,10 @@ public struct WorkoutMusicBarView: View {
             } label: {
                 Label("Browse", systemImage: "music.note.list")
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
+                    .foregroundStyle(tintColor)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
-                    .background(AppTheme.electricBlue.opacity(0.12))
+                    .background(tintColor.opacity(0.12))
                     .clipShape(Capsule())
             }
             .buttonStyle(.liquidGlassPill)
@@ -404,23 +428,40 @@ public struct WorkoutMusicBarView: View {
         .accessibilityLabel(L10n.string("Collapse music controls"))
     }
 
-    private var appSwitcherRow: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            if #available(iOS 26.0, *) {
-                GlassEffectContainer(spacing: 8) {
+    private var appSwitcherAndRouteRow: some View {
+        HStack(spacing: 8) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                if #available(iOS 26.0, *) {
+                    GlassEffectContainer(spacing: 8) {
+                        HStack(spacing: 8) {
+                            ForEach(musicManager.visibleShortcuts) { shortcut in
+                                musicAppShortcutButton(shortcut, useNativeGlass: true)
+                            }
+                        }
+                    }
+                } else {
                     HStack(spacing: 8) {
                         ForEach(musicManager.visibleShortcuts) { shortcut in
-                            musicAppShortcutButton(shortcut, useNativeGlass: true)
+                            musicAppShortcutButton(shortcut, useNativeGlass: false)
                         }
                     }
                 }
-            } else {
-                HStack(spacing: 8) {
-                    ForEach(musicManager.visibleShortcuts) { shortcut in
-                        musicAppShortcutButton(shortcut, useNativeGlass: false)
-                    }
-                }
             }
+
+            HStack(spacing: 5) {
+                AudioRoutePickerView()
+                    .frame(width: 24, height: 24)
+                Text(musicManager.outputRouteName)
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.primary)
+                    .lineLimit(1)
+                    .frame(maxWidth: 86, alignment: .leading)
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 5)
+            .background(Color.primary.opacity(0.08))
+            .clipShape(Capsule())
+            .accessibilityLabel(L10n.string("Audio Output"))
         }
     }
 
@@ -518,6 +559,17 @@ public struct WorkoutMusicBarView: View {
 
     private func handleBrowseMusicTap() {
         audioManager.impactLight()
+        switch musicManager.browseMode {
+        case .spotifyLibrary:
+            showSpotifyPicker = true
+        case .appleMusicLibrary:
+            handleAppleMusicBrowseTap()
+        case .hidden:
+            break
+        }
+    }
+
+    private func handleAppleMusicBrowseTap() {
         if musicManager.isAppleMusicAuthorized {
             showMediaPicker = true
             return

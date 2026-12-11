@@ -10864,6 +10864,48 @@
         "en": { "stringUnit": { "state": "translated", "value": "Tap to connect Spotify" } },
         "vi": { "stringUnit": { "state": "translated", "value": "Chạm để kết nối Spotify" } }
       }
+    },
+    "Spotify Library": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Spotify Library" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thư viện Spotify" } }
+      }
+    },
+    "Loading playlists...": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Loading playlists..." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang tải danh sách phát..." } }
+      }
+    },
+    "No Spotify playlists available right now": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No Spotify playlists available right now" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Hiện chưa tải được danh sách phát Spotify" } }
+      }
+    },
+    "Open Spotify": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open Spotify" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mở Spotify" } }
+      }
+    },
+    "Retry": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Retry" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thử lại" } }
+      }
+    },
+    "Tap a playlist or track to play in Spotify": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Tap a playlist or track to play in Spotify" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chạm vào danh sách phát hoặc bài hát để phát trên Spotify" } }
+      }
     }
   },
   "version": "1.0"

@@ -118,6 +118,12 @@ public enum ActiveMusicSource: String, Equatable, Sendable {
     case none
 }
 
+public enum WorkoutMusicBrowseMode: String, Equatable, Sendable {
+    case spotifyLibrary
+    case appleMusicLibrary
+    case hidden
+}
+
 public enum WorkoutMusicDisplayMode: String, Equatable, Sendable {
     case appleMusicPlaying
     case externalAudioPlaying
@@ -190,6 +196,7 @@ public final class WorkoutMusicManager {
     public private(set) var outputCategory: AudioOutputCategory = .speaker
     public private(set) var visibleShortcuts: [MusicAppShortcut] = MusicAppShortcut.allCases
     public private(set) var lastAppShortcut: MusicAppShortcut?
+    public private(set) var isAppleMusicInstalled: Bool = false
 
     public var isAppleMusicAuthorized: Bool {
         authorizationStatus == .authorized
@@ -207,6 +214,14 @@ public final class WorkoutMusicManager {
             isAppleMusicPlaying: isAppleMusicPlaying,
             hasAppleMusicTrack: currentTrack != nil,
             isOtherAudioPlaying: isOtherAudioPlaying
+        )
+    }
+
+    public var browseMode: WorkoutMusicBrowseMode {
+        Self.resolveBrowseMode(
+            activeSource: activeSource,
+            isSpotifyConnected: spotify.isConnected,
+            isAppleMusicInstalled: isAppleMusicInstalled
         )
     }
 
@@ -346,6 +361,24 @@ public final class WorkoutMusicManager {
         return .none
     }
 
+    public nonisolated static func resolveBrowseMode(
+        activeSource: ActiveMusicSource,
+        isSpotifyConnected: Bool,
+        isAppleMusicInstalled: Bool
+    ) -> WorkoutMusicBrowseMode {
+        switch activeSource {
+        case .spotify:
+            return .spotifyLibrary
+        case .appleMusic:
+            return isAppleMusicInstalled ? .appleMusicLibrary : .hidden
+        case .unknownExternal, .none:
+            if isSpotifyConnected {
+                return .spotifyLibrary
+            }
+            return isAppleMusicInstalled ? .appleMusicLibrary : .hidden
+        }
+    }
+
     public nonisolated static func shouldRestartCurrentTrack(playbackTime: TimeInterval) -> Bool {
         playbackTime.isFinite && playbackTime > previousTrackRestartThreshold
     }
@@ -479,6 +512,7 @@ public final class WorkoutMusicManager {
     // MARK: - Private Helpers
 
     private func refreshVisibleShortcuts() {
+        isAppleMusicInstalled = UIApplication.shared.canOpenURL(MusicAppShortcut.appleMusic.appURL)
         visibleShortcuts = MusicAppShortcut.resolveVisibleShortcuts { url in
             UIApplication.shared.canOpenURL(url)
         }

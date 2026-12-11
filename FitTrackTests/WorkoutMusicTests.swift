@@ -325,5 +325,75 @@ final class WorkoutMusicTests: XCTestCase {
         XCTAssertEqual(L10n.string("Connect Spotify", locale: vi), "Kết nối Spotify")
         XCTAssertEqual(L10n.string("Spotify not configured", locale: vi), "Chưa cấu hình Spotify")
         XCTAssertEqual(L10n.string("Nothing playing", locale: vi), "Chưa có bài hát")
+        XCTAssertEqual(L10n.string("Spotify Library", locale: vi), "Thư viện Spotify")
+        XCTAssertEqual(L10n.string("Open Spotify", locale: vi), "Mở Spotify")
+        XCTAssertEqual(L10n.string("Retry", locale: vi), "Thử lại")
+    }
+
+    func testBrowseModeResolution() {
+        XCTAssertEqual(
+            WorkoutMusicManager.resolveBrowseMode(activeSource: .spotify, isSpotifyConnected: true, isAppleMusicInstalled: true),
+            .spotifyLibrary
+        )
+        XCTAssertEqual(
+            WorkoutMusicManager.resolveBrowseMode(activeSource: .spotify, isSpotifyConnected: true, isAppleMusicInstalled: false),
+            .spotifyLibrary
+        )
+        XCTAssertEqual(
+            WorkoutMusicManager.resolveBrowseMode(activeSource: .appleMusic, isSpotifyConnected: false, isAppleMusicInstalled: true),
+            .appleMusicLibrary
+        )
+        XCTAssertEqual(
+            WorkoutMusicManager.resolveBrowseMode(activeSource: .appleMusic, isSpotifyConnected: false, isAppleMusicInstalled: false),
+            .hidden
+        )
+        XCTAssertEqual(
+            WorkoutMusicManager.resolveBrowseMode(activeSource: .none, isSpotifyConnected: true, isAppleMusicInstalled: false),
+            .spotifyLibrary
+        )
+        XCTAssertEqual(
+            WorkoutMusicManager.resolveBrowseMode(activeSource: .unknownExternal, isSpotifyConnected: false, isAppleMusicInstalled: false),
+            .hidden
+        )
+    }
+
+    func testSpotifyContentSnapshotDeduplication() {
+        let items = [
+            SpotifyContentItemSnapshot(uri: "spotify:playlist:1", title: "Gym", subtitle: "Workout", isPlayable: true, isContainer: true),
+            SpotifyContentItemSnapshot(uri: "   ", title: "Empty", subtitle: "", isPlayable: true, isContainer: false),
+            SpotifyContentItemSnapshot(uri: "spotify:playlist:1", title: "Gym Dup", subtitle: "Dup", isPlayable: true, isContainer: true),
+            SpotifyContentItemSnapshot(uri: "spotify:track:2", title: "Track", subtitle: "Artist", isPlayable: true, isContainer: false)
+        ]
+        let deduped = SpotifyContentItemSnapshot.deduplicate(items)
+        XCTAssertEqual(deduped.count, 2)
+        XCTAssertEqual(deduped[0].title, "Gym")
+        XCTAssertEqual(deduped[1].uri, "spotify:track:2")
+    }
+
+    func testMusicVisualizerBarHeightFractionBoundsAndStates() {
+        // Paused bars stay in calm resting range
+        for i in 0..<14 {
+            let h = MusicVisualizerView.barHeightFraction(barIndex: i, barCount: 14, time: 1.5, isPlaying: false, reduceMotion: false)
+            XCTAssertGreaterThanOrEqual(h, 0.16)
+            XCTAssertLessThanOrEqual(h, 0.30)
+        }
+
+        // Playing bars stay bounded and animate over time
+        var t1Values: [CGFloat] = []
+        var t2Values: [CGFloat] = []
+        for i in 0..<5 {
+            let h1 = MusicVisualizerView.barHeightFraction(barIndex: i, barCount: 5, time: 1.0, isPlaying: true, reduceMotion: false)
+            let h2 = MusicVisualizerView.barHeightFraction(barIndex: i, barCount: 5, time: 2.3, isPlaying: true, reduceMotion: false)
+            XCTAssertGreaterThanOrEqual(h1, 0.16)
+            XCTAssertLessThanOrEqual(h1, 1.0)
+            t1Values.append(h1)
+            t2Values.append(h2)
+        }
+        XCTAssertNotEqual(t1Values, t2Values)
+
+        // Reduce motion stays static across time
+        let r1 = MusicVisualizerView.barHeightFraction(barIndex: 2, barCount: 5, time: 1.0, isPlaying: true, reduceMotion: true)
+        let r2 = MusicVisualizerView.barHeightFraction(barIndex: 2, barCount: 5, time: 5.0, isPlaying: true, reduceMotion: true)
+        XCTAssertEqual(r1, r2)
     }
 }

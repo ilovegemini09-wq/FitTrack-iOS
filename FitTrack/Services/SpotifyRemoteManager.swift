@@ -19,6 +19,43 @@ public enum SpotifyCallbackResult: Equatable, Sendable {
     case ignored
 }
 
+public struct SpotifyContentItemSnapshot: Identifiable, Equatable, Sendable {
+    public let id: String
+    public let uri: String
+    public let title: String
+    public let subtitle: String
+    public let isPlayable: Bool
+    public let isContainer: Bool
+
+    public init(
+        uri: String,
+        title: String,
+        subtitle: String,
+        isPlayable: Bool,
+        isContainer: Bool
+    ) {
+        self.id = uri
+        self.uri = uri
+        self.title = title
+        self.subtitle = subtitle
+        self.isPlayable = isPlayable
+        self.isContainer = isContainer
+    }
+
+    public nonisolated static func deduplicate(_ items: [SpotifyContentItemSnapshot]) -> [SpotifyContentItemSnapshot] {
+        var seen: Set<String> = []
+        var result: [SpotifyContentItemSnapshot] = []
+        result.reserveCapacity(items.count)
+        for item in items {
+            let trimmedURI = item.uri.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmedURI.isEmpty, !seen.contains(trimmedURI) else { continue }
+            seen.insert(trimmedURI)
+            result.append(item)
+        }
+        return result
+    }
+}
+
 private final class SpotifyDelegateBridge: NSObject, SPTAppRemoteDelegate, SPTAppRemotePlayerStateDelegate, @unchecked Sendable {
     weak var manager: SpotifyRemoteManager?
     weak var appRemote: SPTAppRemote?
@@ -65,6 +102,87 @@ private final class SpotifyDelegateBridge: NSObject, SPTAppRemoteDelegate, SPTAp
             manager?.handlePlayerState(uri: uri, name: name, artist: artist, paused: paused)
         }
     }
+
+    func fetchRecommendedContent() {
+        guard let remote = appRemote, let contentAPI = remote.contentAPI else {
+            Task { @MainActor [weak manager] in
+                manager?.handleRecommendedContentResult([], errorMessage: L10n.string("Open Spotify to play music"))
+            }
+            return
+        }
+
+        contentAPI.fetchRecommendedContentItems(forType: SPTAppRemoteContentTypeFitness, flattenContainers: true) { [weak self, weak manager] fitnessResult, fitnessError in
+            guard let self else { return }
+            var rawItems: [any SPTAppRemoteContentItem] = []
+            var snapshots: [SpotifyContentItemSnapshot] = []
+
+            if let fitnessItems = fitnessResult as? [any SPTAppRemoteContentItem] {
+                self.collectSnapshots(from: fitnessItems, snapshots: &snapshots, rawItems: &rawItems)
+            }
+
+            contentAPI.fetchRecommendedContentItems(forType: SPTAppRemoteContentTypeDefault, flattenContainers: true) { [weak self, weak manager] defaultResult, defaultError in
+                guard let self else { return }
+                if let defaultItems = defaultResult as? [any SPTAppRemoteContentItem] {
+                    self.collectSnapshots(from: defaultItems, snapshots: &snapshots, rawItems: &rawItems)
+                }
+
+                let deduplicated = SpotifyContentItemSnapshot.deduplicate(snapshots)
+                let errorMessage: String? = deduplicated.isEmpty
+                    ? (defaultError?.localizedDescription ?? fitnessError?.localizedDescription)
+                    : nil
+
+                // Fetch artwork for top items synchronously from rawItems before crossing actor boundary
+                var seenArtURIs: Set<String> = []
+                let imageAPI = self.appRemote?.imageAPI
+                let artSize = CGSize(width: 96, height: 96)
+                for rawItem in rawItems {
+                    let uri = rawItem.uri.trimmingCharacters(in: .whitespacesAndNewlines)
+                    guard !uri.isEmpty, !seenArtURIs.contains(uri) else { continue }
+                    seenArtURIs.insert(uri)
+                    if seenArtURIs.count > 16 { break }
+                    imageAPI?.fetchImage(forItem: rawItem, with: artSize) { [weak manager] result, _ in
+                        let img = result as? UIImage
+                        Task { @MainActor [weak manager] in
+                            manager?.updateContentArtwork(img, forURI: uri)
+                        }
+                    }
+                }
+
+                Task { @MainActor [weak manager] in
+                    manager?.handleRecommendedContentResult(deduplicated, errorMessage: errorMessage)
+                }
+            }
+        }
+    }
+
+    private func collectSnapshots(
+        from items: [any SPTAppRemoteContentItem],
+        snapshots: inout [SpotifyContentItemSnapshot],
+        rawItems: inout [any SPTAppRemoteContentItem]
+    ) {
+        for item in items {
+            let uri = item.uri.trimmingCharacters(in: .whitespacesAndNewlines)
+            let title = (item.title ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            let subtitle = (item.subtitle ?? item.contentDescription ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+
+            if !uri.isEmpty && !title.isEmpty && (item.isPlayable || item.isContainer) {
+                snapshots.append(
+                    SpotifyContentItemSnapshot(
+                        uri: uri,
+                        title: title,
+                        subtitle: subtitle,
+                        isPlayable: item.isPlayable,
+                        isContainer: item.isContainer
+                    )
+                )
+                rawItems.append(item)
+            }
+
+            if let children = item.children, !children.isEmpty {
+                collectSnapshots(from: children, snapshots: &snapshots, rawItems: &rawItems)
+            }
+        }
+    }
 }
 
 @MainActor
@@ -81,6 +199,10 @@ public final class SpotifyRemoteManager {
     public private(set) var artwork: UIImage?
     public private(set) var lastError: String?
     public private(set) var hasSavedToken: Bool
+    public private(set) var recommendedItems: [SpotifyContentItemSnapshot] = []
+    public private(set) var contentArtworkByURI: [String: UIImage] = [:]
+    public private(set) var isLoadingContent: Bool = false
+    public private(set) var contentError: String?
 
     public var hasTrack: Bool {
         guard let trackName, !trackName.isEmpty else { return false }
@@ -264,6 +386,25 @@ public final class SpotifyRemoteManager {
         playerAPI.skip(toPrevious: nil)
     }
 
+    public func fetchRecommendedContent() {
+        guard isConnected else {
+            contentError = L10n.string("Open Spotify to play music")
+            isLoadingContent = false
+            return
+        }
+        isLoadingContent = true
+        contentError = nil
+        delegateBridge.fetchRecommendedContent()
+    }
+
+    public func playURI(_ uri: String) {
+        guard let playerAPI = appRemote?.playerAPI, isConnected else {
+            connect()
+            return
+        }
+        playerAPI.play(uri, callback: nil)
+    }
+
     // MARK: - Delegate Callbacks
 
     fileprivate func handleDidConnect() {
@@ -299,6 +440,17 @@ public final class SpotifyRemoteManager {
     fileprivate func updateArtwork(_ image: UIImage?, forURI uri: String) {
         guard trackURI == nil || trackURI == uri else { return }
         artwork = image
+    }
+
+    fileprivate func handleRecommendedContentResult(_ items: [SpotifyContentItemSnapshot], errorMessage: String?) {
+        recommendedItems = items
+        contentError = errorMessage
+        isLoadingContent = false
+    }
+
+    fileprivate func updateContentArtwork(_ image: UIImage?, forURI uri: String) {
+        guard let image else { return }
+        contentArtworkByURI[uri] = image
     }
 
     private func subscribeToPlayerState() {
