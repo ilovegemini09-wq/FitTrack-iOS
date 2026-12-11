@@ -1,5 +1,5 @@
 #if canImport(ActivityKit)
-import ActivityKit
+@preconcurrency import ActivityKit
 #endif
 import Foundation
 
@@ -207,39 +207,54 @@ public final class WorkoutLiveActivityManager {
             if shouldEndAll {
                 shouldEndAll = false
                 pendingDesiredPayload = nil
-                for activity in Activity<WorkoutActivityAttributes>.activities {
-                    await activity.end(nil, dismissalPolicy: .immediate)
-                }
+                await Self.endAllActivities()
                 activeActivityID = nil
                 continue
             }
 
             guard let payload = pendingDesiredPayload else { break }
             pendingDesiredPayload = nil
-
-            let existing = Activity<WorkoutActivityAttributes>.activities
-            let content = ActivityContent(state: payload.state, staleDate: payload.state.restEndDate)
-
-            if let matching = existing.first(where: { abs($0.attributes.startedAt.timeIntervalSince(payload.startedAt)) < 1.0 }) {
-                for extra in existing where extra.id != matching.id {
-                    await extra.end(nil, dismissalPolicy: .immediate)
-                }
-                await matching.update(content)
-                activeActivityID = matching.id
-            } else {
-                for stale in existing {
-                    await stale.end(nil, dismissalPolicy: .immediate)
-                }
-                let workoutID = "live_\(Int(payload.startedAt.timeIntervalSince1970 * 1000))"
-                let attributes = WorkoutActivityAttributes(workoutId: workoutID, startedAt: payload.startedAt)
-                do {
-                    let created = try Activity.request(attributes: attributes, content: content, pushType: nil)
-                    activeActivityID = created.id
-                } catch {
-                    activeActivityID = nil
-                }
-            }
+            activeActivityID = await Self.upsertActivity(
+                startedAt: payload.startedAt,
+                state: payload.state
+            )
         }
         #endif
     }
+
+    #if canImport(ActivityKit)
+    private nonisolated static func endAllActivities() async {
+        for activity in Activity<WorkoutActivityAttributes>.activities {
+            await activity.end(nil, dismissalPolicy: .immediate)
+        }
+    }
+
+    private nonisolated static func upsertActivity(
+        startedAt: Date,
+        state: WorkoutActivityAttributes.ContentState
+    ) async -> String? {
+        let existing = Activity<WorkoutActivityAttributes>.activities
+        let content = ActivityContent(state: state, staleDate: state.restEndDate)
+
+        if let matching = existing.first(where: { abs($0.attributes.startedAt.timeIntervalSince(startedAt)) < 1.0 }) {
+            for extra in existing where extra.id != matching.id {
+                await extra.end(nil, dismissalPolicy: .immediate)
+            }
+            await matching.update(content)
+            return matching.id
+        }
+
+        for stale in existing {
+            await stale.end(nil, dismissalPolicy: .immediate)
+        }
+        let workoutID = "live_\(Int(startedAt.timeIntervalSince1970 * 1000))"
+        let attributes = WorkoutActivityAttributes(workoutId: workoutID, startedAt: startedAt)
+        do {
+            let created = try Activity.request(attributes: attributes, content: content, pushType: nil)
+            return created.id
+        } catch {
+            return nil
+        }
+    }
+    #endif
 }
