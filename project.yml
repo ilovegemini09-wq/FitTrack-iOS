@@ -34,11 +34,14 @@ targets:
         excludes:
           - "Resources/Info.plist"
           - "Resources/FitTrack.entitlements"
+      - path: FitTrackShared
     entitlements:
       path: FitTrack/Resources/FitTrack.entitlements
       properties:
         com.apple.developer.healthkit: true
         com.apple.developer.healthkit.access: []
+        com.apple.security.application-groups:
+          - group.com.minh.fittrack.native
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.minh.fittrack.native
@@ -66,6 +69,40 @@ targets:
       - sdk: WebKit.framework
       - sdk: MediaPlayer.framework
       - sdk: AVKit.framework
+      - target: FitTrackWidgets
+        embed: true
+        codeSign: false
+
+  FitTrackWidgets:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: FitTrackWidgets
+        excludes:
+          - "Resources/Info.plist"
+          - "Resources/FitTrackWidgets.entitlements"
+      - path: FitTrackShared
+    entitlements:
+      path: FitTrackWidgets/Resources/FitTrackWidgets.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.minh.fittrack.native
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.minh.fittrack.native.widgets
+        INFOPLIST_FILE: FitTrackWidgets/Resources/Info.plist
+        INFOPLIST_KEY_CFBundleDisplayName: FitTrack Widgets
+        GENERATE_INFOPLIST_FILE: YES
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) WIDGET_EXTENSION"
+        LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    dependencies:
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+      - sdk: ActivityKit.framework
+      - sdk: AppIntents.framework
 
   FitTrackTests:
     type: bundle.unit-test
@@ -87,6 +124,7 @@ schemes:
     build:
       targets:
         FitTrack: all
+        FitTrackWidgets: [running, archiving]
         FitTrackTests: [test]
     run:
       config: Debug

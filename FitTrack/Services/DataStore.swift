@@ -1,5 +1,8 @@
 import Foundation
 import Observation
+#if canImport(WidgetKit)
+import WidgetKit
+#endif
 
 @MainActor
 @Observable
@@ -10,7 +13,12 @@ public final class DataStore {
         didSet { persistence.saveAppearance(appearance) }
     }
     public var appLanguage: AppLanguage {
-        didSet { persistence.saveAppLanguage(appLanguage) }
+        didSet {
+            persistence.saveAppLanguage(appLanguage)
+            restTimer.registerNotificationCategories(locale: resolvedLocale)
+            syncLiveActivity()
+            publishWidgetSnapshot()
+        }
     }
     public var resolvedLocale: Locale {
         AppLocalization.locale(for: appLanguage)
@@ -19,7 +27,11 @@ public final class DataStore {
         AppLocalization.effectiveLanguageCode(for: appLanguage)
     }
     public var activeDraft: ActiveWorkoutDraft? {
-        didSet { persistence.saveActiveDraft(activeDraft) }
+        didSet {
+            persistence.saveActiveDraft(activeDraft)
+            syncLiveActivity()
+            publishWidgetSnapshot()
+        }
     }
     public private(set) var routines: [RoutineTemplate]
     public private(set) var activeProgramState: ActiveProgramState?
@@ -30,11 +42,13 @@ public final class DataStore {
     public private(set) var cloudUserEmail: String?
     public private(set) var lastSyncDate: Date?
     public var completedCelebrationSession: WorkoutSession?
+    public var pendingNavigationTab: FitTrackTab?
 
     public let persistence: LocalPersistence
     public let syncService: FirebaseSyncService
     public let audioManager: AudioManager
     public let restTimer: RestTimerManager
+    public let liveActivityManager: WorkoutLiveActivityManager
     public let diagnostics: DiagnosticsLog
     public let updateChecker: UpdateCheckerService
     public let healthKit: HealthKitManager
@@ -46,6 +60,11 @@ public final class DataStore {
 
     private var lastAppliedRemoteAppDataJSON: String?
     private var lastAppliedRemotePedometerJSON: String?
+    private var isSyncingRestMetadata = false
+
+    private static var isRunningUnitTests: Bool {
+        ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+    }
 
     public convenience init() {
         let persistence = LocalPersistence()
@@ -55,6 +74,7 @@ public final class DataStore {
             syncService: FirebaseSyncService(),
             audioManager: audio,
             restTimer: RestTimerManager(audioManager: audio),
+            liveActivityManager: WorkoutLiveActivityManager(),
             diagnostics: DiagnosticsLog()
         )
     }
@@ -64,6 +84,7 @@ public final class DataStore {
         syncService: FirebaseSyncService,
         audioManager: AudioManager? = nil,
         restTimer: RestTimerManager? = nil,
+        liveActivityManager: WorkoutLiveActivityManager? = nil,
         diagnostics: DiagnosticsLog,
         updateChecker: UpdateCheckerService? = nil,
         healthKit: HealthKitManager? = nil,
@@ -76,6 +97,7 @@ public final class DataStore {
         let audio = audioManager ?? AudioManager(persistence: persistence)
         self.audioManager = audio
         self.restTimer = restTimer ?? RestTimerManager(audioManager: audio)
+        self.liveActivityManager = liveActivityManager ?? WorkoutLiveActivityManager()
         self.diagnostics = diagnostics
         self.updateChecker = updateChecker ?? UpdateCheckerService()
         self.healthKit = healthKit ?? HealthKitManager()
@@ -117,6 +139,13 @@ public final class DataStore {
                 exerciseName: restoredDraft.restExerciseName
             )
         }
+
+        self.restTimer.registerNotificationCategories(locale: AppLocalization.locale(for: self.appLanguage))
+        self.restTimer.onStateChanged = { [weak self] in
+            self?.handleRestTimerStateChanged()
+        }
+        self.syncLiveActivity()
+        self.publishWidgetSnapshot()
     }
 
     public func bootstrapCloudSync() {
@@ -156,6 +185,7 @@ public final class DataStore {
             appData = finalData
             persistence.saveAppData(finalData)
             lastSyncDate = Date()
+            publishWidgetSnapshot()
         case .failure(let err):
             diagnostics.record(source: "firestore.remote", message: "Skipped invalid remote AppData: \(err.localizedDescription)")
         }
@@ -184,6 +214,7 @@ public final class DataStore {
         mutate(&next)
         appData = next
         persistence.saveAppData(next)
+        publishWidgetSnapshot()
 
         if let uid = cloudUserUID, let json = try? AppDataValidator.serializeCompactJSON(next) {
             lastAppliedRemoteAppDataJSON = json
@@ -201,6 +232,7 @@ public final class DataStore {
     public func updateUnitPreferences(_ next: UnitPreferences) {
         unitPreferences = next
         persistence.saveUnitPreferences(next)
+        syncLiveActivity()
         if let uid = cloudUserUID,
            let encoded = try? JSONEncoder().encode(next),
            let json = String(data: encoded, encoding: .utf8) {
@@ -644,6 +676,7 @@ public final class DataStore {
             activeProgramState = nil
             persistence.saveActiveProgramState(nil)
         }
+        publishWidgetSnapshot()
     }
 
     public func markActiveProgramDayCompleted(_ dayId: String) {
@@ -661,6 +694,7 @@ public final class DataStore {
         }
         activeProgramState = state
         persistence.saveActiveProgramState(state)
+        publishWidgetSnapshot()
     }
 
     public func resetActiveProgramWeek() {
@@ -668,6 +702,7 @@ public final class DataStore {
         state.completedDayIDs = []
         activeProgramState = state
         persistence.saveActiveProgramState(state)
+        publishWidgetSnapshot()
     }
 
     // MARK: - Personal Profile, HealthKit & 3-Tier Calorie Engine
@@ -790,12 +825,14 @@ public final class DataStore {
         if changed {
             pushPedometerHistoryToCloudIfSignedIn()
         }
+        publishWidgetSnapshot(now: now)
     }
 
     @discardableResult
     public func syncFromAppleHealth() async -> HealthKitSyncAttemptResult {
         let result = await healthKit.requestAuthorizationAndRefresh(workouts: appData.workouts)
         applyHealthKitBodyMeasurementsIfUnoverridden()
+        publishWidgetSnapshot()
         return result
     }
 
@@ -805,6 +842,7 @@ public final class DataStore {
         if result == .synced && (changed || !pedometer.historyPayload.days.isEmpty) {
             pushPedometerHistoryToCloudIfSignedIn()
         }
+        publishWidgetSnapshot(now: now)
         return result
     }
 
@@ -918,5 +956,196 @@ public final class DataStore {
 
     public func resetHomeBentoLayout() {
         updateHomeBentoItems(HomeBentoItem.defaultLayout)
+    }
+
+    // MARK: - Lock Screen, Live Activity, Deep Links & Widget Snapshot
+
+    private func handleRestTimerStateChanged() {
+        guard !isSyncingRestMetadata else { return }
+        isSyncingRestMetadata = true
+        syncRestTimerMetadataToDraft()
+        isSyncingRestMetadata = false
+        syncLiveActivity()
+    }
+
+    public func syncLiveActivity(now: Date = Date()) {
+        guard !Self.isRunningUnitTests else { return }
+        guard let draft = activeDraft else {
+            liveActivityManager.sync(draft: nil, state: nil)
+            return
+        }
+        let state = WorkoutLiveActivityStateBuilder.makeContentState(
+            draft: draft,
+            exercises: appData.exercises,
+            restEndDate: restTimer.endDate,
+            restTotalSec: restTimer.totalSeconds,
+            restExerciseName: restTimer.exerciseName,
+            unitPreferences: unitPreferences,
+            locale: resolvedLocale,
+            now: now
+        )
+        liveActivityManager.sync(draft: draft, state: state)
+    }
+
+    @discardableResult
+    public func completeNextUncompletedSetFromLiveActivity() -> Bool {
+        guard var draft = activeDraft else { return false }
+
+        var targetExerciseIndex: Int?
+        var targetSetIndex: Int?
+        for (exIdx, log) in draft.exercises.enumerated() {
+            if let setIdx = log.sets.firstIndex(where: { !$0.completed }) {
+                targetExerciseIndex = exIdx
+                targetSetIndex = setIdx
+                break
+            }
+        }
+
+        guard let exIdx = targetExerciseIndex, let setIdx = targetSetIndex else {
+            return false
+        }
+
+        draft.exercises[exIdx].sets[setIdx].completed = true
+        let updatedLog = draft.exercises[exIdx]
+        activeDraft = draft
+
+        audioManager.impactLight()
+        audioManager.play(.setComplete)
+
+        if let rest = updatedLog.restSec,
+           rest > 0,
+           SetGrouping.shouldAutoStartRest(in: updatedLog.sets, completedIndex: setIdx) {
+            let def = appData.exercises.first(where: { $0.id == updatedLog.exerciseId })
+            let exerciseTitle = def.map { ExerciseLocalization.localizedName(for: $0, locale: resolvedLocale) }
+            restTimer.start(seconds: rest, exerciseName: exerciseTitle)
+        } else {
+            syncLiveActivity()
+        }
+        return true
+    }
+
+    public func handleLiveActivityAction(_ action: LiveActivityAction) async {
+        switch action {
+        case .adjustRest(let deltaSeconds):
+            restTimer.adjust(by: deltaSeconds)
+        case .skipRest:
+            restTimer.clear()
+        case .logNextSet:
+            _ = completeNextUncompletedSetFromLiveActivity()
+        case .launchFromControl(let mode):
+            if activeDraft != nil {
+                pendingNavigationTab = .workout
+                return
+            }
+            switch mode {
+            case .smartStart:
+                if let state = activeProgramState,
+                   let program = ProgramCatalog.program(id: state.programId),
+                   let nextDay = state.nextDay(in: program) {
+                    startProgramDay(nextDay, program: program)
+                } else {
+                    startEmptyWorkout()
+                }
+            case .quickWorkout:
+                startEmptyWorkout()
+            }
+            pendingNavigationTab = .workout
+        }
+    }
+
+    @discardableResult
+    public func handleDeepLink(_ link: FitTrackDeepLink) -> FitTrackTab? {
+        switch link {
+        case .home:
+            return .home
+        case .activeWorkout:
+            return .workout
+        case .quickStart:
+            if activeDraft == nil {
+                startEmptyWorkout()
+            }
+            return .workout
+        case .startUpNextProgramDay(let programId, let dayId):
+            if activeDraft != nil {
+                return .workout
+            }
+            if let programId, let dayId,
+               let (program, day) = ProgramCatalog.day(programId: programId, dayId: dayId) {
+                startProgramDay(day, program: program)
+            } else if let state = activeProgramState,
+                      let program = ProgramCatalog.program(id: state.programId),
+                      let nextDay = state.nextDay(in: program) {
+                startProgramDay(nextDay, program: program)
+            } else {
+                startEmptyWorkout()
+            }
+            return .workout
+        }
+    }
+
+    public func makeWidgetSnapshot(now: Date = Date()) -> WidgetSnapshot {
+        let todayKey = DateKey.format(now)
+        let goalProgress = AnalyticsEngine.computeGoalProgress(
+            workouts: appData.workouts,
+            bodyweight: appData.bodyweight,
+            goals: appData.goals,
+            exercises: appData.exercises,
+            now: now
+        )
+        let calendarAnalytics = AnalyticsEngine.computeCalendarAnalytics(
+            workouts: appData.workouts,
+            exercises: appData.exercises,
+            weeklyWorkoutGoal: appData.goals.weeklyWorkouts,
+            todayKey: todayKey
+        )
+        let calorieSummary = todayCalorieSummary(now: now)
+        let activitySnapshot = resolvedTodayActivitySnapshot(now: now)
+
+        var upNextProgramId: String?
+        var upNextProgramName: String?
+        var upNextDayId: String?
+        var upNextDayTitle: String?
+        var upNextDaySubtitle: String?
+        var upNextEstimatedMinutes: Int?
+
+        if let state = activeProgramState,
+           let program = ProgramCatalog.program(id: state.programId),
+           let day = state.nextDay(in: program) {
+            upNextProgramId = program.id
+            upNextProgramName = program.localizedTitle(locale: resolvedLocale)
+            upNextDayId = day.id
+            upNextDayTitle = day.localizedTitle(locale: resolvedLocale)
+            upNextDaySubtitle = day.localizedFocus(locale: resolvedLocale)
+            upNextEstimatedMinutes = day.estimatedMinutes
+        }
+
+        return WidgetSnapshot(
+            updatedAt: now,
+            dateKey: todayKey,
+            languageCode: effectiveLanguageCode,
+            weeklyWorkoutsCompleted: goalProgress.weekSessionsDone,
+            weeklyWorkoutsGoal: goalProgress.weekSessionsTarget,
+            currentStreakDays: calendarAnalytics.currentDailyStreak,
+            hasActiveWorkout: activeDraft != nil,
+            activeWorkoutTitle: activeDraft?.title,
+            upNextProgramId: upNextProgramId,
+            upNextProgramName: upNextProgramName,
+            upNextDayId: upNextDayId,
+            upNextDayTitle: upNextDayTitle,
+            upNextDaySubtitle: upNextDaySubtitle,
+            upNextEstimatedMinutes: upNextEstimatedMinutes,
+            todayActiveKcal: Int(calorieSummary.activeKcal.rounded()),
+            todaySteps: Int((activitySnapshot.steps ?? 0).rounded())
+        )
+    }
+
+    public func publishWidgetSnapshot(now: Date = Date(), to directoryURL: URL? = nil) {
+        let snapshot = makeWidgetSnapshot(now: now)
+        _ = SharedAppGroup.writeSnapshot(snapshot, to: directoryURL)
+        #if canImport(WidgetKit)
+        if directoryURL == nil && !Self.isRunningUnitTests {
+            WidgetCenter.shared.reloadAllTimelines()
+        }
+        #endif
     }
 }

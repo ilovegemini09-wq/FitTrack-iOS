@@ -149,6 +149,17 @@ workflows:
           rm -rf Payload FitTrack-unsigned.ipa
           mkdir -p Payload
           cp -r "$CM_BUILD_DIR/.build/FitTrack.xcarchive/Products/Applications/FitTrack.app" Payload/
+          WIDGET_APPEX="Payload/FitTrack.app/PlugIns/FitTrackWidgets.appex"
+          if [ ! -d "$WIDGET_APPEX" ]; then
+            echo "ERROR: Expected FitTrackWidgets.appex at $WIDGET_APPEX"
+            exit 1
+          fi
+          codesign --force --sign - \
+            --entitlements FitTrackWidgets/Resources/FitTrackWidgets.entitlements \
+            --timestamp=none \
+            "$WIDGET_APPEX"
+          echo "Verified FitTrackWidgets entitlements:"
+          codesign -d --entitlements :- "$WIDGET_APPEX"
           codesign --force --sign - \
             --entitlements FitTrack/Resources/FitTrack.entitlements \
             --timestamp=none \

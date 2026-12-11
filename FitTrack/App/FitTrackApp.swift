@@ -8,7 +8,11 @@ public struct FitTrackApp: App {
     public typealias RootTab = FitTrackTab
 
     public init() {
-        self.store = DataStore()
+        let store = DataStore()
+        self.store = store
+        LiveActivityActionBridge.handler = { [weak store] action in
+            await store?.handleLiveActivityAction(action)
+        }
     }
 
     public var body: some Scene {
@@ -39,13 +43,33 @@ private struct FitTrackRootView: View {
         .preferredColorScheme(store.appearance.colorScheme)
         .task {
             store.bootstrapCloudSync()
+            store.syncLiveActivity()
+            store.publishWidgetSnapshot()
             await store.refreshActivitySourcesOnLaunchOrForeground()
             await store.updateChecker.checkForUpdates(force: false)
+        }
+        .onAppear {
+            if let pending = store.pendingNavigationTab {
+                selectedTab = pending
+                store.pendingNavigationTab = nil
+            }
+        }
+        .onChange(of: store.pendingNavigationTab) { _, newTab in
+            if let newTab {
+                selectedTab = newTab
+                store.pendingNavigationTab = nil
+            }
         }
         .onChange(of: selectedTab) { oldTab, newTab in
             tabActivation.handleTabChange(from: oldTab, to: newTab, statsSubTab: statsSubTab)
         }
         .onOpenURL { url in
+            if let link = FitTrackDeepLink.parse(url) {
+                if let targetTab = store.handleDeepLink(link) {
+                    selectedTab = targetTab
+                }
+                return
+            }
             _ = store.spotify.handleOpenURL(url)
         }
         .onChange(of: scenePhase) { _, newPhase in
@@ -57,6 +81,8 @@ private struct FitTrackRootView: View {
             case .active:
                 store.restTimer.markBecameActive()
                 store.syncRestTimerMetadataToDraft()
+                store.syncLiveActivity()
+                store.publishWidgetSnapshot()
                 store.workoutMusic.refreshState()
                 if store.activeDraft != nil {
                     store.spotify.reconnectSilentlyIfAuthorized()

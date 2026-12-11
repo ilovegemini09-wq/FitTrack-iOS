@@ -17,6 +17,16 @@ public struct DiagnosticsSheet: View {
                     LabeledContent("Bodyweight Entries", value: "\(store.appData.bodyweight.count)")
                     LabeledContent("Active Activity Source", value: store.primaryActivitySource.localizedTitle)
                     LabeledContent("Pedometer History", value: "\(store.pedometer.storedDaysCount)d · \(store.pedometer.authorizationStatus.rawValue)")
+                    LabeledContent(
+                        "Live Activities",
+                        value: store.liveActivityManager.areActivitiesEnabled
+                            ? L10n.string("Enabled")
+                            : L10n.string("Unavailable")
+                    )
+                    LabeledContent(
+                        "App Group",
+                        value: SharedAppGroup.resolvedGroupIdentifier ?? L10n.string("Fallback (No Shared Container)")
+                    )
                 }
 
                 Section("Recent Logs (\(store.diagnostics.entries.count))") {

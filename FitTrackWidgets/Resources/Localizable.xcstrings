@@ -1,0 +1,202 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "REST": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "REST" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "NGHỈ" } }
+      }
+    },
+    "Rest Complete": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Rest Complete" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Hết giờ nghỉ" } }
+      }
+    },
+    "Skip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Skip" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bỏ qua" } }
+      }
+    },
+    "Log Set": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Log Set" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Ghi hiệp" } }
+      }
+    },
+    "Open to Finish": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open to Finish" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mở để hoàn tất" } }
+      }
+    },
+    "Weekly Goal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Weekly Goal" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mục tiêu tuần" } }
+      }
+    },
+    "Track workouts completed toward your weekly goal.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Track workouts completed toward your weekly goal." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Theo dõi số buổi tập hoàn thành trong tuần." } }
+      }
+    },
+    "Up Next Workout": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Up Next Workout" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Buổi tập tiếp theo" } }
+      }
+    },
+    "Jump into your active workout or next scheduled program day.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Jump into your active workout or next scheduled program day." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mở ngay buổi tập đang diễn ra hoặc ngày tập tiếp theo." } }
+      }
+    },
+    "ACTIVE WORKOUT": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "ACTIVE WORKOUT" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "ĐANG TẬP" } }
+      }
+    },
+    "Workout": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Workout" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tập luyện" } }
+      }
+    },
+    "Tap to resume": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Tap to resume" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chạm để tiếp tục" } }
+      }
+    },
+    "UP NEXT": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "UP NEXT" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "TIẾP THEO" } }
+      }
+    },
+    "QUICK START": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "QUICK START" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "BẮT ĐẦU NHANH" } }
+      }
+    },
+    "Quick Workout": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Quick Workout" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tập nhanh" } }
+      }
+    },
+    "Tap to start training": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Tap to start training" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chạm để bắt đầu tập" } }
+      }
+    },
+    "Today's Burn & Steps": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Today's Burn & Steps" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Calo & Bước hôm nay" } }
+      }
+    },
+    "See today's active calories burned and step count on your Lock Screen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "See today's active calories burned and step count on your Lock Screen." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Xem calo vận động và số bước hôm nay trên Màn hình khóa." } }
+      }
+    },
+    "TODAY": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "TODAY" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "HÔM NAY" } }
+      }
+    },
+    "%@ steps": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ steps" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%@ bước" } }
+      }
+    },
+    "Start Workout": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Start Workout" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bắt đầu tập" } }
+      }
+    },
+    "Resume your active workout or start your next program day.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Resume your active workout or start your next program day." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tiếp tục buổi tập hiện tại hoặc bắt đầu ngày tập tiếp theo." } }
+      }
+    },
+    "Launch an empty quick workout immediately.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Launch an empty quick workout immediately." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mở ngay buổi tập nhanh trống." } }
+      }
+    },
+    "Adjust Rest Timer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Adjust Rest Timer" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Điều chỉnh thời gian nghỉ" } }
+      }
+    },
+    "Delta Seconds": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Delta Seconds" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Số giây thay đổi" } }
+      }
+    },
+    "Skip Rest": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Skip Rest" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bỏ qua nghỉ" } }
+      }
+    },
+    "Resume your active workout or start your next scheduled program day.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Resume your active workout or start your next scheduled program day." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tiếp tục buổi tập đang diễn ra hoặc bắt đầu ngày tập tiếp theo." } }
+      }
+    },
+    "Start an empty quick workout or resume your active workout.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Start an empty quick workout or resume your active workout." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bắt đầu buổi tập nhanh hoặc tiếp tục buổi tập đang diễn ra." } }
+      }
+    }
+  },
+  "version": "1.0"
+}

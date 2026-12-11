@@ -12,6 +12,14 @@
 				<string>fittrack-spotify</string>
 			</array>
 		</dict>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.minh.fittrack.native.deeplink</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>fittrack</string>
+			</array>
+		</dict>
 	</array>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
@@ -27,5 +35,9 @@
 	<string>FitTrack reads your steps, walking and running distance, active energy burned, workout heart rate, and body measurements from Apple Health to calculate accurate calories burned and keep your profile up to date.</string>
 	<key>NSMotionUsageDescription</key>
 	<string>FitTrack uses Motion &amp; Fitness data from your iPhone to track daily steps, walking and running distance, and floors climbed for your activity charts and calorie estimates.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
+	<key>NSSupportsLiveActivitiesFrequentUpdates</key>
+	<false/>
 </dict>
 </plist>
