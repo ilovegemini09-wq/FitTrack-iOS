@@ -99,7 +99,7 @@ public struct ProgramExercisePrescription: Codable, Identifiable, Equatable, Has
         let repDisplay = localizedRepRange(locale: locale)
         var base = "\(sets) × \(repDisplay)"
         if let targetRPE {
-            base += " · RPE \(UnitConverter.formatNumber(targetRPE, locale: locale))"
+            base += " · RPE \(UnitConverter.formatNumber(targetRPE))"
         }
         return base
     }
