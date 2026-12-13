@@ -83,7 +83,7 @@ public struct HomeMetricDetailSheet: View {
                     await store.refreshActivitySourcesOnLaunchOrForeground()
                 }
             ))
-            .softTopScrollEdgeEffect()
+            .nativeTopScrollEdgeEffect()
             .background(AppTheme.canvasBackground(for: colorScheme).ignoresSafeArea())
             .navigationTitle(currentPayload.title)
             .navigationBarTitleDisplayMode(.inline)
@@ -428,7 +428,7 @@ public struct HomeMetricDetailSheet: View {
                 .font(.system(size: 10, weight: .semibold))
                 .foregroundStyle(.secondary)
             Text(point.detail.isEmpty ? UnitConverter.formatNumber(point.value) : point.detail)
-                .font(.system(size: 12, weight: .bold, design: .rounded))
+                .nativeNumeric(.caption, weight: .semibold)
                 .foregroundStyle(.primary)
         }
         .padding(.horizontal, 10)

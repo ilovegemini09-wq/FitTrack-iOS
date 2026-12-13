@@ -27,7 +27,7 @@ public struct WorkoutHubView: View {
             VStack(alignment: .leading, spacing: layout.isCompactHeight ? 14 : 18) {
                 HStack {
                     Text("Fast logging with automatic last-session pre-fill")
-                        .font(.system(size: 13, weight: .medium))
+                        .font(.subheadline)
                         .foregroundStyle(.secondary)
                     Spacer()
                     Button {
@@ -66,7 +66,7 @@ public struct WorkoutHubView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack {
                         Text("Quick Start Routines")
-                            .font(.system(size: 18, weight: .bold))
+                            .font(.title3.bold())
                         Spacer()
                         Button("Create Routine") {
                             openNewRoutine()
@@ -94,7 +94,7 @@ public struct WorkoutHubView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack {
                         Text("Recent Workouts (\(store.appData.workouts.count))")
-                            .font(.system(size: 18, weight: .bold))
+                            .font(.title3.bold())
                         Spacer()
                         Image(systemName: "clock.arrow.circlepath")
                             .foregroundStyle(.secondary)
@@ -187,9 +187,9 @@ public struct WorkoutHubView: View {
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Start Empty Workout")
-                        .font(.system(size: 20, weight: .bold))
+                        .font(.title3.bold())
                     Text("Open session · Add any exercises on the fly")
-                        .font(.system(size: 13, weight: .medium))
+                        .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
@@ -229,7 +229,7 @@ public struct WorkoutHubView: View {
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
                     Text("\(last.title) · \(DateKey.formatShort(last.date))")
-                        .font(.system(size: 16, weight: .bold))
+                        .font(.headline)
                         .lineLimit(1)
                 }
             }
@@ -401,7 +401,8 @@ public struct WorkoutHubView: View {
 
                                 if state.completedCycles > 0 {
                                     Text(L10n.format("Cycle %lld", state.completedCycles + 1))
-                                        .font(.system(size: 10, weight: .bold, design: .rounded))
+                                        .font(.caption2.weight(.semibold))
+                                        .monospacedDigit()
                                         .foregroundStyle(.secondary)
                                         .padding(.horizontal, 6)
                                         .padding(.vertical, 2)
@@ -410,7 +411,7 @@ public struct WorkoutHubView: View {
                                 }
                             }
                             Text(displayedDay.localizedTitle())
-                                .font(.system(size: 19, weight: .bold))
+                                .font(.title3.bold())
                                 .foregroundStyle(.primary)
                                 .lineLimit(1)
                         }
@@ -433,7 +434,8 @@ public struct WorkoutHubView: View {
                 Spacer(minLength: 4)
 
                 Text("\(L10n.format("~%lld min", displayedDay.estimatedMinutes)) · \(L10n.format("%lld sets", adjustedTotalSets))")
-                    .font(.system(size: 11, weight: .semibold, design: .rounded))
+                    .font(.caption.weight(.semibold))
+                    .monospacedDigit()
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
@@ -466,7 +468,8 @@ public struct WorkoutHubView: View {
                                         .frame(width: 5, height: 5)
                                 }
                                 Text("D\(day.dayNumber)")
-                                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                                    .font(.caption2.weight(.semibold))
+                                    .monospacedDigit()
                             }
                             .foregroundStyle(
                                 isSelected
@@ -762,10 +765,11 @@ public struct WorkoutHubView: View {
                 } label: {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(w.title)
-                            .font(.system(size: 16, weight: .bold))
+                            .font(.headline)
                             .lineLimit(1)
                         Text("\(DateKey.formatShort(w.date)) · \(L10n.format("%lld min", mins)) · \(L10n.format("%lld sets", setsCount))\(vol > 0 ? " · \(UnitConverter.formatInteger(UnitConverter.displayVolume(vol, unit: wUnit))) \(wUnit.rawValue)" : "")")
-                            .font(.system(size: 12, weight: .medium, design: .rounded))
+                            .font(.footnote)
+                            .monospacedDigit()
                             .foregroundStyle(.secondary)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -816,7 +820,8 @@ public struct WorkoutHubView: View {
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
                             Text(formatSetsSummary(log.sets, kind: def?.kind ?? .strength))
-                                .font(.system(size: 12, weight: .regular, design: .rounded))
+                                .font(.footnote)
+                                .monospacedDigit()
                                 .foregroundStyle(.secondary)
                         }
                     }

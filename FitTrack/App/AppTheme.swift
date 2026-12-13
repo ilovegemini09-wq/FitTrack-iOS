@@ -83,7 +83,7 @@ public enum AppTheme {
 
     // MARK: - Typography Helpers
     public static func roundedFont(size: CGFloat, weight: Font.Weight = .bold) -> Font {
-        .system(size: size, weight: weight, design: .rounded)
+        .system(size: size, weight: weight, design: .default)
     }
 }
 
@@ -124,8 +124,13 @@ public extension View {
         modifier(FitTrackCardModifier(padding: padding, cornerRadius: cornerRadius))
     }
 
+    func nativeNumeric(_ style: Font.TextStyle = .body, weight: Font.Weight = .semibold) -> some View {
+        font(.system(style, design: .default, weight: weight))
+            .monospacedDigit()
+    }
+
     func roundedNumeric(size: CGFloat, weight: Font.Weight = .bold) -> some View {
-        font(.system(size: size, weight: weight, design: .rounded))
+        font(.system(size: size, weight: weight, design: .default))
             .monospacedDigit()
     }
 
@@ -138,31 +143,53 @@ public extension View {
     }
 }
 
+private struct TouchAbsorbingShapeView<S: Shape>: View {
+    let shape: S
+
+    var body: some View {
+        shape
+            .fill(Color.black.opacity(0.001))
+            .contentShape(shape)
+            .onTapGesture {}
+            .gesture(DragGesture(minimumDistance: 0))
+    }
+}
+
 public struct LiquidGlassRoundedRectModifier: ViewModifier {
     @Environment(\.colorScheme) private var colorScheme
     public let cornerRadius: CGFloat
     public let interactive: Bool
 
     public func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         if #available(iOS 26.0, *) {
-            let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
             if interactive {
-                content.glassEffect(.regular.interactive(), in: shape)
+                content
+                    .background { TouchAbsorbingShapeView(shape: shape) }
+                    .contentShape(shape)
+                    .glassEffect(.regular.interactive(), in: shape)
             } else {
                 content.glassEffect(.regular, in: shape)
             }
         } else {
-            content
-                .background(.ultraThinMaterial)
-                .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                        .stroke(
-                            colorScheme == .dark ? Color.white.opacity(0.14) : Color.primary.opacity(0.08),
-                            lineWidth: 1
-                        )
-                )
-                .shadow(color: Color.black.opacity(0.14), radius: 12, x: 0, y: 4)
+            Group {
+                if interactive {
+                    content.background { TouchAbsorbingShapeView(shape: shape) }
+                } else {
+                    content
+                }
+            }
+            .background(.ultraThinMaterial)
+            .clipShape(shape)
+            .contentShape(shape)
+            .overlay(
+                shape
+                    .stroke(
+                        colorScheme == .dark ? Color.white.opacity(0.14) : Color.primary.opacity(0.08),
+                        lineWidth: 1
+                    )
+            )
+            .shadow(color: Color.black.opacity(0.14), radius: 12, x: 0, y: 4)
         }
     }
 }
@@ -171,11 +198,15 @@ public struct LiquidGlassCapsuleModifier: ViewModifier {
     @Environment(\.colorScheme) private var colorScheme
 
     public func body(content: Content) -> some View {
+        let shape = Capsule()
         if #available(iOS 26.0, *) {
             content
-                .glassEffect(.regular.interactive(), in: Capsule())
+                .background { TouchAbsorbingShapeView(shape: shape) }
+                .contentShape(shape)
+                .glassEffect(.regular.interactive(), in: shape)
         } else {
             content
+                .background { TouchAbsorbingShapeView(shape: shape) }
                 .background {
                     ZStack {
                         Capsule()
@@ -199,7 +230,8 @@ public struct LiquidGlassCapsuleModifier: ViewModifier {
                             )
                     }
                 }
-                .clipShape(Capsule())
+                .clipShape(shape)
+                .contentShape(shape)
                 .overlay(
                     Capsule()
                         .strokeBorder(

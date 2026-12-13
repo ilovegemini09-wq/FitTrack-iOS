@@ -223,7 +223,7 @@ public struct StatsTabView: View {
                                 }
                             } label: {
                                 Text(tab.displayTitle)
-                                    .font(.system(size: layout.isCompactHeight ? 22 : 28, weight: .bold, design: .rounded))
+                                    .font(layout.isCompactHeight ? .title3.bold() : .title.bold())
                                     .foregroundStyle(isActive ? Color.primary : Color.secondary.opacity(0.55))
                                     .contentTransition(.interpolate)
                                     .fixedSize(horizontal: true, vertical: false)

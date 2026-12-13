@@ -277,7 +277,7 @@ public struct HistoryCalendarView: View {
                 .clipShape(Circle())
             VStack(alignment: .leading, spacing: 1) {
                 Text(value)
-                    .font(.system(size: 14, weight: .bold, design: .rounded))
+                    .nativeNumeric(.subheadline, weight: .bold)
                 Text(subtitle)
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
@@ -391,7 +391,7 @@ public struct HistoryCalendarView: View {
                             Spacer()
                             if gymDays > 0 {
                                 Text("\(gymDays)d")
-                                    .font(.system(size: 10, weight: .bold, design: .rounded))
+                                    .nativeNumeric(.caption2, weight: .bold)
                                     .foregroundStyle(AppTheme.tealCyan)
                             }
                         }

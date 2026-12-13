@@ -345,7 +345,7 @@ public struct TopRightUtilityPill: View {
         HStack(spacing: 12) {
             TopRightUtilityToolbarButtons(onOpenSettings: onOpenSettings)
         }
-        .font(.system(size: 15, weight: .semibold))
+        .font(.callout.weight(.semibold))
         .foregroundStyle(.primary)
         .buttonStyle(.liquidGlassIcon)
         .padding(.horizontal, 10)
@@ -373,7 +373,7 @@ public struct BentoEditUtilityPill: View {
                 onAdd()
             } label: {
                 Label("Add", systemImage: "plus")
-                    .font(.system(size: 13, weight: .bold))
+                    .font(.footnote.weight(.semibold))
                     .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
                     .padding(.horizontal, 10)
                     .frame(height: 30)
@@ -388,7 +388,7 @@ public struct BentoEditUtilityPill: View {
                 onDone()
             } label: {
                 Text("Done")
-                    .font(.system(size: 13, weight: .bold))
+                    .font(.footnote.weight(.semibold))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 12)
                     .frame(height: 30)
@@ -410,6 +410,18 @@ public struct SoftTopScrollEdgeModifier: ViewModifier {
     public func body(content: Content) -> some View {
         if #available(iOS 26.0, *) {
             content.scrollEdgeEffectHidden(true, for: .top)
+        } else {
+            content
+        }
+    }
+}
+
+public struct NativeTopScrollEdgeModifier: ViewModifier {
+    public init() {}
+
+    public func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content.scrollEdgeEffectStyle(.soft, for: .top)
         } else {
             content
         }
@@ -628,6 +640,10 @@ public extension ToolbarContent {
 public extension View {
     func softTopScrollEdgeEffect() -> some View {
         modifier(SoftTopScrollEdgeModifier())
+    }
+
+    func nativeTopScrollEdgeEffect() -> some View {
+        modifier(NativeTopScrollEdgeModifier())
     }
 
     func progressiveTopBarBlur() -> some View {

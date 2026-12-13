@@ -52,15 +52,15 @@ public struct RestTimerDockView: View {
                             GlassEffectContainer(spacing: 6) {
                                 HStack(spacing: 6) {
                                     Button("-15s") { onAdjust(-15) }
-                                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                                        .nativeNumeric(.caption, weight: .semibold)
                                         .buttonStyle(.glass)
 
                                     Button("+15s") { onAdjust(15) }
-                                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                                        .nativeNumeric(.caption, weight: .semibold)
                                         .buttonStyle(.glass)
 
                                     Button("Skip") { onSkip() }
-                                        .font(.system(size: 12, weight: .semibold))
+                                        .font(.caption.weight(.semibold))
                                         .buttonStyle(.glassProminent)
                                         .tint(AppTheme.electricBlue)
                                 }
@@ -68,7 +68,7 @@ public struct RestTimerDockView: View {
                         } else {
                             HStack(spacing: 6) {
                                 Button("-15s") { onAdjust(-15) }
-                                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                                    .nativeNumeric(.caption, weight: .semibold)
                                     .padding(.horizontal, 10)
                                     .padding(.vertical, compact ? 5 : 7)
                                     .background(Color.primary.opacity(0.08))
@@ -76,7 +76,7 @@ public struct RestTimerDockView: View {
                                     .buttonStyle(.liquidGlassPill)
 
                                 Button("+15s") { onAdjust(15) }
-                                    .font(.system(size: 12, weight: .bold, design: .rounded))
+                                    .nativeNumeric(.caption, weight: .semibold)
                                     .padding(.horizontal, 10)
                                     .padding(.vertical, compact ? 5 : 7)
                                     .background(Color.primary.opacity(0.08))
@@ -84,7 +84,7 @@ public struct RestTimerDockView: View {
                                     .buttonStyle(.liquidGlassPill)
 
                                 Button("Skip") { onSkip() }
-                                    .font(.system(size: 12, weight: .semibold))
+                                    .font(.caption.weight(.semibold))
                                     .foregroundStyle(.white)
                                     .padding(.horizontal, 12)
                                     .padding(.vertical, compact ? 5 : 7)

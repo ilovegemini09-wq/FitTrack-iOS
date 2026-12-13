@@ -262,7 +262,7 @@ public struct SetRowView: View {
             }
         } label: {
             Text(badgeLabel)
-                .roundedNumeric(size: 13, weight: .bold)
+                .nativeNumeric(.footnote, weight: .bold)
                 .foregroundStyle(badgeForeground)
                 .frame(
                     width: isWide ? SetRowMetrics.wideBadgeWidth : SetRowMetrics.compactBadgeWidth,
@@ -280,7 +280,7 @@ public struct SetRowView: View {
     private var previousColumn: some View {
         VStack(alignment: isWide ? .center : .leading, spacing: 1) {
             Text(previousDisplay.primary)
-                .roundedNumeric(size: 12, weight: .semibold)
+                .nativeNumeric(.caption, weight: .semibold)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
             if let rpe = previousDisplay.rpe {
@@ -308,7 +308,7 @@ public struct SetRowView: View {
                         .keyboardType(.decimalPad)
                         .focused($focusedField, equals: .distance)
                         .multilineTextAlignment(.trailing)
-                        .roundedNumeric(size: 14, weight: .bold)
+                        .nativeNumeric(.callout, weight: .semibold)
                         .frame(maxWidth: isWide ? 72 : .infinity)
                         .onChange(of: distanceText) { _, newVal in
                             let clean = newVal.replacingOccurrences(of: ",", with: ".")
@@ -343,7 +343,7 @@ public struct SetRowView: View {
                         .keyboardType(.numbersAndPunctuation)
                         .focused($focusedField, equals: .duration)
                         .multilineTextAlignment(.center)
-                        .roundedNumeric(size: 13, weight: .bold)
+                        .nativeNumeric(.footnote, weight: .bold)
                         .frame(maxWidth: isWide ? 72 : .infinity)
                         .onChange(of: durationText) { _, newVal in
                             var next = set
@@ -364,7 +364,7 @@ public struct SetRowView: View {
                             .keyboardType(.decimalPad)
                             .focused($focusedField, equals: .weight)
                             .multilineTextAlignment(.trailing)
-                            .roundedNumeric(size: 14, weight: .bold)
+                            .nativeNumeric(.callout, weight: .semibold)
                             .frame(maxWidth: isWide ? 72 : .infinity)
                             .onChange(of: weightText) { _, newVal in
                                 let clean = newVal.replacingOccurrences(of: ",", with: ".")
@@ -397,7 +397,7 @@ public struct SetRowView: View {
                         .keyboardType(.numberPad)
                         .focused($focusedField, equals: .reps)
                         .multilineTextAlignment(.trailing)
-                        .roundedNumeric(size: 14, weight: .bold)
+                        .nativeNumeric(.callout, weight: .semibold)
                         .frame(maxWidth: isWide ? 72 : .infinity)
                         .onChange(of: repsText) { _, newVal in
                             if let r = Int(newVal) {
@@ -428,7 +428,7 @@ public struct SetRowView: View {
                 .keyboardType(.decimalPad)
                 .focused($focusedField, equals: .distance)
                 .multilineTextAlignment(.center)
-                .roundedNumeric(size: 14, weight: .bold)
+                .nativeNumeric(.callout, weight: .semibold)
                 .frame(maxWidth: isWide ? SetRowMetrics.wideWeightOrDistanceWidth : .infinity)
                 .frame(width: isWide ? SetRowMetrics.wideWeightOrDistanceWidth : nil, height: inputHeight)
                 .background(AppTheme.secondarySurface(for: colorScheme))
@@ -446,7 +446,7 @@ public struct SetRowView: View {
                 .keyboardType(.numbersAndPunctuation)
                 .focused($focusedField, equals: .duration)
                 .multilineTextAlignment(.center)
-                .roundedNumeric(size: 13, weight: .bold)
+                .nativeNumeric(.footnote, weight: .bold)
                 .frame(
                     width: isWide ? SetRowMetrics.wideRepsOrDurationWidth : SetRowMetrics.compactDurationWidth,
                     height: inputHeight
@@ -464,7 +464,7 @@ public struct SetRowView: View {
                     .keyboardType(.decimalPad)
                     .focused($focusedField, equals: .weight)
                     .multilineTextAlignment(.center)
-                    .roundedNumeric(size: 14, weight: .bold)
+                    .nativeNumeric(.callout, weight: .semibold)
                     .frame(maxWidth: isWide ? SetRowMetrics.wideWeightOrDistanceWidth : .infinity)
                     .frame(width: isWide ? SetRowMetrics.wideWeightOrDistanceWidth : nil, height: inputHeight)
                     .background(AppTheme.secondarySurface(for: colorScheme))
@@ -487,7 +487,7 @@ public struct SetRowView: View {
                 .keyboardType(.numberPad)
                 .focused($focusedField, equals: .reps)
                 .multilineTextAlignment(.center)
-                .roundedNumeric(size: 14, weight: .bold)
+                .nativeNumeric(.callout, weight: .semibold)
                 .frame(
                     maxWidth: kind == .reps
                         ? (isWide ? SetRowMetrics.wideRepsOnlyWidth : .infinity)
@@ -543,7 +543,7 @@ public struct SetRowView: View {
             HStack(spacing: 4) {
                 Spacer(minLength: useInlineRPEMenu ? 2 : 4)
                 Text(set.rpe.map { UnitConverter.formatNumber($0) } ?? "—")
-                    .roundedNumeric(size: 13, weight: .bold)
+                    .nativeNumeric(.footnote, weight: .bold)
                     .foregroundStyle(set.rpe != nil ? Color.primary : Color.secondary)
                 if useInlineRPEMenu {
                     Image(systemName: "chevron.down")
@@ -593,7 +593,7 @@ public struct SetRowView: View {
                         .transition(.scale(scale: 0.7).combined(with: .opacity))
                 }
                 Image(systemName: "checkmark")
-                    .font(.system(size: 14, weight: .bold))
+                    .font(.callout.weight(.bold))
                     .foregroundStyle(set.completed ? Color.white : Color.secondary)
                     .symbolEffect(.bounce, value: set.completed)
                     .frame(width: size, height: size)
@@ -609,7 +609,7 @@ public struct SetRowView: View {
     private var compactRPERow: some View {
         HStack(spacing: 5) {
             Text("RPE")
-                .font(.system(size: 11, weight: .semibold))
+                .font(.caption2.weight(.semibold))
                 .foregroundStyle(.secondary)
 
             Spacer()
@@ -634,7 +634,7 @@ public struct SetRowView: View {
             onUpdate(next)
         } label: {
             Text(option.label)
-                .font(.system(size: 11, weight: .bold, design: .rounded))
+                .nativeNumeric(.caption, weight: .semibold)
                 .foregroundStyle(selected ? Color.white : Color.primary)
                 .frame(minWidth: 28, minHeight: 26, maxHeight: 26)
                 .padding(.horizontal, 4)

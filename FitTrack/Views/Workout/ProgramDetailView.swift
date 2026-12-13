@@ -283,7 +283,7 @@ public struct ProgramDetailView: View {
                     } label: {
                         HStack(spacing: 12) {
                             Text("\(idx + 1)")
-                                .font(.system(size: 12, weight: .bold, design: .rounded))
+                                .nativeNumeric(.caption, weight: .semibold)
                                 .foregroundStyle(program.goal.accentColor)
                                 .frame(width: 26, height: 26)
                                 .background(program.goal.accentColor.opacity(0.12))

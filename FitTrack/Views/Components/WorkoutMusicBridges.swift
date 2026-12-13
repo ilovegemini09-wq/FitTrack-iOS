@@ -26,6 +26,71 @@ public struct AudioRoutePickerView: UIViewRepresentable {
     }
 }
 
+@MainActor
+public final class AudioRoutePickerController {
+    weak var routePickerView: AVRoutePickerView?
+
+    public init() {}
+
+    public func presentRoutePicker() {
+        guard let routePickerView else { return }
+        if let button = findFirstButton(in: routePickerView) {
+            button.sendActions(for: .touchUpInside)
+        } else if let control = findFirstControl(in: routePickerView) {
+            control.sendActions(for: .touchUpInside)
+        }
+    }
+
+    private func findFirstButton(in view: UIView) -> UIButton? {
+        if let button = view as? UIButton {
+            return button
+        }
+        for subview in view.subviews {
+            if let found = findFirstButton(in: subview) {
+                return found
+            }
+        }
+        return nil
+    }
+
+    private func findFirstControl(in view: UIView) -> UIControl? {
+        if let control = view as? UIControl {
+            return control
+        }
+        for subview in view.subviews {
+            if let found = findFirstControl(in: subview) {
+                return found
+            }
+        }
+        return nil
+    }
+}
+
+public struct AudioRoutePickerHostView: UIViewRepresentable {
+    public let controller: AudioRoutePickerController
+
+    public init(controller: AudioRoutePickerController) {
+        self.controller = controller
+    }
+
+    public func makeUIView(context: Context) -> AVRoutePickerView {
+        let picker = AVRoutePickerView(frame: .zero)
+        picker.prioritizesVideoDevices = false
+        picker.backgroundColor = .clear
+        picker.tintColor = .clear
+        picker.activeTintColor = .clear
+        picker.alpha = 0.015
+        controller.routePickerView = picker
+        return picker
+    }
+
+    public func updateUIView(_ uiView: AVRoutePickerView, context: Context) {
+        uiView.tintColor = .clear
+        uiView.activeTintColor = .clear
+        controller.routePickerView = uiView
+    }
+}
+
 public struct AppleMusicPickerSheet: UIViewControllerRepresentable {
     public let onPick: @MainActor (MPMediaItemCollection) -> Void
     public let onCancel: @MainActor () -> Void

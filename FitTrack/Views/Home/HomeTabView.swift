@@ -33,7 +33,7 @@ public struct HomeTabView: View {
             ScrollView(.vertical) {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(subtitleText)
-                        .font(.system(size: 13, weight: .medium))
+                        .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
 
@@ -60,7 +60,7 @@ public struct HomeTabView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Text("Home")
-                        .font(.system(size: layout.isCompactHeight ? 22 : 28, weight: .bold, design: .rounded))
+                        .font(layout.isCompactHeight ? .title3.bold() : .title.bold())
                         .foregroundStyle(.primary)
                         .fixedSize(horizontal: true, vertical: false)
                 }

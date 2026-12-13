@@ -41,13 +41,13 @@ struct OnboardingBuildingPlanView: View {
                     .shadow(color: AppTheme.electricBlue.opacity(0.3), radius: 16, x: 0, y: 6)
 
                 Image(systemName: "sparkles")
-                    .font(.system(size: 34, weight: .bold))
+                    .font(.largeTitle.weight(.semibold))
                     .foregroundStyle(.white)
             }
 
             VStack(spacing: 8) {
                 Text("Building your plan...")
-                    .font(.system(size: 26, weight: .bold, design: .rounded))
+                    .font(.title.bold())
                     .multilineTextAlignment(.center)
 
                 Text("Tailoring workouts and calorie targets to your profile")
@@ -200,7 +200,7 @@ struct OnboardingPlanRevealView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 12) {
                 Image(systemName: selected.iconName)
-                    .font(.system(size: 20, weight: .bold))
+                    .font(.title3.weight(.semibold))
                     .foregroundStyle(.white)
                     .frame(width: 46, height: 46)
                     .background(selected.goal.accentColor)
@@ -269,8 +269,7 @@ struct OnboardingPlanRevealView: View {
             .buttonStyle(.liquidGlassPill)
             .matchedZoomSourceIfAvailable(id: "onboarding-program-preview", in: previewNamespace)
         }
-        .padding(18)
-        .liquidGlassRoundedRect(cornerRadius: 24, interactive: false)
+        .fitTrackCard(padding: 18)
     }
 
     private func baselineMetricsStrip(result: RecommendationResult, selected: WorkoutProgram) -> some View {
@@ -303,7 +302,7 @@ struct OnboardingPlanRevealView: View {
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
             Text(value)
-                .roundedNumeric(size: 20, weight: .bold)
+                .nativeNumeric(.title3, weight: .bold)
                 .foregroundStyle(accent)
                 .lineLimit(1)
             Text(L10n.string(unit, locale: store.resolvedLocale))
@@ -324,13 +323,13 @@ struct OnboardingPlanRevealView: View {
     private func dayBreakdownCard(selected: WorkoutProgram) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Weekly Split Breakdown")
-                .font(.subheadline.weight(.bold))
+                .font(.headline)
 
             VStack(spacing: 0) {
                 ForEach(Array(selected.days.enumerated()), id: \.element.id) { idx, day in
                     HStack(spacing: 12) {
                         Text("\(day.dayNumber)")
-                            .roundedNumeric(size: 13, weight: .bold)
+                            .nativeNumeric(.footnote, weight: .bold)
                             .foregroundStyle(.white)
                             .frame(width: 28, height: 28)
                             .background(selected.goal.accentColor)
@@ -376,7 +375,7 @@ struct OnboardingPlanRevealView: View {
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: program.iconName)
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.callout.weight(.semibold))
                     .foregroundStyle(program.goal.accentColor)
                     .frame(width: 38, height: 38)
                     .background(program.goal.accentColor.opacity(0.14))

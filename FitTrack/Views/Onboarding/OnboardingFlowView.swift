@@ -220,12 +220,11 @@ private struct OnboardingProgressPill: View {
             .frame(width: 112, height: 6)
 
             Text("\(stepNumber)/\(totalSteps)")
-                .roundedNumeric(size: 12, weight: .bold)
+                .nativeNumeric(.caption, weight: .semibold)
                 .foregroundStyle(.secondary)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 6)
-        .liquidGlassCapsule()
+        .padding(.horizontal, 10)
+        .padding(.vertical, 4)
     }
 }
 
@@ -277,11 +276,11 @@ private struct OnboardingBottomCTABar: ViewModifier {
                         VStack(spacing: 8) {
                             Button(action: step == .planReveal ? onStartPlan : onContinue) {
                                 Label(primaryTitle, systemImage: primaryIcon)
-                                    .font(.headline.weight(.bold))
+                                    .font(.headline)
                                     .frame(maxWidth: .infinity)
-                                    .frame(height: 40)
                             }
                             .buttonStyle(.glassProminent)
+                            .controlSize(.large)
                             .tint(step == .planReveal ? selectedAccent : AppTheme.electricBlue)
                             .glassEffectID("onboarding-primary-cta", in: namespace)
 
@@ -290,9 +289,9 @@ private struct OnboardingBottomCTABar: ViewModifier {
                                     Label(L10n.string("Sign In / Restore Backup", locale: locale), systemImage: "icloud.and.arrow.down")
                                         .font(.subheadline.weight(.semibold))
                                         .frame(maxWidth: .infinity)
-                                        .frame(height: 36)
                                 }
                                 .buttonStyle(.glass)
+                                .controlSize(.large)
                                 .glassEffectID("onboarding-secondary-cta", in: namespace)
                             }
                         }
@@ -301,7 +300,7 @@ private struct OnboardingBottomCTABar: ViewModifier {
                     if step == .welcome {
                         Button(action: onSampleData) {
                             Text("Preview with Sample Data")
-                                .font(.caption.weight(.semibold))
+                                .font(.subheadline.weight(.medium))
                                 .foregroundStyle(.secondary)
                                 .padding(.vertical, 4)
                         }

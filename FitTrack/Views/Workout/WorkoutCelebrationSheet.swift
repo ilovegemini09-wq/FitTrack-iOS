@@ -112,32 +112,19 @@ public struct WorkoutCelebrationSheet: View {
                         .ignoresSafeArea()
                         .allowsHitTesting(false)
                 }
-                .safeAreaInset(edge: .bottom) {
-                    VStack(spacing: 0) {
-                        Divider()
-                        Button {
-                            dismissCelebration()
-                        } label: {
-                            Text("Done")
-                                .font(.headline)
-                                .foregroundStyle(.white)
-                                .frame(maxWidth: sheetLayout.isWide ? 340 : .infinity)
-                                .frame(height: sheetLayout.isCompactHeight ? 42 : 50)
-                                .background(AppTheme.electricBlue)
-                                .clipShape(Capsule())
-                        }
-                        .buttonStyle(.plain)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, sheetLayout.isCompactHeight ? 8 : 12)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .background(.ultraThinMaterial)
-                }
-                .softTopScrollEdgeEffect()
+                .modifier(
+                    CelebrationBottomBarModifier(
+                        isWide: sheetLayout.isWide,
+                        isCompactHeight: sheetLayout.isCompactHeight,
+                        onDone: { dismissCelebration() }
+                    )
+                )
+                .softTopAndBottomScrollEdgeEffect()
                 .background(AppTheme.canvasBackground(for: colorScheme).ignoresSafeArea())
+                .navigationTitle("Summary")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
+                    ToolbarItem(placement: .topBarTrailing) {
                         ModalCloseButton("Done") {
                             dismissCelebration()
                         }
@@ -211,13 +198,13 @@ public struct WorkoutCelebrationSheet: View {
     private func effortRatingCard(data: CelebrationInsights) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(data.effortRating.title)
-                .font(.subheadline.weight(.bold))
+                .font(.headline)
             Text(data.effortRating.subtitle)
-                .font(.caption)
+                .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .fitTrackCard(padding: 14)
+        .fitTrackCard(padding: 16)
     }
 
     private var trainerCheckInCard: some View {
@@ -228,7 +215,7 @@ public struct WorkoutCelebrationSheet: View {
             // Header
             HStack(spacing: 10) {
                 Image(systemName: "figure.mind.and.body")
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.callout.weight(.semibold))
                     .foregroundStyle(AppTheme.tealCyan)
                     .frame(width: 36, height: 36)
                     .background(AppTheme.tealCyan.opacity(0.14))
@@ -236,9 +223,9 @@ public struct WorkoutCelebrationSheet: View {
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Trainer Check-In")
-                        .font(.subheadline.weight(.bold))
+                        .font(.headline)
                     Text("How did today's workout feel?")
-                        .font(.caption)
+                        .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
             }
@@ -289,9 +276,9 @@ public struct WorkoutCelebrationSheet: View {
                     } label: {
                         HStack(spacing: 5) {
                             Image(systemName: effort.iconName)
-                                .font(.system(size: 11, weight: .semibold))
+                                .font(.caption2.weight(.semibold))
                             Text(effort.localizedTitle())
-                                .font(.caption.weight(.semibold))
+                                .font(.footnote.weight(.semibold))
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.85)
                         }
@@ -351,12 +338,12 @@ public struct WorkoutCelebrationSheet: View {
                             } label: {
                                 HStack(spacing: 10) {
                                     Image(systemName: isChosen ? "checkmark.circle.fill" : action.iconName)
-                                        .font(.system(size: 15, weight: .semibold))
+                                        .font(.callout.weight(.semibold))
                                         .foregroundStyle(isChosen ? effort.accentColor : .secondary)
                                         .frame(width: 22)
 
                                     Text(action.localizedTitle(for: effort))
-                                        .font(.subheadline.weight(isChosen ? .bold : .medium))
+                                        .font(.subheadline.weight(isChosen ? .semibold : .regular))
                                         .foregroundStyle(.primary)
                                         .multilineTextAlignment(.leading)
 
@@ -364,7 +351,8 @@ public struct WorkoutCelebrationSheet: View {
 
                                     if let badge = action.localizedBadge() {
                                         Text(badge)
-                                            .font(.system(size: 11, weight: .bold, design: .rounded))
+                                            .font(.caption.weight(.semibold))
+                                            .monospacedDigit()
                                             .foregroundStyle(isChosen ? .white : effort.accentColor)
                                             .padding(.horizontal, 8)
                                             .padding(.vertical, 4)
@@ -467,14 +455,14 @@ public struct WorkoutCelebrationSheet: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(pr.exerciseName)
-                            .font(.subheadline.weight(.bold))
+                            .font(.subheadline.weight(.semibold))
                         Text(pr.badges.joined(separator: " · "))
-                            .font(.caption)
+                            .font(.footnote)
                             .foregroundStyle(AppTheme.coralOrange)
                     }
                     Spacer()
                     Text("\(UnitConverter.formatWeightValue(pr.weightKg, unit: wUnit)) \(wUnit.rawValue) × \(pr.reps)")
-                        .roundedNumeric(size: 14, weight: .bold)
+                        .nativeNumeric(.subheadline, weight: .semibold)
                 }
                 .padding(10)
                 .background(AppTheme.coralOrange.opacity(0.08))
@@ -514,9 +502,9 @@ public struct WorkoutCelebrationSheet: View {
             ForEach(data.overloadTips) { tip in
                 VStack(alignment: .leading, spacing: 2) {
                     Text(tip.exerciseName)
-                        .font(.caption.weight(.bold))
+                        .font(.subheadline.weight(.semibold))
                     Text(tip.tip)
-                        .font(.caption)
+                        .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
             }
@@ -530,20 +518,31 @@ public struct WorkoutCelebrationSheet: View {
             Text("Log Today's Bodyweight (\(wUnit.rawValue))")
                 .font(.headline)
             HStack(spacing: 10) {
-                Button("-0.5") { adjustWeight(-0.5) }
-                    .buttonStyle(.bordered)
+                weightStepButton("-0.5", delta: -0.5)
                 TextField("75.0", text: $weightText)
                     .keyboardType(.decimalPad)
                     .multilineTextAlignment(.center)
-                    .roundedNumeric(size: 18, weight: .bold)
-                    .frame(height: 40)
+                    .nativeNumeric(.headline, weight: .bold)
+                    .frame(height: 44)
                     .background(AppTheme.secondarySurface(for: colorScheme))
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
-                Button("+0.5") { adjustWeight(0.5) }
-                    .buttonStyle(.bordered)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                weightStepButton("+0.5", delta: 0.5)
             }
         }
         .fitTrackCard(padding: 16)
+    }
+
+    @ViewBuilder
+    private func weightStepButton(_ title: String, delta: Double) -> some View {
+        if #available(iOS 26.0, *) {
+            Button(title) { adjustWeight(delta) }
+                .nativeNumeric(.subheadline, weight: .semibold)
+                .buttonStyle(.glass)
+        } else {
+            Button(title) { adjustWeight(delta) }
+                .nativeNumeric(.subheadline, weight: .semibold)
+                .buttonStyle(.bordered)
+        }
     }
 
     // MARK: - Trophy Achievement Hero
@@ -722,12 +721,12 @@ public struct WorkoutCelebrationSheet: View {
         color: Color,
         formatter: @escaping @Sendable (Double) -> String
     ) -> some View {
-        VStack(spacing: 2) {
+        VStack(spacing: 3) {
             Text(label)
-                .font(.caption2.weight(.semibold))
+                .font(.caption.weight(.medium))
                 .foregroundStyle(.secondary)
             CountingNumberText(value: value, formatter: formatter)
-                .roundedNumeric(size: 16, weight: .bold)
+                .nativeNumeric(.title3, weight: .bold)
                 .foregroundStyle(color)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
@@ -759,5 +758,49 @@ public struct WorkoutCelebrationSheet: View {
                 weightKg: canonicalKg
             )
         )
+    }
+}
+
+private struct CelebrationBottomBarModifier: ViewModifier {
+    let isWide: Bool
+    let isCompactHeight: Bool
+    let onDone: () -> Void
+
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content.safeAreaBar(edge: .bottom, spacing: 0) {
+                Button(action: onDone) {
+                    Text("Done")
+                        .font(.headline)
+                        .frame(maxWidth: isWide ? 340 : .infinity)
+                        .frame(height: isCompactHeight ? 34 : 40)
+                }
+                .buttonStyle(.glassProminent)
+                .tint(AppTheme.electricBlue)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .frame(maxWidth: .infinity)
+            }
+        } else {
+            content.safeAreaInset(edge: .bottom) {
+                VStack(spacing: 0) {
+                    Divider()
+                    Button(action: onDone) {
+                        Text("Done")
+                            .font(.headline)
+                            .foregroundStyle(.white)
+                            .frame(maxWidth: isWide ? 340 : .infinity)
+                            .frame(height: isCompactHeight ? 42 : 50)
+                            .background(AppTheme.electricBlue)
+                            .clipShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, isCompactHeight ? 8 : 12)
+                }
+                .frame(maxWidth: .infinity)
+                .background(.ultraThinMaterial)
+            }
+        }
     }
 }

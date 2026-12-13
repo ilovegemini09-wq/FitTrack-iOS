@@ -62,7 +62,7 @@ public struct ProfileAvatarView: View {
         case .initials, .customImage:
             // Future-ready: customImage will load generated/selected avatar file when added.
             Text(initials)
-                .font(.system(size: size * 0.36, weight: .bold, design: .rounded))
+                .font(.system(size: size * 0.36, weight: .bold, design: .default))
                 .foregroundStyle(.white)
         case .symbol:
             Image(systemName: config.symbolName)

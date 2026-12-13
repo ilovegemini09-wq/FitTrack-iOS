@@ -48,14 +48,14 @@ struct OnboardingWelcomeStepView: View {
                         .shadow(color: AppTheme.electricBlue.opacity(0.32), radius: 18, x: 0, y: 8)
 
                     Image(systemName: "figure.strengthtraining.traditional")
-                        .font(.system(size: 36, weight: .bold))
+                        .font(.largeTitle.weight(.semibold))
                         .foregroundStyle(.white)
                 }
                 .padding(.top, 8)
 
                 VStack(spacing: 8) {
                     Text("Welcome to FitTrack")
-                        .font(.system(size: 30, weight: .bold, design: .rounded))
+                        .font(.largeTitle.bold())
                         .multilineTextAlignment(.center)
 
                     Text("Get a science-backed workout split and daily calorie baseline tailored to your body, equipment, and schedule.")
@@ -69,7 +69,7 @@ struct OnboardingWelcomeStepView: View {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 8) {
                     Label("Language", systemImage: "globe")
-                        .font(.caption.weight(.bold))
+                        .font(.footnote.weight(.semibold))
                         .foregroundStyle(.secondary)
 
                     Picker("Language", selection: selectedLanguage) {
@@ -81,7 +81,7 @@ struct OnboardingWelcomeStepView: View {
 
                 VStack(alignment: .leading, spacing: 8) {
                     Label("Units", systemImage: "scalemass.fill")
-                        .font(.caption.weight(.bold))
+                        .font(.footnote.weight(.semibold))
                         .foregroundStyle(.secondary)
 
                     Picker("Units", selection: selectedUnitSystem) {
@@ -92,8 +92,7 @@ struct OnboardingWelcomeStepView: View {
                     .pickerStyle(.segmented)
                 }
             }
-            .padding(18)
-            .liquidGlassRoundedRect(cornerRadius: 24, interactive: false)
+            .fitTrackCard(padding: 18)
 
             VStack(alignment: .leading, spacing: 10) {
                 featureRow(
@@ -128,7 +127,7 @@ struct OnboardingWelcomeStepView: View {
     private func featureRow(icon: String, color: Color, title: String, subtitle: String) -> some View {
         HStack(spacing: 12) {
             Image(systemName: icon)
-                .font(.system(size: 15, weight: .semibold))
+                .font(.callout.weight(.semibold))
                 .foregroundStyle(color)
                 .frame(width: 34, height: 34)
                 .background(color.opacity(0.14))
@@ -138,7 +137,7 @@ struct OnboardingWelcomeStepView: View {
                 Text(L10n.string(title, locale: store.resolvedLocale))
                     .font(.subheadline.weight(.semibold))
                 Text(L10n.string(subtitle, locale: store.resolvedLocale))
-                    .font(.caption)
+                    .font(.footnote)
                     .foregroundStyle(.secondary)
             }
         }
@@ -382,7 +381,7 @@ struct OnboardingTrainingProfileStepView: View {
 
     private func sectionTitle(_ key: String) -> some View {
         Text(L10n.string(key, locale: store.resolvedLocale))
-            .font(.subheadline.weight(.bold))
+            .font(.headline)
             .foregroundStyle(.primary)
     }
 
@@ -481,7 +480,7 @@ struct OnboardingBiometricsStepView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
                 Image(systemName: "heart.fill")
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(.headline)
                     .foregroundStyle(AppTheme.coralOrange)
                     .frame(width: 40, height: 40)
                     .background(AppTheme.coralOrange.opacity(0.14))
@@ -489,9 +488,9 @@ struct OnboardingBiometricsStepView: View {
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Sync Apple Health")
-                        .font(.subheadline.weight(.bold))
+                        .font(.headline)
                     Text(healthSyncSubtitle)
-                        .font(.caption)
+                        .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
 
@@ -508,7 +507,7 @@ struct OnboardingBiometricsStepView: View {
                         Task { await viewModel.syncAppleHealth(using: store) }
                     } label: {
                         Text("Sync")
-                            .font(.caption.weight(.bold))
+                            .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.white)
                             .padding(.horizontal, 14)
                             .padding(.vertical, 8)
@@ -519,8 +518,7 @@ struct OnboardingBiometricsStepView: View {
                 }
             }
         }
-        .padding(16)
-        .liquidGlassRoundedRect(cornerRadius: 22, interactive: false)
+        .fitTrackCard(padding: 16)
     }
 
     private var healthSyncSubtitle: String {
@@ -546,7 +544,7 @@ struct OnboardingBiometricsStepView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text("Use Date of Birth")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.body)
                 Spacer()
                 Toggle("", isOn: Binding(
                     get: { viewModel.useDateOfBirth },
@@ -586,11 +584,11 @@ struct OnboardingBiometricsStepView: View {
                     } label: {
                         HStack {
                             Text("Age")
-                                .font(.subheadline.weight(.semibold))
+                                .font(.body)
                                 .foregroundStyle(.primary)
                             Spacer()
                             Text(L10n.format("%lld yrs", locale: store.resolvedLocale, viewModel.ageYears))
-                                .roundedNumeric(size: 16, weight: .bold)
+                                .nativeNumeric(.body, weight: .semibold)
                                 .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
                         }
                         .contentShape(Rectangle())
@@ -641,11 +639,11 @@ struct OnboardingBiometricsStepView: View {
                 } label: {
                     HStack {
                         Text("Height")
-                            .font(.subheadline.weight(.semibold))
+                            .font(.body)
                             .foregroundStyle(.primary)
                         Spacer()
                         Text(UnitConverter.formatHeight(viewModel.heightCm, unit: isImperial ? .in : .cm))
-                            .roundedNumeric(size: 16, weight: .bold)
+                            .nativeNumeric(.body, weight: .semibold)
                             .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
                     }
                     .contentShape(Rectangle())
@@ -764,11 +762,11 @@ struct OnboardingBiometricsStepView: View {
                 } label: {
                     HStack {
                         Text(L10n.string(title, locale: store.resolvedLocale))
-                            .font(.subheadline.weight(.semibold))
+                            .font(.body)
                             .foregroundStyle(.primary)
                         Spacer()
                         Text(UnitConverter.formatWeightWithUnit(weightKg.wrappedValue, unit: unit))
-                            .roundedNumeric(size: 16, weight: .bold)
+                            .nativeNumeric(.body, weight: .semibold)
                             .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
                     }
                     .contentShape(Rectangle())
@@ -839,7 +837,7 @@ struct OnboardingBiometricsStepView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text("Activity Level")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.body)
                 Spacer()
                 Picker("Activity Level", selection: Binding(
                     get: { viewModel.activityLevel },
@@ -880,7 +878,7 @@ struct OnboardingStepHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(L10n.string(title, locale: store.resolvedLocale))
-                .font(.system(size: 26, weight: .bold, design: .rounded))
+                .font(.title.bold())
             Text(L10n.string(subtitle, locale: store.resolvedLocale))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
@@ -902,7 +900,7 @@ struct OnboardingSelectableCard: View {
         Button(action: action) {
             HStack(spacing: 14) {
                 Image(systemName: icon)
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(.title3.weight(.semibold))
                     .foregroundStyle(isSelected ? .white : accent)
                     .frame(width: 42, height: 42)
                     .background(isSelected ? accent : accent.opacity(0.14))
@@ -910,12 +908,12 @@ struct OnboardingSelectableCard: View {
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title)
-                        .font(.subheadline.weight(.bold))
+                        .font(.headline)
                         .foregroundStyle(.primary)
                         .multilineTextAlignment(.leading)
 
                     Text(subtitle)
-                        .font(.caption)
+                        .font(.footnote)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.leading)
                 }
@@ -923,7 +921,7 @@ struct OnboardingSelectableCard: View {
                 Spacer(minLength: 8)
 
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 20, weight: .semibold))
+                    .font(.title3)
                     .foregroundStyle(isSelected ? accent : Color.secondary.opacity(0.45))
             }
             .padding(15)

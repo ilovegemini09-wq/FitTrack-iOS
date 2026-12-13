@@ -427,7 +427,7 @@ public struct BentoBlockCardView: View {
                             }
                             if item.size == .large {
                                 Text("Target: \(UnitConverter.formatInteger(UnitConverter.displayVolume(progress.weekVolumeTargetKg, unit: wUnit))) \(wUnit.rawValue) (\(progress.weekVolumePct)%)")
-                                    .font(.system(size: 11, weight: .medium, design: .rounded))
+                                    .font(.caption2.weight(.medium)).monospacedDigit()
                                     .foregroundStyle(.secondary)
                                     .lineLimit(1)
                             }
@@ -584,7 +584,7 @@ public struct BentoBlockCardView: View {
                     .lineLimit(1)
                     Spacer()
                     Text("\(progress.bodyweightPct)%")
-                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                        .font(.caption2.weight(.semibold)).monospacedDigit()
                         .foregroundStyle(blue)
                 }
 
@@ -1071,7 +1071,7 @@ public struct BentoBlockCardView: View {
             HStack(spacing: 6) {
                 ForEach(days, id: \.iso) { day in
                     Text(day.label)
-                        .font(.system(size: 10, weight: .semibold, design: .rounded))
+                        .font(.caption2.weight(.semibold)).monospacedDigit()
                         .foregroundStyle(day.iso == todayISO ? Color.primary : Color.secondary)
                         .frame(maxWidth: .infinity)
                 }
@@ -1171,7 +1171,7 @@ private struct BentoLargeEmbeddedChartView: View {
         let points = payload.points
         VStack(alignment: .trailing, spacing: 4) {
             Text(timeframeLabel)
-                .font(.system(size: 10, weight: .bold, design: .rounded))
+                .font(.caption2.weight(.bold)).monospacedDigit()
                 .foregroundStyle(accentColor)
                 .padding(.horizontal, 7)
                 .padding(.vertical, 2)

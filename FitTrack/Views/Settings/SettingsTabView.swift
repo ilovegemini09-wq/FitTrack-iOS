@@ -73,7 +73,7 @@ public struct SettingsTabView: View {
                             Image(systemName: feedback.isError ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
                                 .foregroundStyle(feedback.isError ? .red : AppTheme.tealCyan)
                             Text(feedback.text)
-                                .font(.caption.weight(.semibold))
+                                .font(.subheadline.weight(.medium))
                         }
                     }
                 }
@@ -92,11 +92,11 @@ public struct SettingsTabView: View {
 
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(store.userProfile.resolvedDisplayName(email: store.cloudUserEmail))
-                                    .font(.headline.weight(.bold))
+                                    .font(.headline)
                                     .foregroundStyle(.primary)
 
                                 Text(biometricSummaryLine)
-                                    .font(.caption)
+                                    .font(.footnote)
                                     .foregroundStyle(.secondary)
                                     .lineLimit(1)
 
@@ -105,7 +105,7 @@ public struct SettingsTabView: View {
                                         .font(.caption2)
                                         .foregroundStyle(store.cloudUserUID != nil ? AppTheme.tealCyan : .secondary)
                                     Text(store.cloudUserUID != nil ? (store.cloudUserEmail ?? L10n.string("Cloud Sync Connected")) : L10n.string("Local Only"))
-                                        .font(.caption2.weight(.semibold))
+                                        .font(.caption.weight(.medium))
                                         .foregroundStyle(store.cloudUserUID != nil ? AppTheme.tealCyan : .secondary)
                                         .lineLimit(1)
                                 }
@@ -125,26 +125,24 @@ public struct SettingsTabView: View {
                         showRetakeSurvey = true
                     } label: {
                         HStack(spacing: 12) {
-                            Image(systemName: "sparkles")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(AppTheme.electricBlue)
-                                .frame(width: 30, height: 30)
-                                .background(AppTheme.electricBlue.opacity(0.12))
-                                .clipShape(Circle())
-
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Retake Fitness Survey")
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(.primary)
-                                Text("Find a fresh recommended plan without losing your history")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
+                            Label {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("Retake Fitness Survey")
+                                        .font(.body)
+                                        .foregroundStyle(.primary)
+                                    Text("Find a fresh recommended plan without losing your history")
+                                        .font(.footnote)
+                                        .foregroundStyle(.secondary)
+                                }
+                            } icon: {
+                                Image(systemName: "sparkles")
+                                    .foregroundStyle(AppTheme.electricBlue)
                             }
 
                             Spacer()
 
                             Image(systemName: "chevron.right")
-                                .font(.caption.weight(.semibold))
+                                .font(.footnote.weight(.semibold))
                                 .foregroundStyle(.tertiary)
                         }
                         .padding(.vertical, 2)
@@ -161,7 +159,7 @@ public struct SettingsTabView: View {
                                     systemImage: "heart.fill"
                                 )
                                 .foregroundStyle(AppTheme.coralOrange)
-                                .font(.subheadline.weight(.semibold))
+                                .font(.body)
 
                                 Spacer()
 
@@ -243,13 +241,15 @@ public struct SettingsTabView: View {
 
                 // SECTION 2: PREFERENCES
                 Section("Preferences") {
-                    Picker("Appearance", selection: Binding(
+                    Picker(selection: Binding(
                         get: { store.appearance },
                         set: { store.appearance = $0 }
                     )) {
                         ForEach(AppAppearance.allCases) { mode in
                             Text(mode.displayName).tag(mode)
                         }
+                    } label: {
+                        Label("Appearance", systemImage: "circle.lefthalf.filled")
                     }
 
                     Picker(selection: Binding(
@@ -290,10 +290,10 @@ public struct SettingsTabView: View {
                                 .foregroundStyle(.primary)
                             Spacer()
                             Text(store.unitPreferences.summaryLabel)
-                                .font(.caption.weight(.bold))
+                                .font(.body)
                                 .foregroundStyle(.secondary)
                             Image(systemName: "chevron.right")
-                                .font(.caption.weight(.semibold))
+                                .font(.footnote.weight(.semibold))
                                 .foregroundStyle(.tertiary)
                         }
                     }
@@ -301,12 +301,13 @@ public struct SettingsTabView: View {
 
                 // SECTION 3: ON-DEVICE BACKUPS & RESET
                 Section {
-                    HStack {
-                        Label("Stored Data", systemImage: "externaldrive.fill")
-                        Spacer()
+                    LabeledContent {
                         Text("\(store.appData.workouts.count) workouts · \(store.appData.bodyweight.count) weigh-ins")
-                            .font(.caption)
+                            .font(.subheadline)
+                            .monospacedDigit()
                             .foregroundStyle(.secondary)
+                    } label: {
+                        Label("Stored Data", systemImage: "externaldrive.fill")
                     }
 
                     Button {
@@ -342,24 +343,24 @@ public struct SettingsTabView: View {
 
                 // SECTION 5: APP UPDATE
                 Section {
-                    HStack {
-                        Label("Installed", systemImage: "app.badge")
-                            .foregroundStyle(.primary)
-                        Spacer()
+                    LabeledContent {
                         Text(store.updateChecker.installedDisplayVersion)
-                            .font(.caption.weight(.semibold))
+                            .font(.body)
+                            .monospacedDigit()
                             .foregroundStyle(.secondary)
+                    } label: {
+                        Label("Installed", systemImage: "app.badge")
                     }
 
                     if store.updateChecker.isUpdateAvailable, let release = store.updateChecker.latestRelease {
                         VStack(alignment: .leading, spacing: 6) {
                             HStack {
                                 Text("Latest: \(release.shortLabel)")
-                                    .font(.subheadline.weight(.bold))
+                                    .font(.headline)
                                     .foregroundStyle(AppTheme.coralOrange)
                                 Spacer()
                                 Text("Update Available")
-                                    .font(.caption2.weight(.bold))
+                                    .font(.caption.weight(.semibold))
                                     .foregroundStyle(.white)
                                     .padding(.horizontal, 8)
                                     .padding(.vertical, 3)
@@ -369,25 +370,14 @@ public struct SettingsTabView: View {
 
                             if !release.releaseNotes.isEmpty {
                                 Text(release.releaseNotes)
-                                    .font(.caption)
+                                    .font(.footnote)
                                     .foregroundStyle(.secondary)
                                     .lineLimit(5)
                             }
                         }
                         .padding(.vertical, 2)
 
-                        Button {
-                            showUpdateOptions = true
-                        } label: {
-                            Label("Update Now", systemImage: "arrow.down.circle.fill")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(.white)
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 40)
-                                .background(AppTheme.coralOrange)
-                                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        }
-                        .buttonStyle(.plain)
+                        updateNowButton
                     }
 
                     Button {
@@ -462,10 +452,10 @@ public struct SettingsTabView: View {
                                 .clipShape(RoundedRectangle(cornerRadius: 6))
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("FitTrack Native iOS")
-                                    .font(.subheadline.weight(.bold))
+                                    .font(.body)
                                     .foregroundStyle(.primary)
                                 Text("\(store.updateChecker.installedDisplayVersion) · Offline-First Fitness Analytics")
-                                    .font(.caption)
+                                    .font(.footnote)
                                     .foregroundStyle(.secondary)
                             }
                             Spacer()
@@ -638,6 +628,32 @@ public struct SettingsTabView: View {
     }
 
     @ViewBuilder
+    private var updateNowButton: some View {
+        if #available(iOS 26.0, *) {
+            Button {
+                showUpdateOptions = true
+            } label: {
+                Label("Update Now", systemImage: "arrow.down.circle.fill")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 36)
+            }
+            .buttonStyle(.glassProminent)
+            .tint(AppTheme.coralOrange)
+        } else {
+            Button {
+                showUpdateOptions = true
+            } label: {
+                Label("Update Now", systemImage: "arrow.down.circle.fill")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(AppTheme.coralOrange)
+        }
+    }
+
+    @ViewBuilder
     private var motionAndStepsRow: some View {
         let status = store.pedometer.authorizationStatus
         let isSyncing = store.pedometer.isSyncing
@@ -666,7 +682,7 @@ public struct SettingsTabView: View {
                     Image(systemName: "figure.walk.motion")
                 }
                 .foregroundStyle(isDenied ? .orange : (isAuthorized ? AppTheme.tealCyan : AppTheme.skyAccent))
-                .font(.subheadline.weight(.semibold))
+                .font(.body)
 
                 Spacer()
 
@@ -678,7 +694,8 @@ public struct SettingsTabView: View {
                             ? L10n.format("Active · %lldd", store.pedometer.storedDaysCount)
                             : L10n.string("Active")
                     )
-                    .font(.caption.weight(.semibold))
+                    .font(.body)
+                    .monospacedDigit()
                     .foregroundStyle(.secondary)
                 }
             }

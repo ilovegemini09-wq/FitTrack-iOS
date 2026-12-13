@@ -38,11 +38,11 @@ public struct PersonalProfileSheet: View {
 
                         VStack(alignment: .leading, spacing: 4) {
                             Text("Display Name")
-                                .font(.caption.weight(.semibold))
+                                .font(.footnote)
                                 .foregroundStyle(.secondary)
                             TextField("Your name", text: $displayName)
                                 .textInputAutocapitalization(.words)
-                                .font(.headline)
+                                .font(.body.weight(.semibold))
                         }
                     }
                     .padding(.vertical, 4)
@@ -69,7 +69,7 @@ public struct PersonalProfileSheet: View {
                                 .foregroundStyle(.secondary)
                             Spacer()
                             Text("\(computedAgeFromDOB) yrs")
-                                .roundedNumeric(size: 15, weight: .semibold)
+                                .nativeNumeric(.body, weight: .regular)
                                 .foregroundStyle(.secondary)
                         }
                     } else {
@@ -79,7 +79,7 @@ public struct PersonalProfileSheet: View {
                             TextField("28", text: $ageText)
                                 .keyboardType(.numberPad)
                                 .multilineTextAlignment(.trailing)
-                                .roundedNumeric(size: 16, weight: .semibold)
+                                .nativeNumeric(.body, weight: .regular)
                         }
                     }
 
@@ -90,7 +90,7 @@ public struct PersonalProfileSheet: View {
                             TextField("175", text: $heightCmText)
                                 .keyboardType(.decimalPad)
                                 .multilineTextAlignment(.trailing)
-                                .roundedNumeric(size: 16, weight: .semibold)
+                                .nativeNumeric(.body, weight: .regular)
                         }
                     } else {
                         HStack {
@@ -100,14 +100,14 @@ public struct PersonalProfileSheet: View {
                                 .keyboardType(.numberPad)
                                 .multilineTextAlignment(.trailing)
                                 .frame(width: 44)
-                                .roundedNumeric(size: 16, weight: .semibold)
+                                .nativeNumeric(.body, weight: .regular)
                             Text("ft")
                                 .foregroundStyle(.secondary)
                             TextField("10", text: $heightInchesText)
                                 .keyboardType(.numberPad)
                                 .multilineTextAlignment(.trailing)
                                 .frame(width: 44)
-                                .roundedNumeric(size: 16, weight: .semibold)
+                                .nativeNumeric(.body, weight: .regular)
                             Text("in")
                                 .foregroundStyle(.secondary)
                         }
@@ -119,7 +119,7 @@ public struct PersonalProfileSheet: View {
                         TextField("75.0", text: $currentWeightText)
                             .keyboardType(.decimalPad)
                             .multilineTextAlignment(.trailing)
-                            .roundedNumeric(size: 16, weight: .semibold)
+                            .nativeNumeric(.body, weight: .regular)
                     }
 
                     HStack {
@@ -128,7 +128,7 @@ public struct PersonalProfileSheet: View {
                         TextField("73.5", text: $targetWeightText)
                             .keyboardType(.decimalPad)
                             .multilineTextAlignment(.trailing)
-                            .roundedNumeric(size: 16, weight: .semibold)
+                            .nativeNumeric(.body, weight: .regular)
                     }
                 }
 

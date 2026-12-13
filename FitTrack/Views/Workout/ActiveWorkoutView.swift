@@ -166,11 +166,11 @@ public struct ActiveWorkoutView: View {
                 showExercisePicker = true
             } label: {
                 Label("Add Exercise", systemImage: "plus.circle.fill")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.headline)
                     .frame(maxWidth: .infinity)
-                    .frame(height: layout.isCompactHeight ? 34 : 38)
             }
             .buttonStyle(.glassProminent)
+            .controlSize(.large)
             .tint(AppTheme.electricBlue)
         } else {
             Button {
@@ -202,9 +202,9 @@ public struct ActiveWorkoutView: View {
                             Text("Keep Workout")
                                 .font(.subheadline.weight(.semibold))
                                 .frame(maxWidth: .infinity)
-                                .frame(height: 34)
                         }
                         .buttonStyle(.glass)
+                        .controlSize(.large)
                         .glassEffectID("keepWorkout", in: workoutActionsNamespace)
 
                         Button {
@@ -214,9 +214,9 @@ public struct ActiveWorkoutView: View {
                             Text("Confirm Discard")
                                 .font(.subheadline.weight(.semibold))
                                 .frame(maxWidth: .infinity)
-                                .frame(height: 34)
                         }
                         .buttonStyle(.glassProminent)
+                        .controlSize(.large)
                         .tint(.red)
                         .glassEffectID("discardWorkout", in: workoutActionsNamespace)
                     }
@@ -230,9 +230,9 @@ public struct ActiveWorkoutView: View {
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.red)
                             .frame(maxWidth: .infinity)
-                            .frame(height: 34)
                     }
                     .buttonStyle(.glass)
+                    .controlSize(.large)
                     .tint(.red)
                     .glassEffectID("discardWorkout", in: workoutActionsNamespace)
                 }
@@ -296,7 +296,7 @@ public struct ActiveWorkoutView: View {
                             set: { newTitle in store.updateActiveDraft { $0.title = newTitle } }
                         )
                     )
-                    .font(.system(size: 18, weight: .bold))
+                    .font(.title3.bold())
                     .frame(minWidth: 140)
 
                     TimelineView(.periodic(from: .now, by: 1.0)) { context in
@@ -336,7 +336,7 @@ public struct ActiveWorkoutView: View {
                                 set: { newTitle in store.updateActiveDraft { $0.title = newTitle } }
                             )
                         )
-                        .font(.system(size: 18, weight: .bold))
+                        .font(.title3.bold())
 
                         timerToggleButton
 
@@ -386,7 +386,7 @@ public struct ActiveWorkoutView: View {
             }
         } label: {
             Image(systemName: "music.note")
-                .font(.system(size: 15, weight: .semibold))
+                .font(.callout.weight(.semibold))
                 .foregroundStyle(store.workoutMusic.isBarEnabled ? AppTheme.adaptiveBlue(for: colorScheme) : .secondary)
                 .frame(width: 38, height: 38)
                 .background(
@@ -396,7 +396,7 @@ public struct ActiveWorkoutView: View {
                 )
                 .clipShape(Circle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.liquidGlassIcon)
         .accessibilityLabel(
             store.workoutMusic.isBarEnabled
                 ? L10n.string("Hide workout music bar")
@@ -463,40 +463,54 @@ public struct ActiveWorkoutView: View {
             store.syncRestTimerMetadataToDraft()
         } label: {
             Image(systemName: "timer")
-                .font(.system(size: 16, weight: .semibold))
+                .font(.callout.weight(.semibold))
                 .foregroundStyle(store.restTimer.isActive ? AppTheme.tealCyan : .primary)
                 .frame(width: 38, height: 38)
                 .background(store.restTimer.isActive ? AppTheme.tealCyan.opacity(0.15) : AppTheme.secondarySurface(for: colorScheme))
                 .clipShape(Circle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.liquidGlassIcon)
     }
 
+    @ViewBuilder
     private var finishWorkoutButton: some View {
-        Button("Finish") {
-            if !store.finishActiveWorkout() {
-                saveWarning = L10n.string("Complete at least one set (tap the checkmark) before finishing.")
-            } else {
-                saveWarning = nil
+        if #available(iOS 26.0, *) {
+            Button("Finish") {
+                if !store.finishActiveWorkout() {
+                    saveWarning = L10n.string("Complete at least one set (tap the checkmark) before finishing.")
+                } else {
+                    saveWarning = nil
+                }
             }
+            .font(.subheadline.weight(.semibold))
+            .buttonStyle(.glassProminent)
+            .tint(AppTheme.electricBlue)
+        } else {
+            Button("Finish") {
+                if !store.finishActiveWorkout() {
+                    saveWarning = L10n.string("Complete at least one set (tap the checkmark) before finishing.")
+                } else {
+                    saveWarning = nil
+                }
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 9)
+            .background(AppTheme.electricBlue)
+            .clipShape(Capsule())
+            .buttonStyle(.plain)
         }
-        .font(.subheadline.weight(.semibold))
-        .foregroundStyle(.white)
-        .padding(.horizontal, 18)
-        .padding(.vertical, 9)
-        .background(AppTheme.electricBlue)
-        .clipShape(Capsule())
-        .buttonStyle(.plain)
     }
 
     private func compactMetricChip(value: String, label: String, color: Color) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 3) {
             Text(value)
-                .roundedNumeric(size: 15, weight: .bold)
+                .nativeNumeric(.subheadline, weight: .bold)
                 .foregroundStyle(color)
                 .lineLimit(1)
             Text(label)
-                .font(.system(size: 9, weight: .bold))
+                .font(.caption2.weight(.semibold))
                 .foregroundStyle(.secondary)
         }
         .padding(.horizontal, 9)
@@ -508,16 +522,16 @@ public struct ActiveWorkoutView: View {
     private func metricCell(title: String, value: String, unit: String, color: Color) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title)
-                .font(.system(size: 12, weight: .medium))
+                .font(.caption)
                 .foregroundStyle(.secondary)
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(value)
-                    .roundedNumeric(size: 22, weight: .bold)
+                    .nativeNumeric(.title2, weight: .bold)
                     .foregroundStyle(color)
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
                 Text(unit)
-                    .font(.system(size: 10, weight: .bold))
+                    .font(.caption2.weight(.semibold))
                     .foregroundStyle(.secondary)
             }
         }
@@ -551,12 +565,12 @@ public struct ActiveWorkoutView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             HStack(spacing: 6) {
                                 Text(def.map { ExerciseLocalization.localizedName(for: $0) } ?? exLog.exerciseId)
-                                    .font(.system(size: 16, weight: .bold))
+                                    .font(.headline)
                                     .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
                                     .lineLimit(1)
                                 if def?.isUnilateral == true {
                                     Text("×2 vol")
-                                        .font(.system(size: 10, weight: .bold))
+                                        .font(.caption2.weight(.semibold))
                                         .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
                                         .padding(.horizontal, 6)
                                         .padding(.vertical, 2)
@@ -586,14 +600,13 @@ public struct ActiveWorkoutView: View {
                     }
                 } label: {
                     Image(systemName: "trash")
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.footnote.weight(.semibold))
                         .foregroundStyle(.secondary)
                         .frame(width: 34, height: 34)
                         .background(AppTheme.secondarySurface(for: colorScheme))
                         .clipShape(Circle())
                 }
-                .buttonStyle(.plain)
-                .matchedZoomSourceIfAvailable(id: exLog.exerciseId, in: exerciseDetailNamespace)
+                .buttonStyle(.liquidGlassIcon)
             }
 
             if !layout.isWide {
@@ -657,7 +670,7 @@ public struct ActiveWorkoutView: View {
                 Text("Done")
                     .frame(width: isWide ? SetRowMetrics.wideCompleteSize : SetRowMetrics.compactCompleteSize)
             }
-            .font(.system(size: 11, weight: .semibold))
+            .font(.caption.weight(.medium))
             .foregroundStyle(.secondary)
             .padding(.horizontal, isWide ? SetRowMetrics.wideHorizontalPadding : SetRowMetrics.compactHorizontalPadding)
 
@@ -690,14 +703,14 @@ public struct ActiveWorkoutView: View {
                 }
             } label: {
                 Label("Add Set", systemImage: "plus")
-                    .font(.caption.weight(.semibold))
+                    .font(.subheadline.weight(.semibold))
                     .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
                     .frame(maxWidth: .infinity)
-                    .frame(height: 36)
+                    .frame(height: 38)
                     .background(AppTheme.secondarySurface(for: colorScheme))
                     .clipShape(Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.liquidGlassPill)
         }
         .fitTrackCard(padding: 16)
     }
@@ -923,13 +936,14 @@ public struct ActiveWorkoutView: View {
                 restVal > 0 ? L10n.format("Rest: %llds", restVal) : L10n.string("Rest: OFF"),
                 systemImage: "timer"
             )
-                .font(.caption.weight(.semibold))
+                .font(.footnote.weight(.medium))
+                .monospacedDigit()
                 .padding(.horizontal, 12)
                 .padding(.vertical, 7)
                 .background(AppTheme.secondarySurface(for: colorScheme))
                 .clipShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.liquidGlassPill)
     }
 
     private func notePillButton(exLog: WorkoutExerciseLog) -> some View {
@@ -941,13 +955,13 @@ public struct ActiveWorkoutView: View {
             }
         } label: {
             Label("Note", systemImage: "note.text")
-                .font(.caption.weight(.semibold))
+                .font(.footnote.weight(.medium))
                 .padding(.horizontal, 12)
                 .padding(.vertical, 7)
                 .background(AppTheme.secondarySurface(for: colorScheme))
                 .clipShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.liquidGlassPill)
     }
 
     @ViewBuilder

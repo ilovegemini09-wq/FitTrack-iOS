@@ -216,7 +216,7 @@ public struct PulseHeroCard: View {
                 Spacer()
 
                 Text(scrubbedPoint?.sublabel ?? payload.trendBadge)
-                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                    .nativeNumeric(.caption2, weight: .bold)
                     .foregroundStyle(AppTheme.tealCyan)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)

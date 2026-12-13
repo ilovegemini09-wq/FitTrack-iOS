@@ -12,6 +12,7 @@ public struct WorkoutMusicBarView: View {
     @State private var showMediaPicker = false
     @State private var showSpotifyPicker = false
     @State private var showPermissionDeniedAlert = false
+    @State private var routePickerController = AudioRoutePickerController()
     @Namespace private var musicNamespace
 
     public init(musicManager: WorkoutMusicManager, audioManager: AudioManager) {
@@ -140,7 +141,7 @@ public struct WorkoutMusicBarView: View {
                 musicManager.skipPrevious()
             } label: {
                 Image(systemName: "backward.fill")
-                    .font(.system(size: 11, weight: .bold))
+                    .font(.caption2.weight(.bold))
                     .frame(width: 28, height: 28)
                     .background(Color.primary.opacity(0.08))
                     .clipShape(Circle())
@@ -155,7 +156,7 @@ public struct WorkoutMusicBarView: View {
                 musicManager.togglePlayPause()
             } label: {
                 Image(systemName: musicManager.isPlaying && musicManager.canControlPlayback ? "pause.fill" : "play.fill")
-                    .font(.system(size: 12, weight: .bold))
+                    .font(.caption.weight(.bold))
                     .contentTransition(.symbolEffect(.replace))
                     .frame(width: 30, height: 30)
                     .background(canTapPlayAction ? AppTheme.electricBlue.opacity(0.16) : Color.primary.opacity(0.08))
@@ -172,7 +173,7 @@ public struct WorkoutMusicBarView: View {
                 musicManager.skipNext()
             } label: {
                 Image(systemName: "forward.fill")
-                    .font(.system(size: 11, weight: .bold))
+                    .font(.caption2.weight(.bold))
                     .frame(width: 28, height: 28)
                     .background(Color.primary.opacity(0.08))
                     .clipShape(Circle())
@@ -186,7 +187,7 @@ public struct WorkoutMusicBarView: View {
                 toggleExpanded(true)
             } label: {
                 Image(systemName: "chevron.up")
-                    .font(.system(size: 11, weight: .bold))
+                    .font(.caption2.weight(.bold))
                     .frame(width: 28, height: 28)
                     .background(Color.primary.opacity(0.08))
                     .clipShape(Circle())
@@ -425,7 +426,7 @@ public struct WorkoutMusicBarView: View {
             toggleExpanded(false)
         } label: {
             Image(systemName: "chevron.down")
-                .font(.system(size: 12, weight: .bold))
+                .font(.caption.weight(.bold))
                 .frame(width: 30, height: 30)
                 .background(Color.primary.opacity(0.08))
                 .clipShape(Circle())
@@ -454,20 +455,60 @@ public struct WorkoutMusicBarView: View {
                 }
             }
 
-            HStack(spacing: 5) {
-                AudioRoutePickerView()
-                    .frame(width: 24, height: 24)
-                Text(musicManager.outputRouteName)
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(.primary)
-                    .lineLimit(1)
-                    .frame(maxWidth: 86, alignment: .leading)
+            audioOutputRouteButton
+        }
+    }
+
+    @ViewBuilder
+    private var audioOutputRouteButton: some View {
+        let label = HStack(spacing: 5) {
+            Image(systemName: musicManager.outputCategory.symbolName)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(
+                    musicManager.outputCategory == .speaker
+                        ? Color.primary
+                        : AppTheme.adaptiveBlue(for: colorScheme)
+                )
+            Text(musicManager.outputRouteName)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.primary)
+                .lineLimit(1)
+                .frame(maxWidth: 96, alignment: .leading)
+        }
+        .contentShape(Capsule())
+
+        if #available(iOS 26.0, *) {
+            Button {
+                audioManager.impactLight()
+                routePickerController.presentRoutePicker()
+            } label: {
+                label
             }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 5)
-            .background(Color.primary.opacity(0.08))
-            .clipShape(Capsule())
+            .buttonStyle(.glass)
+            .background {
+                AudioRoutePickerHostView(controller: routePickerController)
+                    .allowsHitTesting(false)
+            }
             .accessibilityLabel(L10n.string("Audio Output"))
+            .accessibilityValue(musicManager.outputRouteName)
+        } else {
+            Button {
+                audioManager.impactLight()
+                routePickerController.presentRoutePicker()
+            } label: {
+                label
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(Color.primary.opacity(0.08))
+                    .clipShape(Capsule())
+            }
+            .buttonStyle(.liquidGlassPill)
+            .background {
+                AudioRoutePickerHostView(controller: routePickerController)
+                    .allowsHitTesting(false)
+            }
+            .accessibilityLabel(L10n.string("Audio Output"))
+            .accessibilityValue(musicManager.outputRouteName)
         }
     }
 
@@ -475,7 +516,7 @@ public struct WorkoutMusicBarView: View {
     private func musicAppShortcutButton(_ shortcut: MusicAppShortcut, useNativeGlass: Bool) -> some View {
         let label = HStack(spacing: 5) {
             Image(systemName: shortcut.symbolName)
-                .font(.system(size: 12, weight: .semibold))
+                .font(.caption.weight(.semibold))
                 .foregroundStyle(Color(hex: shortcut.accentHex))
             Text(shortcut.shortLabel)
                 .font(.caption.weight(.semibold))

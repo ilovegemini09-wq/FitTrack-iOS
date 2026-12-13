@@ -50,7 +50,7 @@ public struct BodyMetricsSheet: View {
                 }
                 .padding(16)
             }
-            .softTopScrollEdgeEffect()
+            .nativeTopScrollEdgeEffect()
             .background(AppTheme.canvasBackground(for: colorScheme).ignoresSafeArea())
             .navigationTitle("Bodyweight & Measurements")
             .navigationBarTitleDisplayMode(.inline)
@@ -236,7 +236,7 @@ public struct BodyMetricsSheet: View {
 
     private func stepButton(_ title: String, action: @escaping () -> Void) -> some View {
         Button(title, action: action)
-            .font(.system(size: 12, weight: .bold, design: .rounded))
+            .nativeNumeric(.caption, weight: .semibold)
             .frame(height: 44)
             .padding(.horizontal, 10)
             .background(AppTheme.secondarySurface(for: colorScheme))

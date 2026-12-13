@@ -84,7 +84,7 @@ public struct ExerciseDetailSheet: View {
                 }
                 .padding(16)
             }
-            .softTopScrollEdgeEffect()
+            .nativeTopScrollEdgeEffect()
             .background(AppTheme.canvasBackground(for: colorScheme).ignoresSafeArea())
             .navigationTitle(ExerciseLocalization.localizedName(for: liveExercise))
             .navigationBarTitleDisplayMode(.inline)

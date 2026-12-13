@@ -25,7 +25,7 @@ public struct WorkoutTabView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Text("Workout")
-                        .font(.system(size: layout.isCompactHeight ? 22 : 28, weight: .bold, design: .rounded))
+                        .font(layout.isCompactHeight ? .title3.bold() : .title.bold())
                         .foregroundStyle(.primary)
                         .fixedSize(horizontal: true, vertical: false)
                 }

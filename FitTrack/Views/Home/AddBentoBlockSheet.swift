@@ -55,7 +55,8 @@ public struct AddBentoBlockSheet: View {
                                 }
                             } label: {
                                 Text(chosenSize.shortCode)
-                                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                                    .font(.caption2.weight(.semibold))
+                        .monospacedDigit()
                                     .foregroundStyle(.primary)
                                     .frame(width: 28, height: 28)
                                     .background(Color.primary.opacity(0.08))

@@ -220,7 +220,7 @@ public struct WorkoutEditorSheet: View {
             Picker(title, selection: selection) {
                 ForEach(range, id: \.self) { val in
                     Text("\(val)\(unit)")
-                        .font(.system(size: 15, weight: .semibold, design: .rounded))
+                        .nativeNumeric(.subheadline, weight: .semibold)
                         .tag(val)
                 }
             }
