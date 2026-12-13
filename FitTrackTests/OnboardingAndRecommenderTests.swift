@@ -1,6 +1,29 @@
 import XCTest
 @testable import FitTrack
 
+private actor OnboardingMockHealthKitClient: HealthKitClientProtocol {
+    var available: Bool
+    var status: HealthKitAuthRequestStatus
+    var payload: HealthKitSyncPayload
+
+    init(
+        available: Bool = true,
+        status: HealthKitAuthRequestStatus = .shouldRequest,
+        payload: HealthKitSyncPayload = HealthKitSyncPayload()
+    ) {
+        self.available = available
+        self.status = status
+        self.payload = payload
+    }
+
+    func isHealthDataAvailable() async -> Bool { available }
+    func authorizationRequestStatus() async -> HealthKitAuthRequestStatus { status }
+    func requestReadAuthorization() async throws {}
+    func fetchSyncPayload(workouts: [WorkoutSession], now: Date) async -> HealthKitSyncPayload { payload }
+    func fetchWorkoutMetrics(for session: WorkoutSession) async -> WorkoutHealthMetrics? { nil }
+    func fetchDailyHistory(daysBack: Int, now: Date) async -> [HealthKitDailySnapshot] { [] }
+}
+
 final class OnboardingAndRecommenderTests: XCTestCase {
     private func makeIsolatedEnv() throws -> (persistence: LocalPersistence, dir: URL, suiteName: String) {
         let dir = FileManager.default.temporaryDirectory
@@ -399,6 +422,237 @@ final class OnboardingAndRecommenderTests: XCTestCase {
             XCTAssertNotEqual(enText, viText, "Missing VI translation for reason \(reason.id)")
             XCTAssertFalse(viText.contains("%@"), "Unexpanded format specifier in \(viText)")
             XCTAssertFalse(viText.contains("%lld"), "Unexpanded format specifier in \(viText)")
+        }
+    }
+
+    func testOnboardingPresentationHelperAdaptiveOrderingAndDefaults() {
+        let femaleGoals = OnboardingPresentationHelper.orderedGoals(for: .female)
+        XCTAssertEqual(femaleGoals.first, .glutesAndToning)
+        XCTAssertEqual(Set(femaleGoals), Set(ProgramGoal.allCases))
+
+        let maleGoals = OnboardingPresentationHelper.orderedGoals(for: .male)
+        XCTAssertEqual(maleGoals.first, .muscleBuilding)
+        XCTAssertEqual(Set(maleGoals), Set(ProgramGoal.allCases))
+
+        XCTAssertEqual(Set(OnboardingPresentationHelper.orderedGoals(for: .other)), Set(ProgramGoal.allCases))
+        XCTAssertEqual(Set(OnboardingPresentationHelper.orderedGoals(for: .notSpecified)), Set(ProgramGoal.allCases))
+
+        XCTAssertEqual(OnboardingPresentationHelper.orderedFocusMuscles(for: .female).first, .glutes)
+        XCTAssertEqual(OnboardingPresentationHelper.orderedFocusMuscles(for: .male).first, .chest)
+
+        let bulkDefaults = OnboardingPresentationHelper.defaultBiometrics(for: .male, goal: .muscleBuilding)
+        XCTAssertGreaterThan(bulkDefaults.targetWeightKg, bulkDefaults.currentWeightKg)
+
+        let cutDefaults = OnboardingPresentationHelper.defaultBiometrics(for: .female, goal: .fatLossRecomp)
+        XCTAssertLessThan(cutDefaults.targetWeightKg, cutDefaults.currentWeightKg)
+    }
+
+    @MainActor
+    func testOnboardingViewModelEndToEndAndWidgetSnapshot() throws {
+        let env = try makeIsolatedEnv()
+        defer { cleanupIsolatedEnv(dir: env.dir, suiteName: env.suiteName) }
+
+        let store = DataStore(
+            persistence: env.persistence,
+            syncService: FirebaseSyncService(),
+            diagnostics: DiagnosticsLog()
+        )
+        XCTAssertTrue(store.needsOnboarding)
+
+        let vm = OnboardingViewModel(initialLanguage: .english, initialUnits: .default)
+        XCTAssertEqual(vm.step, .welcome)
+        vm.language = .vietnamese
+        vm.unitSystem = .imperial
+
+        vm.goNext()
+        XCTAssertEqual(vm.step, .gender)
+        vm.selectGender(.female)
+        XCTAssertEqual(vm.primaryGoal, .glutesAndToning)
+
+        vm.goNext()
+        XCTAssertEqual(vm.step, .goalAndFocus)
+        vm.toggleFocusMuscle(.glutes)
+        vm.toggleFocusMuscle(.hamstrings)
+
+        vm.goNext()
+        XCTAssertEqual(vm.step, .trainingProfile)
+        vm.selectExperienceTier(.experienced)
+        vm.scheduleOption = .fourDays
+        vm.durationOption = .standard
+        vm.equipment = .fullGym
+
+        vm.goNext()
+        XCTAssertEqual(vm.step, .biometrics)
+        vm.ageYears = 26
+        vm.heightCm = 165
+        vm.currentWeightKg = 57.0
+        vm.targetWeightKg = 55.0
+        vm.didEditBiometrics = true
+
+        vm.goNext()
+        XCTAssertEqual(vm.step, .buildingPlan)
+
+        let rec = vm.prepareRecommendation()
+        XCTAssertEqual(rec.topProgram.id, "program-glute-lower-toning-4d")
+        XCTAssertFalse(rec.alternatePrograms.isEmpty)
+
+        vm.goNext()
+        XCTAssertEqual(vm.step, .planReveal)
+
+        // Switch to an alternate program on Step 7 and commit
+        let alternate = try XCTUnwrap(rec.alternatePrograms.first)
+        vm.selectProgram(alternate)
+        XCTAssertEqual(vm.selectedProgram?.id, alternate.id)
+
+        vm.commitSelectedPlan(to: store)
+
+        XCTAssertTrue(store.onboardingCompleted)
+        XCTAssertFalse(store.needsOnboarding)
+        XCTAssertEqual(store.appLanguage, .vietnamese)
+        XCTAssertEqual(store.unitPreferences.weight, .lbs)
+        XCTAssertEqual(store.userProfile.gender, .female)
+        XCTAssertEqual(store.userProfile.manualAgeYears, 26)
+        XCTAssertEqual(store.userProfile.heightCm, 165)
+        XCTAssertEqual(store.userProfile.currentWeightKg, 57.0)
+        XCTAssertEqual(store.appData.bodyweight.count, 1)
+        XCTAssertEqual(store.activeProgramState?.programId, alternate.id)
+        XCTAssertTrue(store.isProgramImported(alternate))
+
+        let snapshot = store.makeWidgetSnapshot()
+        XCTAssertEqual(snapshot.upNextProgramId, alternate.id)
+        XCTAssertEqual(snapshot.languageCode, "vi")
+
+        // Verify skip biometrics path clears optional biometric measurements cleanly
+        let skippedVM = OnboardingViewModel()
+        skippedVM.selectGender(.male)
+        skippedVM.step = .biometrics
+        skippedVM.skipBiometricsAndBuildPlan()
+        XCTAssertEqual(skippedVM.step, .buildingPlan)
+        let skippedInput = skippedVM.buildSurveyInput()
+        XCTAssertNil(skippedInput.ageYears)
+        XCTAssertNil(skippedInput.heightCm)
+        XCTAssertNil(skippedInput.currentWeightKg)
+    }
+
+    @MainActor
+    func testAppleHealthOnboardingSyncPreservesExplicitStep2Gender() async throws {
+        let env = try makeIsolatedEnv()
+        defer { cleanupIsolatedEnv(dir: env.dir, suiteName: env.suiteName) }
+
+        let dob = Calendar(identifier: .gregorian).date(from: DateComponents(year: 1995, month: 6, day: 15))!
+        let mockHK = OnboardingMockHealthKitClient(
+            available: true,
+            status: .shouldRequest,
+            payload: HealthKitSyncPayload(
+                todaySnapshot: HealthKitDailySnapshot(steps: 4500),
+                bodyMeasurements: HealthKitBodyMeasurements(
+                    weightKg: 74.2,
+                    heightCm: 178.0,
+                    dateOfBirth: dob,
+                    gender: .male
+                ),
+                hasReadableData: true
+            )
+        )
+        let store = DataStore(
+            persistence: env.persistence,
+            syncService: FirebaseSyncService(),
+            diagnostics: DiagnosticsLog(),
+            healthKit: HealthKitManager(client: mockHK)
+        )
+
+        // Explicit Step 2 choice (.female) must NOT be overwritten by HealthKit (.male)
+        let vm = OnboardingViewModel()
+        vm.selectGender(.female)
+        await vm.syncAppleHealth(using: store)
+
+        XCTAssertEqual(vm.healthSyncState, .synced)
+        XCTAssertEqual(vm.gender, .female)
+        XCTAssertEqual(store.userProfile.gender, .female)
+        XCTAssertTrue(store.userProfile.overrides.genderOverridden)
+        XCTAssertTrue(vm.useDateOfBirth)
+        XCTAssertEqual(vm.dateOfBirth, dob)
+        XCTAssertEqual(vm.heightCm, 178.0)
+        XCTAssertEqual(vm.currentWeightKg, 74.2)
+
+        // When Step 2 choice is .notSpecified ("Prefer not to say"), HealthKit may fill biological sex
+        let env2 = try makeIsolatedEnv()
+        defer { cleanupIsolatedEnv(dir: env2.dir, suiteName: env2.suiteName) }
+        let store2 = DataStore(
+            persistence: env2.persistence,
+            syncService: FirebaseSyncService(),
+            diagnostics: DiagnosticsLog(),
+            healthKit: HealthKitManager(client: mockHK)
+        )
+        let vm2 = OnboardingViewModel()
+        vm2.selectGender(.notSpecified)
+        await vm2.syncAppleHealth(using: store2)
+        XCTAssertEqual(vm2.gender, .male)
+    }
+
+    @MainActor
+    func testReturningUserJSONRestoreCompletesOnboarding() throws {
+        let env = try makeIsolatedEnv()
+        defer { cleanupIsolatedEnv(dir: env.dir, suiteName: env.suiteName) }
+
+        let store = DataStore(
+            persistence: env.persistence,
+            syncService: FirebaseSyncService(),
+            diagnostics: DiagnosticsLog()
+        )
+        XCTAssertTrue(store.needsOnboarding)
+
+        let backupJSON = try AppDataValidator.serializeBackupJSON(SeedData.generateSampleData())
+        let parsed: AppData
+        switch AppDataValidator.validateAndParse(backupJSON) {
+        case .success(let appData):
+            parsed = appData
+        case .failure(let error):
+            XCTFail("Expected valid backup JSON, got error: \(error)")
+            return
+        }
+
+        store.importAppData(parsed)
+        store.markOnboardingCompleted()
+
+        XCTAssertTrue(store.onboardingCompleted)
+        XCTAssertFalse(store.needsOnboarding)
+        XCTAssertFalse(store.appData.workouts.isEmpty)
+        XCTAssertTrue(env.persistence.loadOnboardingCompleted())
+    }
+
+    func testOnboardingPhase2ENAndVILocalizations() {
+        let en = Locale(identifier: "en")
+        let vi = Locale(identifier: "vi")
+
+        for sys in OnboardingUnitSystem.allCases {
+            XCTAssertNotEqual(sys.localizedTitle(locale: en), sys.localizedTitle(locale: vi))
+        }
+        for tier in OnboardingExperienceTier.allCases {
+            XCTAssertNotEqual(tier.localizedTitle(locale: en), tier.localizedTitle(locale: vi))
+            XCTAssertNotEqual(tier.localizedSubtitle(locale: en), tier.localizedSubtitle(locale: vi))
+        }
+        for sched in OnboardingScheduleOption.allCases {
+            XCTAssertNotEqual(sched.localizedTitle(locale: en), sched.localizedTitle(locale: vi))
+        }
+        for dur in OnboardingDurationOption.allCases {
+            XCTAssertNotEqual(dur.localizedTitle(locale: en), dur.localizedTitle(locale: vi))
+        }
+        for gender in BiologicalSexOption.allCases {
+            XCTAssertNotEqual(
+                OnboardingPresentationHelper.genderOptionTitle(for: gender, locale: en),
+                OnboardingPresentationHelper.genderOptionTitle(for: gender, locale: vi)
+            )
+            XCTAssertNotEqual(
+                OnboardingPresentationHelper.genderOptionSubtitle(for: gender, locale: en),
+                OnboardingPresentationHelper.genderOptionSubtitle(for: gender, locale: vi)
+            )
+            for goal in ProgramGoal.allCases {
+                XCTAssertNotEqual(
+                    OnboardingPresentationHelper.goalSubtitle(for: goal, gender: gender, locale: en),
+                    OnboardingPresentationHelper.goalSubtitle(for: goal, gender: gender, locale: vi)
+                )
+            }
         }
     }
 }

@@ -956,6 +956,18 @@ public final class DataStore {
     }
 
     @discardableResult
+    public func syncAppleHealthForOnboarding(explicitGender: BiologicalSexOption) async -> HealthKitSyncAttemptResult {
+        if explicitGender != .notSpecified {
+            var next = userProfile
+            next.gender = explicitGender
+            next.overrides.genderOverridden = true
+            userProfile = next
+            persistence.saveUserProfile(next)
+        }
+        return await syncFromAppleHealth()
+    }
+
+    @discardableResult
     public func syncFromPedometer(now: Date = Date()) async -> PedometerSyncAttemptResult {
         let (result, changed) = await pedometer.requestAuthorizationAndRefresh(now: now)
         if result == .synced && (changed || !pedometer.historyPayload.days.isEmpty) {

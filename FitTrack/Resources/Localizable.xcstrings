@@ -14535,6 +14535,1485 @@
           }
         }
       }
+    },
+    "Metric (kg · cm)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metric (kg · cm)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hệ mét (kg · cm)"
+          }
+        }
+      }
+    },
+    "Imperial (lbs · ft)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imperial (lbs · ft)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hệ Anh (lbs · ft)"
+          }
+        }
+      }
+    },
+    "Experienced": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Experienced"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Có kinh nghiệm"
+          }
+        }
+      }
+    },
+    "New to lifting or returning after 6+ months": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New to lifting or returning after 6+ months"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mới tập tạ hoặc quay lại sau 6+ tháng"
+          }
+        }
+      }
+    },
+    "Training consistently for 6–24 months": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Training consistently for 6–24 months"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tập đều đặn từ 6–24 tháng"
+          }
+        }
+      }
+    },
+    "2+ years lifting, ready for higher volume": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2+ years lifting, ready for higher volume"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tập trên 2 năm, sẵn sàng cho khối lượng cao hơn"
+          }
+        }
+      }
+    },
+    "3 days": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 days"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 ngày"
+          }
+        }
+      }
+    },
+    "4 days": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4 days"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4 ngày"
+          }
+        }
+      }
+    },
+    "5+ days": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5+ days"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5+ ngày"
+          }
+        }
+      }
+    },
+    "~40 min": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~40 min"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~40 phút"
+          }
+        }
+      }
+    },
+    "~50 min": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~50 min"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "~50 phút"
+          }
+        }
+      }
+    },
+    "60+ min": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "60+ min"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "60+ phút"
+          }
+        }
+      }
+    },
+    "Shape glutes, legs, and sculpted upper-body posture": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shape glutes, legs, and sculpted upper-body posture"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tạo dáng mông, chân và tư thế thân trên săn chắc"
+          }
+        }
+      }
+    },
+    "Higher glute & lower-body volume with balanced upper work": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Higher glute & lower-body volume with balanced upper work"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tăng khối lượng mông & thân dưới kết hợp thân trên cân đối"
+          }
+        }
+      }
+    },
+    "Maximize lean mass and progressive compound strength": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maximize lean mass and progressive compound strength"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tối đa hóa cơ nạc và sức mạnh các bài phức hợp"
+          }
+        }
+      }
+    },
+    "Build full-body muscle and progressive strength": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Build full-body muscle and progressive strength"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xây dựng cơ bắp toàn thân và tăng sức mạnh lũy tiến"
+          }
+        }
+      }
+    },
+    "Burn fat and preserve lean muscle with smart conditioning": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Burn fat and preserve lean muscle with smart conditioning"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đốt mỡ và giữ cơ nạc với điều hòa tim mạch thông minh"
+          }
+        }
+      }
+    },
+    "Prefer not to say": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prefer not to say"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không muốn tiết lộ"
+          }
+        }
+      }
+    },
+    "Tailors starting calorie targets and muscle focus suggestions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tailors starting calorie targets and muscle focus suggestions"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Điều chỉnh mục tiêu calo ban đầu và gợi ý nhóm cơ ưu tiên"
+          }
+        }
+      }
+    },
+    "Tailors starting calorie targets and glute/toning suggestions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tailors starting calorie targets and glute/toning suggestions"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Điều chỉnh mục tiêu calo ban đầu và gợi ý tập mông/săn chắc"
+          }
+        }
+      }
+    },
+    "Uses balanced metabolic estimates and keeps all plans open": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uses balanced metabolic estimates and keeps all plans open"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dùng mức ước tính chuyển hóa cân bằng và mở mọi giáo án"
+          }
+        }
+      }
+    },
+    "Uses neutral defaults; you can update anytime in Profile": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uses neutral defaults; you can update anytime in Profile"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dùng mặc định trung tính; bạn có thể đổi bất kỳ lúc nào trong Hồ sơ"
+          }
+        }
+      }
+    },
+    "Welcome to FitTrack": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welcome to FitTrack"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chào mừng đến với FitTrack"
+          }
+        }
+      }
+    },
+    "Get a science-backed workout split and daily calorie baseline tailored to your body, equipment, and schedule.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Get a science-backed workout split and daily calorie baseline tailored to your body, equipment, and schedule."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhận lịch tập khoa học và mức calo hằng ngày được cá nhân hóa theo cơ thể, dụng cụ và lịch trình của bạn."
+          }
+        }
+      }
+    },
+    "Smart Program Matching": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smart Program Matching"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gợi ý giáo án thông minh"
+          }
+        }
+      }
+    },
+    "Gym, home dumbbells, or bodyweight calisthenics": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gym, home dumbbells, or bodyweight calisthenics"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phòng gym, tạ đơn tại nhà hoặc calisthenics trọng lượng cơ thể"
+          }
+        }
+      }
+    },
+    "Adaptive Calorie Baseline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adaptive Calorie Baseline"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mức calo cơ bản thích ứng"
+          }
+        }
+      }
+    },
+    "Mifflin-St Jeor BMR & TDEE synced with Apple Health": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mifflin-St Jeor BMR & TDEE synced with Apple Health"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BMR & TDEE Mifflin-St Jeor đồng bộ với Apple Health"
+          }
+        }
+      }
+    },
+    "Offline-First & Private": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offline-First & Private"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ưu tiên ngoại tuyến & Riêng tư"
+          }
+        }
+      }
+    },
+    "Works instantly on-device with optional Cloud Sync": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Works instantly on-device with optional Cloud Sync"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoạt động tức thì trên thiết bị, tùy chọn đồng bộ đám mây"
+          }
+        }
+      }
+    },
+    "Your Training Profile": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your Training Profile"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hồ sơ tập luyện của bạn"
+          }
+        }
+      }
+    },
+    "Helps tune starting calorie targets, suggested goals, and default metrics. Every program stays open to you.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Helps tune starting calorie targets, suggested goals, and default metrics. Every program stays open to you."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giúp tinh chỉnh mục tiêu calo ban đầu, gợi ý mục tiêu và chỉ số mặc định. Mọi giáo án vẫn luôn mở cho bạn."
+          }
+        }
+      }
+    },
+    "What's your main goal?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What's your main goal?"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mục tiêu chính của bạn là gì?"
+          }
+        }
+      }
+    },
+    "Choose the outcome you want to prioritize over the next 6–8 weeks.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose the outcome you want to prioritize over the next 6–8 weeks."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chọn kết quả bạn muốn ưu tiên trong 6–8 tuần tới."
+          }
+        }
+      }
+    },
+    "Focus Areas (Optional)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Focus Areas (Optional)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhóm cơ ưu tiên (Tùy chọn)"
+          }
+        }
+      }
+    },
+    "Pick any muscles you want emphasized in your plan recommendation.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick any muscles you want emphasized in your plan recommendation."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chọn các nhóm cơ bạn muốn nhấn mạnh khi gợi ý giáo án."
+          }
+        }
+      }
+    },
+    "Experience & Setup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Experience & Setup"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trình độ & Thiết bị"
+          }
+        }
+      }
+    },
+    "We'll match volume, weekly split, and exercise selection to what you actually have access to.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We'll match volume, weekly split, and exercise selection to what you actually have access to."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chúng tôi sẽ điều chỉnh khối lượng, lịch tuần và bài tập theo dụng cụ bạn hiện có."
+          }
+        }
+      }
+    },
+    "Experience Level": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Experience Level"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trình độ tập luyện"
+          }
+        }
+      }
+    },
+    "Weekly Schedule": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weekly Schedule"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lịch tập mỗi tuần"
+          }
+        }
+      }
+    },
+    "Session Length": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session Length"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thời lượng mỗi buổi"
+          }
+        }
+      }
+    },
+    "Equipment Access": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equipment Access"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dụng cụ sẵn có"
+          }
+        }
+      }
+    },
+    "Body Metrics & Baseline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Body Metrics & Baseline"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỉ số cơ thể & Mức cơ bản"
+          }
+        }
+      }
+    },
+    "Used by FitTrack's Mifflin-St Jeor CalorieEngine to estimate your daily BMR & TDEE.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Used by FitTrack's Mifflin-St Jeor CalorieEngine to estimate your daily BMR & TDEE."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Được CalorieEngine (Mifflin-St Jeor) dùng để ước tính BMR & TDEE hằng ngày của bạn."
+          }
+        }
+      }
+    },
+    "Estimates stay private on-device and can be edited anytime in Profile.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimates stay private on-device and can be edited anytime in Profile."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ước tính được lưu riêng tư trên thiết bị và có thể sửa bất kỳ lúc nào trong Hồ sơ."
+          }
+        }
+      }
+    },
+    "Sync Apple Health": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync Apple Health"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đồng bộ Apple Health"
+          }
+        }
+      }
+    },
+    "Sync": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đồng bộ"
+          }
+        }
+      }
+    },
+    "Pre-fill age, height, and weight without changing your Step 2 profile": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pre-fill age, height, and weight without changing your Step 2 profile"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Điền sẵn tuổi, chiều cao, cân nặng mà không đổi lựa chọn Bước 2"
+          }
+        }
+      }
+    },
+    "Pre-filled available metrics from Apple Health": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pre-filled available metrics from Apple Health"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã điền sẵn các chỉ số hiện có từ Apple Health"
+          }
+        }
+      }
+    },
+    "Grant Health access in iOS Settings > Health > FitTrack": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grant Health access in iOS Settings > Health > FitTrack"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cấp quyền Sức khỏe trong Cài đặt iOS > Sức khỏe > FitTrack"
+          }
+        }
+      }
+    },
+    "Apple Health capability is unavailable in this build": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Health capability is unavailable in this build"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tính năng Apple Health không khả dụng trong bản dựng này"
+          }
+        }
+      }
+    },
+    "Apple Health is not available on this device": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Health is not available on this device"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple Health không khả dụng trên thiết bị này"
+          }
+        }
+      }
+    },
+    "Current Weight": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current Weight"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cân nặng hiện tại"
+          }
+        }
+      }
+    },
+    "Analyzing your schedule & equipment": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Analyzing your schedule & equipment"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang phân tích lịch tập & dụng cụ của bạn"
+          }
+        }
+      }
+    },
+    "Calculating your daily BMR & TDEE": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calculating your daily BMR & TDEE"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang tính toán BMR & TDEE hằng ngày"
+          }
+        }
+      }
+    },
+    "Matching your ideal workout split": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Matching your ideal workout split"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang chọn lịch tập lý tưởng nhất cho bạn"
+          }
+        }
+      }
+    },
+    "Building your plan...": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Building your plan..."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang tạo giáo án cho bạn..."
+          }
+        }
+      }
+    },
+    "Tailoring workouts and calorie targets to your profile": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tailoring workouts and calorie targets to your profile"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang tinh chỉnh bài tập và mục tiêu calo theo hồ sơ của bạn"
+          }
+        }
+      }
+    },
+    "Your Personalized Plan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your Personalized Plan"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giáo án dành riêng cho bạn"
+          }
+        }
+      }
+    },
+    "Matched to your schedule, equipment, and goal—ready to start right away.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Matched to your schedule, equipment, and goal—ready to start right away."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phù hợp với lịch trình, dụng cụ và mục tiêu của bạn—sẵn sàng bắt đầu ngay."
+          }
+        }
+      }
+    },
+    "Other Strong Matches": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Other Strong Matches"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các lựa chọn phù hợp khác"
+          }
+        }
+      }
+    },
+    "Best Match": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Best Match"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phù hợp nhất"
+          }
+        }
+      }
+    },
+    "Selected Plan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selected Plan"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giáo án đã chọn"
+          }
+        }
+      }
+    },
+    "Preview Full Split & Exercises": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preview Full Split & Exercises"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xem trước lịch tập & bài tập"
+          }
+        }
+      }
+    },
+    "Est. BMR": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Est. BMR"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BMR ước tính"
+          }
+        }
+      }
+    },
+    "Est. TDEE": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Est. TDEE"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TDEE ước tính"
+          }
+        }
+      }
+    },
+    "kcal/day": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kcal/day"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kcal/ngày"
+          }
+        }
+      }
+    },
+    "workouts": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "workouts"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "buổi tập"
+          }
+        }
+      }
+    },
+    "Weekly Split Breakdown": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weekly Split Breakdown"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chi tiết lịch tập trong tuần"
+          }
+        }
+      }
+    },
+    "%lld ex": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ex"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld bài"
+          }
+        }
+      }
+    },
+    "Top Pick": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top Pick"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gợi ý hàng đầu"
+          }
+        }
+      }
+    },
+    "Switch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chọn"
+          }
+        }
+      }
+    },
+    "Cloud Sync is not configured in this build. You can restore from a JSON backup below.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud Sync is not configured in this build. You can restore from a JSON backup below."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đồng bộ đám mây chưa được cấu hình trong bản dựng này. Bạn có thể khôi phục từ bản sao lưu JSON bên dưới."
+          }
+        }
+      }
+    },
+    "Signed in as %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signed in as %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã đăng nhập với %@"
+          }
+        }
+      }
+    },
+    "Syncing any existing cloud workouts automatically.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Syncing any existing cloud workouts automatically."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang tự động đồng bộ các buổi tập trên đám mây."
+          }
+        }
+      }
+    },
+    "Continue into FitTrack": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue into FitTrack"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiếp tục vào FitTrack"
+          }
+        }
+      }
+    },
+    "Cloud Sync Account": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud Sync Account"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tài khoản đồng bộ đám mây"
+          }
+        }
+      }
+    },
+    "On-Device JSON Backup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On-Device JSON Backup"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sao lưu JSON trên thiết bị"
+          }
+        }
+      }
+    },
+    "Restores your workouts, exercise library, weigh-ins, and measurements from a FitTrack backup.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restores your workouts, exercise library, weigh-ins, and measurements from a FitTrack backup."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khôi phục các buổi tập, thư viện bài tập, cân nặng và số đo từ bản sao lưu FitTrack."
+          }
+        }
+      }
+    },
+    "Sign In / Restore Backup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign In / Restore Backup"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đăng nhập / Khôi phục sao lưu"
+          }
+        }
+      }
+    },
+    "Restore Backup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore Backup"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khôi phục sao lưu"
+          }
+        }
+      }
+    },
+    "Back": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quay lại"
+          }
+        }
+      }
+    },
+    "Personalize My Plan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personalize My Plan"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cá nhân hóa giáo án"
+          }
+        }
+      }
+    },
+    "Continue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiếp tục"
+          }
+        }
+      }
+    },
+    "Build My Plan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Build My Plan"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tạo giáo án cho tôi"
+          }
+        }
+      }
+    },
+    "Start This Plan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start This Plan"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bắt đầu giáo án này"
+          }
+        }
+      }
+    },
+    "Preview with Sample Data": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preview with Sample Data"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xem thử với dữ liệu mẫu"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

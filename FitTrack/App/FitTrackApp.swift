@@ -35,7 +35,16 @@ private struct FitTrackRootView: View {
 
     var body: some View {
         ResponsiveLayoutReader { layout in
-            rootTabView(layout: layout)
+            Group {
+                if store.needsOnboarding {
+                    OnboardingFlowView()
+                        .transition(.opacity)
+                } else {
+                    rootTabView(layout: layout)
+                        .transition(.opacity)
+                }
+            }
+            .animation(.spring(response: 0.45, dampingFraction: 0.88), value: store.onboardingCompleted)
         }
         .tint(AppTheme.electricBlue)
         .environment(store)
@@ -45,8 +54,17 @@ private struct FitTrackRootView: View {
             store.bootstrapCloudSync()
             store.syncLiveActivity()
             store.publishWidgetSnapshot()
-            await store.refreshActivitySourcesOnLaunchOrForeground()
-            await store.updateChecker.checkForUpdates(force: false)
+            if !store.needsOnboarding {
+                await store.refreshActivitySourcesOnLaunchOrForeground()
+                await store.updateChecker.checkForUpdates(force: false)
+            }
+        }
+        .onChange(of: store.onboardingCompleted) { _, completed in
+            guard completed else { return }
+            Task {
+                await store.refreshActivitySourcesOnLaunchOrForeground()
+                await store.updateChecker.checkForUpdates(force: false)
+            }
         }
         .onAppear {
             if let pending = store.pendingNavigationTab {
@@ -87,8 +105,10 @@ private struct FitTrackRootView: View {
                 if store.activeDraft != nil {
                     store.spotify.reconnectSilentlyIfAuthorized()
                 }
-                Task {
-                    await store.refreshActivitySourcesOnLaunchOrForeground()
+                if !store.needsOnboarding {
+                    Task {
+                        await store.refreshActivitySourcesOnLaunchOrForeground()
+                    }
                 }
             default:
                 break
