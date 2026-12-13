@@ -142,7 +142,13 @@ public final class DataStore {
         self.programCoachState = persistence.loadProgramCoachState()
         self.userProfile = persistence.loadUserProfile()
         self.homeBentoItems = persistence.loadHomeBentoLayout()
-        let restoredDraft = persistence.loadActiveDraft()
+        var restoredDraft = persistence.loadActiveDraft()
+        if var existing = restoredDraft, let savedEnd = existing.restEndDate, savedEnd <= Date() {
+            existing.lastRestExpiredAt = savedEnd
+            existing.restEndDate = nil
+            restoredDraft = existing
+            persistence.saveActiveDraft(existing)
+        }
         self.activeDraft = restoredDraft
         if let restoredDraft {
             self.restTimer.restore(
@@ -753,18 +759,325 @@ public final class DataStore {
 
     public func updateActiveDraft(_ mutate: (inout ActiveWorkoutDraft) -> Void) {
         guard var draft = activeDraft else { return }
+        let prevEnd = draft.restEndDate
         mutate(&draft)
-        draft.restEndDate = restTimer.endDate
-        draft.restTotalSec = restTimer.totalSeconds
-        draft.restExerciseName = restTimer.exerciseName
+        applyRestTimerMetadata(to: &draft, previousEndDate: prevEnd, now: Date())
         activeDraft = draft
     }
 
-    public func syncRestTimerMetadataToDraft() {
+    public func syncRestTimerMetadataToDraft(now: Date = Date()) {
         guard var draft = activeDraft else { return }
-        draft.restEndDate = restTimer.endDate
-        draft.restTotalSec = restTimer.totalSeconds
-        draft.restExerciseName = restTimer.exerciseName
+        let prevEnd = draft.restEndDate
+        applyRestTimerMetadata(to: &draft, previousEndDate: prevEnd, now: now)
+        activeDraft = draft
+    }
+
+    private func applyRestTimerMetadata(
+        to draft: inout ActiveWorkoutDraft,
+        previousEndDate: Date?,
+        now: Date
+    ) {
+        if let nextEnd = restTimer.endDate {
+            draft.restEndDate = nextEnd
+            draft.restTotalSec = restTimer.totalSeconds
+            draft.restExerciseName = restTimer.exerciseName
+            draft.lastRestExpiredAt = nil
+        } else {
+            if let prevEnd = previousEndDate {
+                draft.lastRestExpiredAt = prevEnd <= now ? prevEnd : nil
+            }
+            draft.restEndDate = nil
+            draft.restTotalSec = nil
+            draft.restExerciseName = nil
+        }
+    }
+
+    // MARK: - Unified Set Completion, Telemetry & Live Coach Mutations
+
+    public func setWorkoutSetCompleted(
+        exerciseLogId: String,
+        setId: String,
+        completed: Bool,
+        now: Date = Date()
+    ) {
+        guard var draft = activeDraft,
+              let ei = draft.exercises.firstIndex(where: { $0.id == exerciseLogId }),
+              let si = draft.exercises[ei].sets.firstIndex(where: { $0.id == setId }) else {
+            return
+        }
+
+        let wasCompleted = draft.exercises[ei].sets[si].completed
+        draft.exercises[ei].sets[si].completed = completed
+
+        let def = appData.exercises.first(where: { $0.id == draft.exercises[ei].exerciseId })
+        let kind = def?.kind ?? .strength
+        let targetSet = draft.exercises[ei].sets[si]
+
+        if completed && !wasCompleted {
+            if LiveWorkoutCoachEngine.isWorkingSet(targetSet, kind: kind) {
+                let effectiveExpiredAt: Date?
+                if let end = draft.restEndDate, end <= now {
+                    effectiveExpiredAt = end
+                } else {
+                    effectiveExpiredAt = draft.lastRestExpiredAt
+                }
+
+                if let expiredAt = effectiveExpiredAt,
+                   now.timeIntervalSince(expiredAt) >= LiveWorkoutCoachEngine.restOverrunThresholdSec {
+                    draft.restOverrunCount += 1
+                    draft.easyPaceCount = 0
+                } else if let rpe = targetSet.rpe, rpe <= 6.5 {
+                    let targetRest = Double(max(60, draft.exercises[ei].restSec ?? 90))
+                    let finishedBeforeExpiry = (draft.restEndDate.map { now <= $0 } ?? false)
+                    let finishedNearExpiry = (effectiveExpiredAt.map { now.timeIntervalSince($0) <= 15 } ?? false)
+                    let quickFromLastSet = (draft.restEndDate == nil && effectiveExpiredAt == nil)
+                        && (draft.lastSetCompletedAt.map { now.timeIntervalSince($0) <= targetRest } ?? true)
+                    draft.easyPaceCount = (finishedBeforeExpiry || finishedNearExpiry || quickFromLastSet)
+                        ? (draft.easyPaceCount + 1)
+                        : 0
+                } else {
+                    draft.easyPaceCount = 0
+                }
+
+                let isHighEffort = (targetSet.setType == .failure) || ((targetSet.rpe ?? 0) >= 9.5)
+                if isHighEffort,
+                   !draft.countedHighEffortSetIDs.contains(targetSet.id),
+                   LiveWorkoutCoachEngine.isFirstHalfOfSession(draft: draft, exercises: appData.exercises) {
+                    draft.highEffortEarlyCount += 1
+                    draft.countedHighEffortSetIDs.append(targetSet.id)
+                }
+
+                draft.lastSetCompletedAt = now
+                draft.lastRestExpiredAt = nil
+            }
+
+            let updatedLog = draft.exercises[ei]
+            activeDraft = draft
+
+            audioManager.impactLight()
+            audioManager.play(.setComplete)
+
+            if let rest = updatedLog.restSec,
+               rest > 0,
+               SetGrouping.shouldAutoStartRest(in: updatedLog.sets, completedIndex: si) {
+                let exerciseTitle = def.map { ExerciseLocalization.localizedName(for: $0, locale: resolvedLocale) }
+                restTimer.start(seconds: rest, exerciseName: exerciseTitle)
+                syncRestTimerMetadataToDraft(now: now)
+            } else {
+                syncLiveActivity(now: now)
+            }
+        } else {
+            activeDraft = draft
+        }
+    }
+
+    public func updateWorkoutSet(
+        exerciseLogId: String,
+        setId: String,
+        updatedSet: WorkoutSet,
+        now: Date = Date()
+    ) {
+        guard var draft = activeDraft,
+              let ei = draft.exercises.firstIndex(where: { $0.id == exerciseLogId }),
+              let si = draft.exercises[ei].sets.firstIndex(where: { $0.id == setId }) else {
+            return
+        }
+
+        let prevSet = draft.exercises[ei].sets[si]
+        draft.exercises[ei].sets[si] = updatedSet
+
+        if updatedSet.completed {
+            let def = appData.exercises.first(where: { $0.id == draft.exercises[ei].exerciseId })
+            let kind = def?.kind ?? .strength
+            if LiveWorkoutCoachEngine.isWorkingSet(updatedSet, kind: kind) {
+                let isHighEffort = (updatedSet.setType == .failure) || ((updatedSet.rpe ?? 0) >= 9.5)
+                if isHighEffort,
+                   !draft.countedHighEffortSetIDs.contains(updatedSet.id),
+                   LiveWorkoutCoachEngine.isFirstHalfOfSession(draft: draft, exercises: appData.exercises) {
+                    draft.highEffortEarlyCount += 1
+                    draft.countedHighEffortSetIDs.append(updatedSet.id)
+                }
+
+                if let newRPE = updatedSet.rpe, newRPE > 6.5, (prevSet.rpe ?? 0) <= 6.5 {
+                    draft.easyPaceCount = 0
+                }
+            }
+        }
+
+        let prevEnd = draft.restEndDate
+        applyRestTimerMetadata(to: &draft, previousEndDate: prevEnd, now: now)
+        activeDraft = draft
+    }
+
+    public func dismissLiveCoachPrompt(_ promptID: LiveCoachPromptID) {
+        guard var draft = activeDraft else { return }
+        if !draft.dismissedCoachPromptIDs.contains(promptID.rawValue) {
+            draft.dismissedCoachPromptIDs.append(promptID.rawValue)
+            activeDraft = draft
+        }
+    }
+
+    @discardableResult
+    public func applyLiveCoachAction(
+        _ action: LiveCoachAction,
+        for promptID: LiveCoachPromptID
+    ) -> LiveCoachActionOutcome? {
+        guard var draft = activeDraft else { return nil }
+        let previousExercises = draft.exercises
+        let previousKind = draft.midWorkoutAdjustmentKind
+
+        if !draft.dismissedCoachPromptIDs.contains(promptID.rawValue) {
+            draft.dismissedCoachPromptIDs.append(promptID.rawValue)
+        }
+
+        if action.isDismissOnly {
+            activeDraft = draft
+            return nil
+        }
+
+        let kindMap = Dictionary(uniqueKeysWithValues: appData.exercises.map { ($0.id, $0.kind) })
+        var affectedCount = 0
+        var summaryText = ""
+
+        switch action {
+        case .lightenRemaining:
+            let adjuster = CoachAdjustmentProfile(weightScale: 0.90)
+            for ei in draft.exercises.indices {
+                let kind = kindMap[draft.exercises[ei].exerciseId] ?? .strength
+                guard kind == .strength else { continue }
+                for si in draft.exercises[ei].sets.indices {
+                    let s = draft.exercises[ei].sets[si]
+                    guard !s.completed, s.setType != .warmup, s.weightKg > 0 else { continue }
+                    let nextWeight = adjuster.adjustedWeightKg(
+                        baseWeightKg: s.weightKg,
+                        kind: .strength,
+                        setType: s.setType
+                    )
+                    draft.exercises[ei].sets[si].weightKg = nextWeight
+                    affectedCount += 1
+                }
+            }
+            draft.midWorkoutAdjustmentKind = .easedOff
+            summaryText = L10n.format("Lightened %lld remaining sets (-10%%)", locale: resolvedLocale, affectedCount)
+
+        case .trimRemainingSets:
+            for ei in draft.exercises.indices {
+                let kind = kindMap[draft.exercises[ei].exerciseId] ?? .strength
+                guard kind != .cardio else { continue }
+                let workingCount = draft.exercises[ei].sets.filter { $0.setType != .warmup }.count
+                guard workingCount > 1 else { continue }
+                if let removeIdx = draft.exercises[ei].sets.lastIndex(where: { !$0.completed && $0.setType != .warmup }) {
+                    draft.exercises[ei].sets.remove(at: removeIdx)
+                    affectedCount += 1
+                }
+            }
+            draft.midWorkoutAdjustmentKind = .easedOff
+            summaryText = L10n.format("Trimmed %lld remaining sets", locale: resolvedLocale, affectedCount)
+
+        case .dropLastAccessory:
+            if draft.exercises.count > 1,
+               let dropIdx = draft.exercises.lastIndex(where: { !$0.sets.contains(where: \.completed) }) {
+                draft.exercises.remove(at: dropIdx)
+                affectedCount = 1
+                draft.midWorkoutAdjustmentKind = .easedOff
+                summaryText = L10n.string("Dropped last accessory exercise", locale: resolvedLocale)
+            }
+
+        case .addRestToday:
+            for ei in draft.exercises.indices {
+                let kind = kindMap[draft.exercises[ei].exerciseId] ?? .strength
+                guard kind != .cardio else { continue }
+                guard draft.exercises[ei].sets.contains(where: { !$0.completed }) else { continue }
+                let baseRest = draft.exercises[ei].restSec ?? 90
+                guard baseRest > 0 else { continue }
+                let nextRest = min(240, max(30, baseRest + 30))
+                if nextRest != baseRest {
+                    draft.exercises[ei].restSec = nextRest
+                    affectedCount += 1
+                }
+            }
+            if restTimer.isActive {
+                restTimer.adjust(by: 30)
+            }
+            draft.midWorkoutAdjustmentKind = .easedOff
+            summaryText = L10n.string("Added +30s rest for remaining exercises", locale: resolvedLocale)
+
+        case .trimToCurrentPlusOne:
+            let kept = LiveWorkoutCoachEngine.trimKeptExercises(from: draft.exercises)
+            affectedCount = max(0, previousExercises.count - kept.count)
+            draft.exercises = kept
+            draft.midWorkoutAdjustmentKind = .easedOff
+            summaryText = L10n.format("Trimmed %lld trailing exercises", locale: resolvedLocale, affectedCount)
+
+        case .bumpRemainingWeights:
+            let adjuster = CoachAdjustmentProfile(weightScale: 1.05)
+            for ei in draft.exercises.indices {
+                let kind = kindMap[draft.exercises[ei].exerciseId] ?? .strength
+                guard kind == .strength else { continue }
+                for si in draft.exercises[ei].sets.indices {
+                    let s = draft.exercises[ei].sets[si]
+                    guard !s.completed, s.setType != .warmup, s.weightKg > 0 else { continue }
+                    let nextWeight = adjuster.adjustedWeightKg(
+                        baseWeightKg: s.weightKg,
+                        kind: .strength,
+                        setType: s.setType
+                    )
+                    draft.exercises[ei].sets[si].weightKg = nextWeight
+                    affectedCount += 1
+                }
+            }
+            draft.midWorkoutAdjustmentKind = .pushedHarder
+            summaryText = L10n.format("Bumped %lld remaining sets (+5%%)", locale: resolvedLocale, affectedCount)
+
+        case .dismissGood, .dismissKeepAsIs, .dismissKeepGoing, .dismissKeepPlan:
+            break
+        }
+
+        let prevEnd = draft.restEndDate
+        applyRestTimerMetadata(to: &draft, previousEndDate: prevEnd, now: Date())
+        activeDraft = draft
+
+        return LiveCoachActionOutcome(
+            promptID: promptID,
+            action: action,
+            affectedCount: affectedCount,
+            summaryText: summaryText,
+            canUndo: affectedCount > 0 || action == .addRestToday,
+            previousExercises: previousExercises,
+            previousAdjustmentKind: previousKind
+        )
+    }
+
+    public func undoLiveCoachAction(_ outcome: LiveCoachActionOutcome) {
+        guard var draft = activeDraft else { return }
+
+        // Preserve any sets that were completed after the action ran
+        var newlyCompletedByKey: [String: WorkoutSet] = [:]
+        for ex in draft.exercises {
+            for s in ex.sets where s.completed {
+                newlyCompletedByKey["\(ex.id)::\(s.id)"] = s
+            }
+        }
+
+        var restored = outcome.previousExercises
+        for ei in restored.indices {
+            for si in restored[ei].sets.indices {
+                let key = "\(restored[ei].id)::\(restored[ei].sets[si].id)"
+                if let latestCompleted = newlyCompletedByKey[key] {
+                    restored[ei].sets[si] = latestCompleted
+                }
+            }
+        }
+
+        draft.exercises = restored
+        draft.midWorkoutAdjustmentKind = outcome.previousAdjustmentKind
+
+        if outcome.action == .addRestToday && restTimer.isActive {
+            restTimer.adjust(by: -30)
+        }
+
+        let prevEnd = draft.restEndDate
+        applyRestTimerMetadata(to: &draft, previousEndDate: prevEnd, now: Date())
         activeDraft = draft
     }
 
@@ -805,7 +1118,8 @@ public final class DataStore {
         completedCelebrationContext = CompletedWorkoutContext(
             sessionId: session.id,
             programId: draft.programId,
-            programDayId: draft.programDayId
+            programDayId: draft.programDayId,
+            midWorkoutAdjustmentKind: draft.midWorkoutAdjustmentKind
         )
         activeDraft = nil
         restTimer.clear()
@@ -1254,39 +1568,15 @@ public final class DataStore {
 
     @discardableResult
     public func completeNextUncompletedSetFromLiveActivity() -> Bool {
-        guard var draft = activeDraft else { return false }
+        guard let draft = activeDraft else { return false }
 
-        var targetExerciseIndex: Int?
-        var targetSetIndex: Int?
-        for (exIdx, log) in draft.exercises.enumerated() {
-            if let setIdx = log.sets.firstIndex(where: { !$0.completed }) {
-                targetExerciseIndex = exIdx
-                targetSetIndex = setIdx
-                break
+        for log in draft.exercises {
+            if let set = log.sets.first(where: { !$0.completed }) {
+                setWorkoutSetCompleted(exerciseLogId: log.id, setId: set.id, completed: true)
+                return true
             }
         }
-
-        guard let exIdx = targetExerciseIndex, let setIdx = targetSetIndex else {
-            return false
-        }
-
-        draft.exercises[exIdx].sets[setIdx].completed = true
-        let updatedLog = draft.exercises[exIdx]
-        activeDraft = draft
-
-        audioManager.impactLight()
-        audioManager.play(.setComplete)
-
-        if let rest = updatedLog.restSec,
-           rest > 0,
-           SetGrouping.shouldAutoStartRest(in: updatedLog.sets, completedIndex: setIdx) {
-            let def = appData.exercises.first(where: { $0.id == updatedLog.exerciseId })
-            let exerciseTitle = def.map { ExerciseLocalization.localizedName(for: $0, locale: resolvedLocale) }
-            restTimer.start(seconds: rest, exerciseName: exerciseTitle)
-        } else {
-            syncLiveActivity()
-        }
-        return true
+        return false
     }
 
     public func handleLiveActivityAction(_ action: LiveActivityAction) async {

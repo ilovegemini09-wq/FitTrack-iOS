@@ -10,6 +10,16 @@ public struct ActiveWorkoutDraft: Codable, Equatable, Sendable {
     public var programId: String?
     public var programDayId: String?
 
+    // Phase B mid-workout coaching telemetry (all backward-compatible / local-only)
+    public var lastSetCompletedAt: Date?
+    public var lastRestExpiredAt: Date?
+    public var restOverrunCount: Int
+    public var highEffortEarlyCount: Int
+    public var easyPaceCount: Int
+    public var dismissedCoachPromptIDs: [String]
+    public var midWorkoutAdjustmentKind: MidWorkoutCoachAdjustmentKind?
+    public var countedHighEffortSetIDs: [String]
+
     public init(
         title: String,
         startedAt: Date = Date(),
@@ -18,7 +28,15 @@ public struct ActiveWorkoutDraft: Codable, Equatable, Sendable {
         restTotalSec: Int? = nil,
         restExerciseName: String? = nil,
         programId: String? = nil,
-        programDayId: String? = nil
+        programDayId: String? = nil,
+        lastSetCompletedAt: Date? = nil,
+        lastRestExpiredAt: Date? = nil,
+        restOverrunCount: Int = 0,
+        highEffortEarlyCount: Int = 0,
+        easyPaceCount: Int = 0,
+        dismissedCoachPromptIDs: [String] = [],
+        midWorkoutAdjustmentKind: MidWorkoutCoachAdjustmentKind? = nil,
+        countedHighEffortSetIDs: [String] = []
     ) {
         self.title = title
         self.startedAt = startedAt
@@ -28,6 +46,53 @@ public struct ActiveWorkoutDraft: Codable, Equatable, Sendable {
         self.restExerciseName = restExerciseName
         self.programId = programId
         self.programDayId = programDayId
+        self.lastSetCompletedAt = lastSetCompletedAt
+        self.lastRestExpiredAt = lastRestExpiredAt
+        self.restOverrunCount = restOverrunCount
+        self.highEffortEarlyCount = highEffortEarlyCount
+        self.easyPaceCount = easyPaceCount
+        self.dismissedCoachPromptIDs = dismissedCoachPromptIDs
+        self.midWorkoutAdjustmentKind = midWorkoutAdjustmentKind
+        self.countedHighEffortSetIDs = countedHighEffortSetIDs
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case title
+        case startedAt
+        case exercises
+        case restEndDate
+        case restTotalSec
+        case restExerciseName
+        case programId
+        case programDayId
+        case lastSetCompletedAt
+        case lastRestExpiredAt
+        case restOverrunCount
+        case highEffortEarlyCount
+        case easyPaceCount
+        case dismissedCoachPromptIDs
+        case midWorkoutAdjustmentKind
+        case countedHighEffortSetIDs
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.title = try container.decode(String.self, forKey: .title)
+        self.startedAt = try container.decode(Date.self, forKey: .startedAt)
+        self.exercises = try container.decodeIfPresent([WorkoutExerciseLog].self, forKey: .exercises) ?? []
+        self.restEndDate = try container.decodeIfPresent(Date.self, forKey: .restEndDate)
+        self.restTotalSec = try container.decodeIfPresent(Int.self, forKey: .restTotalSec)
+        self.restExerciseName = try container.decodeIfPresent(String.self, forKey: .restExerciseName)
+        self.programId = try container.decodeIfPresent(String.self, forKey: .programId)
+        self.programDayId = try container.decodeIfPresent(String.self, forKey: .programDayId)
+        self.lastSetCompletedAt = try container.decodeIfPresent(Date.self, forKey: .lastSetCompletedAt)
+        self.lastRestExpiredAt = try container.decodeIfPresent(Date.self, forKey: .lastRestExpiredAt)
+        self.restOverrunCount = try container.decodeIfPresent(Int.self, forKey: .restOverrunCount) ?? 0
+        self.highEffortEarlyCount = try container.decodeIfPresent(Int.self, forKey: .highEffortEarlyCount) ?? 0
+        self.easyPaceCount = try container.decodeIfPresent(Int.self, forKey: .easyPaceCount) ?? 0
+        self.dismissedCoachPromptIDs = try container.decodeIfPresent([String].self, forKey: .dismissedCoachPromptIDs) ?? []
+        self.midWorkoutAdjustmentKind = try container.decodeIfPresent(MidWorkoutCoachAdjustmentKind.self, forKey: .midWorkoutAdjustmentKind)
+        self.countedHighEffortSetIDs = try container.decodeIfPresent([String].self, forKey: .countedHighEffortSetIDs) ?? []
     }
 }
 

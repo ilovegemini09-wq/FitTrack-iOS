@@ -4,6 +4,7 @@ public struct ActiveWorkoutView: View {
     @Environment(DataStore.self) private var store
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.responsiveLayout) private var layout
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var showExercisePicker = false
     @State private var detailExercise: ExerciseDefinition?
@@ -11,10 +12,12 @@ public struct ActiveWorkoutView: View {
     @State private var saveWarning: String?
     @State private var confirmDiscard = false
     @State private var isKeyboardVisible = false
+    @State private var lastCoachOutcome: LiveCoachActionOutcome?
     @Namespace private var exerciseDetailNamespace
     @Namespace private var workoutActionsNamespace
+    @Namespace private var liveCoachNamespace
 
-    private let restOptions = [0, 60, 90, 120, 180]
+    private let restOptions = [0, 60, 90, 120, 150, 180, 210, 240]
 
     private var exerciseMap: [String: ExerciseDefinition] {
         Dictionary(uniqueKeysWithValues: store.appData.exercises.map { ($0.id, $0) })
@@ -30,6 +33,8 @@ public struct ActiveWorkoutView: View {
             ScrollView(.vertical) {
                 VStack(spacing: 14) {
                     headerCard(draft: draft)
+
+                    liveCoachSection(draft: draft)
 
                     if let saveWarning {
                         Text(saveWarning)
@@ -697,11 +702,216 @@ public struct ActiveWorkoutView: View {
         .fitTrackCard(padding: 16)
     }
 
+    @ViewBuilder
+    private func liveCoachSection(draft: ActiveWorkoutDraft) -> some View {
+        TimelineView(.periodic(from: .now, by: 30.0)) { context in
+            if let outcome = lastCoachOutcome {
+                liveCoachConfirmationBanner(outcome)
+                    .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
+            } else if let prompt = LiveWorkoutCoachEngine.evaluate(
+                draft: draft,
+                exercises: store.appData.exercises,
+                now: context.date
+            ) {
+                liveCoachPromptBanner(prompt)
+                    .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
+            }
+        }
+    }
+
+    private func liveCoachPromptBanner(_ prompt: LiveCoachPrompt) -> some View {
+        let accent = prompt.accentColor
+
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: prompt.iconName)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(accent)
+                    .frame(width: 34, height: 34)
+                    .background(accent.opacity(0.14))
+                    .clipShape(Circle())
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(prompt.localizedTitle())
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(.primary)
+                    Text(prompt.localizedMessage())
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                Spacer(minLength: 4)
+
+                Button {
+                    store.audioManager.impactLight()
+                    withAnimation(reduceMotion ? nil : .spring(response: 0.30, dampingFraction: 0.82)) {
+                        store.dismissLiveCoachPrompt(prompt.id)
+                    }
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 28, height: 28)
+                        .background(AppTheme.secondarySurface(for: colorScheme))
+                        .clipShape(Circle())
+                }
+                .buttonStyle(.liquidGlassIcon)
+                .accessibilityLabel(L10n.string("Dismiss"))
+            }
+
+            liveCoachActionPills(prompt: prompt, accent: accent)
+        }
+        .padding(14)
+        .background(AppTheme.cardBackground(for: colorScheme))
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .strokeBorder(accent.opacity(colorScheme == .dark ? 0.34 : 0.24), lineWidth: 1)
+        )
+        .shadow(
+            color: colorScheme == .dark ? .clear : Color.black.opacity(0.04),
+            radius: 8,
+            x: 0,
+            y: 2
+        )
+    }
+
+    @ViewBuilder
+    private func liveCoachActionPills(prompt: LiveCoachPrompt, accent: Color) -> some View {
+        let primaryAction = prompt.actions.first { !$0.isDismissOnly }
+        let columns = [GridItem(.adaptive(minimum: 145), spacing: 8)]
+
+        if #available(iOS 26.0, *) {
+            GlassEffectContainer(spacing: 8) {
+                LazyVGrid(columns: columns, alignment: .leading, spacing: 8) {
+                    ForEach(prompt.actions) { action in
+                        let isPrimary = (action == primaryAction)
+                        if isPrimary {
+                            Button {
+                                handleLiveCoachAction(action, for: prompt.id)
+                            } label: {
+                                Label(action.localizedTitle(), systemImage: action.iconName)
+                                    .font(.caption.weight(.bold))
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.82)
+                                    .frame(maxWidth: .infinity)
+                                    .frame(height: 30)
+                            }
+                            .buttonStyle(.glassProminent)
+                            .tint(accent)
+                            .glassEffectID(action.rawValue, in: liveCoachNamespace)
+                        } else {
+                            Button {
+                                handleLiveCoachAction(action, for: prompt.id)
+                            } label: {
+                                Label(action.localizedTitle(), systemImage: action.iconName)
+                                    .font(.caption.weight(.semibold))
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.82)
+                                    .frame(maxWidth: .infinity)
+                                    .frame(height: 30)
+                            }
+                            .buttonStyle(.glass)
+                            .glassEffectID(action.rawValue, in: liveCoachNamespace)
+                        }
+                    }
+                }
+            }
+        } else {
+            LazyVGrid(columns: columns, alignment: .leading, spacing: 8) {
+                ForEach(prompt.actions) { action in
+                    let isPrimary = (action == primaryAction)
+                    Button {
+                        handleLiveCoachAction(action, for: prompt.id)
+                    } label: {
+                        Label(action.localizedTitle(), systemImage: action.iconName)
+                            .font(.caption.weight(isPrimary ? .bold : .semibold))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.82)
+                            .foregroundStyle(isPrimary ? .white : .primary)
+                            .frame(maxWidth: .infinity)
+                            .padding(.horizontal, 10)
+                            .frame(height: 36)
+                            .background(isPrimary ? accent : AppTheme.secondarySurface(for: colorScheme))
+                            .clipShape(Capsule())
+                    }
+                    .buttonStyle(.liquidGlassPill)
+                }
+            }
+        }
+    }
+
+    private func liveCoachConfirmationBanner(_ outcome: LiveCoachActionOutcome) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: "checkmark.seal.fill")
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(AppTheme.tealCyan)
+
+            Text(outcome.summaryText)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.primary)
+                .lineLimit(2)
+
+            Spacer(minLength: 4)
+
+            if outcome.canUndo {
+                Button {
+                    store.audioManager.impactLight()
+                    withAnimation(reduceMotion ? nil : .spring(response: 0.30, dampingFraction: 0.82)) {
+                        store.undoLiveCoachAction(outcome)
+                        lastCoachOutcome = nil
+                    }
+                } label: {
+                    Text("Undo")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(AppTheme.cardBackground(for: colorScheme))
+                        .clipShape(Capsule())
+                }
+                .buttonStyle(.liquidGlassPill)
+            }
+
+            Button {
+                withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.84)) {
+                    lastCoachOutcome = nil
+                }
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 24, height: 24)
+                    .background(AppTheme.cardBackground(for: colorScheme).opacity(0.8))
+                    .clipShape(Circle())
+            }
+            .buttonStyle(.liquidGlassIcon)
+            .accessibilityLabel(L10n.string("Dismiss"))
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .background(AppTheme.tealCyan.opacity(colorScheme == .dark ? 0.16 : 0.10))
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(AppTheme.tealCyan.opacity(0.28), lineWidth: 1)
+        )
+    }
+
+    private func handleLiveCoachAction(_ action: LiveCoachAction, for promptID: LiveCoachPromptID) {
+        store.audioManager.impactLight()
+        withAnimation(reduceMotion ? nil : .spring(response: 0.34, dampingFraction: 0.82)) {
+            if let outcome = store.applyLiveCoachAction(action, for: promptID) {
+                lastCoachOutcome = outcome
+            }
+        }
+    }
+
     private func restPillButton(exLog: WorkoutExerciseLog) -> some View {
         Button {
             let current = exLog.restSec ?? 0
-            let idx = restOptions.firstIndex(of: current) ?? 0
-            let next = restOptions[(idx + 1) % restOptions.count]
+            let next = restOptions.first(where: { $0 > current }) ?? 0
             store.updateActiveDraft { d in
                 if let i = d.exercises.firstIndex(where: { $0.id == exLog.id }) {
                     d.exercises[i].restSec = next
@@ -775,30 +985,18 @@ public struct ActiveWorkoutView: View {
             isWide: isWide,
             unitPreferences: store.unitPreferences,
             onUpdate: { updatedSet in
-                store.updateActiveDraft { d in
-                    if let ei = d.exercises.firstIndex(where: { $0.id == exLog.id }),
-                       let si = d.exercises[ei].sets.firstIndex(where: { $0.id == set.id }) {
-                        d.exercises[ei].sets[si] = updatedSet
-                    }
-                }
+                store.updateWorkoutSet(
+                    exerciseLogId: exLog.id,
+                    setId: set.id,
+                    updatedSet: updatedSet
+                )
             },
             onToggleComplete: { completed in
-                store.updateActiveDraft { d in
-                    if let ei = d.exercises.firstIndex(where: { $0.id == exLog.id }),
-                       let si = d.exercises[ei].sets.firstIndex(where: { $0.id == set.id }) {
-                        d.exercises[ei].sets[si].completed = completed
-                    }
-                }
-                if completed {
-                    store.audioManager.impactLight()
-                    store.audioManager.play(.setComplete)
-                    if let rest = exLog.restSec,
-                       rest > 0,
-                       SetGrouping.shouldAutoStartRest(in: exLog.sets, completedIndex: idx) {
-                        store.restTimer.start(seconds: rest, exerciseName: def.map { ExerciseLocalization.localizedName(for: $0) })
-                        store.syncRestTimerMetadataToDraft()
-                    }
-                }
+                store.setWorkoutSetCompleted(
+                    exerciseLogId: exLog.id,
+                    setId: set.id,
+                    completed: completed
+                )
                 saveWarning = nil
             },
             onDelete: {

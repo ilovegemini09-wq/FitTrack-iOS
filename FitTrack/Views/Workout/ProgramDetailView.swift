@@ -184,12 +184,55 @@ public struct ProgramDetailView: View {
                     metaPill(icon: "arrow.triangle.2.circlepath", text: L10n.format("%lld wks", program.durationWeeks))
                 }
             }
+
+            if let coachAdjustment = store.resolvedCoachAdjustment(programId: program.id),
+               !coachAdjustment.isBaseline {
+                let summary = coachAdjustment.activeSummaryChips().joined(separator: " · ")
+                HStack(spacing: 8) {
+                    Image(systemName: "sparkles")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(AppTheme.tealCyan)
+                    Text("\(L10n.string("Coach tuned")) · \(summary)")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.primary)
+                        .lineLimit(1)
+                    Spacer(minLength: 4)
+                    Button {
+                        let generator = UIImpactFeedbackGenerator(style: .light)
+                        generator.impactOccurred()
+                        withAnimation(.spring(response: 0.28, dampingFraction: 0.80)) {
+                            store.resetCoachAdjustments(forProgramId: program.id)
+                        }
+                    } label: {
+                        Text("Reset")
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 3)
+                            .background(AppTheme.cardBackground(for: colorScheme).opacity(0.8))
+                            .clipShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 7)
+                .background(AppTheme.tealCyan.opacity(colorScheme == .dark ? 0.16 : 0.10))
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            }
         }
         .fitTrackCard(padding: 16)
     }
 
     private func dayDetailCard(_ day: ProgramDay) -> some View {
         let isCompleted = isPinned && (store.activeProgramState?.completedDayIDs.contains(day.id) ?? false)
+        let coachAdjustment = store.resolvedCoachAdjustment(programId: program.id, programDayId: day.id)
+        let adjustedTotalSets = day.prescriptions.enumerated().reduce(0) { sum, entry in
+            let def = exerciseMap[entry.element.exerciseId]
+            let kind = def?.kind ?? .strength
+            let isMainLift = isMainLiftPrescription(at: entry.offset, in: day.prescriptions)
+            let sets = coachAdjustment?.adjustedSetCount(baseSets: entry.element.sets, kind: kind, isMainLift: isMainLift) ?? entry.element.sets
+            return sum + sets
+        }
 
         return VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 10) {
@@ -210,7 +253,7 @@ public struct ProgramDetailView: View {
 
                 Spacer()
 
-                Text("\(L10n.format("%lld sets", day.totalSets)) · \(L10n.format("~%lld min", day.estimatedMinutes))")
+                Text("\(L10n.format("%lld sets", adjustedTotalSets)) · \(L10n.format("~%lld min", day.estimatedMinutes))")
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 9)
@@ -224,6 +267,15 @@ public struct ProgramDetailView: View {
             VStack(spacing: 0) {
                 ForEach(Array(day.prescriptions.enumerated()), id: \.element.id) { idx, prescription in
                     let def = exerciseMap[prescription.exerciseId]
+                    let kind = def?.kind ?? .strength
+                    let isMainLift = isMainLiftPrescription(at: idx, in: day.prescriptions)
+                    let adjustedPrescription: ProgramExercisePrescription = {
+                        guard let coachAdjustment else { return prescription }
+                        var copy = prescription
+                        copy.sets = coachAdjustment.adjustedSetCount(baseSets: prescription.sets, kind: kind, isMainLift: isMainLift)
+                        copy.restSec = coachAdjustment.adjustedRestSec(baseRestSec: prescription.restSec, kind: kind)
+                        return copy
+                    }()
                     Button {
                         if let def {
                             detailExercise = def
@@ -261,10 +313,10 @@ public struct ProgramDetailView: View {
                             Spacer()
 
                             VStack(alignment: .trailing, spacing: 2) {
-                                Text(prescription.formattedSummary())
+                                Text(adjustedPrescription.formattedSummary())
                                     .roundedNumeric(size: 12, weight: .bold)
                                     .foregroundStyle(.primary)
-                                Text(prescription.formattedRest())
+                                Text(adjustedPrescription.formattedRest())
                                     .font(.caption2.weight(.medium))
                                     .foregroundStyle(.secondary)
                             }
@@ -285,6 +337,23 @@ public struct ProgramDetailView: View {
             }
         }
         .fitTrackCard(padding: 16)
+    }
+
+    private func isMainLiftPrescription(at index: Int, in prescriptions: [ProgramExercisePrescription]) -> Bool {
+        var strengthCount = 0
+        for i in 0..<min(index + 1, prescriptions.count) {
+            let rx = prescriptions[i]
+            let kind = exerciseMap[rx.exerciseId]?.kind ?? .strength
+            if kind == .strength {
+                if i == index {
+                    return strengthCount < 2
+                }
+                strengthCount += 1
+            } else if i == index {
+                return false
+            }
+        }
+        return false
     }
 
     private func metaPill(icon: String, text: String) -> some View {

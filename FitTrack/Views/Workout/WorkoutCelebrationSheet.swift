@@ -243,6 +243,31 @@ public struct WorkoutCelebrationSheet: View {
                 }
             }
 
+            // Warm mid-workout acknowledgment (Phase B -> Phase A bridge)
+            if let midKind = context?.midWorkoutAdjustmentKind {
+                HStack(spacing: 8) {
+                    Image(systemName: midKind == .easedOff ? "heart.circle.fill" : "bolt.circle.fill")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(midKind == .easedOff ? Color(hex: 0xF59E0B) : AppTheme.tealCyan)
+                    Text(
+                        midKind == .easedOff
+                            ? L10n.string("You eased up mid-workout — smart listening to your body. Want to carry that into next session too?")
+                            : L10n.string("You bumped weights mid-workout — great momentum! Want to lock that in for next time?")
+                    )
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(.primary)
+                    .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(
+                    (midKind == .easedOff ? Color(hex: 0xF59E0B) : AppTheme.tealCyan)
+                        .opacity(colorScheme == .dark ? 0.16 : 0.10)
+                )
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            }
+
             // Step 1: 5 effort chips
             LazyVGrid(
                 columns: [GridItem(.adaptive(minimum: 92), spacing: 8)],
@@ -389,6 +414,30 @@ public struct WorkoutCelebrationSheet: View {
                     }
                 }
                 .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+
+            // Gentle recovery/deload nudge on 2+ consecutive hard sessions
+            let hardStreak = store.programCoachState.consecutiveHardSessionCount(
+                forProgramId: targetProgramId,
+                excludingSessionId: session.id,
+                currentFeedback: selectedEffort
+            )
+            if hardStreak >= 2 {
+                HStack(alignment: .top, spacing: 8) {
+                    Image(systemName: "bed.double.fill")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(AppTheme.coralOrange)
+                        .padding(.top, 1)
+                    Text("That's 2+ tough sessions in a row — consider lighter weights or an extra rest day to bounce back stronger.")
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(AppTheme.coralOrange.opacity(colorScheme == .dark ? 0.16 : 0.10))
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

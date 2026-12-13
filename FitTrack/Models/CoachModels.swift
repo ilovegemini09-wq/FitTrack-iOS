@@ -470,18 +470,61 @@ public struct ProgramCoachState: Codable, Equatable, Hashable, Sendable {
         let prefix = "\(programId)::"
         dayOverrides = dayOverrides.filter { !$0.key.hasPrefix(prefix) }
     }
+
+    public func consecutiveHardSessionCount(
+        forProgramId programId: String?,
+        excludingSessionId: String? = nil,
+        currentFeedback: WorkoutEffortFeedback? = nil
+    ) -> Int {
+        var count = 0
+        if let currentFeedback {
+            if currentFeedback == .hard || currentFeedback == .veryHard {
+                count = 1
+            } else {
+                return 0
+            }
+        }
+
+        for entry in checkIns {
+            if let excludingSessionId, entry.sessionId == excludingSessionId {
+                continue
+            }
+            if let programId, let entryProgramId = entry.programId, entryProgramId != programId {
+                continue
+            }
+            if entry.feedback == .hard || entry.feedback == .veryHard {
+                count += 1
+            } else {
+                break
+            }
+        }
+
+        return count
+    }
 }
 
 // MARK: - In-Memory Completed Session Context
+
+public enum MidWorkoutCoachAdjustmentKind: String, Codable, Equatable, Hashable, Sendable {
+    case easedOff
+    case pushedHarder
+}
 
 public struct CompletedWorkoutContext: Equatable, Sendable {
     public let sessionId: String
     public let programId: String?
     public let programDayId: String?
+    public let midWorkoutAdjustmentKind: MidWorkoutCoachAdjustmentKind?
 
-    public init(sessionId: String, programId: String? = nil, programDayId: String? = nil) {
+    public init(
+        sessionId: String,
+        programId: String? = nil,
+        programDayId: String? = nil,
+        midWorkoutAdjustmentKind: MidWorkoutCoachAdjustmentKind? = nil
+    ) {
         self.sessionId = sessionId
         self.programId = programId
         self.programDayId = programDayId
+        self.midWorkoutAdjustmentKind = midWorkoutAdjustmentKind
     }
 }

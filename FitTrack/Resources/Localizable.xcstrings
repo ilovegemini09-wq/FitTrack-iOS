@@ -17017,6 +17017,465 @@
           }
         }
       }
+    },
+    "Taking longer breaks?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taking longer breaks?"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nghỉ lâu hơn thường lệ?"
+          }
+        }
+      }
+    },
+    "Looks like you're taking longer breaks today — feeling a bit off?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looks like you're taking longer breaks today — feeling a bit off?"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hôm nay bạn đang nghỉ lâu hơn giữa các hiệp — thấy hơi mệt à?"
+          }
+        }
+      }
+    },
+    "Pushing hard early": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pushing hard early"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang đẩy rất căng ngay đầu buổi"
+          }
+        }
+      }
+    },
+    "You're pushing really hard early — want a bit more recovery?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You're pushing really hard early — want a bit more recovery?"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn đang tập khá nặng ngay từ đầu buổi — muốn nghỉ thêm một chút cho hồi sức không?"
+          }
+        }
+      }
+    },
+    "Long session so far": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Long session so far"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buổi tập đã khá dài"
+          }
+        }
+      }
+    },
+    "We've been at it for a while — want to wrap up light?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We've been at it for a while — want to wrap up light?"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chúng ta đã tập khá lâu rồi — bạn muốn kết thúc gọn nhẹ không?"
+          }
+        }
+      }
+    },
+    "Feeling strong today": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feeling strong today"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hôm nay phong độ rất tốt"
+          }
+        }
+      }
+    },
+    "You're flying through these sets — feeling strong today?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You're flying through these sets — feeling strong today?"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn đang qua các hiệp rất nhanh — hôm nay thấy sung sức đúng không?"
+          }
+        }
+      }
+    },
+    "Lighten remaining (-10%)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lighten remaining (-10%)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giảm tạ còn lại (-10%)"
+          }
+        }
+      }
+    },
+    "Trim remaining sets (-1 set)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trim remaining sets (-1 set)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bớt hiệp còn lại (-1 hiệp)"
+          }
+        }
+      }
+    },
+    "Drop last accessory": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drop last accessory"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bỏ bài phụ cuối cùng"
+          }
+        }
+      }
+    },
+    "Add +30s rest today": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add +30s rest today"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thêm +30s nghỉ hôm nay"
+          }
+        }
+      }
+    },
+    "Trim to current + 1 exercise": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trim to current + 1 exercise"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giữ bài hiện tại + 1 bài nữa"
+          }
+        }
+      }
+    },
+    "Bump remaining weights": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bump remaining weights"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tăng tạ các hiệp còn lại"
+          }
+        }
+      }
+    },
+    "I'm good": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I'm good"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tôi ổn"
+          }
+        }
+      }
+    },
+    "Keep as is": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep as is"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giữ nguyên"
+          }
+        }
+      }
+    },
+    "Keep going": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep going"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiếp tục tập"
+          }
+        }
+      }
+    },
+    "Lightened %lld remaining sets (-10%%)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lightened %lld remaining sets (-10%%)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã giảm tạ %lld hiệp còn lại (-10%%)"
+          }
+        }
+      }
+    },
+    "Trimmed %lld remaining sets": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trimmed %lld remaining sets"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã bớt %lld hiệp còn lại"
+          }
+        }
+      }
+    },
+    "Dropped last accessory exercise": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dropped last accessory exercise"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã bỏ bài tập phụ cuối cùng"
+          }
+        }
+      }
+    },
+    "Added +30s rest for remaining exercises": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added +30s rest for remaining exercises"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã thêm +30s nghỉ cho các bài còn lại"
+          }
+        }
+      }
+    },
+    "Trimmed %lld trailing exercises": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trimmed %lld trailing exercises"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã rút gọn %lld bài tập cuối"
+          }
+        }
+      }
+    },
+    "Bumped %lld remaining sets (+5%%)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bumped %lld remaining sets (+5%%)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã tăng tạ %lld hiệp còn lại (+5%%)"
+          }
+        }
+      }
+    },
+    "Undo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoàn tác"
+          }
+        }
+      }
+    },
+    "You eased up mid-workout — smart listening to your body. Want to carry that into next session too?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You eased up mid-workout — smart listening to your body. Want to carry that into next session too?"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn đã giảm nhẹ giữa buổi — rất biết lắng nghe cơ thể! Bạn có muốn áp dụng tiếp cho buổi tới không?"
+          }
+        }
+      }
+    },
+    "You bumped weights mid-workout — great momentum! Want to lock that in for next time?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You bumped weights mid-workout — great momentum! Want to lock that in for next time?"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn đã tăng tạ giữa buổi — đà tập rất tốt! Bạn có muốn giữ mức này cho buổi tới không?"
+          }
+        }
+      }
+    },
+    "That's 2+ tough sessions in a row — consider lighter weights or an extra rest day to bounce back stronger.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That's 2+ tough sessions in a row — consider lighter weights or an extra rest day to bounce back stronger."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn đã có 2+ buổi tập nặng liên tiếp — hãy cân nhắc giảm nhẹ tạ hoặc nghỉ thêm 1 ngày để hồi phục tốt hơn."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
