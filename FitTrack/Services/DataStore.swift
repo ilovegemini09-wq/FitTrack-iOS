@@ -35,6 +35,7 @@ public final class DataStore {
     }
     public private(set) var routines: [RoutineTemplate]
     public private(set) var activeProgramState: ActiveProgramState?
+    public private(set) var programCoachState: ProgramCoachState
     public private(set) var userProfile: UserProfile
     public private(set) var homeBentoItems: [HomeBentoItem]
     public private(set) var onboardingCompleted: Bool
@@ -46,6 +47,7 @@ public final class DataStore {
     public private(set) var cloudUserEmail: String?
     public private(set) var lastSyncDate: Date?
     public var completedCelebrationSession: WorkoutSession?
+    public var completedCelebrationContext: CompletedWorkoutContext?
     public var pendingNavigationTab: FitTrackTab?
 
     public let persistence: LocalPersistence
@@ -137,6 +139,7 @@ public final class DataStore {
         self.appLanguage = persistence.loadAppLanguage()
         self.routines = persistence.loadRoutines()
         self.activeProgramState = persistence.loadActiveProgramState()
+        self.programCoachState = persistence.loadProgramCoachState()
         self.userProfile = persistence.loadUserProfile()
         self.homeBentoItems = persistence.loadHomeBentoLayout()
         let restoredDraft = persistence.loadActiveDraft()
@@ -399,6 +402,8 @@ public final class DataStore {
 
     public func clearAllLocalData() {
         persistence.saveDeletedDefaultExerciseIDs([])
+        programCoachState = .empty
+        persistence.saveProgramCoachState(.empty)
         commitLocalAppData { data in
             data = SeedData.createEmptyAppData()
         }
@@ -581,20 +586,32 @@ public final class DataStore {
             uniquingKeysWith: { first, _ in first }
         )
         let nowMs = Int(Date().timeIntervalSince1970 * 1000)
+        let coachAdjustment = resolvedCoachAdjustment(programId: programId, programDayId: programDayId)
+        var strengthRank = 0
 
         let logs: [WorkoutExerciseLog] = exerciseIDs.enumerated().compactMap { idx, exID in
             guard let def = exMap[exID] else { return nil }
+            let isMainLift = (def.kind == .strength && strengthRank < 2)
+            if def.kind == .strength {
+                strengthRank += 1
+            }
             let prescription = (prescriptions?.indices.contains(idx) == true && prescriptions?[idx].exerciseId == exID)
                 ? prescriptions?[idx]
                 : prescriptionByID[exID]
-            let restSec = prescription?.restSec ?? (def.kind == .cardio ? 0 : 90)
+            let baseRest = prescription?.restSec ?? (def.kind == .cardio ? 0 : 90)
+            let restSec = coachAdjustment?.adjustedRestSec(baseRestSec: baseRest, kind: def.kind) ?? baseRest
             let note = prescription?.workoutLogNote(locale: resolvedLocale)
             return WorkoutExerciseLog(
                 id: "we_\(nowMs)_\(idx)",
                 exerciseId: def.id,
                 note: note,
                 restSec: restSec,
-                sets: buildPreFilledSets(for: def, prescription: prescription)
+                sets: buildPreFilledSets(
+                    for: def,
+                    prescription: prescription,
+                    coachAdjustment: coachAdjustment,
+                    isMainLift: isMainLift
+                )
             )
         }
         activeDraft = ActiveWorkoutDraft(
@@ -651,24 +668,41 @@ public final class DataStore {
 
     public func buildPreFilledSets(
         for exercise: ExerciseDefinition,
-        prescription: ProgramExercisePrescription? = nil
+        prescription: ProgramExercisePrescription? = nil,
+        coachAdjustment: CoachAdjustmentProfile? = nil,
+        isMainLift: Bool = false
     ) -> [WorkoutSet] {
         let prev = AnalyticsEngine.getLastExerciseSets(workouts: appData.workouts, exerciseId: exercise.id)
         let nowMs = Int(Date().timeIntervalSince1970 * 1000)
         if !prev.isEmpty {
             var copied = prev.enumerated().map { idx, s in
-                WorkoutSet(
+                let adjustedWeight = coachAdjustment?.adjustedWeightKg(
+                    baseWeightKg: s.weightKg,
+                    kind: exercise.kind,
+                    setType: s.setType
+                ) ?? s.weightKg
+                let adjustedReps = coachAdjustment?.adjustedReps(
+                    baseReps: s.reps,
+                    kind: exercise.kind,
+                    setType: s.setType
+                ) ?? s.reps
+                return WorkoutSet(
                     id: "set_\(nowMs)_\(idx)_\(UUID().uuidString.prefix(4))",
-                    weightKg: s.weightKg,
-                    reps: s.reps,
+                    weightKg: adjustedWeight,
+                    reps: adjustedReps,
                     distanceKm: s.distanceKm,
                     durationSec: s.durationSec,
                     setType: s.setType,
                     completed: false
                 )
             }
-            if let prescription, exercise.kind != .cardio {
-                let targetCount = max(1, prescription.sets)
+            if (prescription != nil || coachAdjustment != nil), exercise.kind != .cardio {
+                let baseCount = max(1, prescription?.sets ?? prev.count)
+                let targetCount = coachAdjustment?.adjustedSetCount(
+                    baseSets: baseCount,
+                    kind: exercise.kind,
+                    isMainLift: isMainLift
+                ) ?? baseCount
                 if copied.count > targetCount {
                     copied = Array(copied.prefix(targetCount))
                 } else if copied.count < targetCount, let templateSet = copied.last {
@@ -690,21 +724,29 @@ public final class DataStore {
             return copied
         }
 
-        let targetCount = max(1, prescription?.sets ?? 1)
+        let baseCount = max(1, prescription?.sets ?? 1)
+        let targetCount = coachAdjustment?.adjustedSetCount(
+            baseSets: baseCount,
+            kind: exercise.kind,
+            isMainLift: isMainLift
+        ) ?? baseCount
         switch exercise.kind {
         case .cardio:
             let duration = (prescription?.targetDurationMin ?? 28) * 60
             let defaultDist = prescription?.targetDurationMin != nil ? 0.0 : 5.0
             return [WorkoutSet(id: "set_\(nowMs)_0", weightKg: 0, reps: 1, distanceKm: defaultDist, durationSec: duration, completed: false)]
         case .reps:
-            let targetReps = prescription?.defaultRepsValue ?? 10
+            let baseReps = prescription?.defaultRepsValue ?? 10
+            let targetReps = coachAdjustment?.adjustedReps(baseReps: baseReps, kind: .reps) ?? baseReps
             return (0..<targetCount).map { idx in
                 WorkoutSet(id: "set_\(nowMs)_\(idx)", weightKg: 0, reps: targetReps, completed: false)
             }
         case .strength:
-            let targetReps = prescription?.defaultRepsValue ?? 10
+            let baseReps = prescription?.defaultRepsValue ?? 10
+            let targetReps = coachAdjustment?.adjustedReps(baseReps: baseReps, kind: .strength) ?? baseReps
+            let targetWeight = coachAdjustment?.adjustedWeightKg(baseWeightKg: 20, kind: .strength) ?? 20
             return (0..<targetCount).map { idx in
-                WorkoutSet(id: "set_\(nowMs)_\(idx)", weightKg: 20, reps: targetReps, completed: false)
+                WorkoutSet(id: "set_\(nowMs)_\(idx)", weightKg: targetWeight, reps: targetReps, completed: false)
             }
         }
     }
@@ -760,6 +802,11 @@ public final class DataStore {
         let latestBw = userProfile.currentWeightKg ?? appData.bodyweight.first?.weightKg ?? 75.0
         addBodyweight(BodyweightEntry(id: "bw_\(Int(now.timeIntervalSince1970 * 1000))", date: DateKey.format(now), weightKg: latestBw))
 
+        completedCelebrationContext = CompletedWorkoutContext(
+            sessionId: session.id,
+            programId: draft.programId,
+            programDayId: draft.programDayId
+        )
         activeDraft = nil
         restTimer.clear()
         audioManager.notifySuccess()
@@ -869,6 +916,46 @@ public final class DataStore {
         activeProgramState = state
         persistence.saveActiveProgramState(state)
         publishWidgetSnapshot()
+    }
+
+    // MARK: - Personal Trainer Coaching Adjustments (Local-Only)
+
+    public func resolvedCoachAdjustment(
+        programId: String?,
+        programDayId: String? = nil
+    ) -> CoachAdjustmentProfile? {
+        programCoachState.resolvedProfile(programId: programId, programDayId: programDayId)
+    }
+
+    @discardableResult
+    public func recordCoachCheckIn(
+        sessionId: String,
+        programId: String?,
+        programDayId: String?,
+        feedback: WorkoutEffortFeedback,
+        action: CoachAdjustmentAction,
+        now: Date = Date()
+    ) -> CoachAdjustmentProfile? {
+        let targetProgramId = programId ?? activeProgramState?.programId
+        var next = programCoachState
+        let updated = next.recordCheckIn(
+            sessionId: sessionId,
+            programId: targetProgramId,
+            programDayId: programDayId,
+            feedback: feedback,
+            action: action,
+            now: now
+        )
+        programCoachState = next
+        persistence.saveProgramCoachState(next)
+        return updated
+    }
+
+    public func resetCoachAdjustments(forProgramId programId: String) {
+        var next = programCoachState
+        next.resetProgram(programId)
+        programCoachState = next
+        persistence.saveProgramCoachState(next)
     }
 
     // MARK: - Personal Profile, HealthKit & 3-Tier Calorie Engine

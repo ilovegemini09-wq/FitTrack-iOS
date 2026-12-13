@@ -120,11 +120,20 @@ private struct FitTrackRootView: View {
                 .environment(\.locale, store.resolvedLocale)
         }
         .sheet(item: $store.completedCelebrationSession) { session in
-            WorkoutCelebrationSheet(session: session) {
+            WorkoutCelebrationSheet(
+                session: session,
+                context: store.completedCelebrationContext
+            ) {
                 store.completedCelebrationSession = nil
+                store.completedCelebrationContext = nil
             }
             .environment(store)
             .environment(\.locale, store.resolvedLocale)
+            .onDisappear {
+                if store.completedCelebrationSession == nil {
+                    store.completedCelebrationContext = nil
+                }
+            }
         }
     }
 

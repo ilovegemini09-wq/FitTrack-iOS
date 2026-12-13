@@ -10,6 +10,7 @@ public struct WorkoutHubView: View {
     @State private var expandedWorkoutIDs: Set<String> = []
     @State private var showProgramLibrary = false
     @State private var selectedProgram: WorkoutProgram?
+    @State private var previewProgramDayId: String?
     @Namespace private var programZoomNamespace
 
     private var exerciseMap: [String: ExerciseDefinition] {
@@ -40,6 +41,13 @@ public struct WorkoutHubView: View {
                             .clipShape(Capsule())
                     }
                     .buttonStyle(.liquidGlassPill)
+                }
+
+                // Active Personalized Plan (Promoted to top)
+                if let activeState = store.activeProgramState,
+                   let activeProgram = ProgramCatalog.program(id: activeState.programId),
+                   let nextDay = activeState.nextDay(in: activeProgram) {
+                    activePlanHeroCard(program: activeProgram, state: activeState, nextDay: nextDay)
                 }
 
                 // Start Empty Workout + Repeat Last Session
@@ -149,6 +157,9 @@ public struct WorkoutHubView: View {
         .sheet(item: $selectedProgram) { program in
             ProgramDetailSheet(program: program)
                 .zoomSheetTransitionIfAvailable(sourceID: program.id, in: programZoomNamespace)
+        }
+        .onChange(of: store.activeProgramState) { _, _ in
+            previewProgramDayId = nil
         }
     }
 
@@ -299,12 +310,6 @@ public struct WorkoutHubView: View {
                 browseProgramsPillButton
             }
 
-            if let activeState = store.activeProgramState,
-               let activeProgram = ProgramCatalog.program(id: activeState.programId),
-               let nextDay = activeState.nextDay(in: activeProgram) {
-                activeProgramUpNextCard(program: activeProgram, state: activeState, nextDay: nextDay)
-            }
-
             if layout.usesSideBySideDashboard {
                 let cols = Array(repeating: GridItem(.flexible(), spacing: 12), count: layout.usableWidth >= 860 ? 3 : 2)
                 LazyVGrid(columns: cols, spacing: 12) {
@@ -352,81 +357,318 @@ public struct WorkoutHubView: View {
         }
     }
 
-    private func activeProgramUpNextCard(
+    private func activePlanHeroCard(
         program: WorkoutProgram,
         state: ActiveProgramState,
         nextDay: ProgramDay
     ) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+        let displayedDay = program.days.first(where: { $0.id == previewProgramDayId }) ?? nextDay
+        let isShowingUpNext = displayedDay.id == nextDay.id
+        let coachAdjustment = store.resolvedCoachAdjustment(programId: program.id, programDayId: displayedDay.id)
+        let accent = program.goal.accentColor
+        let adjustedTotalSets = displayedDay.prescriptions.enumerated().reduce(0) { sum, entry in
+            let def = exerciseMap[entry.element.exerciseId] ?? SeedData.defaultExercises.first { $0.id == entry.element.exerciseId }
+            let kind = def?.kind ?? .strength
+            let isMainLift = isMainLiftPrescription(at: entry.offset, in: displayedDay.prescriptions)
+            let count = coachAdjustment?.adjustedSetCount(baseSets: entry.element.sets, kind: kind, isMainLift: isMainLift) ?? entry.element.sets
+            return sum + count
+        }
+
+        return VStack(alignment: .leading, spacing: 12) {
+            // Top eyebrow + View Plan
             HStack(spacing: 10) {
-                Image(systemName: program.iconName)
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(program.goal.accentColor)
-                    .frame(width: 36, height: 36)
-                    .background(program.goal.accentColor.opacity(0.14))
-                    .clipShape(Circle())
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(L10n.format("Up Next · %@", program.localizedTitle()))
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(program.goal.accentColor)
-                        .lineLimit(1)
-                    Text(nextDay.localizedTitle())
-                        .font(.system(size: 16, weight: .bold))
-                        .lineLimit(1)
-                }
-
-                Spacer()
-
                 Button {
-                    let generator = UIImpactFeedbackGenerator(style: .medium)
-                    generator.impactOccurred()
-                    store.startProgramDay(nextDay, program: program)
+                    selectedProgram = program
                 } label: {
-                    Image(systemName: "play.fill")
-                        .font(.system(size: 14, weight: .bold))
-                        .foregroundStyle(.white)
-                        .frame(width: 36, height: 36)
-                        .background(program.goal.accentColor)
-                        .clipShape(Circle())
+                    HStack(spacing: 10) {
+                        Image(systemName: program.iconName)
+                            .font(.system(size: 17, weight: .semibold))
+                            .foregroundStyle(accent)
+                            .frame(width: 40, height: 40)
+                            .background(accent.opacity(0.14))
+                            .clipShape(Circle())
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            HStack(spacing: 6) {
+                                Text(
+                                    isShowingUpNext
+                                        ? L10n.format("Up Next · %@", program.localizedTitle())
+                                        : L10n.format("Previewing · %@", program.localizedTitle())
+                                )
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(accent)
+                                .lineLimit(1)
+
+                                if state.completedCycles > 0 {
+                                    Text(L10n.format("Cycle %lld", state.completedCycles + 1))
+                                        .font(.system(size: 10, weight: .bold, design: .rounded))
+                                        .foregroundStyle(.secondary)
+                                        .padding(.horizontal, 6)
+                                        .padding(.vertical, 2)
+                                        .background(AppTheme.secondarySurface(for: colorScheme))
+                                        .clipShape(Capsule())
+                                }
+                            }
+                            Text(displayedDay.localizedTitle())
+                                .font(.system(size: 19, weight: .bold))
+                                .foregroundStyle(.primary)
+                                .lineLimit(1)
+                        }
+                    }
                 }
-                .buttonStyle(.liquidGlassIcon)
+                .buttonStyle(.plain)
+
+                Spacer(minLength: 4)
+
+                viewPlanPillButton(program: program)
             }
 
-            HStack(spacing: 6) {
-                ForEach(program.days) { day in
-                    let done = state.completedDayIDs.contains(day.id)
-                    let isNext = day.id == nextDay.id
-                    HStack(spacing: 3) {
-                        if done {
-                            Image(systemName: "checkmark")
-                                .font(.system(size: 9, weight: .bold))
-                        }
-                        Text("D\(day.dayNumber)")
-                            .font(.system(size: 11, weight: .bold, design: .rounded))
-                    }
-                    .foregroundStyle(done ? .white : (isNext ? program.goal.accentColor : .secondary))
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                    .background(
-                        done
-                            ? AppTheme.tealCyan
-                            : (isNext ? program.goal.accentColor.opacity(0.14) : AppTheme.secondarySurface(for: colorScheme))
-                    )
-                    .clipShape(Capsule())
-                }
-                Spacer()
-                Text(nextDay.localizedFocus())
-                    .font(.caption2)
+            // Focus & metadata
+            HStack(spacing: 8) {
+                Text(displayedDay.localizedFocus())
+                    .font(.caption.weight(.medium))
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
+
+                Spacer(minLength: 4)
+
+                Text("\(L10n.format("~%lld min", displayedDay.estimatedMinutes)) · \(L10n.format("%lld sets", adjustedTotalSets))")
+                    .font(.system(size: 11, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(AppTheme.secondarySurface(for: colorScheme))
+                    .clipShape(Capsule())
+            }
+
+            // Interactive D1..Dn pills
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    ForEach(program.days) { day in
+                        let done = state.completedDayIDs.contains(day.id)
+                        let isSelected = day.id == displayedDay.id
+                        let isNext = day.id == nextDay.id
+
+                        Button {
+                            let generator = UIImpactFeedbackGenerator(style: .light)
+                            generator.impactOccurred()
+                            withAnimation(.spring(response: 0.28, dampingFraction: 0.80)) {
+                                previewProgramDayId = (day.id == nextDay.id) ? nil : day.id
+                            }
+                        } label: {
+                            HStack(spacing: 3) {
+                                if done {
+                                    Image(systemName: "checkmark")
+                                        .font(.system(size: 9, weight: .bold))
+                                } else if isNext && !isSelected {
+                                    Circle()
+                                        .fill(accent)
+                                        .frame(width: 5, height: 5)
+                                }
+                                Text("D\(day.dayNumber)")
+                                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                            }
+                            .foregroundStyle(
+                                isSelected
+                                    ? .white
+                                    : (done ? .white : (isNext ? accent : .secondary))
+                            )
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 5)
+                            .background(
+                                isSelected
+                                    ? accent
+                                    : (done ? AppTheme.tealCyan : (isNext ? accent.opacity(0.14) : AppTheme.secondarySurface(for: colorScheme)))
+                            )
+                            .clipShape(Capsule())
+                            .overlay(
+                                Capsule()
+                                    .strokeBorder(
+                                        isSelected ? Color.white.opacity(0.32) : (isNext ? accent.opacity(0.45) : Color.clear),
+                                        lineWidth: 1
+                                    )
+                            )
+                        }
+                        .buttonStyle(.liquidGlassPill)
+                        .accessibilityLabel(L10n.format("Day %lld", day.dayNumber))
+                    }
+                }
+            }
+
+            // Active Coach Tuning summary pill + one-tap Reset
+            if let coachAdjustment, !coachAdjustment.isBaseline {
+                let summary = coachAdjustment.activeSummaryChips().joined(separator: " · ")
+                HStack(spacing: 8) {
+                    Image(systemName: "sparkles")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(AppTheme.tealCyan)
+                    Text("\(L10n.string("Coach tuned")) · \(summary)")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.primary)
+                        .lineLimit(1)
+                    Spacer(minLength: 4)
+                    Button {
+                        let generator = UIImpactFeedbackGenerator(style: .light)
+                        generator.impactOccurred()
+                        withAnimation(.spring(response: 0.28, dampingFraction: 0.80)) {
+                            store.resetCoachAdjustments(forProgramId: program.id)
+                        }
+                    } label: {
+                        Text("Reset")
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 3)
+                            .background(AppTheme.cardBackground(for: colorScheme).opacity(0.8))
+                            .clipShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 7)
+                .background(AppTheme.tealCyan.opacity(colorScheme == .dark ? 0.16 : 0.10))
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            }
+
+            // Compact 3-exercise preview
+            VStack(alignment: .leading, spacing: 6) {
+                let previewItems = Array(displayedDay.prescriptions.prefix(3))
+                ForEach(Array(previewItems.enumerated()), id: \.element.id) { idx, rx in
+                    let def = exerciseMap[rx.exerciseId] ?? SeedData.defaultExercises.first { $0.id == rx.exerciseId }
+                    let kind = def?.kind ?? .strength
+                    let isMainLift = isMainLiftPrescription(at: idx, in: displayedDay.prescriptions)
+                    let sets = coachAdjustment?.adjustedSetCount(baseSets: rx.sets, kind: kind, isMainLift: isMainLift) ?? rx.sets
+                    let restSec = coachAdjustment?.adjustedRestSec(baseRestSec: rx.restSec, kind: kind) ?? rx.restSec
+                    let exName = def.map { ExerciseLocalization.localizedName(for: $0) } ?? rx.exerciseId
+
+                    HStack(spacing: 8) {
+                        Text(exName)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.primary)
+                            .lineLimit(1)
+                        Spacer(minLength: 6)
+                        Text("\(sets) × \(rx.localizedRepRange())")
+                            .roundedNumeric(size: 11, weight: .bold)
+                            .foregroundStyle(.secondary)
+                        if restSec > 0 {
+                            Text(formatCompactRest(restSec))
+                                .font(.caption2.weight(.medium))
+                                .foregroundStyle(.tertiary)
+                        }
+                    }
+                }
+
+                if displayedDay.prescriptions.count > 3 {
+                    Text(L10n.format("+%lld more exercises", displayedDay.prescriptions.count - 3))
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .padding(.top, 1)
+                }
+            }
+            .padding(10)
+            .background(AppTheme.secondarySurface(for: colorScheme).opacity(colorScheme == .dark ? 0.72 : 0.75))
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+
+            // Prominent primary CTA
+            startActivePlanButton(
+                title: isShowingUpNext
+                    ? L10n.string("Start Today's Workout")
+                    : L10n.format("Start Day %lld", displayedDay.dayNumber),
+                accent: accent
+            ) {
+                let generator = UIImpactFeedbackGenerator(style: .medium)
+                generator.impactOccurred()
+                store.startProgramDay(displayedDay, program: program)
             }
         }
-        .contentShape(Rectangle())
-        .onTapGesture {
-            selectedProgram = program
+        .fitTrackCard(padding: 16)
+    }
+
+    @ViewBuilder
+    private func viewPlanPillButton(program: WorkoutProgram) -> some View {
+        if #available(iOS 26.0, *) {
+            Button {
+                selectedProgram = program
+            } label: {
+                Text("View Plan")
+                    .font(.caption.weight(.semibold))
+            }
+            .buttonStyle(.glass)
+        } else {
+            Button {
+                selectedProgram = program
+            } label: {
+                Text("View Plan")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.primary)
+                    .padding(.horizontal, 11)
+                    .padding(.vertical, 6)
+                    .background(AppTheme.secondarySurface(for: colorScheme))
+                    .clipShape(Capsule())
+            }
+            .buttonStyle(.liquidGlassPill)
         }
-        .fitTrackCard(padding: 14)
+    }
+
+    @ViewBuilder
+    private func startActivePlanButton(
+        title: String,
+        accent: Color,
+        action: @escaping () -> Void
+    ) -> some View {
+        if #available(iOS 26.0, *) {
+            Button(action: action) {
+                Label(title, systemImage: "play.fill")
+                    .font(.subheadline.weight(.bold))
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 36)
+            }
+            .buttonStyle(.glassProminent)
+            .tint(accent)
+        } else {
+            Button(action: action) {
+                Label(title, systemImage: "play.fill")
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 46)
+                    .background(accent)
+                    .clipShape(Capsule())
+                    .shadow(color: accent.opacity(0.32), radius: 8, x: 0, y: 4)
+            }
+            .buttonStyle(.liquidGlassPill)
+        }
+    }
+
+    private func isMainLiftPrescription(at index: Int, in prescriptions: [ProgramExercisePrescription]) -> Bool {
+        var strengthCount = 0
+        for i in 0..<min(index + 1, prescriptions.count) {
+            let rx = prescriptions[i]
+            let def = exerciseMap[rx.exerciseId] ?? SeedData.defaultExercises.first { $0.id == rx.exerciseId }
+            let kind = def?.kind ?? .strength
+            if kind == .strength {
+                if i == index {
+                    return strengthCount < 2
+                }
+                strengthCount += 1
+            } else if i == index {
+                return false
+            }
+        }
+        return false
+    }
+
+    private func formatCompactRest(_ seconds: Int) -> String {
+        if seconds <= 0 { return L10n.string("No rest") }
+        let mins = seconds / 60
+        let rem = seconds % 60
+        if mins > 0 && rem > 0 {
+            return "\(mins)m \(rem)s"
+        }
+        if mins > 0 {
+            return "\(mins)m"
+        }
+        return "\(seconds)s"
     }
 
     private func programShowcaseCard(_ program: WorkoutProgram) -> some View {

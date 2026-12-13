@@ -16,6 +16,7 @@ public enum StorageKeys {
     public static let pedometerHistory = "fittrack_pedometer_history_v1"
     public static let deletedDefaultExerciseIDs = "fittrack_deleted_default_exercises_v1"
     public static let activeProgramState = "fittrack_active_program_state_v1"
+    public static let programCoachState = "fittrack_program_coach_state_v1"
     public static let onboardingCompleted = "fittrack_onboarding_completed_v1"
     public static let onboardingSurvey = "fittrack_onboarding_survey_v1"
 }
@@ -149,6 +150,28 @@ public final class LocalPersistence: Sendable {
     public func saveActiveProgramState(_ state: ActiveProgramState?) {
         let url = fileURL(for: StorageKeys.activeProgramState)
         guard let state else {
+            try? FileManager.default.removeItem(at: url)
+            return
+        }
+        ensureDirectory()
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        if let data = try? encoder.encode(state) {
+            try? data.write(to: url, options: .atomic)
+        }
+    }
+
+    public func loadProgramCoachState() -> ProgramCoachState {
+        let url = fileURL(for: StorageKeys.programCoachState)
+        guard let data = try? Data(contentsOf: url) else { return .empty }
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return (try? decoder.decode(ProgramCoachState.self, from: data)) ?? .empty
+    }
+
+    public func saveProgramCoachState(_ state: ProgramCoachState) {
+        let url = fileURL(for: StorageKeys.programCoachState)
+        if state.isEmpty {
             try? FileManager.default.removeItem(at: url)
             return
         }

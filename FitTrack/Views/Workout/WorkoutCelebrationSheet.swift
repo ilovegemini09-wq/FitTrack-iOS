@@ -7,10 +7,13 @@ public struct WorkoutCelebrationSheet: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public let session: WorkoutSession
+    public let context: CompletedWorkoutContext?
     public let onDone: () -> Void
 
     @State private var weightText: String = ""
     @State private var cachedInsights: CelebrationInsights?
+    @State private var selectedEffort: WorkoutEffortFeedback?
+    @State private var selectedCoachAction: CoachAdjustmentAction?
 
     // Trophy achievement animation state
     @State private var trophyOffsetY: CGFloat = 34
@@ -37,8 +40,13 @@ public struct WorkoutCelebrationSheet: View {
         )
     }
 
-    public init(session: WorkoutSession, onDone: @escaping () -> Void) {
+    public init(
+        session: WorkoutSession,
+        context: CompletedWorkoutContext? = nil,
+        onDone: @escaping () -> Void
+    ) {
         self.session = session
+        self.context = context
         self.onDone = onDone
     }
 
@@ -61,6 +69,7 @@ public struct WorkoutCelebrationSheet: View {
 
                                     VStack(spacing: 12) {
                                         effortRatingCard(data: data)
+                                        trainerCheckInCard
                                         if !data.brokenPRs.isEmpty {
                                             brokenPRsCard(data: data)
                                         }
@@ -79,6 +88,7 @@ public struct WorkoutCelebrationSheet: View {
                                     keyTotalsRow(data: data)
                                     bodyweightQuickLogCard
                                     effortRatingCard(data: data)
+                                    trainerCheckInCard
                                     if !data.brokenPRs.isEmpty {
                                         brokenPRsCard(data: data)
                                     }
@@ -144,6 +154,10 @@ public struct WorkoutCelebrationSheet: View {
                     }
                     let latestKg = store.appData.bodyweight.first?.weightKg ?? 75.0
                     weightText = UnitConverter.formatWeightValue(latestKg, unit: wUnit)
+                    if let existing = store.programCoachState.checkIn(forSessionId: session.id) {
+                        selectedEffort = existing.feedback
+                        selectedCoachAction = existing.action
+                    }
                 }
                 .onChange(of: store.appLanguage) { _, _ in
                     cachedInsights = AnalyticsEngine.computeCelebrationInsights(
@@ -204,6 +218,194 @@ public struct WorkoutCelebrationSheet: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .fitTrackCard(padding: 14)
+    }
+
+    private var trainerCheckInCard: some View {
+        let targetProgramId = context?.programId ?? store.activeProgramState?.programId
+        let targetProgram = targetProgramId.flatMap { ProgramCatalog.program(id: $0) }
+
+        return VStack(alignment: .leading, spacing: 12) {
+            // Header
+            HStack(spacing: 10) {
+                Image(systemName: "figure.mind.and.body")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(AppTheme.tealCyan)
+                    .frame(width: 36, height: 36)
+                    .background(AppTheme.tealCyan.opacity(0.14))
+                    .clipShape(Circle())
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Trainer Check-In")
+                        .font(.subheadline.weight(.bold))
+                    Text("How did today's workout feel?")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            // Step 1: 5 effort chips
+            LazyVGrid(
+                columns: [GridItem(.adaptive(minimum: 92), spacing: 8)],
+                alignment: .leading,
+                spacing: 8
+            ) {
+                ForEach(WorkoutEffortFeedback.allCases) { effort in
+                    let isSelected = selectedEffort == effort
+                    Button {
+                        let generator = UIImpactFeedbackGenerator(style: .light)
+                        generator.impactOccurred()
+                        withAnimation(.spring(response: 0.30, dampingFraction: 0.80)) {
+                            selectedEffort = effort
+                            if let currentAction = selectedCoachAction,
+                               !effort.suggestedActions.contains(currentAction) {
+                                selectedCoachAction = nil
+                            }
+                        }
+                    } label: {
+                        HStack(spacing: 5) {
+                            Image(systemName: effort.iconName)
+                                .font(.system(size: 11, weight: .semibold))
+                            Text(effort.localizedTitle())
+                                .font(.caption.weight(.semibold))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.85)
+                        }
+                        .foregroundStyle(isSelected ? .white : .primary)
+                        .frame(maxWidth: .infinity)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 9)
+                        .background(
+                            isSelected
+                                ? effort.accentColor
+                                : AppTheme.secondarySurface(for: colorScheme)
+                        )
+                        .clipShape(Capsule())
+                    }
+                    .buttonStyle(.liquidGlassPill)
+                }
+            }
+
+            // Step 2: Adaptive follow-up
+            if let effort = selectedEffort {
+                Divider()
+
+                VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(effort.trainerPrompt())
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(.primary)
+                            .fixedSize(horizontal: false, vertical: true)
+
+                        if let targetProgram {
+                            Text(L10n.format("Next session tune-up · %@", targetProgram.localizedTitle()))
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                        } else {
+                            Text("Saved to your Coach log")
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+
+                    VStack(spacing: 8) {
+                        ForEach(effort.suggestedActions) { action in
+                            let isChosen = selectedCoachAction == action
+                            Button {
+                                let generator = UIImpactFeedbackGenerator(style: .light)
+                                generator.impactOccurred()
+                                store.recordCoachCheckIn(
+                                    sessionId: session.id,
+                                    programId: context?.programId,
+                                    programDayId: context?.programDayId,
+                                    feedback: effort,
+                                    action: action
+                                )
+                                withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
+                                    selectedCoachAction = action
+                                }
+                            } label: {
+                                HStack(spacing: 10) {
+                                    Image(systemName: isChosen ? "checkmark.circle.fill" : action.iconName)
+                                        .font(.system(size: 15, weight: .semibold))
+                                        .foregroundStyle(isChosen ? effort.accentColor : .secondary)
+                                        .frame(width: 22)
+
+                                    Text(action.localizedTitle(for: effort))
+                                        .font(.subheadline.weight(isChosen ? .bold : .medium))
+                                        .foregroundStyle(.primary)
+                                        .multilineTextAlignment(.leading)
+
+                                    Spacer(minLength: 6)
+
+                                    if let badge = action.localizedBadge() {
+                                        Text(badge)
+                                            .font(.system(size: 11, weight: .bold, design: .rounded))
+                                            .foregroundStyle(isChosen ? .white : effort.accentColor)
+                                            .padding(.horizontal, 8)
+                                            .padding(.vertical, 4)
+                                            .background(
+                                                isChosen
+                                                    ? effort.accentColor
+                                                    : effort.accentColor.opacity(0.14)
+                                            )
+                                            .clipShape(Capsule())
+                                    }
+                                }
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 10)
+                                .background(
+                                    isChosen
+                                        ? effort.accentColor.opacity(colorScheme == .dark ? 0.18 : 0.10)
+                                        : AppTheme.secondarySurface(for: colorScheme).opacity(0.75)
+                                )
+                                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                        .strokeBorder(
+                                            isChosen ? effort.accentColor.opacity(0.55) : Color.clear,
+                                            lineWidth: 1.2
+                                        )
+                                )
+                            }
+                            .buttonStyle(.liquidGlassCard)
+                        }
+                    }
+
+                    if let action = selectedCoachAction {
+                        HStack(spacing: 7) {
+                            Image(systemName: "checkmark.seal.fill")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(AppTheme.tealCyan)
+                            Text(confirmationText(for: action, targetProgram: targetProgram))
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(AppTheme.tealCyan)
+                        }
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 8)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(AppTheme.tealCyan.opacity(colorScheme == .dark ? 0.16 : 0.10))
+                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .transition(.opacity.combined(with: .move(edge: .top)))
+                    }
+                }
+                .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .fitTrackCard(padding: 16)
+    }
+
+    private func confirmationText(
+        for action: CoachAdjustmentAction,
+        targetProgram: WorkoutProgram?
+    ) -> String {
+        if action == .keepAsIs {
+            return L10n.string("Got it — keeping your current plan as-is.")
+        }
+        if targetProgram != nil, let badge = action.localizedBadge() {
+            return L10n.format("Saved — next session tuned (%@).", badge)
+        }
+        return L10n.string("Feedback saved to your Coach log.")
     }
 
     private func brokenPRsCard(data: CelebrationInsights) -> some View {
