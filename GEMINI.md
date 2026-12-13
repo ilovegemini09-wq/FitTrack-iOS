@@ -94,8 +94,8 @@ Track monthly CI macOS build usage in the gitignored local file `.ci-quota.json`
 3. **While Codemagic `usedMinutes < 470`:** Do not check Codemagic quota before pushing—push straight to Codemagic, watch the build, and add its exact duration (`finishedAt - startedAt` in minutes from the final Codemagic API response) to `usedMinutes` in `.ci-quota.json`.
 4. **When Codemagic `usedMinutes >= 470`:** Check exact Codemagic minutes before pushing (via API/browser). If actually `< 470`, sync `usedMinutes` and stay on Codemagic. If `>= 470`:
    - Pause Codemagic push triggers.
-   - **Tier 2 — Bitrise (`bitrise.yml`):** If `bitrise.configured == true`, `$env:BITRISE_API_TOKEN` is set, and `bitrise.usedMinutes < 470`, set `activeCI` to `"bitrise"`, push to GitHub, trigger `POST https://api.bitrise.io/v0.1/apps/<appSlug>/builds` (`workflow_id: "ios-unsigned-ipa"`) with header `Authorization: $env:BITRISE_API_TOKEN`, watch until complete, and add `(finished_at - started_on_worker_at)` minutes to `bitrise.usedMinutes`.
-   - **Tier 3 — GitHub Actions (`.github/workflows/build-ios.yml`):** If Bitrise is not configured or `bitrise.usedMinutes >= 470`, set `activeCI` to `"github"` and build/release via `.github/workflows/build-ios.yml` until the next monthly reset.
+   - **Tier 2 — Bitrise (`bitrise.yml`):** If `bitrise.configured == true` and `bitrise.usedMinutes < 470`, set `activeCI` to `"bitrise"`, push to GitHub, and run `doppler-ci trigger --target bitrise --watch` (which fetches `BITRISE_API_TOKEN` in memory from `dev-platform-admin/prd`, watches until complete, prints a scrubbed log tail on failure, and automatically adds `(finished_at - started_on_worker_at)` minutes to `bitrise.usedMinutes` in `.ci-quota.json`).
+   - **Tier 3 — GitHub Actions (`.github/workflows/build-ios.yml`):** If Bitrise is not configured or `bitrise.usedMinutes >= 470`, set `activeCI` to `"github"` and build/release via `doppler-ci trigger --target github --watch` (or `.github/workflows/build-ios.yml` `workflow_dispatch`) until the next monthly reset.
 
 ---
 
