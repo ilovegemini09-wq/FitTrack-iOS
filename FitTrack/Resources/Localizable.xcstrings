@@ -16014,6 +16014,125 @@
           }
         }
       }
+    },
+    "Retake Fitness Survey": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retake Fitness Survey"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Làm lại khảo sát thể hình"
+          }
+        }
+      }
+    },
+    "Find a fresh recommended plan without losing your history": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find a fresh recommended plan without losing your history"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tìm giáo án gợi ý mới mà không mất lịch sử tập luyện"
+          }
+        }
+      }
+    },
+    "Find My Recommended Plan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find My Recommended Plan"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tìm giáo án phù hợp với tôi"
+          }
+        }
+      }
+    },
+    "Take a quick survey to match your ideal split": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take a quick survey to match your ideal split"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Làm khảo sát nhanh để chọn lịch tập lý tưởng"
+          }
+        }
+      }
+    },
+    "Update My Plan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Update My Plan"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cập nhật giáo án của tôi"
+          }
+        }
+      }
+    },
+    "Your workout history, weigh-ins, and custom exercises stay untouched.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your workout history, weigh-ins, and custom exercises stay untouched."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lịch sử tập luyện, cân nặng và bài tập tùy chỉnh của bạn vẫn được giữ nguyên."
+          }
+        }
+      }
+    },
+    "Updated your recommended plan and goals.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updated your recommended plan and goals."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã cập nhật giáo án gợi ý và mục tiêu của bạn."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

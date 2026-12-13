@@ -43,6 +43,7 @@ public struct SettingsTabView: View {
 
     @State private var showUnitsSheet = false
     @State private var showProfileSheet = false
+    @State private var showRetakeSurvey = false
     @State private var showCloudAuthForm = false
     @State private var showHealthPermissionAlert = false
     @State private var showHealthEntitlementAlert = false
@@ -117,6 +118,36 @@ public struct SettingsTabView: View {
                                 .foregroundStyle(.tertiary)
                         }
                         .padding(.vertical, 4)
+                    }
+                    .buttonStyle(.plain)
+
+                    Button {
+                        showRetakeSurvey = true
+                    } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "sparkles")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(AppTheme.electricBlue)
+                                .frame(width: 30, height: 30)
+                                .background(AppTheme.electricBlue.opacity(0.12))
+                                .clipShape(Circle())
+
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Retake Fitness Survey")
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(.primary)
+                                Text("Find a fresh recommended plan without losing your history")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+
+                            Spacer()
+
+                            Image(systemName: "chevron.right")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.tertiary)
+                        }
+                        .padding(.vertical, 2)
                     }
                     .buttonStyle(.plain)
 
@@ -454,6 +485,13 @@ public struct SettingsTabView: View {
             }
             .sheet(isPresented: $showProfileSheet) {
                 PersonalProfileSheet()
+            }
+            .sheet(isPresented: $showRetakeSurvey) {
+                OnboardingFlowView(mode: .retake) {
+                    feedback = (false, L10n.string("Updated your recommended plan and goals.", locale: store.resolvedLocale))
+                }
+                .environment(store)
+                .environment(\.locale, store.resolvedLocale)
             }
             .sheet(isPresented: $showUnitsSheet) {
                 MeasurementUnitsSheet()

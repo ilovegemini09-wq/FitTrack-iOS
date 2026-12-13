@@ -113,6 +113,7 @@ public enum OnboardingFocusArea: String, Codable, CaseIterable, Identifiable, Ha
 public enum OnboardingCompletionMode: String, Codable, CaseIterable, Sendable {
     case freshStart
     case demoData
+    case retake
 }
 
 public struct OnboardingSurveyInput: Codable, Equatable, Hashable, Sendable {

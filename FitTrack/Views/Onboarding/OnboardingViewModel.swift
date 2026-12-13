@@ -275,9 +275,15 @@ public enum OnboardingPresentationHelper: Sendable {
 
 // MARK: - Observable Onboarding ViewModel
 
+public enum OnboardingFlowMode: String, Equatable, Hashable, Sendable {
+    case firstLaunch
+    case retake
+}
+
 @MainActor
 @Observable
 public final class OnboardingViewModel {
+    public let flowMode: OnboardingFlowMode
     public var step: OnboardingStep = .welcome
     public var isMovingForward: Bool = true
 
@@ -312,9 +318,12 @@ public final class OnboardingViewModel {
     public var selectedProgramID: String?
 
     public init(
+        mode: OnboardingFlowMode = .firstLaunch,
         initialLanguage: AppLanguage = .system,
         initialUnits: UnitPreferences = .default
     ) {
+        self.flowMode = mode
+        self.step = (mode == .retake) ? .gender : .welcome
         self.language = initialLanguage
         self.unitSystem = OnboardingUnitSystem.from(initialUnits)
         let defaults = OnboardingPresentationHelper.defaultBiometrics(for: .notSpecified, goal: .muscleBuilding)
@@ -323,6 +332,72 @@ public final class OnboardingViewModel {
         self.heightCm = defaults.heightCm
         self.currentWeightKg = defaults.currentWeightKg
         self.targetWeightKg = defaults.targetWeightKg
+    }
+
+    public func prefill(from store: DataStore) {
+        language = store.appLanguage
+        unitSystem = OnboardingUnitSystem.from(store.unitPreferences)
+
+        if let previous = store.lastOnboardingSurvey {
+            primaryGoal = previous.primaryGoal
+            didExplicitlyPickGoal = true
+            selectedFocusMuscles = Set(previous.focusMuscles)
+            equipment = previous.equipment
+            experienceTier = (previous.experienceLevel == .beginner) ? .beginner : .intermediate
+            if previous.daysPerWeek <= 3 {
+                scheduleOption = .threeDays
+            } else if previous.daysPerWeek == 4 {
+                scheduleOption = .fourDays
+            } else {
+                scheduleOption = .fivePlusDays
+            }
+            if previous.minutesPerSession <= 44 {
+                durationOption = .short
+            } else if previous.minutesPerSession <= 55 {
+                durationOption = .standard
+            } else {
+                durationOption = .extended
+            }
+        }
+
+        let profile = store.userProfile
+        gender = profile.gender
+        didExplicitlyPickGender = (profile.gender != .notSpecified)
+        activityLevel = profile.activityLevel
+
+        if store.lastOnboardingSurvey == nil && profile.gender != .notSpecified {
+            primaryGoal = OnboardingPresentationHelper.orderedGoals(for: profile.gender).first ?? .muscleBuilding
+        }
+
+        var hasRealBiometrics = false
+        if let dob = profile.dateOfBirth {
+            dateOfBirth = dob
+            useDateOfBirth = true
+            ageYears = profile.effectiveAge() ?? ageYears
+            hasRealBiometrics = true
+        } else if let manualAge = profile.manualAgeYears {
+            useDateOfBirth = false
+            ageYears = max(14, min(90, manualAge))
+            hasRealBiometrics = true
+        }
+
+        if let h = profile.heightCm, h.isFinite, h >= 100, h <= 240 {
+            heightCm = h.rounded()
+            hasRealBiometrics = true
+        }
+
+        let latestKg = profile.currentWeightKg ?? store.appData.bodyweight.sorted(by: { $0.date > $1.date }).first?.weightKg
+        if let w = latestKg, w.isFinite, w >= 30, w <= 250 {
+            currentWeightKg = UnitConverter.round1(w)
+            hasRealBiometrics = true
+        }
+
+        let savedTargetKg = store.appData.goals.targetBodyweightKg
+        if savedTargetKg.isFinite, savedTargetKg >= 30, savedTargetKg <= 250 {
+            targetWeightKg = UnitConverter.round1(savedTargetKg)
+        }
+
+        didEditBiometrics = hasRealBiometrics
     }
 
     public var selectedProgram: WorkoutProgram? {
@@ -409,7 +484,9 @@ public final class OnboardingViewModel {
         case .welcome:
             break
         case .gender:
-            step = .welcome
+            if flowMode == .firstLaunch {
+                step = .welcome
+            }
         case .goalAndFocus:
             step = .gender
         case .trainingProfile:
@@ -525,7 +602,7 @@ public final class OnboardingViewModel {
             buildSurveyInput(),
             recommendation: result,
             selectedProgram: chosen,
-            mode: .freshStart,
+            mode: flowMode == .retake ? .retake : .freshStart,
             importProgramRoutines: true,
             referenceDate: referenceDate
         )

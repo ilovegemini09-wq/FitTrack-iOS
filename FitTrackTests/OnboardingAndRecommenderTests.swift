@@ -655,4 +655,233 @@ final class OnboardingAndRecommenderTests: XCTestCase {
             }
         }
     }
+
+    @MainActor
+    func testRetakeSurveyPreservesWorkoutsCustomExercisesMeasurementsAndHistory() throws {
+        let env = try makeIsolatedEnv()
+        defer { cleanupIsolatedEnv(dir: env.dir, suiteName: env.suiteName) }
+
+        var existingData = SeedData.createEmptyAppData()
+        existingData.workouts = [
+            WorkoutSession(
+                id: "wk_hist_1",
+                title: "Heavy Bench",
+                date: "2026-12-01",
+                startedAt: "2026-12-01T17:00:00Z",
+                durationSec: 3200,
+                exercises: [
+                    WorkoutExerciseLog(
+                        id: "we_1",
+                        exerciseId: "bench-press-barbell",
+                        sets: [WorkoutSet(id: "s1", weightKg: 90, reps: 5, completed: true)]
+                    )
+                ]
+            )
+        ]
+        existingData.measurements = [
+            MeasurementEntry(id: "meas_1", date: "2026-12-01", chestCm: 102, waistCm: 80)
+        ]
+        existingData.exercises.append(
+            ExerciseDefinition(
+                id: "custom-belt-squat",
+                name: "Belt Squat",
+                muscleGroup: .quadriceps,
+                equipment: "Machine",
+                kind: .strength,
+                isCustom: true
+            )
+        )
+        existingData.bodyweight = [
+            BodyweightEntry(id: "bw_2", date: "2026-12-10", weightKg: 75.5),
+            BodyweightEntry(id: "bw_1", date: "2026-12-01", weightKg: 78.0),
+        ]
+        existingData.goals = UserGoals(
+            weeklyWorkouts: 3,
+            weeklyVolumeKg: 15000,
+            targetBodyweightKg: 74.0,
+            startBodyweightKg: 78.0
+        )
+        env.persistence.saveAppData(existingData)
+
+        let store = DataStore(
+            persistence: env.persistence,
+            syncService: FirebaseSyncService(),
+            diagnostics: DiagnosticsLog()
+        )
+        XCTAssertTrue(store.onboardingCompleted)
+
+        let customRoutine = RoutineTemplate(
+            id: "routine-my-custom",
+            title: "My Custom Split",
+            subtitle: "Belt Squat, Bench",
+            ids: ["custom-belt-squat", "bench-press-barbell"]
+        )
+        store.saveRoutine(customRoutine)
+
+        // Retake #1 with unchanged currentWeightKg (75.5) -> no duplicate/new bodyweight entry
+        let retakeInputUnchanged = OnboardingSurveyInput(
+            language: .english,
+            units: .default,
+            gender: .male,
+            primaryGoal: .muscleBuilding,
+            focusAreas: [.upperBody],
+            focusMuscles: [.chest, .lats],
+            experienceLevel: .intermediate,
+            daysPerWeek: 4,
+            minutesPerSession: 45,
+            equipment: .homeDumbbells,
+            ageYears: 29,
+            heightCm: 178,
+            currentWeightKg: 75.5,
+            targetWeightKg: 79.0,
+            activityLevel: .veryActive
+        )
+        let refDate = Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 12, day: 13))!
+        let rec1 = store.applyOnboardingSurvey(
+            retakeInputUnchanged,
+            mode: .retake,
+            importProgramRoutines: true,
+            referenceDate: refDate
+        )
+
+        XCTAssertEqual(rec1.topProgram.id, "program-home-dumbbell-ul-4d")
+        XCTAssertEqual(store.appData.workouts.count, 1)
+        XCTAssertEqual(store.appData.workouts.first?.id, "wk_hist_1")
+        XCTAssertEqual(store.appData.measurements.count, 1)
+        XCTAssertEqual(store.appData.measurements.first?.id, "meas_1")
+        XCTAssertTrue(store.appData.exercises.contains(where: { $0.id == "custom-belt-squat" }))
+        XCTAssertTrue(store.routines.contains(where: { $0.id == "routine-my-custom" }))
+        XCTAssertTrue(store.isProgramImported(rec1.topProgram))
+        XCTAssertEqual(store.activeProgramState?.programId, rec1.topProgram.id)
+        XCTAssertEqual(store.appData.goals.startBodyweightKg, 78.0)
+        XCTAssertEqual(store.appData.goals.targetBodyweightKg, 79.0)
+        XCTAssertEqual(store.appData.goals.weeklyWorkouts, 4)
+        XCTAssertEqual(store.appData.bodyweight.count, 2)
+        XCTAssertEqual(store.makeWidgetSnapshot(now: refDate).upNextProgramId, rec1.topProgram.id)
+
+        // Retake #2 with a changed weight (74.8 kg) -> appends entry for 2026-12-13 without erasing prior entries
+        var retakeInputChanged = retakeInputUnchanged
+        retakeInputChanged.currentWeightKg = 74.8
+        store.applyOnboardingSurvey(
+            retakeInputChanged,
+            mode: .retake,
+            importProgramRoutines: true,
+            referenceDate: refDate
+        )
+        XCTAssertEqual(store.appData.bodyweight.count, 3)
+        XCTAssertEqual(store.appData.bodyweight.first?.date, "2026-12-13")
+        XCTAssertEqual(store.appData.bodyweight.first?.weightKg, 74.8)
+        XCTAssertEqual(store.appData.workouts.count, 1)
+    }
+
+    @MainActor
+    func testRetakeViewModelPrefillsFromExistingStoreAndProtectsBiometrics() throws {
+        let env = try makeIsolatedEnv()
+        defer { cleanupIsolatedEnv(dir: env.dir, suiteName: env.suiteName) }
+
+        var existingData = SeedData.createEmptyAppData()
+        existingData.goals = UserGoals(
+            weeklyWorkouts: 4,
+            weeklyVolumeKg: 20000,
+            targetBodyweightKg: 62.0,
+            startBodyweightKg: 65.0
+        )
+        existingData.bodyweight = [
+            BodyweightEntry(id: "bw_1", date: "2026-12-12", weightKg: 64.0)
+        ]
+        env.persistence.saveAppData(existingData)
+
+        let store = DataStore(
+            persistence: env.persistence,
+            syncService: FirebaseSyncService(),
+            diagnostics: DiagnosticsLog()
+        )
+        store.appLanguage = .vietnamese
+        store.updateUnitPreferences(UnitPreferences(weight: .lbs, distance: .miles, length: .in))
+        store.updateUserProfile(
+            UserProfile(
+                gender: .female,
+                manualAgeYears: 31,
+                heightCm: 166.0,
+                currentWeightKg: 64.0,
+                activityLevel: .lightlyActive
+            )
+        )
+
+        let vm = OnboardingViewModel(mode: .retake)
+        XCTAssertEqual(vm.step, .gender)
+        vm.goBack()
+        XCTAssertEqual(vm.step, .gender, "Retake mode must not navigate back to .welcome")
+
+        vm.prefill(from: store)
+        XCTAssertEqual(vm.language, .vietnamese)
+        XCTAssertEqual(vm.unitSystem, .imperial)
+        XCTAssertEqual(vm.gender, .female)
+        XCTAssertEqual(vm.ageYears, 31)
+        XCTAssertEqual(vm.heightCm, 166.0)
+        XCTAssertEqual(vm.currentWeightKg, 64.0)
+        XCTAssertEqual(vm.targetWeightKg, 62.0)
+        XCTAssertEqual(vm.activityLevel, .lightlyActive)
+        XCTAssertTrue(vm.didEditBiometrics)
+
+        // Switching gender/goal during retake must NOT clobber real prefilled biometrics
+        vm.selectGender(.male)
+        vm.selectGoal(.muscleBuilding)
+        XCTAssertEqual(vm.ageYears, 31)
+        XCTAssertEqual(vm.heightCm, 166.0)
+        XCTAssertEqual(vm.currentWeightKg, 64.0)
+        XCTAssertEqual(vm.targetWeightKg, 62.0)
+    }
+
+    @MainActor
+    func testAlternateProgramSelectionAlignsWeeklyWorkoutsGoal() throws {
+        let env = try makeIsolatedEnv()
+        defer { cleanupIsolatedEnv(dir: env.dir, suiteName: env.suiteName) }
+
+        let store = DataStore(
+            persistence: env.persistence,
+            syncService: FirebaseSyncService(),
+            diagnostics: DiagnosticsLog()
+        )
+        let input = OnboardingSurveyInput(
+            primaryGoal: .muscleBuilding,
+            experienceLevel: .intermediate,
+            daysPerWeek: 4,
+            minutesPerSession: 55,
+            equipment: .fullGym
+        )
+        let rec = ProgramRecommender.recommend(for: input)
+        XCTAssertEqual(rec.topProgram.id, "program-ul-hypertrophy-4d")
+
+        let alt3d = try XCTUnwrap(ProgramCatalog.program(id: "program-full-body-foundations-3d"))
+        store.applyOnboardingSurvey(
+            input,
+            recommendation: rec,
+            selectedProgram: alt3d,
+            mode: .freshStart
+        )
+
+        XCTAssertEqual(store.activeProgramState?.programId, alt3d.id)
+        XCTAssertEqual(store.appData.goals.weeklyWorkouts, 3)
+    }
+
+    func testPhase3RetakeENAndVILocalizations() {
+        let en = Locale(identifier: "en")
+        let vi = Locale(identifier: "vi")
+        let keys = [
+            "Retake Fitness Survey",
+            "Find a fresh recommended plan without losing your history",
+            "Find My Recommended Plan",
+            "Take a quick survey to match your ideal split",
+            "Update My Plan",
+            "Your workout history, weigh-ins, and custom exercises stay untouched.",
+            "Updated your recommended plan and goals.",
+        ]
+        for key in keys {
+            let enVal = L10n.string(key, locale: en)
+            let viVal = L10n.string(key, locale: vi)
+            XCTAssertFalse(viVal.isEmpty, "Empty VI translation for \(key)")
+            XCTAssertNotEqual(enVal, viVal, "Missing VI translation for \(key)")
+        }
+    }
 }

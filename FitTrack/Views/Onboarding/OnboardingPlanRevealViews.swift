@@ -130,8 +130,21 @@ struct OnboardingPlanRevealView: View {
     @Environment(\.colorScheme) private var colorScheme
 
     @Bindable var viewModel: OnboardingViewModel
+    let isRetake: Bool
     let previewNamespace: Namespace.ID
     let onPreviewProgram: (WorkoutProgram) -> Void
+
+    init(
+        viewModel: OnboardingViewModel,
+        isRetake: Bool = false,
+        previewNamespace: Namespace.ID,
+        onPreviewProgram: @escaping (WorkoutProgram) -> Void
+    ) {
+        self.viewModel = viewModel
+        self.isRetake = isRetake
+        self.previewNamespace = previewNamespace
+        self.onPreviewProgram = onPreviewProgram
+    }
 
     var body: some View {
         let result = viewModel.recommendation ?? viewModel.prepareRecommendation()
@@ -144,6 +157,21 @@ struct OnboardingPlanRevealView: View {
                 title: "Your Personalized Plan",
                 subtitle: "Matched to your schedule, equipment, and goal—ready to start right away."
             )
+
+            if isRetake {
+                HStack(spacing: 10) {
+                    Image(systemName: "checkmark.shield.fill")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(AppTheme.tealCyan)
+                    Text("Your workout history, weigh-ins, and custom exercises stay untouched.")
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(12)
+                .background(AppTheme.tealCyan.opacity(colorScheme == .dark ? 0.14 : 0.08))
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            }
 
             heroProgramCard(selected: selected, result: result, isTopPick: isTopPick)
 

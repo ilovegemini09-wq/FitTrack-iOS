@@ -29,6 +29,7 @@ public struct ProgramLibrarySheet: View {
     }
 
     @State private var selectedFilter: GoalFilter = .all
+    @State private var showRetakeSurvey = false
 
     private var filteredPrograms: [WorkoutProgram] {
         ProgramCatalog.programs(for: selectedFilter.programGoal)
@@ -40,6 +41,38 @@ public struct ProgramLibrarySheet: View {
         NavigationStack {
             ScrollView(.vertical) {
                 VStack(alignment: .leading, spacing: 14) {
+                    Button {
+                        showRetakeSurvey = true
+                    } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "sparkles")
+                                .font(.system(size: 15, weight: .semibold))
+                                .foregroundStyle(.white)
+                                .frame(width: 34, height: 34)
+                                .background(AppTheme.electricBlue)
+                                .clipShape(Circle())
+
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Find My Recommended Plan")
+                                    .font(.subheadline.weight(.bold))
+                                    .foregroundStyle(.primary)
+                                Text("Take a quick survey to match your ideal split")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(1)
+                            }
+
+                            Spacer()
+
+                            Image(systemName: "chevron.right")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(.secondary)
+                        }
+                        .padding(12)
+                        .liquidGlassRoundedRect(cornerRadius: 18, interactive: false)
+                    }
+                    .buttonStyle(.liquidGlassCard)
+
                     Picker("Goal", selection: $selectedFilter) {
                         ForEach(GoalFilter.allCases) { filter in
                             Text(filter.localizedTitle).tag(filter)
@@ -86,6 +119,11 @@ public struct ProgramLibrarySheet: View {
                 ToolbarItem(placement: .cancellationAction) {
                     ModalCloseButton("Close") { dismiss() }
                 }
+            }
+            .sheet(isPresented: $showRetakeSurvey) {
+                OnboardingFlowView(mode: .retake)
+                    .environment(store)
+                    .environment(\.locale, store.resolvedLocale)
             }
         }
     }

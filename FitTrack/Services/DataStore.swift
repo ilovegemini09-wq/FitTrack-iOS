@@ -424,6 +424,22 @@ public final class DataStore {
         referenceDate: Date = Date()
     ) -> RecommendationResult {
         let result = recommendation ?? ProgramRecommender.recommend(for: input, asOf: referenceDate)
+        let programToPin = selectedProgram ?? result.topProgram
+
+        let effectiveWeeklyWorkouts: Int = {
+            if programToPin.id == result.topProgram.id {
+                return result.recommendedWeeklyWorkouts
+            }
+            if programToPin.supportedDayCounts.contains(input.daysPerWeek) {
+                return max(2, min(6, input.daysPerWeek))
+            }
+            let closest = programToPin.supportedDayCounts.min { lhs, rhs in
+                let dl = abs(lhs - input.daysPerWeek)
+                let dr = abs(rhs - input.daysPerWeek)
+                return dl == dr ? lhs < rhs : dl < dr
+            } ?? programToPin.daysPerWeek
+            return max(2, min(6, closest))
+        }()
 
         if appLanguage != input.language {
             appLanguage = input.language
@@ -437,10 +453,9 @@ public final class DataStore {
         switch mode {
         case .freshStart:
             var fresh = SeedData.createEmptyAppData()
-            let weeklyWorkouts = result.recommendedWeeklyWorkouts
             let weeklyVolumeKg = ProgramRecommender.recommendedWeeklyVolumeKg(
                 for: input,
-                weeklyWorkouts: weeklyWorkouts
+                weeklyWorkouts: effectiveWeeklyWorkouts
             )
             let startWeight: Double = {
                 if let w = input.currentWeightKg, w.isFinite, w > 0 {
@@ -455,7 +470,7 @@ public final class DataStore {
                 return startWeight
             }()
             fresh.goals = UserGoals(
-                weeklyWorkouts: weeklyWorkouts,
+                weeklyWorkouts: effectiveWeeklyWorkouts,
                 weeklyVolumeKg: weeklyVolumeKg,
                 targetBodyweightKg: targetWeight,
                 startBodyweightKg: startWeight
@@ -475,9 +490,41 @@ public final class DataStore {
             commitLocalAppData { data in
                 data = sample
             }
+        case .retake:
+            let weeklyVolumeKg = ProgramRecommender.recommendedWeeklyVolumeKg(
+                for: input,
+                weeklyWorkouts: effectiveWeeklyWorkouts
+            )
+            commitLocalAppData { data in
+                data.goals.weeklyWorkouts = effectiveWeeklyWorkouts
+                data.goals.weeklyVolumeKg = weeklyVolumeKg
+                if let tw = input.targetWeightKg, tw.isFinite, tw > 0 {
+                    data.goals.targetBodyweightKg = tw
+                }
+                if data.bodyweight.isEmpty,
+                   let w = input.currentWeightKg, w.isFinite, w > 0 {
+                    data.goals.startBodyweightKg = w
+                }
+
+                if let w = input.currentWeightKg, w.isFinite, w > 0 {
+                    let latestLogged = data.bodyweight.sorted(by: { $0.date > $1.date }).first?.weightKg
+                    if latestLogged == nil || abs(w - (latestLogged ?? w)) >= 0.05 {
+                        let dateKey = DateKey.format(referenceDate)
+                        if let idx = data.bodyweight.firstIndex(where: { $0.date == dateKey }) {
+                            data.bodyweight[idx].weightKg = w
+                        } else {
+                            let nowMs = Int(referenceDate.timeIntervalSince1970 * 1000)
+                            data.bodyweight.insert(
+                                BodyweightEntry(id: "bw_retake_\(nowMs)", date: dateKey, weightKg: w),
+                                at: 0
+                            )
+                        }
+                        data.bodyweight.sort { $0.date > $1.date }
+                    }
+                }
+            }
         }
 
-        let programToPin = selectedProgram ?? result.topProgram
         pinActiveProgram(programToPin)
         if importProgramRoutines {
             _ = importProgramToRoutines(programToPin)

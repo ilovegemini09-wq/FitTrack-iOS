@@ -2,11 +2,15 @@ import SwiftUI
 
 public struct OnboardingFlowView: View {
     @Environment(DataStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.responsiveLayout) private var layout
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    @State private var viewModel = OnboardingViewModel()
+    public let mode: OnboardingFlowMode
+    public var onCompleted: (() -> Void)?
+
+    @State private var viewModel: OnboardingViewModel
     @State private var didBootstrapPreferences = false
     @State private var showRestoreSheet = false
     @State private var previewProgram: WorkoutProgram?
@@ -14,7 +18,11 @@ public struct OnboardingFlowView: View {
     @Namespace private var ctaNamespace
     @Namespace private var previewNamespace
 
-    public init() {}
+    public init(mode: OnboardingFlowMode = .firstLaunch, onCompleted: (() -> Void)? = nil) {
+        self.mode = mode
+        self.onCompleted = onCompleted
+        self._viewModel = State(initialValue: OnboardingViewModel(mode: mode))
+    }
 
     public var body: some View {
         NavigationStack {
@@ -30,7 +38,13 @@ public struct OnboardingFlowView: View {
             .background(AppTheme.canvasBackground(for: colorScheme).ignoresSafeArea())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                if viewModel.step != .welcome && viewModel.step != .buildingPlan {
+                if mode == .retake && viewModel.step == .gender {
+                    ToolbarItem(placement: .cancellationAction) {
+                        ModalCloseButton("Cancel") {
+                            dismiss()
+                        }
+                    }
+                } else if viewModel.step != .welcome && viewModel.step != .buildingPlan {
                     ToolbarItem(placement: .topBarLeading) {
                         Button {
                             UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -76,6 +90,7 @@ public struct OnboardingFlowView: View {
             .modifier(
                 OnboardingBottomCTABar(
                     step: viewModel.step,
+                    isRetake: mode == .retake,
                     selectedAccent: viewModel.selectedProgram?.goal.accentColor ?? AppTheme.electricBlue,
                     locale: store.resolvedLocale,
                     namespace: ctaNamespace,
@@ -99,6 +114,10 @@ public struct OnboardingFlowView: View {
                     onStartPlan: {
                         UINotificationFeedbackGenerator().notificationOccurred(.success)
                         _ = viewModel.commitSelectedPlan(to: store)
+                        onCompleted?()
+                        if mode == .retake {
+                            dismiss()
+                        }
                     }
                 )
             )
@@ -106,8 +125,12 @@ public struct OnboardingFlowView: View {
         .onAppear {
             guard !didBootstrapPreferences else { return }
             didBootstrapPreferences = true
-            viewModel.language = store.appLanguage
-            viewModel.unitSystem = OnboardingUnitSystem.from(store.unitPreferences)
+            if mode == .retake {
+                viewModel.prefill(from: store)
+            } else {
+                viewModel.language = store.appLanguage
+                viewModel.unitSystem = OnboardingUnitSystem.from(store.unitPreferences)
+            }
         }
         .task {
             await store.healthKit.refreshIfAuthorized(workouts: store.appData.workouts)
@@ -144,6 +167,7 @@ public struct OnboardingFlowView: View {
             case .planReveal:
                 OnboardingPlanRevealView(
                     viewModel: viewModel,
+                    isRetake: mode == .retake,
                     previewNamespace: previewNamespace,
                     onPreviewProgram: { program in
                         previewProgram = program
@@ -211,6 +235,7 @@ private struct OnboardingBottomCTABar: ViewModifier {
     @Environment(\.colorScheme) private var colorScheme
 
     let step: OnboardingStep
+    let isRetake: Bool
     let selectedAccent: Color
     let locale: Locale
     let namespace: Namespace.ID
@@ -230,7 +255,7 @@ private struct OnboardingBottomCTABar: ViewModifier {
         case .buildingPlan:
             return ""
         case .planReveal:
-            return L10n.string("Start This Plan", locale: locale)
+            return L10n.string(isRetake ? "Update My Plan" : "Start This Plan", locale: locale)
         }
     }
 
