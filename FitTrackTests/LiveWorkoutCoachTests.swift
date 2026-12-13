@@ -9,6 +9,7 @@ final class LiveWorkoutCoachTests: XCTestCase {
         return dir
     }
 
+    @MainActor
     private func makeStore(tempDir: URL) -> DataStore {
         let persistence = LocalPersistence(baseDirectory: tempDir)
         return DataStore(
@@ -136,7 +137,7 @@ final class LiveWorkoutCoachTests: XCTestCase {
                     exerciseId: "bench-press-barbell",
                     restSec: 120,
                     sets: [
-                        WorkoutSet(id: "s1", weightKg: 100, reps: 8, completed: true, rpe: 10),
+                        WorkoutSet(id: "s1", weightKg: 100, reps: 8, rpe: 10, completed: true),
                         WorkoutSet(id: "s2", weightKg: 100, reps: 8, completed: false),
                     ]
                 ),
@@ -241,16 +242,17 @@ final class LiveWorkoutCoachTests: XCTestCase {
 
         // 1. Lighten remaining (-10%) -> skips warmup & completed, plate-rounds 100->90, 60->55, 20->17.5
         let lightenOutcome = try XCTUnwrap(store.applyLiveCoachAction(.lightenRemaining, for: .restOverrun))
-        XCTAssertEqual(store.activeDraft?.exercises[0].sets[0].weightKg, 40, accuracy: 0.001)
-        XCTAssertEqual(store.activeDraft?.exercises[0].sets[1].weightKg, 100, accuracy: 0.001)
-        XCTAssertEqual(store.activeDraft?.exercises[0].sets[2].weightKg, 90, accuracy: 0.001)
-        XCTAssertEqual(store.activeDraft?.exercises[1].sets[0].weightKg, 55, accuracy: 0.001)
-        XCTAssertEqual(store.activeDraft?.exercises[2].sets[0].weightKg, 17.5, accuracy: 0.001)
-        XCTAssertEqual(store.activeDraft?.midWorkoutAdjustmentKind, .easedOff)
+        let lightDraft = try XCTUnwrap(store.activeDraft)
+        XCTAssertEqual(lightDraft.exercises[0].sets[0].weightKg, 40, accuracy: 0.001)
+        XCTAssertEqual(lightDraft.exercises[0].sets[1].weightKg, 100, accuracy: 0.001)
+        XCTAssertEqual(lightDraft.exercises[0].sets[2].weightKg, 90, accuracy: 0.001)
+        XCTAssertEqual(lightDraft.exercises[1].sets[0].weightKg, 55, accuracy: 0.001)
+        XCTAssertEqual(lightDraft.exercises[2].sets[0].weightKg, 17.5, accuracy: 0.001)
+        XCTAssertEqual(lightDraft.midWorkoutAdjustmentKind, .easedOff)
 
         // Undo restores weights & adjustment kind
         store.undoLiveCoachAction(lightenOutcome)
-        XCTAssertEqual(store.activeDraft?.exercises[0].sets[2].weightKg, 100, accuracy: 0.001)
+        XCTAssertEqual(try XCTUnwrap(store.activeDraft).exercises[0].sets[2].weightKg, 100, accuracy: 0.001)
         XCTAssertNil(store.activeDraft?.midWorkoutAdjustmentKind)
 
         // 2. Trim remaining sets (-1 set) -> keeps >= 1 working set per exercise
@@ -282,9 +284,10 @@ final class LiveWorkoutCoachTests: XCTestCase {
 
         // 6. Bump remaining weights (+5%)
         _ = try XCTUnwrap(store.applyLiveCoachAction(.bumpRemainingWeights, for: .easyPace))
-        XCTAssertEqual(store.activeDraft?.exercises[0].sets[1].weightKg, 100, accuracy: 0.001)
-        XCTAssertEqual(store.activeDraft?.exercises[0].sets[2].weightKg, 105, accuracy: 0.001)
-        XCTAssertEqual(store.activeDraft?.midWorkoutAdjustmentKind, .pushedHarder)
+        let bumpedDraft = try XCTUnwrap(store.activeDraft)
+        XCTAssertEqual(bumpedDraft.exercises[0].sets[1].weightKg, 100, accuracy: 0.001)
+        XCTAssertEqual(bumpedDraft.exercises[0].sets[2].weightKg, 105, accuracy: 0.001)
+        XCTAssertEqual(bumpedDraft.midWorkoutAdjustmentKind, .pushedHarder)
     }
 
     @MainActor
