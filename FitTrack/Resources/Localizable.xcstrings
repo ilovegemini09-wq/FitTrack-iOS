@@ -16588,7 +16588,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "-2 reps"
+            "value": "-2 lần"
           }
         }
       }
@@ -16690,7 +16690,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "+%lld reps"
+            "value": "+%lld lần"
           }
         }
       }
