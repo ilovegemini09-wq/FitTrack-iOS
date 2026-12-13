@@ -17,6 +17,9 @@ FitTrack/Resources/GoogleService-Info.plist
 FitTrack/Resources/AIConfig.plist
 FitTrack/Resources/SpotifyConfig.plist
 
+# Local CI quota tracker
+.ci-quota.json
+
 # OS
 .DS_Store
 Thumbs.db

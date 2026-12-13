@@ -82,3 +82,14 @@ Whenever commits are pushed to `master` or `main` (which triggers `codemagic.yam
 2. If any step fails, inspect the failed step logs via the Codemagic API, fix the root cause, commit, push, and re-watch (capped at **3 consecutive CI retries**).
 3. Once the build passes, verify the GitHub Release and `source.json` update for the new tag using `gh` or the GitHub MCP tools and report the passing build and release links.
 4. If no Codemagic API token is set in the environment, check GitHub for a new release/`source.json` commit and let the user know if `CODEMAGIC_API_TOKEN` is missing.
+
+---
+
+## 7. Codemagic-First CI Quota Rule (470-Minute Threshold)
+
+Track monthly Codemagic macOS build usage in the gitignored local file `.ci-quota.json` (`cycleMonth`, `usedMinutes`, `limitMinutes: 470`, `monthlyFreeMinutes: 500`, `activeCI: "codemagic" | "github"`, `lastCheckedAt`):
+
+1. **Default:** Prefer Codemagic over GitHub Actions (less queuing).
+2. **New billing month / reset:** When the current month (`YYYY-MM`) is newer than `cycleMonth`, check Codemagic remaining minutes. If reset (new 500 min available), reset `cycleMonth`, set `usedMinutes` to actual usage (typically `0`), set `activeCI` to `"codemagic"`, and use Codemagic.
+3. **While `usedMinutes < 470`:** Do not check Codemagic quota before pushing—push straight to Codemagic, watch the build, and add its exact duration (`finishedAt - startedAt` in minutes from the final Codemagic API response) to `usedMinutes` in `.ci-quota.json`.
+4. **When `usedMinutes >= 470`:** Check exact Codemagic minutes before pushing (via API/browser). If actually `< 470`, sync `usedMinutes` and stay on Codemagic. If `>= 470`, set `activeCI` to `"github"`, pause Codemagic push triggers, and build/release via `.github/workflows/build-ios.yml` until the next monthly reset.

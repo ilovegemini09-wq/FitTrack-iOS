@@ -111,6 +111,8 @@ jobs:
             CODE_SIGNING_ALLOWED=NO
 
       - name: Build unsigned iOS archive
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
         run: |
           BASE_MM=$(python3 -c "
           import re
@@ -118,8 +120,25 @@ jobs:
           m = re.search(r'MARKETING_VERSION:\s*\"?(\d+\.\d+)', text)
           print(m.group(1) if m else '2.2')
           ")
-          ARCHIVE_MARKETING_VER="${BASE_MM}.${{ github.run_number }}"
-          echo "Archiving version $ARCHIVE_MARKETING_VER (build ${{ github.run_number }})"
+          # Derive strictly monotonic build number from source.json (plus RUN_NUMBER floor) so AltStore/SideStore and in-app UpdateChecker always detect new updates.
+          BUILD_NUM=$(python3 -c "
+          import json, os
+          offset = int(os.environ.get('RUN_NUMBER') or '1')
+          floor_num = 35 + offset
+          max_published = 36
+          if os.path.exists('source.json'):
+              with open('source.json', 'r', encoding='utf-8') as f:
+                  data = json.load(f)
+              for app in data.get('apps') or []:
+                  if str(app.get('buildVersion', '')).isdigit():
+                      max_published = max(max_published, int(app['buildVersion']))
+                  for v in app.get('versions') or []:
+                      if str(v.get('buildVersion', '')).isdigit():
+                          max_published = max(max_published, int(v['buildVersion']))
+          print(max(floor_num, max_published + 1))
+          ")
+          ARCHIVE_MARKETING_VER="${BASE_MM}.${BUILD_NUM}"
+          echo "Archiving version $ARCHIVE_MARKETING_VER (build $BUILD_NUM)"
           xcodebuild archive \
             -project FitTrack.xcodeproj \
             -scheme FitTrack \
@@ -128,7 +147,7 @@ jobs:
             -archivePath "$RUNNER_TEMP/FitTrack.xcarchive" \
             -clonedSourcePackagesDirPath .build/SourcePackages \
             MARKETING_VERSION="${ARCHIVE_MARKETING_VER}" \
-            CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            CURRENT_PROJECT_VERSION="${BUILD_NUM}" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY=""
