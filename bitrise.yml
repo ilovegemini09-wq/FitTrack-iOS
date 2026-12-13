@@ -1,0 +1,333 @@
+format_version: "11"
+default_step_lib_source: https://github.com/bitrise-io/bitrise-steplib.git
+
+meta:
+  bitrise.io:
+    stack: osx-xcode-26.3.x
+
+# Intentionally omit push triggers in trigger_map so Bitrise does NOT double-build
+# alongside Codemagic on every push. Trigger workflow `ios-unsigned-ipa` via the
+# Bitrise API (or Bitrise dashboard) when activeCI == "bitrise".
+
+workflows:
+  ios-unsigned-ipa:
+    steps:
+      - activate-ssh-key@4:
+          run_if: '{{getenv "SSH_RSA_PRIVATE_KEY" | ne ""}}'
+
+      - git-clone@8: {}
+
+      - restore-cache@3:
+          inputs:
+            - key: |
+                spm-xcode26-{{ checksum "project.yml" }}
+                spm-xcode26-
+
+      - script@1:
+          title: Verify Xcode & install XcodeGen
+          inputs:
+            - content: |
+                #!/usr/bin/env bash
+                set -euo pipefail
+                xcodebuild -version
+                if ! command -v xcodegen >/dev/null 2>&1; then
+                  HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
+                fi
+
+      - script@1:
+          title: Decode secrets & generate resource plists
+          inputs:
+            - content: |
+                #!/usr/bin/env bash
+                set -euo pipefail
+                if [ -n "${GOOGLE_SERVICE_INFO_PLIST_BASE64:-}" ]; then
+                  mkdir -p FitTrack/Resources
+                  echo "$GOOGLE_SERVICE_INFO_PLIST_BASE64" | base64 --decode > FitTrack/Resources/GoogleService-Info.plist
+                  echo "Decoded GoogleService-Info.plist successfully."
+                else
+                  echo "WARNING: GOOGLE_SERVICE_INFO_PLIST_BASE64 is not set. Building in offline-first mode."
+                fi
+
+                if [ -n "${AI_PROXY_URL:-}" ] || [ -n "${GEMINI_API_KEY:-}" ]; then
+                  mkdir -p FitTrack/Resources
+                  python3 - <<'PY'
+                import os, plistlib
+                config = {}
+                if os.environ.get("AI_PROXY_URL"):
+                    config["AI_PROXY_URL"] = os.environ["AI_PROXY_URL"].strip()
+                if os.environ.get("GEMINI_API_KEY"):
+                    config["GEMINI_API_KEY"] = os.environ["GEMINI_API_KEY"].strip()
+                with open("FitTrack/Resources/AIConfig.plist", "wb") as f:
+                    plistlib.dump(config, f)
+                PY
+                  echo "Generated AIConfig.plist successfully."
+                else
+                  echo "INFO: AI_PROXY_URL / GEMINI_API_KEY is not set. Custom Exercise AI will use Offline Smart Fill."
+                fi
+
+                if [ -n "${SPOTIFY_CLIENT_ID:-}" ]; then
+                  mkdir -p FitTrack/Resources
+                  python3 - <<'PY'
+                import os, plistlib
+                config = {
+                    "SPOTIFY_CLIENT_ID": os.environ["SPOTIFY_CLIENT_ID"].strip(),
+                    "SPOTIFY_REDIRECT_URI": "fittrack-spotify://callback",
+                }
+                with open("FitTrack/Resources/SpotifyConfig.plist", "wb") as f:
+                    plistlib.dump(config, f)
+                PY
+                  echo "Generated SpotifyConfig.plist successfully."
+                else
+                  echo "INFO: SPOTIFY_CLIENT_ID is not set. Spotify App Remote will show unconfigured state."
+                fi
+
+      - script@1:
+          title: Generate Xcode project & run FitTrackTests
+          inputs:
+            - content: |
+                #!/usr/bin/env bash
+                set -euo pipefail
+                xcodegen generate
+
+                SIM_ID=$(xcrun simctl list devices available -j | python3 -c "
+                import json, sys
+                data = json.load(sys.stdin)
+                for runtime, devices in sorted(data.get('devices', {}).items(), reverse=True):
+                    if 'iOS' not in runtime:
+                        continue
+                    for d in devices:
+                        if d.get('isAvailable') and 'iPhone' in d.get('name', ''):
+                            print(d['udid'])
+                            sys.exit(0)
+                sys.exit(1)
+                ")
+                echo "Using Simulator UDID: $SIM_ID"
+                xcodebuild test \
+                  -project FitTrack.xcodeproj \
+                  -scheme FitTrack \
+                  -destination "platform=iOS Simulator,id=$SIM_ID" \
+                  -sdk iphonesimulator \
+                  -clonedSourcePackagesDirPath .build/SourcePackages \
+                  CODE_SIGNING_ALLOWED=NO
+
+      - script@1:
+          title: Build unsigned iOS archive & package .ipa
+          inputs:
+            - content: |
+                #!/usr/bin/env bash
+                set -euo pipefail
+                BASE_MM=$(python3 -c "
+                import re
+                text = open('project.yml').read()
+                m = re.search(r'MARKETING_VERSION:\s*\"?(\d+\.\d+)', text)
+                print(m.group(1) if m else '2.2')
+                ")
+                # Derive strictly monotonic build number from source.json (plus BITRISE_BUILD_NUMBER floor) so AltStore/SideStore and UpdateCheckerService always detect new updates.
+                BUILD_NUM=$(python3 -c "
+                import json, os
+                offset = int(os.environ.get('BITRISE_BUILD_NUMBER') or '1')
+                floor_num = 35 + offset
+                max_published = 36
+                if os.path.exists('source.json'):
+                    with open('source.json', 'r', encoding='utf-8') as f:
+                        data = json.load(f)
+                    for app in data.get('apps') or []:
+                        if str(app.get('buildVersion', '')).isdigit():
+                            max_published = max(max_published, int(app['buildVersion']))
+                        for v in app.get('versions') or []:
+                            if str(v.get('buildVersion', '')).isdigit():
+                                max_published = max(max_published, int(v['buildVersion']))
+                print(max(floor_num, max_published + 1))
+                ")
+                ARCHIVE_MARKETING_VER="${BASE_MM}.${BUILD_NUM}"
+                ARCHIVE_PATH="/tmp/FitTrack.xcarchive"
+                rm -rf "$ARCHIVE_PATH" Payload FitTrack-unsigned.ipa
+
+                echo "Archiving version $ARCHIVE_MARKETING_VER (build $BUILD_NUM)"
+                xcodebuild archive \
+                  -project FitTrack.xcodeproj \
+                  -scheme FitTrack \
+                  -configuration Release \
+                  -sdk iphoneos \
+                  -archivePath "$ARCHIVE_PATH" \
+                  -clonedSourcePackagesDirPath .build/SourcePackages \
+                  MARKETING_VERSION="${ARCHIVE_MARKETING_VER}" \
+                  CURRENT_PROJECT_VERSION="${BUILD_NUM}" \
+                  CODE_SIGNING_ALLOWED=NO \
+                  CODE_SIGNING_REQUIRED=NO \
+                  CODE_SIGN_IDENTITY=""
+
+                mkdir -p Payload
+                cp -r "$ARCHIVE_PATH/Products/Applications/FitTrack.app" Payload/
+                WIDGET_APPEX="Payload/FitTrack.app/PlugIns/FitTrackWidgets.appex"
+                if [ ! -d "$WIDGET_APPEX" ]; then
+                  echo "ERROR: Expected FitTrackWidgets.appex at $WIDGET_APPEX"
+                  exit 1
+                fi
+
+                codesign --force --sign - \
+                  --entitlements FitTrackWidgets/Resources/FitTrackWidgets.entitlements \
+                  --timestamp=none \
+                  "$WIDGET_APPEX"
+                echo "Verified FitTrackWidgets entitlements:"
+                codesign -d --entitlements :- "$WIDGET_APPEX"
+
+                codesign --force --sign - \
+                  --entitlements FitTrack/Resources/FitTrack.entitlements \
+                  --timestamp=none \
+                  Payload/FitTrack.app
+                echo "Verified embedded entitlements:"
+                codesign -d --entitlements :- Payload/FitTrack.app
+
+                zip -r FitTrack-unsigned.ipa Payload
+                cp FitTrack-unsigned.ipa "$BITRISE_DEPLOY_DIR/FitTrack-unsigned.ipa"
+
+      - script@1:
+          title: Publish GitHub Release and update source.json
+          inputs:
+            - content: |
+                #!/usr/bin/env bash
+                set -euo pipefail
+                BRANCH_NAME="${BITRISE_GIT_BRANCH:-}"
+                if [ "$BRANCH_NAME" != "master" ] && [ "$BRANCH_NAME" != "main" ]; then
+                  echo "Skipping GitHub Release on branch '$BRANCH_NAME'"
+                  exit 0
+                fi
+
+                GH_PAT="${GITHUB_PAT:-${GH_TOKEN:-}}"
+                if [ -z "$GH_PAT" ]; then
+                  echo "WARNING: GITHUB_PAT / GH_TOKEN is not set. Skipping GitHub Release and source.json update."
+                  exit 0
+                fi
+                export GH_TOKEN="$GH_PAT"
+
+                if ! command -v gh >/dev/null 2>&1; then
+                  HOMEBREW_NO_AUTO_UPDATE=1 brew install gh
+                fi
+
+                REPO=$(python3 -c "
+                import re, subprocess
+                url = subprocess.check_output(['git', 'remote', 'get-url', 'origin'], text=True).strip()
+                m = re.search(r'github\.com[:/](.+?)(?:\.git)?$', url)
+                if not m:
+                    raise SystemExit(f'Could not parse GitHub repo slug from {url}')
+                print(m.group(1))
+                ")
+
+                APP_PLIST="/tmp/FitTrack.xcarchive/Products/Applications/FitTrack.app/Info.plist"
+                MARKETING_VER=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP_PLIST")
+                BUILD_VER=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP_PLIST")
+                TAG="v${MARKETING_VER}-b${BUILD_VER}"
+                IPA_SIZE=$(stat -f%z FitTrack-unsigned.ipa)
+                IPA_SHA256=$(shasum -a 256 FitTrack-unsigned.ipa | awk '{print $1}')
+                DOWNLOAD_URL="https://github.com/${REPO}/releases/download/${TAG}/FitTrack-unsigned.ipa"
+                RELEASE_DATE=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+
+                echo "Publishing Release $TAG to $REPO (size=$IPA_SIZE, sha256=$IPA_SHA256)"
+                if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+                  gh release upload "$TAG" FitTrack-unsigned.ipa --repo "$REPO" --clobber
+                else
+                  gh release create "$TAG" FitTrack-unsigned.ipa \
+                    --repo "$REPO" \
+                    --title "FitTrack ${TAG}" \
+                    --generate-notes
+                fi
+
+                git remote set-url origin "https://x-access-token:${GH_PAT}@github.com/${REPO}.git"
+                git config user.name "bitrise-bot"
+                git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+                for attempt in 1 2 3; do
+                  git fetch origin "${BRANCH_NAME}"
+                  git checkout --force -B "${BRANCH_NAME}" "origin/${BRANCH_NAME}"
+
+                  export REPO BRANCH_NAME MARKETING_VER BUILD_VER IPA_SIZE IPA_SHA256 DOWNLOAD_URL RELEASE_DATE TAG
+                  python3 - <<'PY'
+                import json, os
+
+                path = "source.json"
+                if os.path.exists(path):
+                    with open(path, "r", encoding="utf-8") as f:
+                        data = json.load(f)
+                else:
+                    data = {}
+
+                repo = os.environ["REPO"]
+                branch = os.environ["BRANCH_NAME"]
+                ver = os.environ["MARKETING_VER"]
+                build_ver = os.environ["BUILD_VER"]
+                size = int(os.environ["IPA_SIZE"])
+                sha256 = os.environ["IPA_SHA256"]
+                download_url = os.environ["DOWNLOAD_URL"]
+                release_date = os.environ["RELEASE_DATE"]
+
+                data["name"] = "FitTrack Native iOS"
+                data["identifier"] = "com.minh.fittrack.native.source"
+                data["subtitle"] = "Official FitTrack Native iOS builds"
+                data["website"] = f"https://github.com/{repo}"
+                data["sourceURL"] = f"https://raw.githubusercontent.com/{repo}/{branch}/source.json"
+
+                apps = data.get("apps") or []
+                app = apps[0] if apps else {}
+                app["name"] = "FitTrack"
+                app["bundleIdentifier"] = "com.minh.fittrack.native"
+                app["developerName"] = "Minh"
+                app["subtitle"] = "Native iOS Workout Tracker"
+                app["localizedDescription"] = "Native iOS 17+ / Swift 6 workout tracker with Rest Timer, Stats Pulse analytics, Cloud Sync, and AI Exercise Auto-Fill."
+                app["iconURL"] = f"https://raw.githubusercontent.com/{repo}/{branch}/FitTrack/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png"
+                app["tintColor"] = "0066CC"
+                app["category"] = "health"
+                app["version"] = ver
+                app["buildVersion"] = build_ver
+                app["versionDate"] = release_date
+                app["downloadURL"] = download_url
+                app["size"] = size
+                app["sha256"] = sha256
+                app["minOSVersion"] = "17.0"
+
+                new_entry = {
+                    "version": ver,
+                    "buildVersion": build_ver,
+                    "date": release_date,
+                    "downloadURL": download_url,
+                    "size": size,
+                    "sha256": sha256,
+                    "minOSVersion": "17.0",
+                    "localizedDescription": f"FitTrack v{ver} (Build {build_ver})"
+                }
+                existing_versions = [
+                    v for v in (app.get("versions") or [])
+                    if not (v.get("version") == ver and str(v.get("buildVersion")) == str(build_ver))
+                ]
+                app["versions"] = ([new_entry] + existing_versions)[:10]
+                data["apps"] = [app]
+
+                with open(path, "w", encoding="utf-8") as f:
+                    json.dump(data, f, indent=2)
+                    f.write("\n")
+                PY
+
+                  git add source.json
+                  if git diff --cached --quiet; then
+                    echo "source.json unchanged; skipping commit."
+                    break
+                  fi
+
+                  git commit -m "chore: update source.json for ${TAG} [skip ci]"
+                  if git push origin "HEAD:${BRANCH_NAME}"; then
+                    break
+                  fi
+                  if [ "$attempt" -eq 3 ]; then
+                    echo "ERROR: Failed to push source.json after 3 attempts."
+                    exit 1
+                  fi
+                  echo "Push attempt ${attempt} conflicted; retrying with latest origin/${BRANCH_NAME}..."
+                  sleep 2
+                done
+
+      - save-cache@1:
+          inputs:
+            - key: spm-xcode26-{{ checksum "project.yml" }}
+            - paths: .build/SourcePackages
+
+      - deploy-to-bitrise-io@2: {}
