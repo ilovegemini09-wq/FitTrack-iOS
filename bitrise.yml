@@ -141,7 +141,7 @@ workflows:
                 codesign -d --entitlements :- Payload/FitTrack.app
 
                 zip -r FitTrack-unsigned.ipa Payload
-                cp FitTrack-unsigned.ipa "$BITRISE_DEPLOY_DIR/FitTrack-unsigned.ipa"
+                zip -j "$BITRISE_DEPLOY_DIR/FitTrack-unsigned-ipa.zip" FitTrack-unsigned.ipa
 
       - script@1:
           title: Publish GitHub Release and update source.json
