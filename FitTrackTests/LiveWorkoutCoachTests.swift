@@ -94,32 +94,41 @@ final class LiveWorkoutCoachTests: XCTestCase {
         store.setWorkoutSetCompleted(exerciseLogId: "ex_run", setId: "c1", completed: true, now: now)
         XCTAssertEqual(store.activeDraft?.restOverrunCount, 0)
 
+        // Stop any warmup-triggered rest timer so we can test working-set rest overrun deterministically
+        store.restTimer.clear()
+        store.updateActiveDraft { d in
+            d.lastRestExpiredAt = now.addingTimeInterval(-240)
+        }
+
         // Working set #1 checked off 240s after rest expired -> overrun #1
         store.setWorkoutSetCompleted(exerciseLogId: "ex_bench", setId: "s1", completed: true, now: now)
         XCTAssertEqual(store.activeDraft?.restOverrunCount, 1)
 
-        // Simulate background rest expiry persisted on draft and synced after returning
-        store.updateActiveDraft { d in
-            d.restEndDate = now.addingTimeInterval(60)
-        }
-        store.syncRestTimerMetadataToDraft(now: now.addingTimeInterval(250))
+        // Simulate app relaunch with an expired restEndDate saved on disk -> DataStore.init preserves lastRestExpiredAt
+        store.restTimer.clear()
+        var relaunchDraft = try XCTUnwrap(store.activeDraft)
+        let expiredEnd = Date().addingTimeInterval(-240)
+        relaunchDraft.restEndDate = expiredEnd
+        relaunchDraft.lastRestExpiredAt = nil
+        store.persistence.saveActiveDraft(relaunchDraft)
 
-        // Working set #2 checked off 190s after expiry -> overrun #2 -> prompt fires
-        store.updateActiveDraft { d in
-            d.lastRestExpiredAt = now.addingTimeInterval(60)
-        }
-        store.setWorkoutSetCompleted(
+        let reloadedStore = makeStore(tempDir: tempDir)
+        XCTAssertNil(reloadedStore.activeDraft?.restEndDate)
+        XCTAssertNotNil(reloadedStore.activeDraft?.lastRestExpiredAt)
+
+        // Working set #2 checked off 240s after expired restEndDate -> overrun #2 -> prompt fires
+        reloadedStore.setWorkoutSetCompleted(
             exerciseLogId: "ex_bench",
             setId: "s2",
             completed: true,
-            now: now.addingTimeInterval(250)
+            now: Date()
         )
-        XCTAssertEqual(store.activeDraft?.restOverrunCount, 2)
+        XCTAssertEqual(reloadedStore.activeDraft?.restOverrunCount, 2)
 
         let prompt = LiveWorkoutCoachEngine.evaluate(
-            draft: try XCTUnwrap(store.activeDraft),
-            exercises: store.appData.exercises,
-            now: now.addingTimeInterval(250)
+            draft: try XCTUnwrap(reloadedStore.activeDraft),
+            exercises: reloadedStore.appData.exercises,
+            now: Date()
         )
         XCTAssertEqual(prompt?.id, .restOverrun)
     }
