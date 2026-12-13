@@ -96,3 +96,12 @@ Track monthly CI macOS build usage in the gitignored local file `.ci-quota.json`
    - Pause Codemagic push triggers.
    - **Tier 2 — Bitrise (`bitrise.yml`):** If `bitrise.configured == true`, `$env:BITRISE_API_TOKEN` is set, and `bitrise.usedMinutes < 470`, set `activeCI` to `"bitrise"`, push to GitHub, trigger `POST https://api.bitrise.io/v0.1/apps/<appSlug>/builds` (`workflow_id: "ios-unsigned-ipa"`) with header `Authorization: $env:BITRISE_API_TOKEN`, watch until complete, and add `(finished_at - started_on_worker_at)` minutes to `bitrise.usedMinutes`.
    - **Tier 3 — GitHub Actions (`.github/workflows/build-ios.yml`):** If Bitrise is not configured or `bitrise.usedMinutes >= 470`, set `activeCI` to `"github"` and build/release via `.github/workflows/build-ios.yml` until the next monthly reset.
+
+---
+
+## 8. Doppler Vault & Zero-Leak Secret Provisioning
+
+`FitTrack-iOS` uses the reusable `doppler-ci` CLI (`doppler-ci-vault` global skill) and the zero-secret manifest [doppler-ci.json](doppler-ci.json) (`fittrack-ios` project, `dev`/`prd` configs; personal admin tokens in `dev-platform-admin/prd`).
+
+- All three CI configs (`codemagic.yaml`, `bitrise.yml`, `.github/workflows/build-ios.yml`) invoke `scripts/ci_fetch_secrets.py` to fetch secrets in memory from Doppler when `DOPPLER_TOKEN` is set, with full backward-compatible fallback to legacy CI environment variables.
+- Run `doppler-ci doctor` to check key completeness and `doppler-ci provision --target all --config prd` to mint and push dedicated read-only `DOPPLER_TOKEN` service tokens per CI provider.

@@ -22,59 +22,14 @@ jobs:
       - name: Install XcodeGen
         run: brew install xcodegen
 
-      - name: Decode GoogleService-Info.plist from GitHub Secret
+      - name: Fetch secrets & generate resource plists
         env:
+          DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
           GOOGLE_SERVICE_INFO_PLIST_BASE64: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST_BASE64 }}
-        run: |
-          if [ -n "$GOOGLE_SERVICE_INFO_PLIST_BASE64" ]; then
-            mkdir -p FitTrack/Resources
-            echo "$GOOGLE_SERVICE_INFO_PLIST_BASE64" | base64 --decode > FitTrack/Resources/GoogleService-Info.plist
-            echo "Decoded GoogleService-Info.plist successfully."
-          else
-            echo "WARNING: GOOGLE_SERVICE_INFO_PLIST_BASE64 is not set. Building in offline-first mode."
-          fi
-
-      - name: Generate AIConfig.plist from GitHub Secret
-        env:
           AI_PROXY_URL: ${{ secrets.AI_PROXY_URL }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: |
-          if [ -n "$AI_PROXY_URL" ] || [ -n "$GEMINI_API_KEY" ]; then
-            mkdir -p FitTrack/Resources
-            python3 -c '
-          import os, plistlib
-          config = {}
-          if os.environ.get("AI_PROXY_URL"):
-              config["AI_PROXY_URL"] = os.environ["AI_PROXY_URL"].strip()
-          if os.environ.get("GEMINI_API_KEY"):
-              config["GEMINI_API_KEY"] = os.environ["GEMINI_API_KEY"].strip()
-          with open("FitTrack/Resources/AIConfig.plist", "wb") as f:
-              plistlib.dump(config, f)
-          '
-            echo "Generated AIConfig.plist successfully."
-          else
-            echo "INFO: AI_PROXY_URL secret is not set. Custom Exercise AI will use Offline Smart Fill."
-          fi
-
-      - name: Generate SpotifyConfig.plist from GitHub Secret
-        env:
           SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
-        run: |
-          if [ -n "$SPOTIFY_CLIENT_ID" ]; then
-            mkdir -p FitTrack/Resources
-            python3 -c '
-          import os, plistlib
-          config = {
-              "SPOTIFY_CLIENT_ID": os.environ["SPOTIFY_CLIENT_ID"].strip(),
-              "SPOTIFY_REDIRECT_URI": "fittrack-spotify://callback",
-          }
-          with open("FitTrack/Resources/SpotifyConfig.plist", "wb") as f:
-              plistlib.dump(config, f)
-          '
-            echo "Generated SpotifyConfig.plist successfully."
-          else
-            echo "INFO: SPOTIFY_CLIENT_ID secret is not set. Spotify App Remote will show unconfigured state."
-          fi
+        run: python3 scripts/ci_fetch_secrets.py --generate-plists
 
       - name: Generate Xcode project with XcodeGen
         run: xcodegen generate
