@@ -13770,6 +13770,771 @@
           }
         }
       }
+    },
+    "Full Gym": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full Gym"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phòng gym đầy đủ"
+          }
+        }
+      }
+    },
+    "Home Dumbbells & Bench": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home Dumbbells & Bench"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tạ đơn & Ghế tại nhà"
+          }
+        }
+      }
+    },
+    "Bodyweight Only": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bodyweight Only"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỉ dùng trọng lượng cơ thể"
+          }
+        }
+      }
+    },
+    "Barbells, cables, machines, and dumbbells": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Barbells, cables, machines, and dumbbells"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đòn tạ, dây cáp, máy tập và tạ đơn"
+          }
+        }
+      }
+    },
+    "Adjustable dumbbells and a workout bench": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adjustable dumbbells and a workout bench"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tạ đơn điều chỉnh và ghế tập"
+          }
+        }
+      }
+    },
+    "Train anywhere with zero weights": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Train anywhere with zero weights"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tập ở bất cứ đâu không cần tạ"
+          }
+        }
+      }
+    },
+    "Balanced Full Body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balanced Full Body"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toàn thân cân đối"
+          }
+        }
+      }
+    },
+    "Upper Body & Back": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upper Body & Back"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thân trên & Lưng"
+          }
+        }
+      }
+    },
+    "Glutes & Lower Body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glutes & Lower Body"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mông & Thân dưới"
+          }
+        }
+      }
+    },
+    "Arms & Shoulders": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arms & Shoulders"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tay & Vai"
+          }
+        }
+      }
+    },
+    "Core & Conditioning": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Core & Conditioning"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lõi & Thể lực"
+          }
+        }
+      }
+    },
+    "Even strength and muscle across every major muscle group": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Even strength and muscle across every major muscle group"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phát triển sức mạnh và cơ bắp đều khắp các nhóm cơ chính"
+          }
+        }
+      }
+    },
+    "Chest, lats, mid-back, and shoulder posture": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chest, lats, mid-back, and shoulder posture"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ngực, xô, lưng giữa và tư thế vai"
+          }
+        }
+      }
+    },
+    "Glutes, quads, hamstrings, and hip strength": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glutes, quads, hamstrings, and hip strength"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mông, đùi trước, đùi sau và sức mạnh hông"
+          }
+        }
+      }
+    },
+    "Biceps, triceps, and 3D deltoid definition": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biceps, triceps, and 3D deltoid definition"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tay trước, tay sau và độ nét vai 3 chiều"
+          }
+        }
+      }
+    },
+    "Deep core stability, stamina, and calorie burn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deep core stability, stamina, and calorie burn"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ổn định lõi sâu, sức bền và đốt calo"
+          }
+        }
+      }
+    },
+    "Home Dumbbell Upper / Lower": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home Dumbbell Upper / Lower"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thân trên / Thân dưới Tạ đơn Tại nhà"
+          }
+        }
+      }
+    },
+    "4-day dumbbell & bench strength and hypertrophy split": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4-day dumbbell & bench strength and hypertrophy split"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lịch tập tăng cơ & sức mạnh 4 ngày với tạ đơn và ghế"
+          }
+        }
+      }
+    },
+    "Complete 4-day home hypertrophy program using only dumbbells and a bench—covering heavy presses, rows, split squats, RDLs, and targeted arm & core work.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Complete 4-day home hypertrophy program using only dumbbells and a bench—covering heavy presses, rows, split squats, RDLs, and targeted arm & core work."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giáo án tăng cơ tại nhà 4 ngày trọn vẹn chỉ với tạ đơn và ghế tập—bao gồm đẩy ngực, kéo lưng, split squat, RDL cùng các bài tay và lõi chọn lọc."
+          }
+        }
+      }
+    },
+    "Home · Dumbbells & Bench": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home · Dumbbells & Bench"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tại nhà · Tạ đơn & Ghế"
+          }
+        }
+      }
+    },
+    "Dumbbell Upper A · Press & Row": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dumbbell Upper A · Press & Row"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thân trên A · Đẩy & Kéo tạ đơn"
+          }
+        }
+      }
+    },
+    "Dumbbell press, single-arm row, delts & arms": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dumbbell press, single-arm row, delts & arms"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đẩy ngực tạ đơn, kéo lưng một tay, vai & tay"
+          }
+        }
+      }
+    },
+    "Dumbbell Lower A · Quads & Glutes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dumbbell Lower A · Quads & Glutes"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thân dưới A · Đùi trước & Mông"
+          }
+        }
+      }
+    },
+    "Goblet squat, RDL, split squats & core": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goblet squat, RDL, split squats & core"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goblet squat, RDL, split squat & lõi"
+          }
+        }
+      }
+    },
+    "Dumbbell Upper B · Shoulders & Arms": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dumbbell Upper B · Shoulders & Arms"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thân trên B · Vai & Tay"
+          }
+        }
+      }
+    },
+    "Arnold press, pullover, flyes & arm pump": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arnold press, pullover, flyes & arm pump"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đẩy vai Arnold, kéo pullover, ép ngực & bơm tay"
+          }
+        }
+      }
+    },
+    "Dumbbell Lower B · Posterior & Core": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dumbbell Lower B · Posterior & Core"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thân dưới B · Chuỗi sau & Lõi"
+          }
+        }
+      }
+    },
+    "Hinge, lunges, step-ups & oblique stability": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hinge, lunges, step-ups & oblique stability"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gập hông, lunge, bước lên bục & ổn định liên sườn"
+          }
+        }
+      }
+    },
+    "Bodyweight Calisthenics & Core": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bodyweight Calisthenics & Core"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calisthenics Trọng lượng cơ thể & Lõi"
+          }
+        }
+      }
+    },
+    "3-day zero-gym calisthenics, core & conditioning split": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3-day zero-gym calisthenics, core & conditioning split"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lịch tập Calisthenics, lõi & thể lực 3 ngày không cần phòng gym"
+          }
+        }
+      }
+    },
+    "Build relative strength, crisp push/pull control, and athletic conditioning anywhere with zero weights—combining push-ups, pull-ups, dips, deep core, and metabolic intervals.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Build relative strength, crisp push/pull control, and athletic conditioning anywhere with zero weights—combining push-ups, pull-ups, dips, deep core, and metabolic intervals."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xây dựng sức mạnh tương đối, kiểm soát đẩy/kéo sắc nét và thể lực vận động ở bất cứ đâu không cần tạ—kết hợp chống đẩy, kéo xà, xà kép, lõi sâu và chạy bền."
+          }
+        }
+      }
+    },
+    "Anywhere · No Equipment": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anywhere · No Equipment"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mọi nơi · Không cần dụng cụ"
+          }
+        }
+      }
+    },
+    "Calisthenics Push & Core": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calisthenics Push & Core"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calisthenics Đẩy & Lõi"
+          }
+        }
+      }
+    },
+    "Push-ups, dips, anti-extension & lateral core": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Push-ups, dips, anti-extension & lateral core"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chống đẩy, xà kép, ổn định lõi thẳng & liên sườn"
+          }
+        }
+      }
+    },
+    "Calisthenics Pull & Abs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calisthenics Pull & Abs"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calisthenics Kéo & Bụng"
+          }
+        }
+      }
+    },
+    "Pull-ups, chin-ups & complete abdominal control": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pull-ups, chin-ups & complete abdominal control"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kéo xà đơn, xà ngược tay & kiểm soát cơ bụng toàn diện"
+          }
+        }
+      }
+    },
+    "Athletic Conditioning & Full Body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Athletic Conditioning & Full Body"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thể lực vận động & Toàn thân"
+          }
+        }
+      }
+    },
+    "Burpees, bodyweight compounds & aerobic run": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Burpees, bodyweight compounds & aerobic run"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Burpees, bài phức hợp trọng lượng cơ thể & chạy bền"
+          }
+        }
+      }
+    },
+    "Steady aerobic pace": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steady aerobic pace"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhịp chạy bền ổn định"
+          }
+        }
+      }
+    },
+    "Matches your %@ setup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Matches your %@ setup"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phù hợp với thiết bị %@ của bạn"
+          }
+        }
+      }
+    },
+    "Built for %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Built for %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thiết kế cho mục tiêu %@"
+          }
+        }
+      }
+    },
+    "Fits your %lld days/week schedule": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fits your %lld days/week schedule"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khớp lịch tập %lld buổi/tuần của bạn"
+          }
+        }
+      }
+    },
+    "Fits your ~%lld min session length": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fits your ~%lld min session length"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vừa thời lượng ~%lld phút mỗi buổi"
+          }
+        }
+      }
+    },
+    "Well-suited for %@ lifters": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Well-suited for %@ lifters"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phù hợp cho người tập trình độ %@"
+          }
+        }
+      }
+    },
+    "Targets your selected focus muscles": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Targets your selected focus muscles"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tập trung vào các nhóm cơ ưu tiên của bạn"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -16,6 +16,10 @@ public enum ProgramCatalog: Sendable {
             minutesPerSession: 55,
             audienceTagKey: "Men & Women",
             iconName: "figure.strengthtraining.traditional",
+            requiredEquipment: .fullGym,
+            supportedDayCounts: [4],
+            targetFocusAreas: [.fullBody, .upperBody, .lowerAndGlutes],
+            targetMuscles: [.chest, .lats, .upperBack, .frontDelts, .middleDelts, .biceps, .triceps, .quadriceps, .hamstrings, .glutes, .calves, .abs],
             days: [
                 ProgramDay(
                     id: "ul-day-1",
@@ -96,6 +100,10 @@ public enum ProgramCatalog: Sendable {
             minutesPerSession: 60,
             audienceTagKey: "Men & Women",
             iconName: "dumbbell.fill",
+            requiredEquipment: .fullGym,
+            supportedDayCounts: [3, 6],
+            targetFocusAreas: [.upperBody, .armsAndShoulders, .fullBody],
+            targetMuscles: [.chest, .frontDelts, .middleDelts, .rearDelts, .lats, .upperBack, .biceps, .triceps, .quadriceps, .hamstrings, .calves],
             days: [
                 ProgramDay(
                     id: "ppl-day-1",
@@ -163,6 +171,10 @@ public enum ProgramCatalog: Sendable {
             minutesPerSession: 50,
             audienceTagKey: "Men & Women",
             iconName: "figure.core.training",
+            requiredEquipment: .fullGym,
+            supportedDayCounts: [3],
+            targetFocusAreas: [.fullBody],
+            targetMuscles: [.quadriceps, .hamstrings, .glutes, .chest, .lats, .upperBack, .frontDelts, .middleDelts, .biceps, .triceps, .abs],
             days: [
                 ProgramDay(
                     id: "fb-day-1",
@@ -226,6 +238,11 @@ public enum ProgramCatalog: Sendable {
             minutesPerSession: 50,
             audienceTagKey: "Women-Friendly · Lower Focus",
             iconName: "sparkles",
+            requiredEquipment: .fullGym,
+            supportedDayCounts: [4],
+            targetFocusAreas: [.lowerAndGlutes, .upperBody],
+            targetMuscles: [.glutes, .quadriceps, .hamstrings, .abductors, .adductors, .lats, .middleDelts, .rearDelts, .abs],
+            recommendedGenderAffinity: .female,
             days: [
                 ProgramDay(
                     id: "glute-day-1",
@@ -306,6 +323,10 @@ public enum ProgramCatalog: Sendable {
             minutesPerSession: 50,
             audienceTagKey: "Men & Women",
             iconName: "heart.circle.fill",
+            requiredEquipment: .fullGym,
+            supportedDayCounts: [4],
+            targetFocusAreas: [.coreAndConditioning, .fullBody],
+            targetMuscles: [.chest, .lats, .upperBack, .quadriceps, .hamstrings, .glutes, .abs, .cardio],
             days: [
                 ProgramDay(
                     id: "sz2-day-1",
@@ -384,6 +405,10 @@ public enum ProgramCatalog: Sendable {
             minutesPerSession: 40,
             audienceTagKey: "Men & Women",
             iconName: "flame.fill",
+            requiredEquipment: .fullGym,
+            supportedDayCounts: [3],
+            targetFocusAreas: [.coreAndConditioning, .fullBody],
+            targetMuscles: [.quadriceps, .hamstrings, .glutes, .chest, .lats, .frontDelts, .abs, .cardio, .fullBody],
             days: [
                 ProgramDay(
                     id: "met-day-1",
@@ -434,6 +459,158 @@ public enum ProgramCatalog: Sendable {
                 ),
             ]
         ),
+
+        // MARK: - 7. Home Dumbbell Upper / Lower (4d)
+        WorkoutProgram(
+            id: "program-home-dumbbell-ul-4d",
+            titleKey: "Home Dumbbell Upper / Lower",
+            subtitleKey: "4-day dumbbell & bench strength and hypertrophy split",
+            overviewKey: "Complete 4-day home hypertrophy program using only dumbbells and a bench—covering heavy presses, rows, split squats, RDLs, and targeted arm & core work.",
+            goal: .muscleBuilding,
+            level: .allLevels,
+            daysPerWeek: 4,
+            scheduleBadgeKey: "4 days/wk",
+            durationWeeks: 8,
+            minutesPerSession: 45,
+            audienceTagKey: "Home · Dumbbells & Bench",
+            iconName: "house.fill",
+            requiredEquipment: .homeDumbbells,
+            supportedDayCounts: [3, 4],
+            targetFocusAreas: [.fullBody, .upperBody, .lowerAndGlutes, .armsAndShoulders],
+            targetMuscles: [.chest, .lats, .upperBack, .frontDelts, .middleDelts, .rearDelts, .biceps, .triceps, .quadriceps, .hamstrings, .glutes, .abs],
+            days: [
+                ProgramDay(
+                    id: "db-day-1",
+                    dayNumber: 1,
+                    titleKey: "Dumbbell Upper A · Press & Row",
+                    focusKey: "Dumbbell press, single-arm row, delts & arms",
+                    estimatedMinutes: 45,
+                    prescriptions: [
+                        ProgramExercisePrescription(exerciseId: "bench-press-dumbbell", sets: 3, repRange: "8–12", restSec: 120, targetRPE: 8),
+                        ProgramExercisePrescription(exerciseId: "dumbbell-row", sets: 3, repRange: "8–12", restSec: 90, targetRPE: 8),
+                        ProgramExercisePrescription(exerciseId: "incline-db-press", sets: 3, repRange: "10–12", restSec: 90, targetRPE: 8.5),
+                        ProgramExercisePrescription(exerciseId: "rear-delt-fly-dumbbell", sets: 3, repRange: "12–15", restSec: 60, targetRPE: 8.5),
+                        ProgramExercisePrescription(exerciseId: "lateral-raise", sets: 3, repRange: "12–15", restSec: 60, targetRPE: 9),
+                        ProgramExercisePrescription(exerciseId: "tricep-extension-dumbbell", sets: 3, repRange: "10–12", restSec: 60, targetRPE: 8.5),
+                        ProgramExercisePrescription(exerciseId: "bicep-curl-dumbbell", sets: 3, repRange: "10–12", restSec: 60, targetRPE: 8.5),
+                    ]
+                ),
+                ProgramDay(
+                    id: "db-day-2",
+                    dayNumber: 2,
+                    titleKey: "Dumbbell Lower A · Quads & Glutes",
+                    focusKey: "Goblet squat, RDL, split squats & core",
+                    estimatedMinutes: 45,
+                    prescriptions: [
+                        ProgramExercisePrescription(exerciseId: "goblet-squat", sets: 3, repRange: "10–12", restSec: 120, targetRPE: 8),
+                        ProgramExercisePrescription(exerciseId: "romanian-deadlift-dumbbell", sets: 3, repRange: "8–12", restSec: 120, targetRPE: 8),
+                        ProgramExercisePrescription(exerciseId: "bulgarian-split-squat", sets: 3, repRange: "8–10", restSec: 90, targetRPE: 8.5),
+                        ProgramExercisePrescription(exerciseId: "glute-bridge-dumbbell", sets: 3, repRange: "12–15", restSec: 90, targetRPE: 8.5),
+                        ProgramExercisePrescription(exerciseId: "plank", sets: 3, repRange: "45s", restSec: 60, targetRPE: 8),
+                        ProgramExercisePrescription(exerciseId: "dead-bug", sets: 3, repRange: "12", restSec: 60, targetRPE: 8),
+                    ]
+                ),
+                ProgramDay(
+                    id: "db-day-3",
+                    dayNumber: 3,
+                    titleKey: "Dumbbell Upper B · Shoulders & Arms",
+                    focusKey: "Arnold press, pullover, flyes & arm pump",
+                    estimatedMinutes: 45,
+                    prescriptions: [
+                        ProgramExercisePrescription(exerciseId: "arnold-press", sets: 3, repRange: "8–12", restSec: 90, targetRPE: 8),
+                        ProgramExercisePrescription(exerciseId: "pullover-dumbbell", sets: 3, repRange: "10–12", restSec: 90, targetRPE: 8),
+                        ProgramExercisePrescription(exerciseId: "chest-fly-dumbbell", sets: 3, repRange: "12–15", restSec: 60, targetRPE: 8.5),
+                        ProgramExercisePrescription(exerciseId: "shrugs-dumbbell", sets: 3, repRange: "12–15", restSec: 60, targetRPE: 8.5),
+                        ProgramExercisePrescription(exerciseId: "incline-curl-dumbbell", sets: 3, repRange: "10–12", restSec: 60, targetRPE: 9),
+                        ProgramExercisePrescription(exerciseId: "incline-tricep-extension-dumbbell", sets: 3, repRange: "10–12", restSec: 60, targetRPE: 9),
+                        ProgramExercisePrescription(exerciseId: "hammer-curl-dumbbell", sets: 3, repRange: "10–12", restSec: 60, targetRPE: 9),
+                    ]
+                ),
+                ProgramDay(
+                    id: "db-day-4",
+                    dayNumber: 4,
+                    titleKey: "Dumbbell Lower B · Posterior & Core",
+                    focusKey: "Hinge, lunges, step-ups & oblique stability",
+                    estimatedMinutes: 45,
+                    prescriptions: [
+                        ProgramExercisePrescription(exerciseId: "romanian-deadlift-dumbbell", sets: 3, repRange: "10–12", restSec: 120, targetRPE: 8),
+                        ProgramExercisePrescription(exerciseId: "walking-lunge-dumbbell", sets: 3, repRange: "10–12", restSec: 90, targetRPE: 8.5),
+                        ProgramExercisePrescription(exerciseId: "step-up-dumbbell", sets: 3, repRange: "10–12", restSec: 90, targetRPE: 8),
+                        ProgramExercisePrescription(exerciseId: "reverse-lunge-dumbbell", sets: 3, repRange: "10–12", restSec: 90, targetRPE: 8),
+                        ProgramExercisePrescription(exerciseId: "glute-bridge-dumbbell", sets: 3, repRange: "12–15", restSec: 60, targetRPE: 8.5),
+                        ProgramExercisePrescription(exerciseId: "side-plank", sets: 3, repRange: "30s", restSec: 60, targetRPE: 8),
+                        ProgramExercisePrescription(exerciseId: "russian-twist", sets: 3, repRange: "20", restSec: 60, targetRPE: 8),
+                    ]
+                ),
+            ]
+        ),
+
+        // MARK: - 8. Bodyweight Calisthenics & Core (3d)
+        WorkoutProgram(
+            id: "program-bodyweight-calisthenics-3d",
+            titleKey: "Bodyweight Calisthenics & Core",
+            subtitleKey: "3-day zero-gym calisthenics, core & conditioning split",
+            overviewKey: "Build relative strength, crisp push/pull control, and athletic conditioning anywhere with zero weights—combining push-ups, pull-ups, dips, deep core, and metabolic intervals.",
+            goal: .fatLossRecomp,
+            level: .allLevels,
+            daysPerWeek: 3,
+            scheduleBadgeKey: "3 days/wk",
+            durationWeeks: 6,
+            minutesPerSession: 35,
+            audienceTagKey: "Anywhere · No Equipment",
+            iconName: "figure.strengthtraining.functional",
+            requiredEquipment: .bodyweightOnly,
+            supportedDayCounts: [2, 3, 4],
+            targetFocusAreas: [.coreAndConditioning, .fullBody, .upperBody],
+            targetMuscles: [.chest, .lats, .triceps, .abs, .cardio, .fullBody],
+            days: [
+                ProgramDay(
+                    id: "bw-day-1",
+                    dayNumber: 1,
+                    titleKey: "Calisthenics Push & Core",
+                    focusKey: "Push-ups, dips, anti-extension & lateral core",
+                    estimatedMinutes: 35,
+                    prescriptions: [
+                        ProgramExercisePrescription(exerciseId: "push-up", sets: 4, repRange: "10–15", restSec: 90, targetRPE: 8),
+                        ProgramExercisePrescription(exerciseId: "dip-bodyweight", sets: 3, repRange: "8–12", restSec: 90, targetRPE: 8.5),
+                        ProgramExercisePrescription(exerciseId: "plank", sets: 3, repRange: "45s", restSec: 60, targetRPE: 8),
+                        ProgramExercisePrescription(exerciseId: "dead-bug", sets: 3, repRange: "12", restSec: 60, targetRPE: 8),
+                        ProgramExercisePrescription(exerciseId: "side-plank", sets: 3, repRange: "30s", restSec: 60, targetRPE: 8),
+                        ProgramExercisePrescription(exerciseId: "jumping-jack", sets: 3, repRange: "30", restSec: 60, targetRPE: 8),
+                    ]
+                ),
+                ProgramDay(
+                    id: "bw-day-2",
+                    dayNumber: 2,
+                    titleKey: "Calisthenics Pull & Abs",
+                    focusKey: "Pull-ups, chin-ups & complete abdominal control",
+                    estimatedMinutes: 35,
+                    prescriptions: [
+                        ProgramExercisePrescription(exerciseId: "pull-up-bodyweight", sets: 4, repRange: "6–10", restSec: 120, targetRPE: 8.5),
+                        ProgramExercisePrescription(exerciseId: "chin-up-bodyweight", sets: 3, repRange: "6–10", restSec: 90, targetRPE: 8.5),
+                        ProgramExercisePrescription(exerciseId: "hanging-leg-raise", sets: 3, repRange: "10–15", restSec: 60, targetRPE: 8.5),
+                        ProgramExercisePrescription(exerciseId: "reverse-abs-crunch", sets: 3, repRange: "12–15", restSec: 60, targetRPE: 8),
+                        ProgramExercisePrescription(exerciseId: "russian-twist", sets: 3, repRange: "20", restSec: 60, targetRPE: 8),
+                        ProgramExercisePrescription(exerciseId: "sit-up", sets: 3, repRange: "15", restSec: 60, targetRPE: 8),
+                    ]
+                ),
+                ProgramDay(
+                    id: "bw-day-3",
+                    dayNumber: 3,
+                    titleKey: "Athletic Conditioning & Full Body",
+                    focusKey: "Burpees, bodyweight compounds & aerobic run",
+                    estimatedMinutes: 35,
+                    prescriptions: [
+                        ProgramExercisePrescription(exerciseId: "burpees", sets: 4, repRange: "10–12", restSec: 60, targetRPE: 8.5),
+                        ProgramExercisePrescription(exerciseId: "push-up", sets: 3, repRange: "12–15", restSec: 60, targetRPE: 8),
+                        ProgramExercisePrescription(exerciseId: "pull-up-bodyweight", sets: 3, repRange: "6–10", restSec: 90, targetRPE: 8.5),
+                        ProgramExercisePrescription(exerciseId: "jumping-jack", sets: 3, repRange: "30", restSec: 60, targetRPE: 8),
+                        ProgramExercisePrescription(exerciseId: "plank", sets: 3, repRange: "45s", restSec: 60, targetRPE: 8),
+                        ProgramExercisePrescription(exerciseId: "outdoor-running", sets: 1, repRange: "15 min", restSec: 0, targetDurationMin: 15, noteKey: "Steady aerobic pace"),
+                    ]
+                ),
+            ]
+        ),
     ]
 
     public static func program(id: String) -> WorkoutProgram? {
@@ -443,6 +620,10 @@ public enum ProgramCatalog: Sendable {
     public static func programs(for goal: ProgramGoal?) -> [WorkoutProgram] {
         guard let goal else { return allPrograms }
         return allPrograms.filter { $0.goal == goal }
+    }
+
+    public static func programs(for equipment: TrainingEnvironment) -> [WorkoutProgram] {
+        allPrograms.filter { equipment.supports(required: $0.requiredEquipment) }
     }
 
     public static func day(programId: String, dayId: String) -> (WorkoutProgram, ProgramDay)? {

@@ -175,6 +175,11 @@ public struct WorkoutProgram: Identifiable, Equatable, Hashable, Sendable {
     public var minutesPerSession: Int
     public var audienceTagKey: String
     public var iconName: String
+    public var requiredEquipment: TrainingEnvironment
+    public var supportedDayCounts: [Int]
+    public var targetFocusAreas: [OnboardingFocusArea]
+    public var targetMuscles: [MuscleGroup]
+    public var recommendedGenderAffinity: BiologicalSexOption?
     public var days: [ProgramDay]
 
     public init(
@@ -190,6 +195,11 @@ public struct WorkoutProgram: Identifiable, Equatable, Hashable, Sendable {
         minutesPerSession: Int,
         audienceTagKey: String,
         iconName: String,
+        requiredEquipment: TrainingEnvironment = .fullGym,
+        supportedDayCounts: [Int]? = nil,
+        targetFocusAreas: [OnboardingFocusArea] = [.fullBody],
+        targetMuscles: [MuscleGroup] = [],
+        recommendedGenderAffinity: BiologicalSexOption? = nil,
         days: [ProgramDay]
     ) {
         self.id = id
@@ -204,6 +214,11 @@ public struct WorkoutProgram: Identifiable, Equatable, Hashable, Sendable {
         self.minutesPerSession = minutesPerSession
         self.audienceTagKey = audienceTagKey
         self.iconName = iconName
+        self.requiredEquipment = requiredEquipment
+        self.supportedDayCounts = (supportedDayCounts?.isEmpty == false) ? supportedDayCounts! : [daysPerWeek]
+        self.targetFocusAreas = targetFocusAreas
+        self.targetMuscles = targetMuscles
+        self.recommendedGenderAffinity = recommendedGenderAffinity
         self.days = days
     }
 

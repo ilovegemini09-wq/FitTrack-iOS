@@ -1,0 +1,404 @@
+import XCTest
+@testable import FitTrack
+
+final class OnboardingAndRecommenderTests: XCTestCase {
+    private func makeIsolatedEnv() throws -> (persistence: LocalPersistence, dir: URL, suiteName: String) {
+        let dir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("fittrack_onboarding_tests_\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let suiteName = "fittrack.tests.\(UUID().uuidString)"
+        let persistence = LocalPersistence(baseDirectory: dir, userDefaultsSuiteName: suiteName)
+        return (persistence, dir, suiteName)
+    }
+
+    private func cleanupIsolatedEnv(dir: URL, suiteName: String) {
+        try? FileManager.default.removeItem(at: dir)
+        UserDefaults.standard.removePersistentDomain(forName: suiteName)
+    }
+
+    func testOnboardingModelsCodableRoundTripAndResilientDecoding() throws {
+        let dob = Calendar(identifier: .gregorian).date(from: DateComponents(year: 1998, month: 4, day: 20))
+        let input = OnboardingSurveyInput(
+            language: .vietnamese,
+            units: UnitPreferences(weight: .lbs, distance: .miles, length: .in),
+            gender: .female,
+            primaryGoal: .glutesAndToning,
+            focusAreas: [.lowerAndGlutes, .coreAndConditioning],
+            focusMuscles: [.glutes, .hamstrings],
+            experienceLevel: .intermediate,
+            daysPerWeek: 4,
+            minutesPerSession: 50,
+            equipment: .homeDumbbells,
+            ageYears: 28,
+            dateOfBirth: dob,
+            heightCm: 164.0,
+            currentWeightKg: 56.5,
+            targetWeightKg: 54.0,
+            activityLevel: .moderatelyActive
+        )
+
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        let data = try encoder.encode(input)
+
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        let decoded = try decoder.decode(OnboardingSurveyInput.self, from: data)
+        XCTAssertEqual(decoded, input)
+
+        // Resilient decoding of unknown enum raw values
+        let unknownEnvData = Data("\"alien_gym\"".utf8)
+        XCTAssertEqual(try JSONDecoder().decode(TrainingEnvironment.self, from: unknownEnvData), .fullGym)
+
+        let unknownFocusData = Data("\"neck_only\"".utf8)
+        XCTAssertEqual(try JSONDecoder().decode(OnboardingFocusArea.self, from: unknownFocusData), .fullBody)
+
+        // Day and duration clamping
+        let clamped = OnboardingSurveyInput(daysPerWeek: 12, minutesPerSession: 5)
+        XCTAssertEqual(clamped.daysPerWeek, 7)
+        XCTAssertEqual(clamped.minutesPerSession, 15)
+    }
+
+    func testProgramRecommenderAcrossGoalsLevelsSchedulesAndEquipment() {
+        // 1. Full gym + muscle + beginner + 3d -> Full Body Foundations
+        let beginnerFullGym = ProgramRecommender.recommend(
+            for: OnboardingSurveyInput(
+                primaryGoal: .muscleBuilding,
+                focusAreas: [.fullBody],
+                experienceLevel: .beginner,
+                daysPerWeek: 3,
+                minutesPerSession: 50,
+                equipment: .fullGym
+            )
+        )
+        XCTAssertEqual(beginnerFullGym.topProgram.id, "program-full-body-foundations-3d")
+        XCTAssertEqual(beginnerFullGym.rankedBreakdown.count, 8)
+        XCTAssertEqual(beginnerFullGym.alternatePrograms.count, 2)
+        XCTAssertEqual(Set([beginnerFullGym.topProgram.id] + beginnerFullGym.alternatePrograms.map(\.id)).count, 3)
+
+        // 2. Full gym + muscle + intermediate + 4d -> Upper / Lower Hypertrophy
+        let intermediate4d = ProgramRecommender.recommend(
+            for: OnboardingSurveyInput(
+                primaryGoal: .muscleBuilding,
+                focusAreas: [.upperBody, .lowerAndGlutes],
+                experienceLevel: .intermediate,
+                daysPerWeek: 4,
+                minutesPerSession: 55,
+                equipment: .fullGym
+            )
+        )
+        XCTAssertEqual(intermediate4d.topProgram.id, "program-ul-hypertrophy-4d")
+
+        // 3. Full gym + muscle + intermediate + 6d -> Push / Pull / Legs
+        let intermediate6d = ProgramRecommender.recommend(
+            for: OnboardingSurveyInput(
+                primaryGoal: .muscleBuilding,
+                focusAreas: [.upperBody, .armsAndShoulders],
+                experienceLevel: .intermediate,
+                daysPerWeek: 6,
+                minutesPerSession: 60,
+                equipment: .fullGym
+            )
+        )
+        XCTAssertEqual(intermediate6d.topProgram.id, "program-ppl-3d6d")
+        XCTAssertEqual(intermediate6d.recommendedWeeklyWorkouts, 6)
+
+        // 4. Full gym + glutes & toning + 4d -> Glute & Lower Focus
+        let gluteFocus = ProgramRecommender.recommend(
+            for: OnboardingSurveyInput(
+                gender: .female,
+                primaryGoal: .glutesAndToning,
+                focusAreas: [.lowerAndGlutes],
+                experienceLevel: .allLevels,
+                daysPerWeek: 4,
+                minutesPerSession: 50,
+                equipment: .fullGym
+            )
+        )
+        XCTAssertEqual(gluteFocus.topProgram.id, "program-glute-lower-toning-4d")
+
+        // 5. Full gym + fat loss + 4d 50m -> Strength + Zone 2 Conditioning
+        let zone2FatLoss = ProgramRecommender.recommend(
+            for: OnboardingSurveyInput(
+                primaryGoal: .fatLossRecomp,
+                focusAreas: [.coreAndConditioning],
+                experienceLevel: .allLevels,
+                daysPerWeek: 4,
+                minutesPerSession: 50,
+                equipment: .fullGym
+            )
+        )
+        XCTAssertEqual(zone2FatLoss.topProgram.id, "program-strength-zone2-4d")
+
+        // 6. Full gym + fat loss + 3d 40m -> Metabolic Full Body
+        let metabolic3d = ProgramRecommender.recommend(
+            for: OnboardingSurveyInput(
+                primaryGoal: .fatLossRecomp,
+                focusAreas: [.coreAndConditioning],
+                experienceLevel: .allLevels,
+                daysPerWeek: 3,
+                minutesPerSession: 40,
+                equipment: .fullGym
+            )
+        )
+        XCTAssertEqual(metabolic3d.topProgram.id, "program-metabolic-fullbody-3d")
+
+        // 7. Home dumbbells + muscle + 4d -> Home Dumbbell Upper / Lower
+        let homeDumbbells = ProgramRecommender.recommend(
+            for: OnboardingSurveyInput(
+                primaryGoal: .muscleBuilding,
+                focusAreas: [.fullBody, .armsAndShoulders],
+                experienceLevel: .intermediate,
+                daysPerWeek: 4,
+                minutesPerSession: 45,
+                equipment: .homeDumbbells
+            )
+        )
+        XCTAssertEqual(homeDumbbells.topProgram.id, "program-home-dumbbell-ul-4d")
+        XCTAssertTrue(homeDumbbells.rankedBreakdown[0].isEquipmentCompatible)
+
+        // 8. Bodyweight only -> Bodyweight Calisthenics & Core across goals
+        for goal in ProgramGoal.allCases {
+            let bwResult = ProgramRecommender.recommend(
+                for: OnboardingSurveyInput(
+                    gender: .female,
+                    primaryGoal: goal,
+                    focusAreas: [.lowerAndGlutes, .coreAndConditioning],
+                    experienceLevel: .beginner,
+                    daysPerWeek: 4,
+                    minutesPerSession: 40,
+                    equipment: .bodyweightOnly
+                )
+            )
+            XCTAssertEqual(bwResult.topProgram.id, "program-bodyweight-calisthenics-3d")
+            XCTAssertEqual(bwResult.rankedBreakdown.count, 8, "Recommender must never hide catalog options")
+        }
+    }
+
+    func testGenderTieBreakerNeverOverridesGoalOrHidesPrograms() {
+        let maleGluteGoal = ProgramRecommender.recommend(
+            for: OnboardingSurveyInput(
+                gender: .male,
+                primaryGoal: .glutesAndToning,
+                focusAreas: [.lowerAndGlutes],
+                experienceLevel: .allLevels,
+                daysPerWeek: 4,
+                minutesPerSession: 50,
+                equipment: .fullGym
+            )
+        )
+        XCTAssertEqual(maleGluteGoal.topProgram.id, "program-glute-lower-toning-4d")
+        XCTAssertEqual(maleGluteGoal.rankedBreakdown.count, 8)
+    }
+
+    func testProgramRecommenderCalorieEngineIntegration() {
+        let referenceDate = Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 12, day: 12))!
+        let dob = Calendar(identifier: .gregorian).date(from: DateComponents(year: 1996, month: 12, day: 12))!
+
+        let maleInput = OnboardingSurveyInput(
+            gender: .male,
+            ageYears: nil,
+            dateOfBirth: dob,
+            heightCm: 180,
+            currentWeightKg: 80,
+            activityLevel: .moderatelyActive
+        )
+        let maleResult = ProgramRecommender.recommend(for: maleInput, asOf: referenceDate)
+        let expectedMaleBiometrics = BiometricProfileInput(
+            gender: .male,
+            ageYears: 30,
+            heightCm: 180,
+            weightKg: 80,
+            activityLevel: .moderatelyActive
+        )
+        XCTAssertEqual(maleResult.estimatedBMR, CalorieEngine.computeBMR(biometrics: expectedMaleBiometrics))
+        XCTAssertEqual(maleResult.estimatedTDEE, CalorieEngine.computeTDEE(biometrics: expectedMaleBiometrics))
+        XCTAssertEqual(maleResult.estimatedBMR, 1780)
+
+        // Omitted optional biometrics still yield safe defaults
+        let sparseResult = ProgramRecommender.recommend(for: OnboardingSurveyInput(), asOf: referenceDate)
+        XCTAssertGreaterThanOrEqual(sparseResult.estimatedBMR, 800)
+        XCTAssertGreaterThanOrEqual(sparseResult.estimatedTDEE, sparseResult.estimatedBMR)
+    }
+
+    @MainActor
+    func testUpgradeMigrationPreservesExistingUsersAndDetectsFreshInstalls() throws {
+        // Case A: Existing user with saved AppData on disk -> automatically marked onboardingCompleted = true
+        let existingEnv = try makeIsolatedEnv()
+        defer { cleanupIsolatedEnv(dir: existingEnv.dir, suiteName: existingEnv.suiteName) }
+
+        var existingData = SeedData.createEmptyAppData()
+        existingData.workouts = [
+            WorkoutSession(
+                id: "wk_legacy_1",
+                title: "Legacy Bench Day",
+                date: "2026-12-01",
+                startedAt: "2026-12-01T10:00:00Z",
+                durationSec: 2400,
+                exercises: []
+            )
+        ]
+        existingEnv.persistence.saveAppData(existingData)
+        XCTAssertFalse(existingEnv.persistence.loadOnboardingCompleted())
+
+        let upgradedStore = DataStore(
+            persistence: existingEnv.persistence,
+            syncService: FirebaseSyncService(),
+            diagnostics: DiagnosticsLog()
+        )
+        XCTAssertTrue(upgradedStore.onboardingCompleted)
+        XCTAssertFalse(upgradedStore.needsOnboarding)
+        XCTAssertTrue(existingEnv.persistence.loadOnboardingCompleted())
+        XCTAssertEqual(upgradedStore.appData.workouts.count, 1)
+
+        // Case B: Brand-new install -> onboardingCompleted stays false across relaunches until completed
+        let freshEnv = try makeIsolatedEnv()
+        defer { cleanupIsolatedEnv(dir: freshEnv.dir, suiteName: freshEnv.suiteName) }
+
+        let freshStore = DataStore(
+            persistence: freshEnv.persistence,
+            syncService: FirebaseSyncService(),
+            diagnostics: DiagnosticsLog()
+        )
+        XCTAssertFalse(freshStore.onboardingCompleted)
+        XCTAssertTrue(freshStore.needsOnboarding)
+        XCTAssertTrue(freshStore.appData.workouts.isEmpty)
+        XCTAssertNil(freshEnv.persistence.loadAppData(), "Fresh install should not persist empty AppData before onboarding completes")
+
+        // Relaunch before completing onboarding still requires onboarding
+        let relaunchedStore = DataStore(
+            persistence: freshEnv.persistence,
+            syncService: FirebaseSyncService(),
+            diagnostics: DiagnosticsLog()
+        )
+        XCTAssertFalse(relaunchedStore.onboardingCompleted)
+        XCTAssertTrue(relaunchedStore.needsOnboarding)
+    }
+
+    @MainActor
+    func testApplyOnboardingSurveyFreshStartAndDemoMode() throws {
+        let env = try makeIsolatedEnv()
+        defer { cleanupIsolatedEnv(dir: env.dir, suiteName: env.suiteName) }
+
+        let store = DataStore(
+            persistence: env.persistence,
+            syncService: FirebaseSyncService(),
+            diagnostics: DiagnosticsLog()
+        )
+        XCTAssertTrue(store.needsOnboarding)
+
+        let survey = OnboardingSurveyInput(
+            language: .vietnamese,
+            units: UnitPreferences(weight: .lbs, distance: .miles, length: .in),
+            gender: .female,
+            primaryGoal: .glutesAndToning,
+            focusAreas: [.lowerAndGlutes],
+            focusMuscles: [.glutes],
+            experienceLevel: .allLevels,
+            daysPerWeek: 4,
+            minutesPerSession: 50,
+            equipment: .fullGym,
+            ageYears: 27,
+            heightCm: 163,
+            currentWeightKg: 55.0,
+            targetWeightKg: 53.0,
+            activityLevel: .moderatelyActive
+        )
+
+        let referenceDate = Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 12, day: 12))!
+        let result = store.applyOnboardingSurvey(
+            survey,
+            mode: .freshStart,
+            importProgramRoutines: true,
+            referenceDate: referenceDate
+        )
+
+        XCTAssertEqual(result.topProgram.id, "program-glute-lower-toning-4d")
+        XCTAssertTrue(store.onboardingCompleted)
+        XCTAssertFalse(store.needsOnboarding)
+        XCTAssertEqual(store.lastOnboardingSurvey, survey)
+        XCTAssertEqual(env.persistence.loadOnboardingSurvey(), survey)
+        XCTAssertEqual(store.appLanguage, .vietnamese)
+        XCTAssertEqual(store.unitPreferences.weight, .lbs)
+        XCTAssertEqual(store.userProfile.gender, .female)
+        XCTAssertEqual(store.userProfile.manualAgeYears, 27)
+        XCTAssertEqual(store.userProfile.heightCm, 163)
+        XCTAssertEqual(store.userProfile.currentWeightKg, 55.0)
+        XCTAssertTrue(store.userProfile.overrides.genderOverridden)
+        XCTAssertTrue(store.userProfile.overrides.heightOverridden)
+        XCTAssertTrue(store.userProfile.overrides.weightOverridden)
+        XCTAssertEqual(store.appData.goals.weeklyWorkouts, 4)
+        XCTAssertEqual(store.appData.goals.startBodyweightKg, 55.0)
+        XCTAssertEqual(store.appData.goals.targetBodyweightKg, 53.0)
+        XCTAssertEqual(store.appData.bodyweight.count, 1)
+        XCTAssertEqual(store.appData.bodyweight.first?.weightKg, 55.0)
+        XCTAssertTrue(store.appData.workouts.isEmpty)
+        XCTAssertEqual(store.activeProgramState?.programId, "program-glute-lower-toning-4d")
+        XCTAssertTrue(store.isProgramImported(result.topProgram))
+
+        // Demo mode populates sample history and marks onboarding completed
+        let demoEnv = try makeIsolatedEnv()
+        defer { cleanupIsolatedEnv(dir: demoEnv.dir, suiteName: demoEnv.suiteName) }
+        let demoStore = DataStore(
+            persistence: demoEnv.persistence,
+            syncService: FirebaseSyncService(),
+            diagnostics: DiagnosticsLog()
+        )
+        demoStore.loadDemoModeForOnboarding(language: .english, referenceDate: referenceDate)
+        XCTAssertTrue(demoStore.onboardingCompleted)
+        XCTAssertFalse(demoStore.appData.workouts.isEmpty)
+    }
+
+    @MainActor
+    func testRemoteSyncMarksReturningCloudUsersOnboarded() throws {
+        let env = try makeIsolatedEnv()
+        defer { cleanupIsolatedEnv(dir: env.dir, suiteName: env.suiteName) }
+
+        let store = DataStore(
+            persistence: env.persistence,
+            syncService: FirebaseSyncService(),
+            diagnostics: DiagnosticsLog()
+        )
+        XCTAssertFalse(store.onboardingCompleted)
+
+        let remoteSample = SeedData.generateSampleData()
+        let json = try AppDataValidator.serializeCompactJSON(remoteSample)
+        store.applyRemoteAppData(json)
+
+        XCTAssertTrue(store.onboardingCompleted)
+        XCTAssertTrue(env.persistence.loadOnboardingCompleted())
+    }
+
+    func testOnboardingAndRecommenderENAndVILocalizations() {
+        let en = Locale(identifier: "en")
+        let vi = Locale(identifier: "vi")
+
+        for env in TrainingEnvironment.allCases {
+            XCTAssertNotEqual(env.localizedTitle(locale: en), env.localizedTitle(locale: vi), "Missing VI title for \(env.rawValue)")
+            XCTAssertNotEqual(env.localizedSubtitle(locale: en), env.localizedSubtitle(locale: vi), "Missing VI subtitle for \(env.rawValue)")
+        }
+
+        for area in OnboardingFocusArea.allCases {
+            XCTAssertNotEqual(area.localizedTitle(locale: en), area.localizedTitle(locale: vi), "Missing VI title for \(area.rawValue)")
+            XCTAssertNotEqual(area.localizedSubtitle(locale: en), area.localizedSubtitle(locale: vi), "Missing VI subtitle for \(area.rawValue)")
+        }
+
+        let reasons: [RecommendationReason] = [
+            .equipmentMatch(.homeDumbbells),
+            .goalMatch(.muscleBuilding),
+            .scheduleMatch(daysPerWeek: 4),
+            .sessionLengthMatch(minutes: 45),
+            .levelMatch(.intermediate),
+            .focusMuscleMatch,
+        ]
+        for reason in reasons {
+            let enText = reason.localizedText(locale: en)
+            let viText = reason.localizedText(locale: vi)
+            XCTAssertFalse(enText.isEmpty)
+            XCTAssertFalse(viText.isEmpty)
+            XCTAssertNotEqual(enText, viText, "Missing VI translation for reason \(reason.id)")
+            XCTAssertFalse(viText.contains("%@"), "Unexpanded format specifier in \(viText)")
+            XCTAssertFalse(viText.contains("%lld"), "Unexpanded format specifier in \(viText)")
+        }
+    }
+}

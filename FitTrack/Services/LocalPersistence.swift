@@ -16,12 +16,24 @@ public enum StorageKeys {
     public static let pedometerHistory = "fittrack_pedometer_history_v1"
     public static let deletedDefaultExerciseIDs = "fittrack_deleted_default_exercises_v1"
     public static let activeProgramState = "fittrack_active_program_state_v1"
+    public static let onboardingCompleted = "fittrack_onboarding_completed_v1"
+    public static let onboardingSurvey = "fittrack_onboarding_survey_v1"
 }
 
 public final class LocalPersistence: Sendable {
     private let baseDirectory: URL
+    private let userDefaultsSuiteName: String?
 
-    public init(fileManager: FileManager = .default, baseDirectory: URL? = nil) {
+    private var userDefaults: UserDefaults {
+        userDefaultsSuiteName.flatMap(UserDefaults.init(suiteName:)) ?? .standard
+    }
+
+    public init(
+        fileManager: FileManager = .default,
+        baseDirectory: URL? = nil,
+        userDefaultsSuiteName: String? = nil
+    ) {
+        self.userDefaultsSuiteName = userDefaultsSuiteName
         if let baseDirectory {
             self.baseDirectory = baseDirectory
         } else {
@@ -169,10 +181,42 @@ public final class LocalPersistence: Sendable {
         }
     }
 
+    // MARK: - Onboarding State & Survey
+
+    public func loadOnboardingCompleted() -> Bool {
+        userDefaults.bool(forKey: StorageKeys.onboardingCompleted)
+    }
+
+    public func saveOnboardingCompleted(_ completed: Bool) {
+        userDefaults.set(completed, forKey: StorageKeys.onboardingCompleted)
+    }
+
+    public func loadOnboardingSurvey() -> OnboardingSurveyInput? {
+        let url = fileURL(for: StorageKeys.onboardingSurvey)
+        guard let data = try? Data(contentsOf: url) else { return nil }
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return try? decoder.decode(OnboardingSurveyInput.self, from: data)
+    }
+
+    public func saveOnboardingSurvey(_ survey: OnboardingSurveyInput?) {
+        let url = fileURL(for: StorageKeys.onboardingSurvey)
+        guard let survey else {
+            try? FileManager.default.removeItem(at: url)
+            return
+        }
+        ensureDirectory()
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        if let data = try? encoder.encode(survey) {
+            try? data.write(to: url, options: .atomic)
+        }
+    }
+
     // MARK: - UserDefaults Preferences
 
     public func loadUnitPreferences() -> UnitPreferences {
-        guard let raw = UserDefaults.standard.string(forKey: StorageKeys.unitPreferences),
+        guard let raw = userDefaults.string(forKey: StorageKeys.unitPreferences),
               let data = raw.data(using: .utf8),
               let decoded = try? JSONDecoder().decode(UnitPreferences.self, from: data) else {
             return .default
@@ -183,12 +227,12 @@ public final class LocalPersistence: Sendable {
     public func saveUnitPreferences(_ prefs: UnitPreferences) {
         if let data = try? JSONEncoder().encode(prefs),
            let raw = String(data: data, encoding: .utf8) {
-            UserDefaults.standard.set(raw, forKey: StorageKeys.unitPreferences)
+            userDefaults.set(raw, forKey: StorageKeys.unitPreferences)
         }
     }
 
     public func loadAppearance() -> AppAppearance {
-        guard let raw = UserDefaults.standard.string(forKey: StorageKeys.theme),
+        guard let raw = userDefaults.string(forKey: StorageKeys.theme),
               let appearance = AppAppearance(rawValue: raw) else {
             return .system
         }
@@ -196,11 +240,11 @@ public final class LocalPersistence: Sendable {
     }
 
     public func saveAppearance(_ appearance: AppAppearance) {
-        UserDefaults.standard.set(appearance.rawValue, forKey: StorageKeys.theme)
+        userDefaults.set(appearance.rawValue, forKey: StorageKeys.theme)
     }
 
     public func loadAppLanguage() -> AppLanguage {
-        guard let raw = UserDefaults.standard.string(forKey: StorageKeys.appLanguage),
+        guard let raw = userDefaults.string(forKey: StorageKeys.appLanguage),
               let language = AppLanguage(rawValue: raw) else {
             return .system
         }
@@ -208,55 +252,55 @@ public final class LocalPersistence: Sendable {
     }
 
     public func saveAppLanguage(_ language: AppLanguage) {
-        UserDefaults.standard.set(language.rawValue, forKey: StorageKeys.appLanguage)
+        userDefaults.set(language.rawValue, forKey: StorageKeys.appLanguage)
     }
 
     public func loadUISoundEnabled() -> Bool {
-        if UserDefaults.standard.object(forKey: StorageKeys.uiSoundEnabled) == nil {
+        if userDefaults.object(forKey: StorageKeys.uiSoundEnabled) == nil {
             return true
         }
-        return UserDefaults.standard.bool(forKey: StorageKeys.uiSoundEnabled)
+        return userDefaults.bool(forKey: StorageKeys.uiSoundEnabled)
     }
 
     public func saveUISoundEnabled(_ enabled: Bool) {
-        UserDefaults.standard.set(enabled, forKey: StorageKeys.uiSoundEnabled)
+        userDefaults.set(enabled, forKey: StorageKeys.uiSoundEnabled)
     }
 
     public func loadWorkoutMusicBarEnabled() -> Bool {
-        if UserDefaults.standard.object(forKey: StorageKeys.workoutMusicBarEnabled) == nil {
+        if userDefaults.object(forKey: StorageKeys.workoutMusicBarEnabled) == nil {
             return true
         }
-        return UserDefaults.standard.bool(forKey: StorageKeys.workoutMusicBarEnabled)
+        return userDefaults.bool(forKey: StorageKeys.workoutMusicBarEnabled)
     }
 
     public func saveWorkoutMusicBarEnabled(_ enabled: Bool) {
-        UserDefaults.standard.set(enabled, forKey: StorageKeys.workoutMusicBarEnabled)
+        userDefaults.set(enabled, forKey: StorageKeys.workoutMusicBarEnabled)
     }
 
     public func loadWorkoutMusicBarExpanded() -> Bool {
-        UserDefaults.standard.bool(forKey: StorageKeys.workoutMusicBarExpanded)
+        userDefaults.bool(forKey: StorageKeys.workoutMusicBarExpanded)
     }
 
     public func saveWorkoutMusicBarExpanded(_ expanded: Bool) {
-        UserDefaults.standard.set(expanded, forKey: StorageKeys.workoutMusicBarExpanded)
+        userDefaults.set(expanded, forKey: StorageKeys.workoutMusicBarExpanded)
     }
 
     public func loadLastMusicAppShortcut() -> String? {
-        UserDefaults.standard.string(forKey: StorageKeys.lastMusicAppShortcut)
+        userDefaults.string(forKey: StorageKeys.lastMusicAppShortcut)
     }
 
     public func saveLastMusicAppShortcut(_ rawValue: String?) {
         if let rawValue {
-            UserDefaults.standard.set(rawValue, forKey: StorageKeys.lastMusicAppShortcut)
+            userDefaults.set(rawValue, forKey: StorageKeys.lastMusicAppShortcut)
         } else {
-            UserDefaults.standard.removeObject(forKey: StorageKeys.lastMusicAppShortcut)
+            userDefaults.removeObject(forKey: StorageKeys.lastMusicAppShortcut)
         }
     }
 
     // MARK: - Home Bento Layout
 
     public func loadHomeBentoLayout() -> [HomeBentoItem] {
-        guard let data = UserDefaults.standard.data(forKey: StorageKeys.homeBentoLayout),
+        guard let data = userDefaults.data(forKey: StorageKeys.homeBentoLayout),
               let decoded = try? JSONDecoder().decode([HomeBentoItem].self, from: data),
               !decoded.isEmpty else {
             return HomeBentoItem.defaultLayout
@@ -266,7 +310,7 @@ public final class LocalPersistence: Sendable {
 
     public func saveHomeBentoLayout(_ items: [HomeBentoItem]) {
         if let data = try? JSONEncoder().encode(items) {
-            UserDefaults.standard.set(data, forKey: StorageKeys.homeBentoLayout)
+            userDefaults.set(data, forKey: StorageKeys.homeBentoLayout)
         }
     }
 

@@ -108,11 +108,15 @@ final class ProgramsAndExerciseMergeTests: XCTestCase {
 
     func testProgramCatalogIntegrityAndSeedLookup() {
         let programs = ProgramCatalog.allPrograms
-        XCTAssertEqual(programs.count, 6)
+        XCTAssertEqual(programs.count, 8)
+        XCTAssertEqual(ProgramCatalog.programs(for: .fullGym).count, 8)
+        XCTAssertEqual(ProgramCatalog.programs(for: .homeDumbbells).count, 2)
+        XCTAssertEqual(ProgramCatalog.programs(for: .bodyweightOnly).count, 1)
 
         let programIDs = programs.map(\.id)
         XCTAssertEqual(Set(programIDs).count, programIDs.count, "Duplicate program IDs detected")
 
+        let exerciseByID = Dictionary(uniqueKeysWithValues: SeedData.defaultExercises.map { ($0.id, $0) })
         let validRestOptions: Set<Int> = [0, 60, 90, 120, 180]
         var allDayIDs: [String] = []
 
@@ -122,10 +126,27 @@ final class ProgramsAndExerciseMergeTests: XCTestCase {
                 allDayIDs.append(day.id)
                 XCTAssertFalse(day.prescriptions.isEmpty, "Day \(day.id) has no exercises")
                 for prescription in day.prescriptions {
-                    XCTAssertTrue(
-                        SeedData.defaultExerciseIDs.contains(prescription.exerciseId),
+                    let def = exerciseByID[prescription.exerciseId]
+                    XCTAssertNotNil(
+                        def,
                         "Program \(program.id) day \(day.id) references unknown exercise \(prescription.exerciseId)"
                     )
+                    if let def {
+                        switch program.requiredEquipment {
+                        case .bodyweightOnly:
+                            XCTAssertTrue(
+                                ["Bodyweight", "Outdoor / Treadmill"].contains(def.equipment),
+                                "Bodyweight program \(program.id) uses non-bodyweight exercise \(def.id) (\(def.equipment))"
+                            )
+                        case .homeDumbbells:
+                            XCTAssertTrue(
+                                ["Dumbbell", "Bodyweight", "Outdoor / Treadmill"].contains(def.equipment),
+                                "Home dumbbell program \(program.id) uses unsupported equipment \(def.equipment) in \(def.id)"
+                            )
+                        case .fullGym:
+                            break
+                        }
+                    }
                     XCTAssertGreaterThan(prescription.sets, 0)
                     XCTAssertFalse(prescription.repRange.isEmpty)
                     XCTAssertTrue(

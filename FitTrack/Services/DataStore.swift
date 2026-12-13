@@ -37,6 +37,10 @@ public final class DataStore {
     public private(set) var activeProgramState: ActiveProgramState?
     public private(set) var userProfile: UserProfile
     public private(set) var homeBentoItems: [HomeBentoItem]
+    public private(set) var onboardingCompleted: Bool
+    public private(set) var lastOnboardingSurvey: OnboardingSurveyInput?
+
+    public var needsOnboarding: Bool { !onboardingCompleted }
 
     public private(set) var cloudUserUID: String?
     public private(set) var cloudUserEmail: String?
@@ -117,11 +121,16 @@ public final class DataStore {
             } else {
                 self.appData = saved
             }
+            if !persistence.loadOnboardingCompleted() {
+                persistence.saveOnboardingCompleted(true)
+            }
+            self.onboardingCompleted = true
         } else {
-            let seeded = SeedData.generateSampleData()
-            self.appData = seeded
-            persistence.saveAppData(seeded)
+            self.appData = SeedData.createEmptyAppData()
+            self.onboardingCompleted = persistence.loadOnboardingCompleted()
         }
+
+        self.lastOnboardingSurvey = persistence.loadOnboardingSurvey()
 
         self.unitPreferences = persistence.loadUnitPreferences()
         self.appearance = persistence.loadAppearance()
@@ -184,6 +193,10 @@ public final class DataStore {
             }
             appData = finalData
             persistence.saveAppData(finalData)
+            if !onboardingCompleted && (!finalData.workouts.isEmpty || !finalData.bodyweight.isEmpty || !finalData.measurements.isEmpty) {
+                onboardingCompleted = true
+                persistence.saveOnboardingCompleted(true)
+            }
             lastSyncDate = Date()
             publishWidgetSnapshot()
         case .failure(let err):
@@ -391,6 +404,112 @@ public final class DataStore {
         }
         activeDraft = nil
         restTimer.clear()
+    }
+
+    // MARK: - Onboarding & Plan Recommendation
+
+    public func markOnboardingCompleted() {
+        onboardingCompleted = true
+        persistence.saveOnboardingCompleted(true)
+        persistence.saveAppData(appData)
+    }
+
+    @discardableResult
+    public func applyOnboardingSurvey(
+        _ input: OnboardingSurveyInput,
+        recommendation: RecommendationResult? = nil,
+        selectedProgram: WorkoutProgram? = nil,
+        mode: OnboardingCompletionMode = .freshStart,
+        importProgramRoutines: Bool = false,
+        referenceDate: Date = Date()
+    ) -> RecommendationResult {
+        let result = recommendation ?? ProgramRecommender.recommend(for: input, asOf: referenceDate)
+
+        if appLanguage != input.language {
+            appLanguage = input.language
+        }
+        updateUnitPreferences(input.units)
+
+        let updatedProfile = input.toUserProfile(existing: userProfile)
+        userProfile = updatedProfile
+        persistence.saveUserProfile(updatedProfile)
+
+        switch mode {
+        case .freshStart:
+            var fresh = SeedData.createEmptyAppData()
+            let weeklyWorkouts = result.recommendedWeeklyWorkouts
+            let weeklyVolumeKg = ProgramRecommender.recommendedWeeklyVolumeKg(
+                for: input,
+                weeklyWorkouts: weeklyWorkouts
+            )
+            let startWeight: Double = {
+                if let w = input.currentWeightKg, w.isFinite, w > 0 {
+                    return w
+                }
+                return fresh.goals.startBodyweightKg
+            }()
+            let targetWeight: Double = {
+                if let tw = input.targetWeightKg, tw.isFinite, tw > 0 {
+                    return tw
+                }
+                return startWeight
+            }()
+            fresh.goals = UserGoals(
+                weeklyWorkouts: weeklyWorkouts,
+                weeklyVolumeKg: weeklyVolumeKg,
+                targetBodyweightKg: targetWeight,
+                startBodyweightKg: startWeight
+            )
+            if let w = input.currentWeightKg, w.isFinite, w > 0 {
+                let dateKey = DateKey.format(referenceDate)
+                let nowMs = Int(referenceDate.timeIntervalSince1970 * 1000)
+                fresh.bodyweight = [
+                    BodyweightEntry(id: "bw_onboard_\(nowMs)", date: dateKey, weightKg: w)
+                ]
+            }
+            commitLocalAppData { data in
+                data = fresh
+            }
+        case .demoData:
+            let sample = SeedData.generateSampleData(referenceDate: referenceDate)
+            commitLocalAppData { data in
+                data = sample
+            }
+        }
+
+        let programToPin = selectedProgram ?? result.topProgram
+        pinActiveProgram(programToPin)
+        if importProgramRoutines {
+            _ = importProgramToRoutines(programToPin)
+        }
+
+        lastOnboardingSurvey = input
+        persistence.saveOnboardingSurvey(input)
+        onboardingCompleted = true
+        persistence.saveOnboardingCompleted(true)
+        publishWidgetSnapshot(now: referenceDate)
+
+        return result
+    }
+
+    public func loadDemoModeForOnboarding(
+        language: AppLanguage? = nil,
+        units: UnitPreferences? = nil,
+        referenceDate: Date = Date()
+    ) {
+        if let language, appLanguage != language {
+            appLanguage = language
+        }
+        if let units {
+            updateUnitPreferences(units)
+        }
+        let sample = SeedData.generateSampleData(referenceDate: referenceDate)
+        commitLocalAppData { data in
+            data = sample
+        }
+        onboardingCompleted = true
+        persistence.saveOnboardingCompleted(true)
+        publishWidgetSnapshot(now: referenceDate)
     }
 
     // MARK: - Active Workout Draft & Routines
