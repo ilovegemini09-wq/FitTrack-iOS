@@ -532,10 +532,10 @@ public enum HomeDetailAnalytics: Sendable {
 
         let logs = points.reversed().filter { $0.value > 0 }.prefix(15).map { pt in
             let snap = healthKitDaily[pt.dateKey]
-            let sourceName: String = switch snap?.source {
+            let sourceName: String = switch snap?.source ?? .none {
             case .coreMotion: L10n.string("Motion & Fitness")
             case .loggedWorkout: L10n.string("Treadmill Workout (Estimated)")
-            case .healthKit, .none, nil: L10n.string("Apple Health daily steps")
+            case .healthKit, .none: L10n.string("Apple Health daily steps")
             }
             let treadmill = (snap?.treadmillSteps ?? 0).rounded()
             let floors = snap?.floorsAscended ?? 0
