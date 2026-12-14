@@ -490,14 +490,13 @@ public struct HistoryCalendarView: View {
                         Text(def.map { ExerciseLocalization.localizedName(for: $0) } ?? log.exerciseId)
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
-                        if maxIncline > 0 || totalKcal > 0 || treadmillSteps > 0 {
-                            var badges: [String] = []
-                            let _ = {
-                                if maxIncline > 0 { badges.append(UnitConverter.formatIncline(maxIncline)) }
-                                if totalKcal > 0 { badges.append("\(Int(totalKcal.rounded())) kcal") }
-                                if treadmillSteps > 0 { badges.append("~\(UnitConverter.formatInteger(Double(treadmillSteps))) steps") }
-                            }()
-                            Text(badges.joined(separator: " · "))
+                        let badges = cardioLogBadges(
+                            maxIncline: maxIncline,
+                            totalKcal: totalKcal,
+                            treadmillSteps: treadmillSteps
+                        )
+                        if !badges.isEmpty {
+                            Text(badges)
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
                         }
@@ -512,6 +511,20 @@ public struct HistoryCalendarView: View {
         .padding(12)
         .background(AppTheme.secondarySurface(for: colorScheme))
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+
+    private func cardioLogBadges(maxIncline: Double, totalKcal: Double, treadmillSteps: Int) -> String {
+        var badges: [String] = []
+        if maxIncline > 0 {
+            badges.append(UnitConverter.formatIncline(maxIncline))
+        }
+        if totalKcal > 0 {
+            badges.append("\(Int(totalKcal.rounded())) kcal")
+        }
+        if treadmillSteps > 0 {
+            badges.append("~\(UnitConverter.formatInteger(Double(treadmillSteps))) steps")
+        }
+        return badges.joined(separator: " · ")
     }
 
     private func stepPeriod(_ delta: Int) {
