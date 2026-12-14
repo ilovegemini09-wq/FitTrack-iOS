@@ -17,6 +17,16 @@
       "category": "health",
       "versions": [
         {
+          "version": "2.2.72",
+          "buildVersion": "72",
+          "date": "2026-12-14T04:50:06Z",
+          "downloadURL": "https://github.com/ilovegemini09-wq/FitTrack-iOS/releases/download/v2.2.72-b72/FitTrack-unsigned.ipa",
+          "size": 10085822,
+          "sha256": "434f09f8a4361899992e0965a8653e2228fa5e482551ecb6602bb7b90b781e52",
+          "minOSVersion": "17.0",
+          "localizedDescription": "FitTrack v2.2.72 (Build 72)"
+        },
+        {
           "version": "2.2.61",
           "buildVersion": "61",
           "date": "2026-12-14T03:25:20Z",
@@ -105,24 +115,14 @@
           "sha256": "9abecb8dd2d1e3cb59139bd77cdaf69412fc298cd8998d1624af8a385c399b9c",
           "minOSVersion": "17.0",
           "localizedDescription": "FitTrack v2.2.53 (Build 53)"
-        },
-        {
-          "version": "2.2.52",
-          "buildVersion": "52",
-          "date": "2026-12-11T05:41:22Z",
-          "downloadURL": "https://github.com/ilovegemini09-wq/FitTrack-iOS/releases/download/v2.2.52-b52/FitTrack-unsigned.ipa",
-          "size": 8959034,
-          "sha256": "bdef2afa220450410b5308a39f630e181a8c97f888ed4ba7ea5615d6d902fc56",
-          "minOSVersion": "17.0",
-          "localizedDescription": "FitTrack v2.2.52 (Build 52)"
         }
       ],
-      "version": "2.2.61",
-      "buildVersion": "61",
-      "versionDate": "2026-12-14T03:25:20Z",
-      "downloadURL": "https://github.com/ilovegemini09-wq/FitTrack-iOS/releases/download/v2.2.61-b61/FitTrack-unsigned.ipa",
-      "size": 9872968,
-      "sha256": "4cffcffed6afe189f96f6b8d34b4099ab63e0c44e81b02b70ce1931267a96c14",
+      "version": "2.2.72",
+      "buildVersion": "72",
+      "versionDate": "2026-12-14T04:50:06Z",
+      "downloadURL": "https://github.com/ilovegemini09-wq/FitTrack-iOS/releases/download/v2.2.72-b72/FitTrack-unsigned.ipa",
+      "size": 10085822,
+      "sha256": "434f09f8a4361899992e0965a8653e2228fa5e482551ecb6602bb7b90b781e52",
       "minOSVersion": "17.0"
     }
   ]
