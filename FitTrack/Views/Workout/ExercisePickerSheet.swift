@@ -6,15 +6,22 @@ public struct ExercisePickerSheet: View {
     @Environment(\.colorScheme) private var colorScheme
 
     @State private var searchText = ""
-    @State private var selectedFilter: MuscleGroup? = nil
+    @State private var selectedFilter: MuscleGroup?
     @State private var showCreateCustom = false
 
+    public let title: String
     public let onSelect: (ExerciseDefinition) -> Void
 
     private var wUnit: WeightUnit { store.unitPreferences.weight }
     private var dUnit: DistanceUnit { store.unitPreferences.distance }
 
-    public init(onSelect: @escaping (ExerciseDefinition) -> Void) {
+    public init(
+        title: String = "Add Exercise",
+        initialFilter: MuscleGroup? = nil,
+        onSelect: @escaping (ExerciseDefinition) -> Void
+    ) {
+        self.title = title
+        _selectedFilter = State(initialValue: initialFilter)
         self.onSelect = onSelect
     }
 
@@ -95,7 +102,7 @@ public struct ExercisePickerSheet: View {
                 })
             )
             .searchable(text: $searchText, prompt: "Search exercises...")
-            .navigationTitle("Add Exercise")
+            .navigationTitle(L10n.string(title))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

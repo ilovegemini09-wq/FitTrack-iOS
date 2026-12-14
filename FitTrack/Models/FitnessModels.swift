@@ -197,6 +197,26 @@ public struct ExerciseDefinition: Codable, Identifiable, Equatable, Hashable, Se
     }
 }
 
+public enum CardioGait: String, Codable, CaseIterable, Identifiable, Hashable, Sendable {
+    case walking
+    case running
+
+    public var id: String { rawValue }
+
+    public func localizedName(locale: Locale = AppLocalization.currentLocale) -> String {
+        switch self {
+        case .walking: return L10n.string("Walk", locale: locale)
+        case .running: return L10n.string("Run", locale: locale)
+        }
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        let raw = try container.decode(String.self)
+        self = CardioGait(rawValue: raw) ?? .walking
+    }
+}
+
 public struct WorkoutSet: Codable, Identifiable, Equatable, Hashable, Sendable {
     public var id: String
     public var weightKg: Double
@@ -206,6 +226,9 @@ public struct WorkoutSet: Codable, Identifiable, Equatable, Hashable, Sendable {
     public var rpe: Double?
     public var setType: SetType?
     public var completed: Bool
+    public var inclinePercent: Double?
+    public var caloriesKcal: Double?
+    public var estimatedSteps: Int?
 
     public init(
         id: String,
@@ -215,7 +238,10 @@ public struct WorkoutSet: Codable, Identifiable, Equatable, Hashable, Sendable {
         durationSec: Int? = nil,
         rpe: Double? = nil,
         setType: SetType? = nil,
-        completed: Bool
+        completed: Bool,
+        inclinePercent: Double? = nil,
+        caloriesKcal: Double? = nil,
+        estimatedSteps: Int? = nil
     ) {
         self.id = id
         self.weightKg = weightKg
@@ -225,6 +251,9 @@ public struct WorkoutSet: Codable, Identifiable, Equatable, Hashable, Sendable {
         self.rpe = rpe
         self.setType = setType
         self.completed = completed
+        self.inclinePercent = inclinePercent
+        self.caloriesKcal = caloriesKcal
+        self.estimatedSteps = estimatedSteps
     }
 }
 
@@ -234,19 +263,25 @@ public struct WorkoutExerciseLog: Codable, Identifiable, Equatable, Hashable, Se
     public var note: String?
     public var restSec: Int?
     public var sets: [WorkoutSet]
+    public var cardioGait: CardioGait?
+    public var countTowardDailySteps: Bool?
 
     public init(
         id: String,
         exerciseId: String,
         note: String? = nil,
         restSec: Int? = nil,
-        sets: [WorkoutSet]
+        sets: [WorkoutSet],
+        cardioGait: CardioGait? = nil,
+        countTowardDailySteps: Bool? = nil
     ) {
         self.id = id
         self.exerciseId = exerciseId
         self.note = note
         self.restSec = restSec
         self.sets = sets
+        self.cardioGait = cardioGait
+        self.countTowardDailySteps = countTowardDailySteps
     }
 }
 

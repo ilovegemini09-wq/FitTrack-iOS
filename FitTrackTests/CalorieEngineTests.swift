@@ -255,4 +255,70 @@ final class CalorieEngineTests: XCTestCase {
         XCTAssertEqual(daily.stepDistanceKcal, 156)
         XCTAssertEqual(daily.activeKcal, daily.workoutKcal + 156)
     }
+
+    func testManualTreadmillCaloriesAndZeroDoubleCountWithDailySteps() {
+        let walkDef = SeedData.defaultExercises.first { $0.id == "incline-treadmill-walk" }!
+        let biometrics = BiometricProfileInput(gender: .male, ageYears: 30, heightCm: 178, weightKg: 75)
+        let session = WorkoutSession(
+            id: "w_treadmill",
+            title: "Incline Walk",
+            date: "2026-12-12",
+            startedAt: "2026-12-12T08:00:00Z",
+            durationSec: 1800,
+            exercises: [
+                WorkoutExerciseLog(
+                    id: "e_walk",
+                    exerciseId: "incline-treadmill-walk",
+                    sets: [
+                        WorkoutSet(
+                            id: "s1",
+                            weightKg: 0,
+                            reps: 1,
+                            distanceKm: 2.4,
+                            durationSec: 1800,
+                            completed: true,
+                            inclinePercent: 12.0,
+                            caloriesKcal: 340,
+                            estimatedSteps: 3650
+                        )
+                    ],
+                    countTowardDailySteps: true
+                )
+            ]
+        )
+
+        let workoutEst = CalorieEngine.estimateWorkoutBurn(
+            session: session,
+            exercises: [walkDef],
+            biometrics: biometrics,
+            healthMetrics: nil
+        )
+        XCTAssertEqual(workoutEst.caloriesKcal, 340)
+
+        // Everyday CoreMotion walking was 2.0 km (2600 steps), plus 3650 treadmill steps merged in.
+        // Daily summary must use sensorSteps (2600) and NOT subtract off-body treadmill distance from 2.0 km.
+        let mergedSnapshot = ActivitySnapshotResolver.resolveDay(
+            dateKey: "2026-12-12",
+            healthKitAuthorized: false,
+            healthKitSnapshot: nil,
+            pedometerRecord: PedometerDailyRecord(dateKey: "2026-12-12", steps: 2600, distanceKm: 2.0),
+            treadmillSteps: 3650
+        )
+        XCTAssertEqual(mergedSnapshot.steps, 6250)
+        XCTAssertEqual(mergedSnapshot.sensorSteps, 2600)
+        XCTAssertEqual(mergedSnapshot.treadmillSteps, 3650)
+
+        let daily = CalorieEngine.computeDailySummary(
+            dateKey: "2026-12-12",
+            workouts: [session],
+            exercises: [walkDef],
+            biometrics: biometrics,
+            dailySnapshot: mergedSnapshot,
+            workoutMetricsByID: [:]
+        )
+        // Everyday walking burn: 0.65 * 75 * 2.0 = 97.5 -> 98 kcal
+        XCTAssertEqual(daily.stepDistanceKcal, 98)
+        XCTAssertEqual(daily.workoutKcal, 340)
+        XCTAssertEqual(daily.activeKcal, 438)
+    }
 }

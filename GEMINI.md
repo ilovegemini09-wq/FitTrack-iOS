@@ -105,3 +105,12 @@ Track monthly CI macOS build usage in the gitignored local file `.ci-quota.json`
 
 - All three CI configs (`codemagic.yaml`, `bitrise.yml`, `.github/workflows/build-ios.yml`) invoke `scripts/ci_fetch_secrets.py` to fetch secrets in memory from Doppler when `DOPPLER_TOKEN` is set, with full backward-compatible fallback to legacy CI environment variables.
 - Run `doppler-ci doctor` to check key completeness and `doppler-ci provision --target all --config prd` to mint and push dedicated read-only `DOPPLER_TOKEN` service tokens per CI provider.
+
+---
+
+## 9. Windows Shell & CI Guardrails
+
+- **PowerShell 5.1 URL checks:** Never call `Invoke-WebRequest` without `-UseBasicParsing -TimeoutSec 15` (it can hang indefinitely on Windows PowerShell 5.1). Prefer `curl.exe -sIL --max-time 15 <url>` or GitHub MCP tools to verify releases/assets.
+- **Background network timeouts:** Always pass `NotificationTimeoutSeconds` on background network commands so hung checks wake up promptly.
+- **`doppler-ci` / `doppler` PATH fallback:** If `doppler-ci` is not on shell `PATH`, invoke it via `C:\Users\Minh\.local\bin\doppler-ci.cmd` (and if `doppler.exe` is not on `PATH`, prepend `C:\Users\Minh\AppData\Local\Microsoft\WinGet\Packages\Doppler.doppler_Microsoft.Winget.Source_8wekyb3d8bbwe` to `$env:Path`).
+- **Avoid double-triggering Codemagic:** While `.ci-quota.json` has `activeCI: "bitrise"`, include `[skip ci]` in commit messages so Codemagic skips them automatically.

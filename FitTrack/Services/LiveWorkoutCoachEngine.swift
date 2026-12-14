@@ -122,6 +122,7 @@ public struct LiveCoachActionOutcome: Equatable, Sendable {
     public let affectedCount: Int
     public let summaryText: String
     public let canUndo: Bool
+    public let adjustedLiveRestTimer: Bool
     public let previousExercises: [WorkoutExerciseLog]
     public let previousAdjustmentKind: MidWorkoutCoachAdjustmentKind?
 
@@ -131,6 +132,7 @@ public struct LiveCoachActionOutcome: Equatable, Sendable {
         affectedCount: Int,
         summaryText: String,
         canUndo: Bool = true,
+        adjustedLiveRestTimer: Bool = false,
         previousExercises: [WorkoutExerciseLog],
         previousAdjustmentKind: MidWorkoutCoachAdjustmentKind?
     ) {
@@ -139,6 +141,7 @@ public struct LiveCoachActionOutcome: Equatable, Sendable {
         self.affectedCount = affectedCount
         self.summaryText = summaryText
         self.canUndo = canUndo
+        self.adjustedLiveRestTimer = adjustedLiveRestTimer
         self.previousExercises = previousExercises
         self.previousAdjustmentKind = previousAdjustmentKind
     }
@@ -214,7 +217,7 @@ public enum LiveWorkoutCoachEngine: Sendable {
         var uncompletedWorkingSets = 0
         var hasRemainingWeightedStrengthSets = false
         var hasTrimmableWorkingExercise = false
-        var hasRemainingNonCardioRestExercise = false
+        var hasExpandableRestExercise = false
         var incompleteExerciseCount = 0
 
         for ex in draft.exercises {
@@ -223,7 +226,10 @@ public enum LiveWorkoutCoachEngine: Sendable {
             if hasUncompleted {
                 incompleteExerciseCount += 1
                 if kind != .cardio {
-                    hasRemainingNonCardioRestExercise = true
+                    let restVal = ex.restSec ?? 90
+                    if restVal > 0 && restVal < 240 {
+                        hasExpandableRestExercise = true
+                    }
                 }
             }
 
@@ -280,7 +286,7 @@ public enum LiveWorkoutCoachEngine: Sendable {
         // Priority 2: High Effort Early On
         if !dismissed.contains(LiveCoachPromptID.highEffortEarly.rawValue),
            draft.highEffortEarlyCount >= highEffortEarlyTriggerCount,
-           hasRemainingNonCardioRestExercise,
+           hasExpandableRestExercise,
            isFirstHalfOfSession(draft: draft, exercises: exercises) {
             return LiveCoachPrompt(
                 id: .highEffortEarly,

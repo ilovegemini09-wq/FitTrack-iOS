@@ -282,8 +282,32 @@ final class LiveWorkoutCoachTests: XCTestCase {
         let restOutcome = try XCTUnwrap(store.applyLiveCoachAction(.addRestToday, for: .highEffortEarly))
         XCTAssertEqual(store.activeDraft?.exercises[0].restSec, 240)
         XCTAssertEqual(store.activeDraft?.exercises[1].restSec, 120)
+        XCTAssertFalse(restOutcome.adjustedLiveRestTimer)
         store.undoLiveCoachAction(restOutcome)
         XCTAssertEqual(store.activeDraft?.exercises[0].restSec, 210)
+
+        // 4b. When rest timer wasn't running at action time, Undo must NOT touch a newly started rest timer
+        store.restTimer.start(seconds: 120)
+        let restOutcome2 = try XCTUnwrap(store.applyLiveCoachAction(.addRestToday, for: .highEffortEarly))
+        XCTAssertTrue(restOutcome2.adjustedLiveRestTimer)
+        store.undoLiveCoachAction(restOutcome2)
+        store.restTimer.clear()
+
+        // 4c. addRestToday prompt must NOT fire when all incomplete exercises have rest OFF or already maxed at 240s
+        let maxedDraft = ActiveWorkoutDraft(
+            title: "Maxed Rest",
+            exercises: [
+                WorkoutExerciseLog(id: "m1", exerciseId: "bench-press-barbell", restSec: 240, sets: [
+                    WorkoutSet(id: "ms1", weightKg: 100, reps: 5, rpe: 10, completed: true),
+                    WorkoutSet(id: "ms2", weightKg: 100, reps: 5, completed: false),
+                ]),
+                WorkoutExerciseLog(id: "m2", exerciseId: "barbell-row", restSec: 0, sets: [
+                    WorkoutSet(id: "ms3", weightKg: 80, reps: 8, completed: false),
+                ]),
+            ],
+            highEffortEarlyCount: 2
+        )
+        XCTAssertNil(LiveWorkoutCoachEngine.evaluate(draft: maxedDraft, exercises: SeedData.defaultExercises))
 
         // 5. Trim to current + 1 exercise (ex1 is partially completed -> keep ex1 + ex2 only)
         let trimExOutcome = try XCTUnwrap(store.applyLiveCoachAction(.trimToCurrentPlusOne, for: .longSession))

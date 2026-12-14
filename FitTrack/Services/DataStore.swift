@@ -613,6 +613,7 @@ public final class DataStore {
             let baseRest = prescription?.restSec ?? (def.kind == .cardio ? 0 : 90)
             let restSec = coachAdjustment?.adjustedRestSec(baseRestSec: baseRest, kind: def.kind) ?? baseRest
             let note = prescription?.workoutLogNote(locale: resolvedLocale)
+            let isTreadmill = CardioMetricsEngine.supportsTreadmillMetrics(for: def)
             return WorkoutExerciseLog(
                 id: "we_\(nowMs)_\(idx)",
                 exerciseId: def.id,
@@ -623,7 +624,8 @@ public final class DataStore {
                     prescription: prescription,
                     coachAdjustment: coachAdjustment,
                     isMainLift: isMainLift
-                )
+                ),
+                countTowardDailySteps: isTreadmill ? true : nil
             )
         }
         activeDraft = ActiveWorkoutDraft(
@@ -705,7 +707,8 @@ public final class DataStore {
                     distanceKm: s.distanceKm,
                     durationSec: s.durationSec,
                     setType: s.setType,
-                    completed: false
+                    completed: false,
+                    inclinePercent: exercise.kind == .cardio ? s.inclinePercent : nil
                 )
             }
             if (prescription != nil || coachAdjustment != nil), exercise.kind != .cardio {
@@ -744,9 +747,18 @@ public final class DataStore {
         ) ?? baseCount
         switch exercise.kind {
         case .cardio:
-            let duration = (prescription?.targetDurationMin ?? 28) * 60
-            let defaultDist = prescription?.targetDurationMin != nil ? 0.0 : 5.0
-            return [WorkoutSet(id: "set_\(nowMs)_0", weightKg: 0, reps: 1, distanceKm: defaultDist, durationSec: duration, completed: false)]
+            let duration = (prescription?.targetDurationMin ?? (exercise.id == "incline-treadmill-walk" ? 30 : 28)) * 60
+            let defaultDist = (prescription?.targetDurationMin != nil || exercise.id == "incline-treadmill-walk") ? 0.0 : 5.0
+            let defaultIncline: Double? = exercise.id == "incline-treadmill-walk" ? 10.0 : nil
+            return [WorkoutSet(
+                id: "set_\(nowMs)_0",
+                weightKg: 0,
+                reps: 1,
+                distanceKm: defaultDist,
+                durationSec: duration,
+                completed: false,
+                inclinePercent: defaultIncline
+            )]
         case .reps:
             let baseReps = prescription?.defaultRepsValue ?? 10
             let targetReps = coachAdjustment?.adjustedReps(baseReps: baseReps, kind: .reps) ?? baseReps
@@ -769,6 +781,115 @@ public final class DataStore {
         mutate(&draft)
         applyRestTimerMetadata(to: &draft, previousEndDate: prevEnd, now: Date())
         activeDraft = draft
+    }
+
+    // MARK: - Active Workout Exercise Management (Replace, Reorder, Cardio Settings)
+
+    public func replaceActiveExercise(
+        exerciseLogId: String,
+        with newExercise: ExerciseDefinition,
+        preserveLoggedSets: Bool
+    ) {
+        updateActiveDraft { draft in
+            guard let idx = draft.exercises.firstIndex(where: { $0.id == exerciseLogId }) else { return }
+            let oldLog = draft.exercises[idx]
+            let oldDef = appData.exercises.first(where: { $0.id == oldLog.exerciseId })
+            let oldKind = oldDef?.kind ?? .strength
+
+            draft.exercises[idx].exerciseId = newExercise.id
+            draft.exercises[idx].restSec = newExercise.kind == .cardio ? 0 : (oldLog.restSec == 0 ? 90 : (oldLog.restSec ?? 90))
+            draft.exercises[idx].cardioGait = nil
+            draft.exercises[idx].countTowardDailySteps = CardioMetricsEngine.supportsTreadmillMetrics(for: newExercise) ? true : nil
+
+            if preserveLoggedSets && oldKind == newExercise.kind {
+                let completedSets = oldLog.sets.filter(\.completed)
+                let preFilled = buildPreFilledSets(for: newExercise)
+                if !completedSets.isEmpty {
+                    let remainingUncompletedCount = max(0, oldLog.sets.count - completedSets.count)
+                    var nextSets = completedSets
+                    if remainingUncompletedCount > 0 {
+                        for i in 0..<remainingUncompletedCount {
+                            if i < preFilled.count {
+                                nextSets.append(preFilled[i])
+                            } else if let template = preFilled.last {
+                                var copy = template
+                                copy.id = "set_\(Int(Date().timeIntervalSince1970 * 1000))_\(i)_\(UUID().uuidString.prefix(4))"
+                                copy.completed = false
+                                nextSets.append(copy)
+                            }
+                        }
+                    }
+                    draft.exercises[idx].sets = nextSets
+                } else {
+                    draft.exercises[idx].sets = preFilled
+                }
+            } else {
+                draft.exercises[idx].sets = buildPreFilledSets(for: newExercise)
+            }
+            recomputeEstimatedSteps(for: &draft.exercises[idx], exercise: newExercise)
+        }
+    }
+
+    public func moveActiveExercise(id: String, direction: Int) {
+        updateActiveDraft { draft in
+            guard let idx = draft.exercises.firstIndex(where: { $0.id == id }) else { return }
+            let target = idx + direction
+            guard target >= 0, target < draft.exercises.count, target != idx else { return }
+            let item = draft.exercises.remove(at: idx)
+            draft.exercises.insert(item, at: target)
+        }
+    }
+
+    public func reorderActiveExercises(fromOffsets: IndexSet, toOffset: Int) {
+        updateActiveDraft { draft in
+            draft.exercises.move(fromOffsets: fromOffsets, toOffset: toOffset)
+        }
+    }
+
+    public func setActiveExerciseCardioGait(exerciseLogId: String, gait: CardioGait?) {
+        updateActiveDraft { draft in
+            guard let idx = draft.exercises.firstIndex(where: { $0.id == exerciseLogId }) else { return }
+            draft.exercises[idx].cardioGait = gait
+            let def = appData.exercises.first(where: { $0.id == draft.exercises[idx].exerciseId })
+            recomputeEstimatedSteps(for: &draft.exercises[idx], exercise: def)
+        }
+    }
+
+    public func setActiveExerciseCountTowardDailySteps(exerciseLogId: String, enabled: Bool) {
+        updateActiveDraft { draft in
+            guard let idx = draft.exercises.firstIndex(where: { $0.id == exerciseLogId }) else { return }
+            draft.exercises[idx].countTowardDailySteps = enabled
+        }
+    }
+
+    public func hasCustomHeightAndWeight() -> (hasHeight: Bool, hasWeight: Bool) {
+        let hasHeight = (userProfile.heightCm.map { $0 > 0 } ?? false)
+            || (healthKit.bodyMeasurements.heightCm.map { $0 > 0 } ?? false)
+        let hasWeight = (userProfile.currentWeightKg.map { $0 > 0 } ?? false)
+            || !appData.bodyweight.isEmpty
+            || (healthKit.bodyMeasurements.weightKg.map { $0 > 0 } ?? false)
+        return (hasHeight, hasWeight)
+    }
+
+    private func recomputeEstimatedSteps(for log: inout WorkoutExerciseLog, exercise: ExerciseDefinition?) {
+        guard CardioMetricsEngine.supportsTreadmillMetrics(for: exercise) else {
+            for si in log.sets.indices {
+                log.sets[si].estimatedSteps = nil
+            }
+            return
+        }
+        let biometrics = resolvedBiometrics()
+        let custom = hasCustomHeightAndWeight()
+        for si in log.sets.indices {
+            log.sets[si].estimatedSteps = CardioMetricsEngine.estimateSet(
+                log.sets[si],
+                exercise: exercise,
+                explicitGait: log.cardioGait,
+                biometrics: biometrics,
+                hasCustomHeight: custom.hasHeight,
+                hasCustomWeight: custom.hasWeight
+            )?.steps
+        }
     }
 
     public func syncRestTimerMetadataToDraft(now: Date = Date()) {
@@ -890,21 +1011,35 @@ public final class DataStore {
         }
 
         let prevSet = draft.exercises[ei].sets[si]
-        draft.exercises[ei].sets[si] = updatedSet
+        var nextSet = updatedSet
+        let def = appData.exercises.first(where: { $0.id == draft.exercises[ei].exerciseId })
+        if CardioMetricsEngine.supportsTreadmillMetrics(for: def) {
+            let custom = hasCustomHeightAndWeight()
+            nextSet.estimatedSteps = CardioMetricsEngine.estimateSet(
+                nextSet,
+                exercise: def,
+                explicitGait: draft.exercises[ei].cardioGait,
+                biometrics: resolvedBiometrics(asOf: now),
+                hasCustomHeight: custom.hasHeight,
+                hasCustomWeight: custom.hasWeight
+            )?.steps
+        } else {
+            nextSet.estimatedSteps = nil
+        }
+        draft.exercises[ei].sets[si] = nextSet
 
-        if updatedSet.completed {
-            let def = appData.exercises.first(where: { $0.id == draft.exercises[ei].exerciseId })
+        if nextSet.completed {
             let kind = def?.kind ?? .strength
-            if LiveWorkoutCoachEngine.isWorkingSet(updatedSet, kind: kind) {
-                let isHighEffort = (updatedSet.setType == .failure) || ((updatedSet.rpe ?? 0) >= 9.5)
+            if LiveWorkoutCoachEngine.isWorkingSet(nextSet, kind: kind) {
+                let isHighEffort = (nextSet.setType == .failure) || ((nextSet.rpe ?? 0) >= 9.5)
                 if isHighEffort,
-                   !draft.countedHighEffortSetIDs.contains(updatedSet.id),
+                   !draft.countedHighEffortSetIDs.contains(nextSet.id),
                    LiveWorkoutCoachEngine.isFirstHalfOfSession(draft: draft, exercises: appData.exercises) {
                     draft.highEffortEarlyCount += 1
-                    draft.countedHighEffortSetIDs.append(updatedSet.id)
+                    draft.countedHighEffortSetIDs.append(nextSet.id)
                 }
 
-                if let newRPE = updatedSet.rpe, newRPE > 6.5, (prevSet.rpe ?? 0) <= 6.5 {
+                if let newRPE = nextSet.rpe, newRPE > 6.5, (prevSet.rpe ?? 0) <= 6.5 {
                     draft.easyPaceCount = 0
                 }
             }
@@ -944,6 +1079,7 @@ public final class DataStore {
         let kindMap = Dictionary(uniqueKeysWithValues: appData.exercises.map { ($0.id, $0.kind) })
         var affectedCount = 0
         var summaryText = ""
+        var adjustedLiveTimer = false
 
         switch action {
         case .lightenRemaining:
@@ -1004,6 +1140,7 @@ public final class DataStore {
             }
             if restTimer.isActive {
                 restTimer.adjust(by: 30)
+                adjustedLiveTimer = true
             }
             draft.midWorkoutAdjustmentKind = .easedOff
             summaryText = L10n.string("Added +30s rest for remaining exercises", locale: resolvedLocale)
@@ -1049,6 +1186,7 @@ public final class DataStore {
             affectedCount: affectedCount,
             summaryText: summaryText,
             canUndo: affectedCount > 0 || action == .addRestToday,
+            adjustedLiveRestTimer: adjustedLiveTimer,
             previousExercises: previousExercises,
             previousAdjustmentKind: previousKind
         )
@@ -1078,7 +1216,7 @@ public final class DataStore {
         draft.exercises = restored
         draft.midWorkoutAdjustmentKind = outcome.previousAdjustmentKind
 
-        if outcome.action == .addRestToday && restTimer.isActive {
+        if outcome.action == .addRestToday && outcome.adjustedLiveRestTimer && restTimer.isActive {
             restTimer.adjust(by: -30)
         }
 
@@ -1089,11 +1227,31 @@ public final class DataStore {
 
     public func finishActiveWorkout() -> Bool {
         guard let draft = activeDraft else { return false }
+        let exMap = Dictionary(uniqueKeysWithValues: appData.exercises.map { ($0.id, $0) })
+        let biometrics = resolvedBiometrics()
+        let custom = hasCustomHeightAndWeight()
+
         let cleaned = draft.exercises.compactMap { ex -> WorkoutExerciseLog? in
             let completedSets = ex.sets.filter(\.completed)
             guard !completedSets.isEmpty else { return nil }
             var copy = ex
-            copy.sets = completedSets
+            let def = exMap[ex.exerciseId]
+            if CardioMetricsEngine.supportsTreadmillMetrics(for: def) {
+                copy.sets = completedSets.map { s in
+                    var sc = s
+                    sc.estimatedSteps = CardioMetricsEngine.estimateSet(
+                        sc,
+                        exercise: def,
+                        explicitGait: ex.cardioGait,
+                        biometrics: biometrics,
+                        hasCustomHeight: custom.hasHeight,
+                        hasCustomWeight: custom.hasWeight
+                    )?.steps
+                    return sc
+                }
+            } else {
+                copy.sets = completedSets
+            }
             return copy
         }
         guard !cleaned.isEmpty else { return false }
@@ -1443,10 +1601,15 @@ public final class DataStore {
         if healthKit.todaySnapshot.hasAnyValue, hkDaily[healthKit.todaySnapshot.dateKey] == nil {
             hkDaily[healthKit.todaySnapshot.dateKey] = healthKit.todaySnapshot
         }
+        let treadmillSteps = CardioMetricsEngine.treadmillStepsByDate(
+            workouts: appData.workouts,
+            exercises: appData.exercises
+        )
         return ActivitySnapshotResolver.resolveHistory(
             healthKitAuthorized: isHealthKitActivelyAuthorized,
             healthKitDaily: hkDaily,
-            pedometerHistory: pedometer.dailyRecordsByDateKey
+            pedometerHistory: pedometer.dailyRecordsByDateKey,
+            treadmillStepsByDate: treadmillSteps
         )
     }
 
@@ -1454,11 +1617,16 @@ public final class DataStore {
         let todayKey = DateKey.format(now)
         let hkSnap = healthKit.dailyHistoryByDateKey[todayKey]
             ?? (healthKit.todaySnapshot.dateKey == todayKey ? healthKit.todaySnapshot : nil)
+        let treadmillSteps = CardioMetricsEngine.treadmillStepsByDate(
+            workouts: appData.workouts,
+            exercises: appData.exercises
+        )[todayKey] ?? 0
         return ActivitySnapshotResolver.resolveDay(
             dateKey: todayKey,
             healthKitAuthorized: isHealthKitActivelyAuthorized,
             healthKitSnapshot: hkSnap,
-            pedometerRecord: pedometer.dailyRecordsByDateKey[todayKey]
+            pedometerRecord: pedometer.dailyRecordsByDateKey[todayKey],
+            treadmillSteps: treadmillSteps
         )
     }
 

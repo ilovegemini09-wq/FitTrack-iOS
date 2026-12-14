@@ -316,7 +316,83 @@ public enum CalorieEngine: Sendable {
             )
         }
 
-        // Tier 3: iPhone-Only Dynamic MET Fallback
+        // Tier 3: iPhone-Only Dynamic MET & ACSM / Manual Cardio Fallback
+        let exMap = Dictionary(uniqueKeysWithValues: exercises.map { ($0.id, $0) })
+        var hasCustomCardioMetrics = false
+        var hasCompletedCardio = false
+        var hasCompletedStrengthOrReps = false
+
+        for log in session.exercises {
+            let def = exMap[log.exerciseId]
+            let isCardio = def?.kind == .cardio
+            for s in log.sets where s.completed {
+                if isCardio {
+                    hasCompletedCardio = true
+                    if (s.caloriesKcal ?? 0) > 0 || (s.inclinePercent ?? 0) > 0 {
+                        hasCustomCardioMetrics = true
+                    }
+                } else if s.setType != .warmup {
+                    hasCompletedStrengthOrReps = true
+                }
+            }
+        }
+
+        if hasCustomCardioMetrics || (hasCompletedCardio && hasCompletedStrengthOrReps) {
+            var cardioKcal = 0.0
+            var cardioDurationSec = 0
+            var strengthLogs: [WorkoutExerciseLog] = []
+            var strengthWorkingSets = 0
+
+            for log in session.exercises {
+                let def = exMap[log.exerciseId]
+                if def?.kind == .cardio {
+                    for s in log.sets where s.completed {
+                        cardioDurationSec += max(0, s.durationSec ?? 0)
+                        if let setKcal = CardioMetricsEngine.estimateCaloriesForCardioSet(
+                            s,
+                            exercise: def,
+                            explicitGait: log.cardioGait,
+                            biometrics: biometrics
+                        ) {
+                            cardioKcal += setKcal
+                        }
+                    }
+                } else {
+                    let completedNonWarmup = log.sets.filter { $0.completed && $0.setType != .warmup }
+                    if !completedNonWarmup.isEmpty {
+                        strengthWorkingSets += completedNonWarmup.count
+                        strengthLogs.append(log)
+                    }
+                }
+            }
+
+            var strengthKcal = 0.0
+            if !strengthLogs.isEmpty {
+                let remainingSec = max(0, activeDurationSec - cardioDurationSec)
+                let strengthSec = remainingSec > 0 ? remainingSec : (strengthWorkingSets * 120)
+                let strengthSession = WorkoutSession(
+                    id: session.id,
+                    title: session.title,
+                    date: session.date,
+                    startedAt: session.startedAt,
+                    durationSec: strengthSec,
+                    exercises: strengthLogs,
+                    note: session.note
+                )
+                let strengthMET = computeDynamicMET(for: strengthSession, exercises: exercises)
+                strengthKcal = strengthMET * biometrics.weightKg * (Double(strengthSec) / 3600.0)
+            }
+
+            let totalKcal = max(0, (cardioKcal + strengthKcal).rounded())
+            return WorkoutCalorieEstimate(
+                workoutId: session.id,
+                caloriesKcal: totalKcal,
+                tier: .tier3EstimatedMET,
+                metUsed: nil,
+                averageHeartRateBpm: nil
+            )
+        }
+
         let met = computeDynamicMET(for: session, exercises: exercises)
         let hours = Double(activeDurationSec) / 3600.0
         let kcal = max(0, (met * biometrics.weightKg * hours).rounded())
@@ -405,7 +481,9 @@ public enum CalorieEngine: Sendable {
             }
 
             for log in session.exercises {
-                if exMap[log.exerciseId]?.kind == .cardio {
+                // Off-body treadmill sessions (countTowardDailySteps == true) were not captured by phone sensors,
+                // so do not subtract their distance from everyday CoreMotion walking distance.
+                if exMap[log.exerciseId]?.kind == .cardio && log.countTowardDailySteps != true {
                     for workoutSet in log.sets where workoutSet.completed {
                         loggedCardioDistanceKm += max(0, workoutSet.distanceKm ?? 0)
                     }
@@ -415,7 +493,7 @@ public enum CalorieEngine: Sendable {
 
         let stepDistKcal: Double = if dailySnapshot.dateKey == dateKey {
             estimateStepDistanceBurn(
-                steps: dailySnapshot.steps,
+                steps: dailySnapshot.sensorSteps ?? dailySnapshot.steps,
                 distanceKm: dailySnapshot.walkingRunningDistanceKm,
                 loggedCardioDistanceKm: loggedCardioDistanceKm,
                 biometrics: biometrics

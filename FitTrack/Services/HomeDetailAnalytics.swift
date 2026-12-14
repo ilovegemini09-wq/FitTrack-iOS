@@ -499,7 +499,12 @@ public enum HomeDetailAnalytics: Sendable {
             let snap = healthKitDaily[key]
             let steps = (snap?.steps ?? 0).rounded()
             let floors = snap?.floorsAscended ?? 0
-            let detailText: String = if floors > 0 {
+            let treadmill = (snap?.treadmillSteps ?? 0).rounded()
+            let detailText: String = if floors > 0 && treadmill > 0 {
+                L10n.format("%@ steps · %@ treadmill · %lld floors", UnitConverter.formatInteger(steps), UnitConverter.formatInteger(treadmill), floors)
+            } else if treadmill > 0 {
+                L10n.format("%@ steps (incl. %@ treadmill)", UnitConverter.formatInteger(steps), UnitConverter.formatInteger(treadmill))
+            } else if floors > 0 {
                 L10n.format("%@ steps · %lld floors", UnitConverter.formatInteger(steps), floors)
             } else {
                 L10n.format("%@ steps", UnitConverter.formatInteger(steps))
@@ -527,17 +532,24 @@ public enum HomeDetailAnalytics: Sendable {
 
         let logs = points.reversed().filter { $0.value > 0 }.prefix(15).map { pt in
             let snap = healthKitDaily[pt.dateKey]
-            let sourceName = (snap?.source == .coreMotion)
-                ? L10n.string("Motion & Fitness")
-                : L10n.string("Apple Health daily steps")
+            let sourceName: String = switch snap?.source {
+            case .coreMotion: L10n.string("Motion & Fitness")
+            case .loggedWorkout: L10n.string("Treadmill Workout (Estimated)")
+            case .healthKit, .none, nil: L10n.string("Apple Health daily steps")
+            }
+            let treadmill = (snap?.treadmillSteps ?? 0).rounded()
             let floors = snap?.floorsAscended ?? 0
-            let logSubtitle = floors > 0
-                ? "\(sourceName) · \(L10n.format("%lld floors", floors))"
-                : sourceName
+            var parts = [sourceName]
+            if treadmill > 0 && snap?.source != .loggedWorkout {
+                parts.append(L10n.format("+%@ treadmill", UnitConverter.formatInteger(treadmill)))
+            }
+            if floors > 0 {
+                parts.append(L10n.format("%lld floors", floors))
+            }
             return MetricContributingLog(
                 id: pt.dateKey,
                 title: DateKey.formatFull(pt.dateKey),
-                subtitle: logSubtitle,
+                subtitle: parts.joined(separator: " · "),
                 valueLabel: UnitConverter.formatInteger(pt.value)
             )
         }
@@ -547,6 +559,8 @@ public enum HomeDetailAnalytics: Sendable {
             L10n.string("Synced automatically from Apple Health")
         case .coreMotion:
             L10n.string("Tracked via iPhone Motion & Fitness")
+        case .loggedWorkout:
+            L10n.string("Estimated from logged treadmill workouts")
         case .none:
             L10n.string("Enable Apple Health or Motion & Fitness to track steps")
         }
@@ -663,7 +677,7 @@ public enum HomeDetailAnalytics: Sendable {
         let headerSubtitle: String = switch activeSource {
         case .coreMotion:
             L10n.string("Tracked via iPhone Motion & Fitness")
-        case .healthKit, .none:
+        case .healthKit, .loggedWorkout, .none:
             L10n.string("Walking & running distance")
         }
 

@@ -100,6 +100,33 @@ public enum UnitConverter {
         }
     }
 
+    public static func speedUnitLabel(for unit: DistanceUnit) -> String {
+        switch unit {
+        case .km: return "km/h"
+        case .miles: return "mph"
+        }
+    }
+
+    public static func displaySpeed(distanceKm: Double, durationSec: Int, unit: DistanceUnit) -> Double? {
+        guard distanceKm.isFinite, distanceKm > 0, durationSec > 0 else { return nil }
+        let hours = Double(durationSec) / 3600.0
+        let kmh = distanceKm / hours
+        let value = unit == .km ? kmh : (kmh * kmToMilesFactor)
+        return round1(value)
+    }
+
+    public static func canonicalDistanceKm(fromDisplaySpeed speed: Double, durationSec: Int, unit: DistanceUnit) -> Double {
+        guard speed.isFinite, speed > 0, durationSec > 0 else { return 0 }
+        let kmh = unit == .km ? speed : (speed / kmToMilesFactor)
+        let hours = Double(durationSec) / 3600.0
+        return ((kmh * hours) * 100.0).rounded() / 100.0
+    }
+
+    public static func formatIncline(_ percent: Double) -> String {
+        let clamped = max(0, min(40, percent.isFinite ? percent : 0))
+        return "\(formatNumber(clamped))%"
+    }
+
     // MARK: - Length
 
     public static func displayLength(_ cm: Double, unit: LengthUnit) -> Double {

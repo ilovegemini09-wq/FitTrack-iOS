@@ -13,12 +13,14 @@ public enum HealthKitAuthRequestStatus: Equatable, Sendable {
 public enum ActivityDataSource: String, Codable, Equatable, Sendable {
     case healthKit
     case coreMotion
+    case loggedWorkout
     case none
 
     public var localizedTitle: String {
         switch self {
         case .healthKit: return L10n.string("Apple Health")
         case .coreMotion: return L10n.string("Motion & Fitness")
+        case .loggedWorkout: return L10n.string("Treadmill Workout")
         case .none: return L10n.string("None")
         }
     }
@@ -31,6 +33,8 @@ public struct HealthKitDailySnapshot: Equatable, Sendable {
     public let activeEnergyKcal: Double?
     public let floorsAscended: Int?
     public let source: ActivityDataSource
+    public let sensorSteps: Double?
+    public let treadmillSteps: Double?
 
     public init(
         dateKey: String = DateKey.format(Date()),
@@ -38,7 +42,9 @@ public struct HealthKitDailySnapshot: Equatable, Sendable {
         walkingRunningDistanceKm: Double? = nil,
         activeEnergyKcal: Double? = nil,
         floorsAscended: Int? = nil,
-        source: ActivityDataSource = .healthKit
+        source: ActivityDataSource = .healthKit,
+        sensorSteps: Double? = nil,
+        treadmillSteps: Double? = nil
     ) {
         self.dateKey = dateKey
         self.steps = steps
@@ -46,6 +52,8 @@ public struct HealthKitDailySnapshot: Equatable, Sendable {
         self.activeEnergyKcal = activeEnergyKcal
         self.floorsAscended = floorsAscended
         self.source = source
+        self.sensorSteps = sensorSteps
+        self.treadmillSteps = treadmillSteps
     }
 
     public var hasAnyValue: Bool {
@@ -53,6 +61,7 @@ public struct HealthKitDailySnapshot: Equatable, Sendable {
             || (walkingRunningDistanceKm ?? 0) > 0
             || (activeEnergyKcal ?? 0) > 0
             || (floorsAscended ?? 0) > 0
+            || (treadmillSteps ?? 0) > 0
     }
 }
 
@@ -63,8 +72,11 @@ public enum ActivitySnapshotResolver: Sendable {
         dateKey: String,
         healthKitAuthorized: Bool,
         healthKitSnapshot: HealthKitDailySnapshot?,
-        pedometerRecord: PedometerDailyRecord?
+        pedometerRecord: PedometerDailyRecord?,
+        treadmillSteps: Double = 0
     ) -> HealthKitDailySnapshot {
+        let extraTreadmill = (treadmillSteps.isFinite && treadmillSteps > 0) ? treadmillSteps.rounded() : 0
+
         let hkHasData = healthKitAuthorized && (
             (healthKitSnapshot?.steps ?? 0) > 0
                 || (healthKitSnapshot?.walkingRunningDistanceKm ?? 0) > 0
@@ -72,24 +84,49 @@ public enum ActivitySnapshotResolver: Sendable {
         )
 
         if hkHasData, let hk = healthKitSnapshot {
+            let baseSteps = hk.steps
+            let mergedSteps: Double? = if extraTreadmill > 0 {
+                (baseSteps ?? 0) + extraTreadmill
+            } else {
+                baseSteps
+            }
             return HealthKitDailySnapshot(
                 dateKey: dateKey,
-                steps: hk.steps,
+                steps: mergedSteps,
                 walkingRunningDistanceKm: hk.walkingRunningDistanceKm,
                 activeEnergyKcal: hk.activeEnergyKcal,
                 floorsAscended: hk.floorsAscended ?? pedometerRecord?.floorsAscended,
-                source: .healthKit
+                source: .healthKit,
+                sensorSteps: baseSteps,
+                treadmillSteps: extraTreadmill > 0 ? extraTreadmill : nil
             )
         }
 
         if let pm = pedometerRecord, pm.hasAnyValue {
+            let baseSteps = pm.steps
+            let mergedSteps = extraTreadmill > 0 ? (baseSteps + extraTreadmill) : baseSteps
             return HealthKitDailySnapshot(
                 dateKey: dateKey,
-                steps: pm.steps,
+                steps: mergedSteps,
                 walkingRunningDistanceKm: pm.distanceKm,
                 activeEnergyKcal: nil,
                 floorsAscended: pm.floorsAscended,
-                source: .coreMotion
+                source: .coreMotion,
+                sensorSteps: baseSteps,
+                treadmillSteps: extraTreadmill > 0 ? extraTreadmill : nil
+            )
+        }
+
+        if extraTreadmill > 0 {
+            return HealthKitDailySnapshot(
+                dateKey: dateKey,
+                steps: extraTreadmill,
+                walkingRunningDistanceKm: nil,
+                activeEnergyKcal: nil,
+                floorsAscended: nil,
+                source: .loggedWorkout,
+                sensorSteps: nil,
+                treadmillSteps: extraTreadmill
             )
         }
 
@@ -106,9 +143,12 @@ public enum ActivitySnapshotResolver: Sendable {
     public static func resolveHistory(
         healthKitAuthorized: Bool,
         healthKitDaily: [String: HealthKitDailySnapshot],
-        pedometerHistory: [String: PedometerDailyRecord]
+        pedometerHistory: [String: PedometerDailyRecord],
+        treadmillStepsByDate: [String: Double] = [:]
     ) -> [String: HealthKitDailySnapshot] {
-        let allKeys = Set(healthKitDaily.keys).union(pedometerHistory.keys)
+        let allKeys = Set(healthKitDaily.keys)
+            .union(pedometerHistory.keys)
+            .union(treadmillStepsByDate.keys)
         var resolved: [String: HealthKitDailySnapshot] = [:]
         resolved.reserveCapacity(allKeys.count)
 
@@ -117,7 +157,8 @@ public enum ActivitySnapshotResolver: Sendable {
                 dateKey: key,
                 healthKitAuthorized: healthKitAuthorized,
                 healthKitSnapshot: healthKitDaily[key],
-                pedometerRecord: pedometerHistory[key]
+                pedometerRecord: pedometerHistory[key],
+                treadmillSteps: treadmillStepsByDate[key] ?? 0
             )
             if snap.hasAnyValue {
                 resolved[key] = snap

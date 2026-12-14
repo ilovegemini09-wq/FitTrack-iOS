@@ -75,6 +75,7 @@ public struct HomeTabView: View {
                             } label: {
                                 Label("Add", systemImage: "plus")
                             }
+                            .tint(.primary)
                             .accessibilityLabel("Add Bento block")
 
                             Button(role: .confirm) {

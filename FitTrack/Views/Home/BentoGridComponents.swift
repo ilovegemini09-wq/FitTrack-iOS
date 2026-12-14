@@ -622,6 +622,7 @@ public struct BentoBlockCardView: View {
         let todaySnap = store.resolvedTodayActivitySnapshot()
         let todaySteps = todaySnap.steps ?? 0
         let todayFloors = todaySnap.floorsAscended ?? 0
+        let todayTreadmillSteps = todaySnap.treadmillSteps ?? 0
         let days = last7DaysHealthSeries { $0?.steps ?? 0 }
         let maxSteps = max(1000.0, days.map(\.val).max() ?? 10000.0)
         let pct = min(1.0, todaySteps / 10000.0)
@@ -642,6 +643,12 @@ public struct BentoBlockCardView: View {
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
+                } else if todayTreadmillSteps > 0 {
+                    Text(L10n.format("Today · +%@ treadmill", UnitConverter.formatInteger(todayTreadmillSteps)))
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                 } else {
                     Text("Today")
                         .font(.system(size: 12))

@@ -1,5 +1,11 @@
 import SwiftUI
 
+private struct EstimatorInfoTarget: Identifiable {
+    let id: String
+    let log: WorkoutExerciseLog
+    let exercise: ExerciseDefinition
+}
+
 public struct ActiveWorkoutView: View {
     @Environment(DataStore.self) private var store
     @Environment(\.colorScheme) private var colorScheme
@@ -14,6 +20,15 @@ public struct ActiveWorkoutView: View {
     @State private var isKeyboardVisible = false
     @State private var lastCoachOutcome: LiveCoachActionOutcome?
     @State private var showInjurySheet = false
+    @State private var replaceTarget: WorkoutExerciseLog?
+    @State private var pendingReplaceLog: WorkoutExerciseLog?
+    @State private var pendingReplaceDefinition: ExerciseDefinition?
+    @State private var showReplaceSetsDialog = false
+    @State private var showReorderSheet = false
+    @State private var estimatorInfoTarget: EstimatorInfoTarget?
+    @State private var showProfileSheet = false
+    @State private var coachAutoDismissTask: Task<Void, Never>?
+    @State private var coachDragOffsetY: CGFloat = 0
     @Namespace private var exerciseDetailNamespace
     @Namespace private var workoutActionsNamespace
     @Namespace private var liveCoachNamespace
@@ -59,8 +74,6 @@ public struct ActiveWorkoutView: View {
                         }
                         .buttonStyle(.plain)
                     }
-
-                    liveCoachSection(draft: draft)
 
                     if let saveWarning {
                         Text(saveWarning)
@@ -135,6 +148,8 @@ public struct ActiveWorkoutView: View {
             }
             .onDisappear {
                 store.workoutMusic.stopMonitoring()
+                coachAutoDismissTask?.cancel()
+                coachAutoDismissTask = nil
             }
             .onChange(of: store.restTimer.isActive) { _, active in
                 if active && store.workoutMusic.isExpanded {
@@ -171,12 +186,95 @@ public struct ActiveWorkoutView: View {
                                 id: "we_\(Int(Date().timeIntervalSince1970 * 1000))_\(UUID().uuidString.prefix(4))",
                                 exerciseId: selectedEx.id,
                                 restSec: selectedEx.kind == .cardio ? 0 : 90,
-                                sets: store.buildPreFilledSets(for: selectedEx)
+                                sets: store.buildPreFilledSets(for: selectedEx),
+                                countTowardDailySteps: CardioMetricsEngine.supportsTreadmillMetrics(for: selectedEx) ? true : nil
                             )
                         )
                     }
                     saveWarning = nil
                 }
+            }
+            .sheet(item: $replaceTarget) { targetLog in
+                let currentDef = exerciseMap[targetLog.exerciseId]
+                ExercisePickerSheet(
+                    title: "Replace Exercise",
+                    initialFilter: currentDef?.muscleGroup
+                ) { selectedEx in
+                    guard selectedEx.id != targetLog.exerciseId else { return }
+                    let hasCompleted = targetLog.sets.contains(where: \.completed)
+                    if hasCompleted {
+                        pendingReplaceLog = targetLog
+                        pendingReplaceDefinition = selectedEx
+                        showReplaceSetsDialog = true
+                    } else {
+                        withAnimation(.spring(response: 0.30, dampingFraction: 0.82)) {
+                            store.replaceActiveExercise(
+                                exerciseLogId: targetLog.id,
+                                with: selectedEx,
+                                preserveLoggedSets: false
+                            )
+                        }
+                    }
+                    saveWarning = nil
+                }
+            }
+            .confirmationDialog(
+                L10n.string("Replace Exercise"),
+                isPresented: $showReplaceSetsDialog,
+                titleVisibility: .visible
+            ) {
+                if let log = pendingReplaceLog, let newDef = pendingReplaceDefinition {
+                    let oldKind = exerciseMap[log.exerciseId]?.kind ?? .strength
+                    if oldKind == newDef.kind {
+                        Button(L10n.string("Keep Logged Sets")) {
+                            withAnimation(.spring(response: 0.30, dampingFraction: 0.82)) {
+                                store.replaceActiveExercise(
+                                    exerciseLogId: log.id,
+                                    with: newDef,
+                                    preserveLoggedSets: true
+                                )
+                            }
+                            pendingReplaceLog = nil
+                            pendingReplaceDefinition = nil
+                        }
+                    }
+                    Button(L10n.string("Reset to New Exercise"), role: .destructive) {
+                        withAnimation(.spring(response: 0.30, dampingFraction: 0.82)) {
+                            store.replaceActiveExercise(
+                                exerciseLogId: log.id,
+                                with: newDef,
+                                preserveLoggedSets: false
+                            )
+                        }
+                        pendingReplaceLog = nil
+                        pendingReplaceDefinition = nil
+                    }
+                }
+                Button(L10n.string("Cancel"), role: .cancel) {
+                    pendingReplaceLog = nil
+                    pendingReplaceDefinition = nil
+                }
+            } message: {
+                Text("This exercise already has completed sets. Keep them or start fresh with the new exercise's history?")
+            }
+            .sheet(isPresented: $showReorderSheet) {
+                ReorderExercisesSheet(exercises: draft.exercises) { reordered in
+                    withAnimation(.spring(response: 0.30, dampingFraction: 0.82)) {
+                        store.updateActiveDraft { d in
+                            d.exercises = reordered
+                        }
+                    }
+                }
+            }
+            .sheet(item: $estimatorInfoTarget) { target in
+                TreadmillEstimatorInfoSheet(
+                    exerciseLog: target.log,
+                    exercise: target.exercise,
+                    onOpenProfile: { showProfileSheet = true }
+                )
+            }
+            .sheet(isPresented: $showProfileSheet) {
+                PersonalProfileSheet()
             }
             .sheet(item: $detailExercise) { ex in
                 ExerciseDetailSheet(exercise: ex)
@@ -444,15 +542,16 @@ public struct ActiveWorkoutView: View {
     private var bottomFloatingDock: some View {
         let showRest = store.restTimer.isActive
         let showMusic = store.workoutMusic.isBarEnabled && !isKeyboardVisible
+        let showCoachArea = !isKeyboardVisible
 
-        if showRest || showMusic {
+        if showRest || showMusic || showCoachArea {
             Group {
                 if #available(iOS 26.0, *) {
                     GlassEffectContainer(spacing: 8) {
-                        floatingDockContent(showRest: showRest, showMusic: showMusic)
+                        floatingDockContent(showRest: showRest, showMusic: showMusic, showCoach: showCoachArea)
                     }
                 } else {
-                    floatingDockContent(showRest: showRest, showMusic: showMusic)
+                    floatingDockContent(showRest: showRest, showMusic: showMusic, showCoach: showCoachArea)
                 }
             }
             .frame(maxWidth: layout.isWide ? 520 : 440)
@@ -462,8 +561,12 @@ public struct ActiveWorkoutView: View {
     }
 
     @ViewBuilder
-    private func floatingDockContent(showRest: Bool, showMusic: Bool) -> some View {
+    private func floatingDockContent(showRest: Bool, showMusic: Bool, showCoach: Bool) -> some View {
         VStack(spacing: 8) {
+            if showCoach, let draft = store.activeDraft {
+                liveCoachBottomPopup(draft: draft)
+            }
+
             if showRest {
                 RestTimerDockView(
                     restTimer: store.restTimer,
@@ -491,6 +594,14 @@ public struct ActiveWorkoutView: View {
 
     private var workoutOptionsMenu: some View {
         Menu {
+            if let draft = store.activeDraft, draft.exercises.count > 1 {
+                Button {
+                    showReorderSheet = true
+                } label: {
+                    Label("Reorder Exercises", systemImage: "arrow.up.arrow.down")
+                }
+            }
+
             Button {
                 showInjurySheet = true
             } label: {
@@ -653,19 +764,7 @@ public struct ActiveWorkoutView: View {
                     notePillButton(exLog: exLog)
                 }
 
-                Button {
-                    store.updateActiveDraft { d in
-                        d.exercises.removeAll { $0.id == exLog.id }
-                    }
-                } label: {
-                    Image(systemName: "trash")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                        .frame(width: 34, height: 34)
-                        .background(AppTheme.secondarySurface(for: colorScheme))
-                        .clipShape(Circle())
-                }
-                .buttonStyle(.liquidGlassIcon)
+                exerciseCardMenu(exLog: exLog)
             }
 
             if !layout.isWide {
@@ -755,7 +854,8 @@ public struct ActiveWorkoutView: View {
                             reps: last?.reps ?? 10,
                             distanceKm: last?.distanceKm,
                             durationSec: last?.durationSec,
-                            completed: false
+                            completed: false,
+                            inclinePercent: kind == .cardio ? last?.inclinePercent : nil
                         )
                         d.exercises[ei].sets.append(newSet)
                     }
@@ -770,37 +870,270 @@ public struct ActiveWorkoutView: View {
                     .clipShape(Capsule())
             }
             .buttonStyle(.liquidGlassPill)
+
+            if let def, CardioMetricsEngine.supportsTreadmillMetrics(for: def) {
+                treadmillEstimationFooter(exLog: exLog, def: def)
+            }
         }
         .fitTrackCard(padding: 16)
     }
 
     @ViewBuilder
-    private func liveCoachSection(draft: ActiveWorkoutDraft) -> some View {
+    private func exerciseCardMenu(exLog: WorkoutExerciseLog) -> some View {
+        let exercises = store.activeDraft?.exercises ?? []
+        let index = exercises.firstIndex(where: { $0.id == exLog.id })
+        let canMoveUp = (index ?? 0) > 0
+        let canMoveDown = index.map { $0 < exercises.count - 1 } ?? false
+
+        Menu {
+            Button {
+                replaceTarget = exLog
+            } label: {
+                Label("Replace Exercise", systemImage: "arrow.triangle.2.circlepath")
+            }
+
+            if exercises.count > 1 {
+                Button {
+                    withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
+                        store.moveActiveExercise(id: exLog.id, direction: -1)
+                    }
+                } label: {
+                    Label("Move Up", systemImage: "arrow.up")
+                }
+                .disabled(!canMoveUp)
+
+                Button {
+                    withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
+                        store.moveActiveExercise(id: exLog.id, direction: 1)
+                    }
+                } label: {
+                    Label("Move Down", systemImage: "arrow.down")
+                }
+                .disabled(!canMoveDown)
+
+                Button {
+                    showReorderSheet = true
+                } label: {
+                    Label("Reorder Exercises…", systemImage: "arrow.up.arrow.down")
+                }
+            }
+
+            Divider()
+
+            Button(role: .destructive) {
+                withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
+                    store.updateActiveDraft { d in
+                        d.exercises.removeAll { $0.id == exLog.id }
+                    }
+                }
+            } label: {
+                Label("Remove Exercise", systemImage: "trash")
+            }
+        } label: {
+            Image(systemName: "ellipsis.circle")
+                .font(.body.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .frame(width: 44, height: 44)
+                .contentShape(Circle())
+        }
+        .accessibilityLabel(L10n.string("Exercise options"))
+    }
+
+    @ViewBuilder
+    private func treadmillEstimationFooter(exLog: WorkoutExerciseLog, def: ExerciseDefinition) -> some View {
+        let biometrics = store.resolvedBiometrics()
+        let custom = store.hasCustomHeightAndWeight()
+        let estimates = exLog.sets.compactMap {
+            CardioMetricsEngine.estimateSet(
+                $0,
+                exercise: def,
+                explicitGait: exLog.cardioGait,
+                biometrics: biometrics,
+                hasCustomHeight: custom.hasHeight,
+                hasCustomWeight: custom.hasWeight
+            )
+        }
+        let totalSteps = estimates.reduce(0) { $0 + $1.steps }
+        let primary = estimates.first
+        let activeGait = exLog.cardioGait ?? primary?.gait ?? CardioMetricsEngine.defaultGait(for: def)
+        let countSteps = exLog.countTowardDailySteps ?? true
+
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Image(systemName: "shoeprints.fill")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(AppTheme.skyAccent)
+
+                VStack(alignment: .leading, spacing: 1) {
+                    HStack(spacing: 4) {
+                        Text(totalSteps > 0 ? "~\(UnitConverter.formatInteger(Double(totalSteps)))" : "—")
+                            .nativeNumeric(.subheadline, weight: .bold)
+                            .foregroundStyle(.primary)
+                            .contentTransition(.numericText())
+                        Text("est. steps")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                    }
+                    if let primary, primary.cadenceSpm > 0 {
+                        Text("~\(primary.cadenceSpm) spm · \(primary.method.localizedTitle(locale: store.resolvedLocale))")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                }
+
+                Spacer(minLength: 4)
+
+                // Walk / Run Gait Toggle Pill
+                Button {
+                    let nextGait: CardioGait = (activeGait == .walking) ? .running : .walking
+                    store.setActiveExerciseCardioGait(exerciseLogId: exLog.id, gait: nextGait)
+                } label: {
+                    Text(activeGait.localizedName(locale: store.resolvedLocale))
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(AppTheme.electricBlue.opacity(0.12))
+                        .clipShape(Capsule())
+                }
+                .buttonStyle(.plain)
+
+                Button {
+                    estimatorInfoTarget = EstimatorInfoTarget(id: exLog.id, log: exLog, exercise: def)
+                } label: {
+                    Image(systemName: "info.circle")
+                        .font(.callout.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 28, height: 28)
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L10n.string("Step estimator details"))
+            }
+
+            Toggle(
+                isOn: Binding(
+                    get: { countSteps },
+                    set: { enabled in
+                        store.setActiveExerciseCountTowardDailySteps(exerciseLogId: exLog.id, enabled: enabled)
+                    }
+                )
+            ) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Add to Daily Steps")
+                        .font(.caption.weight(.semibold))
+                    Text("Count off-body treadmill steps toward Home goal")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .tint(AppTheme.skyAccent)
+
+            if !custom.hasHeight || !custom.hasWeight {
+                Button {
+                    showProfileSheet = true
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "person.crop.circle.badge.exclamationmark")
+                            .font(.caption.weight(.semibold))
+                        Text("Set height & weight in Profile for sharper steps")
+                            .font(.caption2.weight(.medium))
+                        Spacer(minLength: 4)
+                        Image(systemName: "chevron.right")
+                            .font(.caption2.weight(.bold))
+                    }
+                    .foregroundStyle(.orange)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(Color.orange.opacity(0.12))
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(11)
+        .background(AppTheme.secondarySurface(for: colorScheme))
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    @ViewBuilder
+    private func liveCoachBottomPopup(draft: ActiveWorkoutDraft) -> some View {
         TimelineView(.periodic(from: .now, by: 30.0)) { context in
             if let outcome = lastCoachOutcome {
                 liveCoachConfirmationBanner(outcome)
-                    .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
+                    .offset(y: max(0, coachDragOffsetY))
+                    .gesture(
+                        DragGesture(minimumDistance: 12)
+                            .onChanged { val in
+                                if val.translation.height > 0 {
+                                    coachDragOffsetY = val.translation.height
+                                }
+                            }
+                            .onEnded { val in
+                                if val.translation.height > 44 {
+                                    withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.84)) {
+                                        lastCoachOutcome = nil
+                                        coachDragOffsetY = 0
+                                    }
+                                } else {
+                                    withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
+                                        coachDragOffsetY = 0
+                                    }
+                                }
+                            }
+                    )
+                    .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
             } else if let prompt = LiveWorkoutCoachEngine.evaluate(
                 draft: draft,
                 exercises: store.appData.exercises,
                 now: context.date
             ) {
                 liveCoachPromptBanner(prompt)
-                    .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
+                    .offset(y: max(0, coachDragOffsetY))
+                    .gesture(
+                        DragGesture(minimumDistance: 12)
+                            .onChanged { val in
+                                if val.translation.height > 0 {
+                                    coachDragOffsetY = val.translation.height
+                                }
+                            }
+                            .onEnded { val in
+                                if val.translation.height > 44 {
+                                    store.audioManager.impactLight()
+                                    withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.84)) {
+                                        store.dismissLiveCoachPrompt(prompt.id)
+                                        coachDragOffsetY = 0
+                                    }
+                                } else {
+                                    withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
+                                        coachDragOffsetY = 0
+                                    }
+                                }
+                            }
+                    )
+                    .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
             }
         }
     }
 
+    @ViewBuilder
     private func liveCoachPromptBanner(_ prompt: LiveCoachPrompt) -> some View {
         let accent = prompt.accentColor
 
-        return VStack(alignment: .leading, spacing: 10) {
+        let cardBody = VStack(alignment: .leading, spacing: 10) {
+            Capsule()
+                .fill(Color.secondary.opacity(0.35))
+                .frame(width: 34, height: 4)
+                .frame(maxWidth: .infinity)
+                .padding(.top, -4)
+
             HStack(alignment: .top, spacing: 10) {
                 Image(systemName: prompt.iconName)
-                    .font(.system(size: 15, weight: .semibold))
+                    .font(.subheadline.weight(.semibold))
                     .foregroundStyle(accent)
                     .frame(width: 34, height: 34)
-                    .background(accent.opacity(0.14))
+                    .background(accent.opacity(0.16))
                     .clipShape(Circle())
 
                 VStack(alignment: .leading, spacing: 2) {
@@ -822,7 +1155,7 @@ public struct ActiveWorkoutView: View {
                     }
                 } label: {
                     Image(systemName: "xmark")
-                        .font(.system(size: 11, weight: .bold))
+                        .font(.caption2.weight(.bold))
                         .foregroundStyle(.secondary)
                         .frame(width: 28, height: 28)
                         .background(AppTheme.secondarySurface(for: colorScheme))
@@ -835,18 +1168,20 @@ public struct ActiveWorkoutView: View {
             liveCoachActionPills(prompt: prompt, accent: accent)
         }
         .padding(14)
-        .background(AppTheme.cardBackground(for: colorScheme))
-        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .strokeBorder(accent.opacity(colorScheme == .dark ? 0.34 : 0.24), lineWidth: 1)
-        )
-        .shadow(
-            color: colorScheme == .dark ? .clear : Color.black.opacity(0.04),
-            radius: 8,
-            x: 0,
-            y: 2
-        )
+
+        if #available(iOS 26.0, *) {
+            cardBody
+                .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.35 : 0.12), radius: 16, x: 0, y: 6)
+        } else {
+            cardBody
+                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 24, style: .continuous)
+                        .strokeBorder(accent.opacity(colorScheme == .dark ? 0.34 : 0.24), lineWidth: 1)
+                )
+                .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.35 : 0.12), radius: 14, x: 0, y: 6)
+        }
     }
 
     @ViewBuilder
@@ -915,8 +1250,9 @@ public struct ActiveWorkoutView: View {
         }
     }
 
+    @ViewBuilder
     private func liveCoachConfirmationBanner(_ outcome: LiveCoachActionOutcome) -> some View {
-        HStack(spacing: 8) {
+        let toastBody = HStack(spacing: 8) {
             Image(systemName: "checkmark.seal.fill")
                 .font(.subheadline.weight(.bold))
                 .foregroundStyle(AppTheme.tealCyan)
@@ -931,6 +1267,7 @@ public struct ActiveWorkoutView: View {
             if outcome.canUndo {
                 Button {
                     store.audioManager.impactLight()
+                    coachAutoDismissTask?.cancel()
                     withAnimation(reduceMotion ? nil : .spring(response: 0.30, dampingFraction: 0.82)) {
                         store.undoLiveCoachAction(outcome)
                         lastCoachOutcome = nil
@@ -941,42 +1278,60 @@ public struct ActiveWorkoutView: View {
                         .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
-                        .background(AppTheme.cardBackground(for: colorScheme))
+                        .background(AppTheme.secondarySurface(for: colorScheme))
                         .clipShape(Capsule())
                 }
                 .buttonStyle(.liquidGlassPill)
             }
 
             Button {
+                coachAutoDismissTask?.cancel()
                 withAnimation(reduceMotion ? nil : .spring(response: 0.28, dampingFraction: 0.84)) {
                     lastCoachOutcome = nil
                 }
             } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 10, weight: .bold))
+                    .font(.caption2.weight(.bold))
                     .foregroundStyle(.secondary)
                     .frame(width: 24, height: 24)
-                    .background(AppTheme.cardBackground(for: colorScheme).opacity(0.8))
+                    .background(AppTheme.secondarySurface(for: colorScheme))
                     .clipShape(Circle())
             }
             .buttonStyle(.liquidGlassIcon)
             .accessibilityLabel(L10n.string("Dismiss"))
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .background(AppTheme.tealCyan.opacity(colorScheme == .dark ? 0.16 : 0.10))
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(AppTheme.tealCyan.opacity(0.28), lineWidth: 1)
-        )
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+
+        if #available(iOS 26.0, *) {
+            toastBody
+                .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.32 : 0.10), radius: 12, x: 0, y: 4)
+        } else {
+            toastBody
+                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .strokeBorder(AppTheme.tealCyan.opacity(0.32), lineWidth: 1)
+                )
+                .shadow(color: Color.black.opacity(colorScheme == .dark ? 0.32 : 0.10), radius: 12, x: 0, y: 4)
+        }
     }
 
     private func handleLiveCoachAction(_ action: LiveCoachAction, for promptID: LiveCoachPromptID) {
         store.audioManager.impactLight()
+        coachAutoDismissTask?.cancel()
         withAnimation(reduceMotion ? nil : .spring(response: 0.34, dampingFraction: 0.82)) {
             if let outcome = store.applyLiveCoachAction(action, for: promptID) {
                 lastCoachOutcome = outcome
+                coachDragOffsetY = 0
+                coachAutoDismissTask = Task { @MainActor in
+                    try? await Task.sleep(for: .seconds(8))
+                    guard !Task.isCancelled else { return }
+                    withAnimation(reduceMotion ? nil : .spring(response: 0.30, dampingFraction: 0.84)) {
+                        lastCoachOutcome = nil
+                    }
+                }
             }
         }
     }
@@ -1048,6 +1403,20 @@ public struct ActiveWorkoutView: View {
     ) -> some View {
         let set = item.workoutSet
         let idx = item.index
+        let isTreadmill = CardioMetricsEngine.supportsTreadmillMetrics(for: def)
+        let estCal = isTreadmill
+            ? CardioMetricsEngine.estimateSet(
+                set,
+                exercise: def,
+                explicitGait: exLog.cardioGait,
+                biometrics: store.resolvedBiometrics()
+            )?.estimatedActiveKcal
+            : CardioMetricsEngine.estimateCaloriesForCardioSet(
+                set,
+                exercise: def,
+                explicitGait: exLog.cardioGait,
+                biometrics: store.resolvedBiometrics()
+            )
         return SetRowView(
             set: set,
             index: idx,
@@ -1057,6 +1426,8 @@ public struct ActiveWorkoutView: View {
             canDropSet: item.canDropSet,
             canDeleteSet: exLog.sets.count > 1,
             isWide: isWide,
+            supportsTreadmillMetrics: isTreadmill,
+            estimatedCaloriesPlaceholder: estCal,
             unitPreferences: store.unitPreferences,
             onUpdate: { updatedSet in
                 store.updateWorkoutSet(

@@ -481,12 +481,29 @@ public struct HistoryCalendarView: View {
 
             ForEach(session.exercises) { log in
                 let def = exerciseMap[log.exerciseId]
+                let completedSets = log.sets.filter(\.completed)
+                let treadmillSteps = completedSets.compactMap(\.estimatedSteps).reduce(0, +)
+                let maxIncline = completedSets.compactMap(\.inclinePercent).max() ?? 0
+                let totalKcal = completedSets.compactMap(\.caloriesKcal).reduce(0, +)
                 HStack(alignment: .top) {
-                    Text(def.map { ExerciseLocalization.localizedName(for: $0) } ?? log.exerciseId)
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(def.map { ExerciseLocalization.localizedName(for: $0) } ?? log.exerciseId)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
+                        if maxIncline > 0 || totalKcal > 0 || treadmillSteps > 0 {
+                            var badges: [String] = []
+                            let _ = {
+                                if maxIncline > 0 { badges.append(UnitConverter.formatIncline(maxIncline)) }
+                                if totalKcal > 0 { badges.append("\(Int(totalKcal.rounded())) kcal") }
+                                if treadmillSteps > 0 { badges.append("~\(UnitConverter.formatInteger(Double(treadmillSteps))) steps") }
+                            }()
+                            Text(badges.joined(separator: " · "))
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
                     Spacer()
-                    Text("\(log.sets.filter(\.completed).count) sets")
+                    Text("\(completedSets.count) sets")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

@@ -54,10 +54,12 @@ public struct RestTimerDockView: View {
                                     Button("-15s") { onAdjust(-15) }
                                         .nativeNumeric(.caption, weight: .semibold)
                                         .buttonStyle(.glass)
+                                        .tint(.primary)
 
                                     Button("+15s") { onAdjust(15) }
                                         .nativeNumeric(.caption, weight: .semibold)
                                         .buttonStyle(.glass)
+                                        .tint(.primary)
 
                                     Button("Skip") { onSkip() }
                                         .font(.caption.weight(.semibold))

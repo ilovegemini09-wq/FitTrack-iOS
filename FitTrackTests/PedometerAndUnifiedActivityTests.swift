@@ -337,4 +337,19 @@ final class PedometerAndUnifiedActivityTests: XCTestCase {
         XCTAssertEqual(windows.last?.end, now)
         XCTAssertEqual(windows.last?.dateKey, DateKey.format(now))
     }
+
+    func testTreadmillStepsMergeIntoSnapshotAndLoggedWorkoutSource() {
+        let resolved = ActivitySnapshotResolver.resolveDay(
+            dateKey: "2026-12-12",
+            healthKitAuthorized: false,
+            healthKitSnapshot: nil,
+            pedometerRecord: nil,
+            treadmillSteps: 4200
+        )
+        XCTAssertEqual(resolved.source, .loggedWorkout)
+        XCTAssertEqual(resolved.steps, 4200)
+        XCTAssertEqual(resolved.treadmillSteps, 4200)
+        XCTAssertNil(resolved.sensorSteps)
+        XCTAssertTrue(resolved.hasAnyValue)
+    }
 }

@@ -52,6 +52,7 @@ public struct WorkoutEditorSheet: View {
     @State private var isDurationExpanded: Bool = false
     @State private var showAddExercisePicker: Bool = false
     @State private var swapTarget: SwapExerciseTarget?
+    @State private var showReorderSheet: Bool = false
 
     private let isNew: Bool
     private let onSave: (WorkoutSession) -> Void
@@ -112,6 +113,15 @@ public struct WorkoutEditorSheet: View {
                     ToolbarItem(placement: .cancellationAction) {
                         ModalCloseButton("Cancel") { dismiss() }
                     }
+                    if draft.exercises.count > 1 {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            Button {
+                                showReorderSheet = true
+                            } label: {
+                                Label("Reorder", systemImage: "arrow.up.arrow.down")
+                            }
+                        }
+                    }
                     ToolbarItem(placement: .confirmationAction) {
                         ModalConfirmButton("Save") {
                             saveDraft()
@@ -125,8 +135,17 @@ public struct WorkoutEditorSheet: View {
                     }
                 }
                 .sheet(item: $swapTarget) { target in
-                    ExercisePickerSheet { def in
+                    let currentDef = exerciseMap[draft.exercises.first(where: { $0.id == target.id })?.exerciseId ?? ""]
+                    ExercisePickerSheet(
+                        title: "Replace Exercise",
+                        initialFilter: currentDef?.muscleGroup
+                    ) { def in
                         swapExercise(exLogID: target.id, to: def)
+                    }
+                }
+                .sheet(isPresented: $showReorderSheet) {
+                    ReorderExercisesSheet(exercises: draft.exercises) { reordered in
+                        draft.exercises = reordered
                     }
                 }
             }
@@ -343,8 +362,22 @@ public struct WorkoutEditorSheet: View {
             .padding(.horizontal, isWide ? SetRowMetrics.wideHorizontalPadding : SetRowMetrics.compactHorizontalPadding)
 
             // Grouped Set Rows (connected Drop Sets, Failure, Warm-up, Superset)
+            let isTreadmill = CardioMetricsEngine.supportsTreadmillMetrics(for: def)
             ForEach(groups) { group in
                 SetGroupContainerView(group: group) { item in
+                    let estCal = isTreadmill
+                        ? CardioMetricsEngine.estimateSet(
+                            item.workoutSet,
+                            exercise: def,
+                            explicitGait: exLog.cardioGait,
+                            biometrics: store.resolvedBiometrics()
+                        )?.estimatedActiveKcal
+                        : CardioMetricsEngine.estimateCaloriesForCardioSet(
+                            item.workoutSet,
+                            exercise: def,
+                            explicitGait: exLog.cardioGait,
+                            biometrics: store.resolvedBiometrics()
+                        )
                     SetRowView(
                         set: item.workoutSet,
                         index: item.index,
@@ -358,6 +391,8 @@ public struct WorkoutEditorSheet: View {
                         showCompletionButton: false,
                         showInlineUnits: true,
                         useInlineRPEMenu: true,
+                        supportsTreadmillMetrics: isTreadmill,
+                        estimatedCaloriesPlaceholder: estCal,
                         unitPreferences: store.unitPreferences,
                         onUpdate: { updated in
                             updateSet(exLogID: exLog.id, setID: item.workoutSet.id, with: updated)
@@ -368,6 +403,39 @@ public struct WorkoutEditorSheet: View {
                         }
                     )
                 }
+            }
+
+            if isTreadmill, let ei = draft.exercises.firstIndex(where: { $0.id == exLog.id }) {
+                let estSteps = CardioMetricsEngine.totalEstimatedSteps(
+                    in: draft.exercises[ei],
+                    exercise: def,
+                    biometrics: store.resolvedBiometrics()
+                )
+                HStack(spacing: 8) {
+                    Image(systemName: "shoeprints.fill")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(AppTheme.skyAccent)
+                    Text(estSteps > 0 ? "~\(UnitConverter.formatInteger(Double(estSteps))) steps" : "Est. steps")
+                        .nativeNumeric(.caption, weight: .semibold)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Toggle(
+                        "Add to Daily Steps",
+                        isOn: Binding(
+                            get: { draft.exercises[ei].countTowardDailySteps ?? false },
+                            set: { draft.exercises[ei].countTowardDailySteps = $0 }
+                        )
+                    )
+                    .labelsHidden()
+                    .tint(AppTheme.skyAccent)
+                    Text("Daily Steps")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 7)
+                .background(AppTheme.secondarySurface(for: colorScheme))
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             }
 
             Button {
@@ -414,7 +482,8 @@ public struct WorkoutEditorSheet: View {
             durationSec: last?.durationSec,
             rpe: last?.rpe,
             setType: .normal,
-            completed: true
+            completed: true,
+            inclinePercent: kind == .cardio ? last?.inclinePercent : nil
         )
         withAnimation(.spring(response: 0.25, dampingFraction: 0.82)) {
             draft.exercises[ei].sets.append(newSet)
@@ -432,7 +501,8 @@ public struct WorkoutEditorSheet: View {
                 WorkoutExerciseLog(
                     id: "we_\(Int(Date().timeIntervalSince1970 * 1000))_\(UUID().uuidString.prefix(4))",
                     exerciseId: def.id,
-                    sets: sets
+                    sets: sets,
+                    countTowardDailySteps: CardioMetricsEngine.supportsTreadmillMetrics(for: def) ? true : nil
                 )
             )
         }
@@ -457,12 +527,30 @@ public struct WorkoutEditorSheet: View {
         cleaned.title = draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             ? L10n.string("Workout Session")
             : draft.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        let exMap = Dictionary(uniqueKeysWithValues: store.appData.exercises.map { ($0.id, $0) })
+        let biometrics = store.resolvedBiometrics()
+        let custom = store.hasCustomHeightAndWeight()
+
         cleaned.exercises = draft.exercises.compactMap { ex in
             guard !ex.sets.isEmpty else { return nil }
             var copy = ex
+            let def = exMap[ex.exerciseId]
+            let isTreadmill = CardioMetricsEngine.supportsTreadmillMetrics(for: def)
             copy.sets = ex.sets.map { s in
                 var sc = s
                 sc.completed = true
+                if isTreadmill {
+                    sc.estimatedSteps = CardioMetricsEngine.estimateSet(
+                        sc,
+                        exercise: def,
+                        explicitGait: ex.cardioGait,
+                        biometrics: biometrics,
+                        hasCustomHeight: custom.hasHeight,
+                        hasCustomWeight: custom.hasWeight
+                    )?.steps
+                } else {
+                    sc.estimatedSteps = nil
+                }
                 return sc
             }
             return copy

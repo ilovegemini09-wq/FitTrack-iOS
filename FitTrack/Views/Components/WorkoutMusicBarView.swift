@@ -271,6 +271,7 @@ public struct WorkoutMusicBarView: View {
                             .frame(width: 30, height: 30)
                     }
                     .buttonStyle(.glass)
+                    .tint(.primary)
                     .glassEffectID("prev", in: musicNamespace)
                     .disabled(!controlsEnabled)
                     .opacity(controlsEnabled ? 1.0 : 0.38)
@@ -301,6 +302,7 @@ public struct WorkoutMusicBarView: View {
                             .frame(width: 30, height: 30)
                     }
                     .buttonStyle(.glass)
+                    .tint(.primary)
                     .glassEffectID("next", in: musicNamespace)
                     .disabled(!controlsEnabled)
                     .opacity(controlsEnabled ? 1.0 : 0.38)
@@ -361,16 +363,23 @@ public struct WorkoutMusicBarView: View {
 
     @ViewBuilder
     private var connectSpotifyPillButton: some View {
+        let spotifyGreen = Color(hex: MusicAppShortcut.spotify.accentHex)
         if #available(iOS 26.0, *) {
             Button {
                 audioManager.impactLight()
                 musicManager.spotify.connect()
             } label: {
-                Label("Connect Spotify", systemImage: "waveform.circle.fill")
-                    .font(.caption.weight(.semibold))
+                HStack(spacing: 5) {
+                    Image(systemName: "waveform.circle.fill")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(spotifyGreen)
+                    Text("Connect Spotify")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Color.primary)
+                }
             }
             .buttonStyle(.glass)
-            .tint(Color(hex: MusicAppShortcut.spotify.accentHex))
+            .tint(.primary)
         } else {
             Button {
                 audioManager.impactLight()
@@ -378,10 +387,10 @@ public struct WorkoutMusicBarView: View {
             } label: {
                 Label("Connect Spotify", systemImage: "waveform.circle.fill")
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(Color(hex: MusicAppShortcut.spotify.accentHex))
+                    .foregroundStyle(spotifyGreen)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 6)
-                    .background(Color(hex: MusicAppShortcut.spotify.accentHex).opacity(0.14))
+                    .background(spotifyGreen.opacity(0.14))
                     .clipShape(Capsule())
             }
             .buttonStyle(.liquidGlassPill)
@@ -392,17 +401,23 @@ public struct WorkoutMusicBarView: View {
     private var browseMusicButton: some View {
         let tintColor: Color = musicManager.browseMode == .spotifyLibrary
             ? Color(hex: MusicAppShortcut.spotify.accentHex)
-            : AppTheme.electricBlue
+            : AppTheme.adaptiveBlue(for: colorScheme)
 
         if #available(iOS 26.0, *) {
             Button {
                 handleBrowseMusicTap()
             } label: {
-                Label("Browse", systemImage: "music.note.list")
-                    .font(.caption.weight(.semibold))
+                HStack(spacing: 5) {
+                    Image(systemName: "music.note.list")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(tintColor)
+                    Text("Browse")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Color.primary)
+                }
             }
             .buttonStyle(.glass)
-            .tint(tintColor)
+            .tint(.primary)
             .accessibilityLabel(L10n.string("Browse Music"))
         } else {
             Button {
@@ -485,6 +500,7 @@ public struct WorkoutMusicBarView: View {
                 label
             }
             .buttonStyle(.glass)
+            .tint(.primary)
             .background {
                 AudioRoutePickerHostView(controller: routePickerController)
                     .allowsHitTesting(false)
@@ -533,6 +549,7 @@ public struct WorkoutMusicBarView: View {
                     label
                 }
                 .buttonStyle(.glass)
+                .tint(.primary)
             }
         } else {
             Button {

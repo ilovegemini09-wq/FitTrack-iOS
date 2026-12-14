@@ -54,6 +54,8 @@ public struct SetRowView: View {
     public let showCompletionButton: Bool
     public let showInlineUnits: Bool
     public let useInlineRPEMenu: Bool
+    public let supportsTreadmillMetrics: Bool
+    public let estimatedCaloriesPlaceholder: Double?
     public let unitPreferences: UnitPreferences
     public let onUpdate: (WorkoutSet) -> Void
     public let onToggleComplete: (Bool) -> Void
@@ -63,11 +65,15 @@ public struct SetRowView: View {
     @State private var repsText: String
     @State private var distanceText: String
     @State private var durationText: String
+    @State private var inclineText: String
+    @State private var speedText: String
+    @State private var caloriesText: String
+    @State private var isSyncingFromModel: Bool = false
     @State private var completionBurst: Bool = false
     @FocusState private var focusedField: Field?
 
-    private enum Field {
-        case weight, reps, distance, duration
+    private enum Field: Hashable {
+        case weight, reps, distance, duration, incline, speed, calories
     }
 
     private struct RPEPillOption: Identifiable, Sendable {
@@ -99,6 +105,8 @@ public struct SetRowView: View {
         showCompletionButton: Bool = true,
         showInlineUnits: Bool = false,
         useInlineRPEMenu: Bool = false,
+        supportsTreadmillMetrics: Bool = false,
+        estimatedCaloriesPlaceholder: Double? = nil,
         unitPreferences: UnitPreferences,
         onUpdate: @escaping (WorkoutSet) -> Void,
         onToggleComplete: @escaping (Bool) -> Void,
@@ -116,6 +124,8 @@ public struct SetRowView: View {
         self.showCompletionButton = showCompletionButton
         self.showInlineUnits = showInlineUnits
         self.useInlineRPEMenu = useInlineRPEMenu
+        self.supportsTreadmillMetrics = supportsTreadmillMetrics
+        self.estimatedCaloriesPlaceholder = estimatedCaloriesPlaceholder
         self.unitPreferences = unitPreferences
         self.onUpdate = onUpdate
         self.onToggleComplete = onToggleComplete
@@ -125,6 +135,21 @@ public struct SetRowView: View {
         _repsText = State(initialValue: String(set.reps))
         _distanceText = State(initialValue: UnitConverter.formatNumber(UnitConverter.displayDistance(set.distanceKm ?? 0, unit: unitPreferences.distance)))
         _durationText = State(initialValue: DateKey.formatDurationMMSS(set.durationSec ?? 0))
+        if let inc = set.inclinePercent, inc > 0 {
+            _inclineText = State(initialValue: UnitConverter.formatNumber(inc))
+        } else {
+            _inclineText = State(initialValue: "")
+        }
+        if let spd = UnitConverter.displaySpeed(distanceKm: set.distanceKm ?? 0, durationSec: set.durationSec ?? 0, unit: unitPreferences.distance) {
+            _speedText = State(initialValue: UnitConverter.formatNumber(spd))
+        } else {
+            _speedText = State(initialValue: "")
+        }
+        if let kcal = set.caloriesKcal, kcal > 0 {
+            _caloriesText = State(initialValue: String(Int(kcal.rounded())))
+        } else {
+            _caloriesText = State(initialValue: "")
+        }
     }
 
     private var setType: SetType { self.set.setType ?? .normal }
@@ -175,7 +200,11 @@ public struct SetRowView: View {
         switch kind {
         case .cardio:
             let dist = UnitConverter.formatNumber(UnitConverter.displayDistance(prev.distanceKm ?? 0, unit: unitPreferences.distance))
-            return ("\(dist) × \(DateKey.formatDurationMMSS(prev.durationSec ?? 0))", rpeText)
+            let base = "\(dist) × \(DateKey.formatDurationMMSS(prev.durationSec ?? 0))"
+            if let inc = prev.inclinePercent, inc > 0 {
+                return ("\(base) · \(UnitConverter.formatIncline(inc))", rpeText)
+            }
+            return (base, rpeText)
         case .reps:
             return (L10n.format("%lld reps", prev.reps), rpeText)
         case .strength:
@@ -202,6 +231,10 @@ public struct SetRowView: View {
                 if showCompletionButton {
                     completeButton
                 }
+            }
+
+            if kind == .cardio {
+                cardioExtraMetricsRow
             }
 
             if !isWide && !useInlineRPEMenu {
@@ -231,10 +264,100 @@ public struct SetRowView: View {
                 )
         )
         .animation(.spring(response: 0.28, dampingFraction: 0.78), value: set.completed)
-        .onChange(of: unitPreferences) { _, newPrefs in
-            weightText = UnitConverter.formatWeightValue(set.weightKg, unit: newPrefs.weight)
-            distanceText = UnitConverter.formatNumber(UnitConverter.displayDistance(set.distanceKm ?? 0, unit: newPrefs.distance))
+        .onChange(of: focusedField) { oldField, newField in
+            guard let target = newField, target != oldField else { return }
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(35))
+                guard focusedField == target else { return }
+                UIApplication.shared.sendAction(#selector(UIResponder.selectAll(_:)), to: nil, from: nil, for: nil)
+            }
         }
+        .onChange(of: unitPreferences) { _, newPrefs in
+            syncFromModel {
+                weightText = UnitConverter.formatWeightValue(set.weightKg, unit: newPrefs.weight)
+                distanceText = UnitConverter.formatNumber(UnitConverter.displayDistance(set.distanceKm ?? 0, unit: newPrefs.distance))
+                if let spd = UnitConverter.displaySpeed(distanceKm: set.distanceKm ?? 0, durationSec: set.durationSec ?? 0, unit: newPrefs.distance) {
+                    speedText = UnitConverter.formatNumber(spd)
+                } else {
+                    speedText = ""
+                }
+            }
+        }
+        .onChange(of: set.weightKg) { _, newWeight in
+            let formatted = UnitConverter.formatWeightValue(newWeight, unit: unitPreferences.weight)
+            let currentParsed = Double(weightText.replacingOccurrences(of: ",", with: "."))
+            let expectedDisplay = UnitConverter.displayWeight(newWeight, unit: unitPreferences.weight)
+            let differs = currentParsed.map { abs($0 - expectedDisplay) > 0.05 } ?? !weightText.isEmpty
+            if focusedField != .weight || differs {
+                if weightText != formatted {
+                    syncFromModel { weightText = formatted }
+                }
+            }
+        }
+        .onChange(of: set.reps) { _, newReps in
+            let formatted = String(newReps)
+            let currentParsed = Int(repsText)
+            if focusedField != .reps || currentParsed != newReps {
+                if repsText != formatted {
+                    syncFromModel { repsText = formatted }
+                }
+            }
+        }
+        .onChange(of: set.distanceKm) { _, newDist in
+            let displayDist = UnitConverter.displayDistance(newDist ?? 0, unit: unitPreferences.distance)
+            let formatted = UnitConverter.formatNumber(displayDist)
+            let currentParsed = Double(distanceText.replacingOccurrences(of: ",", with: "."))
+            let differs = currentParsed.map { abs($0 - displayDist) > 0.05 } ?? !distanceText.isEmpty
+            if focusedField != .distance && differs && distanceText != formatted {
+                syncFromModel { distanceText = formatted }
+            }
+            if focusedField != .speed {
+                let nextSpeed: String = if let spd = UnitConverter.displaySpeed(distanceKm: newDist ?? 0, durationSec: set.durationSec ?? 0, unit: unitPreferences.distance) {
+                    UnitConverter.formatNumber(spd)
+                } else {
+                    ""
+                }
+                if speedText != nextSpeed {
+                    syncFromModel { speedText = nextSpeed }
+                }
+            }
+        }
+        .onChange(of: set.durationSec) { _, newDur in
+            let formatted = DateKey.formatDurationMMSS(newDur ?? 0)
+            if focusedField != .duration && durationText != formatted {
+                syncFromModel { durationText = formatted }
+            }
+            if focusedField != .speed {
+                let nextSpeed: String = if let spd = UnitConverter.displaySpeed(distanceKm: set.distanceKm ?? 0, durationSec: newDur ?? 0, unit: unitPreferences.distance) {
+                    UnitConverter.formatNumber(spd)
+                } else {
+                    ""
+                }
+                if speedText != nextSpeed {
+                    syncFromModel { speedText = nextSpeed }
+                }
+            }
+        }
+        .onChange(of: set.inclinePercent) { _, newInc in
+            guard focusedField != .incline else { return }
+            let formatted = (newInc ?? 0) > 0 ? UnitConverter.formatNumber(newInc ?? 0) : ""
+            if inclineText != formatted {
+                syncFromModel { inclineText = formatted }
+            }
+        }
+        .onChange(of: set.caloriesKcal) { _, newCal in
+            guard focusedField != .calories else { return }
+            let formatted = (newCal ?? 0) > 0 ? String(Int((newCal ?? 0).rounded())) : ""
+            if caloriesText != formatted {
+                syncFromModel { caloriesText = formatted }
+            }
+        }
+    }
+
+    private func syncFromModel(_ apply: () -> Void) {
+        isSyncingFromModel = true
+        apply()
+        isSyncingFromModel = false
     }
 
     // MARK: - Subviews
@@ -311,6 +434,7 @@ public struct SetRowView: View {
                         .nativeNumeric(.callout, weight: .semibold)
                         .frame(maxWidth: isWide ? 72 : .infinity)
                         .onChange(of: distanceText) { _, newVal in
+                            guard !isSyncingFromModel else { return }
                             let clean = newVal.replacingOccurrences(of: ",", with: ".")
                             if let d = Double(clean), d.isFinite {
                                 var next = set
@@ -346,6 +470,7 @@ public struct SetRowView: View {
                         .nativeNumeric(.footnote, weight: .bold)
                         .frame(maxWidth: isWide ? 72 : .infinity)
                         .onChange(of: durationText) { _, newVal in
+                            guard !isSyncingFromModel else { return }
                             var next = set
                             next.durationSec = DateKey.parseDurationMMSS(newVal)
                             onUpdate(next)
@@ -367,6 +492,7 @@ public struct SetRowView: View {
                             .nativeNumeric(.callout, weight: .semibold)
                             .frame(maxWidth: isWide ? 72 : .infinity)
                             .onChange(of: weightText) { _, newVal in
+                                guard !isSyncingFromModel else { return }
                                 let clean = newVal.replacingOccurrences(of: ",", with: ".")
                                 if let w = Double(clean), w.isFinite {
                                     var next = set
@@ -400,6 +526,7 @@ public struct SetRowView: View {
                         .nativeNumeric(.callout, weight: .semibold)
                         .frame(maxWidth: isWide ? 72 : .infinity)
                         .onChange(of: repsText) { _, newVal in
+                            guard !isSyncingFromModel else { return }
                             if let r = Int(newVal) {
                                 var next = set
                                 next.reps = max(0, r)
@@ -433,11 +560,18 @@ public struct SetRowView: View {
                 .frame(width: isWide ? SetRowMetrics.wideWeightOrDistanceWidth : nil, height: inputHeight)
                 .background(AppTheme.secondarySurface(for: colorScheme))
                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .onTapGesture { focusedField = .distance }
                 .onChange(of: distanceText) { _, newVal in
+                    guard !isSyncingFromModel else { return }
                     let clean = newVal.replacingOccurrences(of: ",", with: ".")
                     if let d = Double(clean), d.isFinite {
                         var next = set
                         next.distanceKm = UnitConverter.canonicalDistance(d, unit: unitPreferences.distance)
+                        onUpdate(next)
+                    } else if clean.isEmpty {
+                        var next = set
+                        next.distanceKm = 0
                         onUpdate(next)
                     }
                 }
@@ -453,7 +587,10 @@ public struct SetRowView: View {
                 )
                 .background(AppTheme.secondarySurface(for: colorScheme))
                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .onTapGesture { focusedField = .duration }
                 .onChange(of: durationText) { _, newVal in
+                    guard !isSyncingFromModel else { return }
                     var next = set
                     next.durationSec = DateKey.parseDurationMMSS(newVal)
                     onUpdate(next)
@@ -465,11 +602,15 @@ public struct SetRowView: View {
                     .focused($focusedField, equals: .weight)
                     .multilineTextAlignment(.center)
                     .nativeNumeric(.callout, weight: .semibold)
+                    .contentTransition(.numericText())
                     .frame(maxWidth: isWide ? SetRowMetrics.wideWeightOrDistanceWidth : .infinity)
                     .frame(width: isWide ? SetRowMetrics.wideWeightOrDistanceWidth : nil, height: inputHeight)
                     .background(AppTheme.secondarySurface(for: colorScheme))
                     .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .onTapGesture { focusedField = .weight }
                     .onChange(of: weightText) { _, newVal in
+                        guard !isSyncingFromModel else { return }
                         let clean = newVal.replacingOccurrences(of: ",", with: ".")
                         if let w = Double(clean), w.isFinite {
                             var next = set
@@ -488,6 +629,7 @@ public struct SetRowView: View {
                 .focused($focusedField, equals: .reps)
                 .multilineTextAlignment(.center)
                 .nativeNumeric(.callout, weight: .semibold)
+                .contentTransition(.numericText())
                 .frame(
                     maxWidth: kind == .reps
                         ? (isWide ? SetRowMetrics.wideRepsOnlyWidth : .infinity)
@@ -501,7 +643,10 @@ public struct SetRowView: View {
                 )
                 .background(AppTheme.secondarySurface(for: colorScheme))
                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .onTapGesture { focusedField = .reps }
                 .onChange(of: repsText) { _, newVal in
+                    guard !isSyncingFromModel else { return }
                     if let r = Int(newVal) {
                         var next = set
                         next.reps = max(0, r)
@@ -604,6 +749,131 @@ public struct SetRowView: View {
         }
         .buttonStyle(.liquidGlassIcon)
         .accessibilityLabel(set.completed ? L10n.string("Mark set incomplete") : L10n.string("Mark set complete"))
+    }
+
+    @ViewBuilder
+    private var cardioExtraMetricsRow: some View {
+        let pillHeight: CGFloat = 34
+        let calPlaceholder: String = {
+            if let est = estimatedCaloriesPlaceholder, est > 0 {
+                return "~\(Int(est.rounded()))"
+            }
+            return "0"
+        }()
+
+        HStack(spacing: 6) {
+            if supportsTreadmillMetrics {
+                // Incline (%)
+                HStack(spacing: 3) {
+                    Image(systemName: "arrow.up.right")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(.secondary)
+                    TextField("0", text: $inclineText)
+                        .keyboardType(.decimalPad)
+                        .focused($focusedField, equals: .incline)
+                        .multilineTextAlignment(.trailing)
+                        .nativeNumeric(.caption, weight: .semibold)
+                        .onChange(of: inclineText) { _, newVal in
+                            guard !isSyncingFromModel else { return }
+                            let clean = newVal.replacingOccurrences(of: ",", with: ".")
+                            var next = set
+                            if let inc = Double(clean), inc.isFinite {
+                                next.inclinePercent = max(0, min(40, inc))
+                            } else if clean.isEmpty {
+                                next.inclinePercent = nil
+                            }
+                            onUpdate(next)
+                        }
+                    Text("%")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                }
+                .padding(.horizontal, 8)
+                .frame(maxWidth: .infinity, minHeight: pillHeight, maxHeight: pillHeight)
+                .background(AppTheme.secondarySurface(for: colorScheme))
+                .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                .onTapGesture { focusedField = .incline }
+                .accessibilityLabel(L10n.string("Incline percent"))
+
+                // Speed (km/h or mph) — bidirectionally synced with Distance & Time
+                HStack(spacing: 3) {
+                    Image(systemName: "speedometer")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                    TextField("0", text: $speedText)
+                        .keyboardType(.decimalPad)
+                        .focused($focusedField, equals: .speed)
+                        .multilineTextAlignment(.trailing)
+                        .nativeNumeric(.caption, weight: .semibold)
+                        .onChange(of: speedText) { _, newVal in
+                            guard !isSyncingFromModel, focusedField == .speed else { return }
+                            let clean = newVal.replacingOccurrences(of: ",", with: ".")
+                            let dur = set.durationSec ?? 0
+                            if let spd = Double(clean), spd.isFinite, spd > 0, dur > 0 {
+                                let derivedKm = UnitConverter.canonicalDistanceKm(
+                                    fromDisplaySpeed: spd,
+                                    durationSec: dur,
+                                    unit: unitPreferences.distance
+                                )
+                                var next = set
+                                next.distanceKm = derivedKm
+                                syncFromModel {
+                                    distanceText = UnitConverter.formatNumber(
+                                        UnitConverter.displayDistance(derivedKm, unit: unitPreferences.distance)
+                                    )
+                                }
+                                onUpdate(next)
+                            }
+                        }
+                    Text(UnitConverter.speedUnitLabel(for: unitPreferences.distance))
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .fixedSize()
+                }
+                .padding(.horizontal, 8)
+                .frame(maxWidth: .infinity, minHeight: pillHeight, maxHeight: pillHeight)
+                .background(AppTheme.secondarySurface(for: colorScheme))
+                .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                .onTapGesture { focusedField = .speed }
+                .accessibilityLabel(L10n.string("Speed"))
+            }
+
+            // Calories (kcal)
+            HStack(spacing: 3) {
+                Image(systemName: "flame.fill")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(AppTheme.coralOrange)
+                TextField(calPlaceholder, text: $caloriesText)
+                    .keyboardType(.numberPad)
+                    .focused($focusedField, equals: .calories)
+                    .multilineTextAlignment(.trailing)
+                    .nativeNumeric(.caption, weight: .semibold)
+                    .onChange(of: caloriesText) { _, newVal in
+                        guard !isSyncingFromModel else { return }
+                        let clean = newVal.replacingOccurrences(of: ",", with: ".")
+                        var next = set
+                        if let kcal = Double(clean), kcal.isFinite, kcal > 0 {
+                            next.caloriesKcal = kcal.rounded()
+                        } else if clean.isEmpty {
+                            next.caloriesKcal = nil
+                        }
+                        onUpdate(next)
+                    }
+                Text("kcal")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .fixedSize()
+            }
+            .padding(.horizontal, 8)
+            .frame(maxWidth: .infinity, minHeight: pillHeight, maxHeight: pillHeight)
+            .background(AppTheme.secondarySurface(for: colorScheme))
+            .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+            .onTapGesture { focusedField = .calories }
+            .accessibilityLabel(L10n.string("Calories"))
+        }
     }
 
     private var compactRPERow: some View {

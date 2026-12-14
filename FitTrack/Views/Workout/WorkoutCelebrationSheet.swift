@@ -63,6 +63,7 @@ public struct WorkoutCelebrationSheet: View {
                                     VStack(spacing: 12) {
                                         trophyHeroHeader(compact: sheetLayout.isCompactHeight)
                                         keyTotalsRow(data: data)
+                                        cardioSummaryCardIfPresent
                                         bodyweightQuickLogCard
                                     }
                                     .frame(maxWidth: .infinity)
@@ -86,6 +87,7 @@ public struct WorkoutCelebrationSheet: View {
                                 VStack(spacing: 16) {
                                     trophyHeroHeader(compact: false)
                                     keyTotalsRow(data: data)
+                                    cardioSummaryCardIfPresent
                                     bodyweightQuickLogCard
                                     effortRatingCard(data: data)
                                     trainerCheckInCard
@@ -158,6 +160,51 @@ public struct WorkoutCelebrationSheet: View {
                     await runCelebrationChoreography()
                 }
             }
+        }
+    }
+
+    @ViewBuilder
+    private var cardioSummaryCardIfPresent: some View {
+        let totalSteps = session.exercises.flatMap(\.sets).filter(\.completed).compactMap(\.estimatedSteps).reduce(0, +)
+        let calEst = store.workoutCalorieEstimate(for: session)
+        let hasCardio = session.exercises.contains { ex in
+            store.appData.exercises.first(where: { $0.id == ex.exerciseId })?.kind == .cardio
+        }
+        if hasCardio && (totalSteps > 0 || calEst.caloriesKcal > 0) {
+            HStack(spacing: 12) {
+                if totalSteps > 0 {
+                    HStack(spacing: 8) {
+                        Image(systemName: "shoeprints.fill")
+                            .font(.callout.weight(.semibold))
+                            .foregroundStyle(AppTheme.skyAccent)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text("~\(UnitConverter.formatInteger(Double(totalSteps)))")
+                                .nativeNumeric(.headline, weight: .bold)
+                            Text("Est. Steps")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                if calEst.caloriesKcal > 0 {
+                    HStack(spacing: 8) {
+                        Image(systemName: "flame.fill")
+                            .font(.callout.weight(.semibold))
+                            .foregroundStyle(AppTheme.coralOrange)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text("\(Int(calEst.caloriesKcal.rounded())) kcal")
+                                .nativeNumeric(.headline, weight: .bold)
+                            Text("Workout Burn")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            .fitTrackCard(padding: 14)
+            .opacity(statsOpacity)
         }
     }
 
@@ -538,6 +585,7 @@ public struct WorkoutCelebrationSheet: View {
             Button(title) { adjustWeight(delta) }
                 .nativeNumeric(.subheadline, weight: .semibold)
                 .buttonStyle(.glass)
+                .tint(.primary)
         } else {
             Button(title) { adjustWeight(delta) }
                 .nativeNumeric(.subheadline, weight: .semibold)

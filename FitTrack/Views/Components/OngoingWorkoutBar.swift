@@ -192,6 +192,7 @@ private struct NativeAccessoryOngoingWorkoutContent: View {
                         }
                         .font(.caption2.weight(.semibold))
                         .buttonStyle(.glass)
+                        .tint(.primary)
 
                         Button("Discard") {
                             confirmDiscard = false

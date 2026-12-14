@@ -100,4 +100,56 @@ final class SchemaCompatibilityTests: XCTestCase {
         XCTAssertTrue(html.contains("playsinline=1"))
         XCTAssertTrue(html.contains("dQw4w9WgXcQ"))
     }
+
+    func testCardioInclineCaloriesStepsRoundTripAndLegacyDecoding() throws {
+        // Legacy JSON without inclinePercent, caloriesKcal, estimatedSteps, cardioGait, countTowardDailySteps
+        let legacyJSON = """
+        {
+          "schemaVersion": 1,
+          "exercises": [],
+          "workouts": [
+            {
+              "id": "wk_legacy",
+              "title": "Walk",
+              "date": "2026-12-01",
+              "startedAt": "2026-12-01T08:00:00Z",
+              "durationSec": 1800,
+              "exercises": [
+                {
+                  "id": "we_1",
+                  "exerciseId": "walk",
+                  "sets": [
+                    { "id": "s_1", "weightKg": 0, "reps": 1, "distanceKm": 2.0, "durationSec": 1800, "completed": true }
+                  ]
+                }
+              ]
+            }
+          ],
+          "bodyweight": [],
+          "measurements": []
+        }
+        """
+        let decodedLegacy = try AppDataValidator.validateAndParse(legacyJSON).get()
+        let legacySet = try XCTUnwrap(decodedLegacy.workouts.first?.exercises.first?.sets.first)
+        XCTAssertNil(legacySet.inclinePercent)
+        XCTAssertNil(legacySet.caloriesKcal)
+        XCTAssertNil(legacySet.estimatedSteps)
+
+        // New fields round-trip
+        var updated = decodedLegacy
+        updated.workouts[0].exercises[0].cardioGait = .walking
+        updated.workouts[0].exercises[0].countTowardDailySteps = true
+        updated.workouts[0].exercises[0].sets[0].inclinePercent = 12.0
+        updated.workouts[0].exercises[0].sets[0].caloriesKcal = 310
+        updated.workouts[0].exercises[0].sets[0].estimatedSteps = 3420
+
+        let serialized = try AppDataValidator.serializeCompactJSON(updated)
+        let restored = try AppDataValidator.validateAndParse(serialized).get()
+        let restoredEx = try XCTUnwrap(restored.workouts.first?.exercises.first)
+        XCTAssertEqual(restoredEx.cardioGait, .walking)
+        XCTAssertEqual(restoredEx.countTowardDailySteps, true)
+        XCTAssertEqual(restoredEx.sets[0].inclinePercent, 12.0)
+        XCTAssertEqual(restoredEx.sets[0].caloriesKcal, 310)
+        XCTAssertEqual(restoredEx.sets[0].estimatedSteps, 3420)
+    }
 }
