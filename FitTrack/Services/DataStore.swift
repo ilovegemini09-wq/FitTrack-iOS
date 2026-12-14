@@ -36,6 +36,7 @@ public final class DataStore {
     public private(set) var routines: [RoutineTemplate]
     public private(set) var activeProgramState: ActiveProgramState?
     public private(set) var programCoachState: ProgramCoachState
+    public private(set) var injuryProfile: InjuryProfile
     public private(set) var userProfile: UserProfile
     public private(set) var homeBentoItems: [HomeBentoItem]
     public private(set) var onboardingCompleted: Bool
@@ -140,6 +141,7 @@ public final class DataStore {
         self.routines = persistence.loadRoutines()
         self.activeProgramState = persistence.loadActiveProgramState()
         self.programCoachState = persistence.loadProgramCoachState()
+        self.injuryProfile = persistence.loadInjuryProfile()
         self.userProfile = persistence.loadUserProfile()
         self.homeBentoItems = persistence.loadHomeBentoLayout()
         var restoredDraft = persistence.loadActiveDraft()
@@ -410,6 +412,8 @@ public final class DataStore {
         persistence.saveDeletedDefaultExerciseIDs([])
         programCoachState = .empty
         persistence.saveProgramCoachState(.empty)
+        injuryProfile = .none
+        persistence.saveInjuryProfile(.none)
         commitLocalAppData { data in
             data = SeedData.createEmptyAppData()
         }
@@ -441,16 +445,14 @@ public final class DataStore {
             if programToPin.id == result.topProgram.id {
                 return result.recommendedWeeklyWorkouts
             }
-            if programToPin.supportedDayCounts.contains(input.daysPerWeek) {
-                return max(2, min(6, input.daysPerWeek))
-            }
-            let closest = programToPin.supportedDayCounts.min { lhs, rhs in
-                let dl = abs(lhs - input.daysPerWeek)
-                let dr = abs(rhs - input.daysPerWeek)
-                return dl == dr ? lhs < rhs : dl < dr
-            } ?? programToPin.daysPerWeek
-            return max(2, min(6, closest))
+            return max(2, min(6, input.daysPerWeek))
         }()
+
+        let adaptedProgramToPin = ProgramPersonalizer.adapt(
+            programToPin,
+            for: input,
+            injuryProfile: input.injuryProfile
+        ).program
 
         if appLanguage != input.language {
             appLanguage = input.language
@@ -536,9 +538,12 @@ public final class DataStore {
             }
         }
 
-        pinActiveProgram(programToPin)
+        injuryProfile = input.injuryProfile
+        persistence.saveInjuryProfile(input.injuryProfile)
+
+        pinActiveProgram(adaptedProgramToPin, appliedSurvey: input)
         if importProgramRoutines {
-            _ = importProgramToRoutines(programToPin)
+            _ = importProgramToRoutines(adaptedProgramToPin)
         }
 
         lastOnboardingSurvey = input
@@ -1193,10 +1198,21 @@ public final class DataStore {
         return program.days.allSatisfy { routineIDs.contains("prog-\($0.id)") }
     }
 
-    public func pinActiveProgram(_ program: WorkoutProgram?) {
+    public func pinActiveProgram(
+        _ program: WorkoutProgram?,
+        appliedSurvey: OnboardingSurveyInput? = nil
+    ) {
         if let program {
-            if activeProgramState?.programId == program.id { return }
-            let next = ActiveProgramState(programId: program.id)
+            if activeProgramState?.programId == program.id && appliedSurvey == nil {
+                return
+            }
+            let next = ActiveProgramState(
+                programId: program.id,
+                completedDayIDs: activeProgramState?.programId == program.id ? (activeProgramState?.completedDayIDs ?? []) : [],
+                completedCycles: activeProgramState?.programId == program.id ? (activeProgramState?.completedCycles ?? 0) : 0,
+                startedAt: activeProgramState?.programId == program.id ? (activeProgramState?.startedAt ?? Date()) : Date(),
+                appliedSurvey: appliedSurvey
+            )
             activeProgramState = next
             persistence.saveActiveProgramState(next)
         } else {
@@ -1206,9 +1222,73 @@ public final class DataStore {
         publishWidgetSnapshot()
     }
 
+    public func resolvedProgramAdaptation(for programId: String) -> AdaptedProgramResult? {
+        guard let base = ProgramCatalog.program(id: programId) else { return nil }
+        let surveyForProgram: OnboardingSurveyInput? = (activeProgramState?.programId == programId)
+            ? (activeProgramState?.appliedSurvey ?? lastOnboardingSurvey)
+            : nil
+        if surveyForProgram != nil || injuryProfile.isActive {
+            return ProgramPersonalizer.adapt(
+                base,
+                for: surveyForProgram,
+                injuryProfile: injuryProfile
+            )
+        }
+        return AdaptedProgramResult(program: base)
+    }
+
+    public func resolvedProgram(id: String) -> WorkoutProgram? {
+        resolvedProgramAdaptation(for: id)?.program
+    }
+
+    public func resolvedActiveProgramAdaptation() -> AdaptedProgramResult? {
+        guard let state = activeProgramState else { return nil }
+        return resolvedProgramAdaptation(for: state.programId)
+    }
+
+    public func updateInjuryProfile(_ next: InjuryProfile) {
+        injuryProfile = next
+        persistence.saveInjuryProfile(next)
+
+        if var survey = lastOnboardingSurvey {
+            survey.injuryProfile = next
+            lastOnboardingSurvey = survey
+            persistence.saveOnboardingSurvey(survey)
+        }
+
+        if var state = activeProgramState {
+            if var applied = state.appliedSurvey {
+                applied.injuryProfile = next
+                state.appliedSurvey = applied
+                activeProgramState = state
+                persistence.saveActiveProgramState(state)
+            }
+            if let base = ProgramCatalog.program(id: state.programId),
+               isProgramImported(base),
+               let adapted = resolvedProgram(id: state.programId) {
+                _ = importProgramToRoutines(adapted)
+            }
+        }
+        publishWidgetSnapshot()
+    }
+
+    public func markInjuryHealed() {
+        updateInjuryProfile(.none)
+    }
+
+    public func extendInjuryRecovery(byWeeks weeks: Int, now: Date = Date()) {
+        guard injuryProfile.isActive else { return }
+        updateInjuryProfile(injuryProfile.extending(byWeeks: weeks, now: now))
+    }
+
+    public func markInjuryOngoing() {
+        guard injuryProfile.isActive else { return }
+        updateInjuryProfile(injuryProfile.markingOngoing())
+    }
+
     public func markActiveProgramDayCompleted(_ dayId: String) {
         guard var state = activeProgramState,
-              let program = ProgramCatalog.program(id: state.programId) else {
+              let program = resolvedProgram(id: state.programId) else {
             return
         }
         if !state.completedDayIDs.contains(dayId) {
@@ -1595,7 +1675,7 @@ public final class DataStore {
             switch mode {
             case .smartStart:
                 if let state = activeProgramState,
-                   let program = ProgramCatalog.program(id: state.programId),
+                   let program = resolvedProgram(id: state.programId),
                    let nextDay = state.nextDay(in: program) {
                     startProgramDay(nextDay, program: program)
                 } else {
@@ -1625,10 +1705,11 @@ public final class DataStore {
                 return .workout
             }
             if let programId, let dayId,
-               let (program, day) = ProgramCatalog.day(programId: programId, dayId: dayId) {
+               let program = resolvedProgram(id: programId),
+               let day = program.days.first(where: { $0.id == dayId }) {
                 startProgramDay(day, program: program)
             } else if let state = activeProgramState,
-                      let program = ProgramCatalog.program(id: state.programId),
+                      let program = resolvedProgram(id: state.programId),
                       let nextDay = state.nextDay(in: program) {
                 startProgramDay(nextDay, program: program)
             } else {
@@ -1664,7 +1745,7 @@ public final class DataStore {
         var upNextEstimatedMinutes: Int?
 
         if let state = activeProgramState,
-           let program = ProgramCatalog.program(id: state.programId),
+           let program = resolvedProgram(id: state.programId),
            let day = state.nextDay(in: program) {
             upNextProgramId = program.id
             upNextProgramName = program.localizedTitle(locale: resolvedLocale)

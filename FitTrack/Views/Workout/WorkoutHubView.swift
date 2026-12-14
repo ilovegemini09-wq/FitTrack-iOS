@@ -11,6 +11,7 @@ public struct WorkoutHubView: View {
     @State private var showProgramLibrary = false
     @State private var selectedProgram: WorkoutProgram?
     @State private var previewProgramDayId: String?
+    @State private var showInjurySheet = false
     @Namespace private var programZoomNamespace
 
     private var exerciseMap: [String: ExerciseDefinition] {
@@ -43,11 +44,20 @@ public struct WorkoutHubView: View {
                     .buttonStyle(.liquidGlassPill)
                 }
 
+                // Recovery Check-In Prompt (only when an injury timeline has expired)
+                if store.injuryProfile.isRecoveryCheckInDue() {
+                    recoveryCheckInCard
+                }
+
                 // Active Personalized Plan (Promoted to top)
                 if let activeState = store.activeProgramState,
-                   let activeProgram = ProgramCatalog.program(id: activeState.programId),
-                   let nextDay = activeState.nextDay(in: activeProgram) {
-                    activePlanHeroCard(program: activeProgram, state: activeState, nextDay: nextDay)
+                   let activeAdaptation = store.resolvedActiveProgramAdaptation(),
+                   let nextDay = activeState.nextDay(in: activeAdaptation.program) {
+                    activePlanHeroCard(
+                        program: activeAdaptation.program,
+                        state: activeState,
+                        nextDay: nextDay
+                    )
                 }
 
                 // Start Empty Workout + Repeat Last Session
@@ -157,6 +167,11 @@ public struct WorkoutHubView: View {
         .sheet(item: $selectedProgram) { program in
             ProgramDetailSheet(program: program)
                 .zoomSheetTransitionIfAvailable(sourceID: program.id, in: programZoomNamespace)
+        }
+        .sheet(isPresented: $showInjurySheet) {
+            InjuryRecoverySheet()
+                .environment(store)
+                .environment(\.locale, store.resolvedLocale)
         }
         .onChange(of: store.activeProgramState) { _, _ in
             previewProgramDayId = nil
@@ -342,6 +357,7 @@ public struct WorkoutHubView: View {
                     .font(.caption.weight(.semibold))
             }
             .buttonStyle(.glass)
+            .tint(.primary)
         } else {
             Button {
                 showProgramLibrary = true
@@ -498,6 +514,32 @@ public struct WorkoutHubView: View {
                 }
             }
 
+            // Active Injury Notice (subtle, single-line, tappable; hidden when healthy)
+            if store.injuryProfile.isActive {
+                Button {
+                    showInjurySheet = true
+                } label: {
+                    HStack(spacing: 7) {
+                        Image(systemName: "checkmark.shield.fill")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(Color(hex: 0xF59E0B))
+                        Text(store.injuryProfile.shortBannerLabel(locale: store.resolvedLocale))
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(.primary)
+                            .lineLimit(1)
+                        Spacer(minLength: 4)
+                        Text("Update")
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 7)
+                    .background(Color(hex: 0xF59E0B).opacity(colorScheme == .dark ? 0.16 : 0.10))
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                }
+                .buttonStyle(.plain)
+            }
+
             // Active Coach Tuning summary pill + one-tap Reset
             if let coachAdjustment, !coachAdjustment.isBaseline {
                 let summary = coachAdjustment.activeSummaryChips().joined(separator: " · ")
@@ -587,6 +629,79 @@ public struct WorkoutHubView: View {
         .fitTrackCard(padding: 16)
     }
 
+    private var recoveryCheckInCard: some View {
+        let areasText = store.injuryProfile.areasLabel(locale: store.resolvedLocale)
+
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                Image(systemName: "heart.text.square.fill")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(AppTheme.tealCyan)
+                    .frame(width: 36, height: 36)
+                    .background(AppTheme.tealCyan.opacity(0.14))
+                    .clipShape(Circle())
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Recovery Check-In")
+                        .font(.subheadline.weight(.bold))
+                    Text(L10n.format("How is your %@ feeling now?", locale: store.resolvedLocale, areasText))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            Button {
+                UINotificationFeedbackGenerator().notificationOccurred(.success)
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.82)) {
+                    store.markInjuryHealed()
+                }
+            } label: {
+                Label("Healed — Restore Full Plan", systemImage: "checkmark.circle.fill")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 9)
+                    .background(AppTheme.tealCyan)
+                    .clipShape(Capsule())
+            }
+            .buttonStyle(.liquidGlassPill)
+
+            HStack(spacing: 6) {
+                extendPill(L10n.string("+1 wk", locale: store.resolvedLocale)) {
+                    store.extendInjuryRecovery(byWeeks: 1)
+                }
+                extendPill(L10n.string("+2 wks", locale: store.resolvedLocale)) {
+                    store.extendInjuryRecovery(byWeeks: 2)
+                }
+                extendPill(L10n.string("+4 wks", locale: store.resolvedLocale)) {
+                    store.extendInjuryRecovery(byWeeks: 4)
+                }
+                extendPill(L10n.string("Ongoing", locale: store.resolvedLocale)) {
+                    store.markInjuryOngoing()
+                }
+            }
+        }
+        .fitTrackCard(padding: 16)
+    }
+
+    private func extendPill(_ title: String, action: @escaping () -> Void) -> some View {
+        Button {
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
+                action()
+            }
+        } label: {
+            Text(title)
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(.primary)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 6)
+                .background(AppTheme.secondarySurface(for: colorScheme))
+                .clipShape(Capsule())
+        }
+        .buttonStyle(.liquidGlassPill)
+    }
+
     @ViewBuilder
     private func viewPlanPillButton(program: WorkoutProgram) -> some View {
         if #available(iOS 26.0, *) {
@@ -597,6 +712,7 @@ public struct WorkoutHubView: View {
                     .font(.caption.weight(.semibold))
             }
             .buttonStyle(.glass)
+            .tint(.primary)
         } else {
             Button {
                 selectedProgram = program

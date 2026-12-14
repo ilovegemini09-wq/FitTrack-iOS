@@ -44,6 +44,7 @@ public struct SettingsTabView: View {
     @State private var showUnitsSheet = false
     @State private var showProfileSheet = false
     @State private var showRetakeSurvey = false
+    @State private var showInjurySheet = false
     @State private var showCloudAuthForm = false
     @State private var showHealthPermissionAlert = false
     @State private var showHealthEntitlementAlert = false
@@ -137,6 +138,41 @@ public struct SettingsTabView: View {
                             } icon: {
                                 Image(systemName: "sparkles")
                                     .foregroundStyle(AppTheme.electricBlue)
+                            }
+
+                            Spacer()
+
+                            Image(systemName: "chevron.right")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(.tertiary)
+                        }
+                        .padding(.vertical, 2)
+                    }
+                    .buttonStyle(.plain)
+
+                    Button {
+                        showInjurySheet = true
+                    } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "bandage.fill")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(store.injuryProfile.isActive ? Color(hex: 0xF59E0B) : AppTheme.tealCyan)
+                                .frame(width: 30, height: 30)
+                                .background((store.injuryProfile.isActive ? Color(hex: 0xF59E0B) : AppTheme.tealCyan).opacity(0.12))
+                                .clipShape(Circle())
+
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Injuries & Recovery")
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(.primary)
+                                Text(
+                                    store.injuryProfile.isActive
+                                        ? store.injuryProfile.shortBannerLabel(locale: store.resolvedLocale)
+                                        : L10n.string("No active injuries", locale: store.resolvedLocale)
+                                )
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
                             }
 
                             Spacer()
@@ -482,6 +518,11 @@ public struct SettingsTabView: View {
                 }
                 .environment(store)
                 .environment(\.locale, store.resolvedLocale)
+            }
+            .sheet(isPresented: $showInjurySheet) {
+                InjuryRecoverySheet()
+                    .environment(store)
+                    .environment(\.locale, store.resolvedLocale)
             }
             .sheet(isPresented: $showUnitsSheet) {
                 MeasurementUnitsSheet()

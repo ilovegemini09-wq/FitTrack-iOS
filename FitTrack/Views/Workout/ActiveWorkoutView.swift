@@ -13,6 +13,7 @@ public struct ActiveWorkoutView: View {
     @State private var confirmDiscard = false
     @State private var isKeyboardVisible = false
     @State private var lastCoachOutcome: LiveCoachActionOutcome?
+    @State private var showInjurySheet = false
     @Namespace private var exerciseDetailNamespace
     @Namespace private var workoutActionsNamespace
     @Namespace private var liveCoachNamespace
@@ -33,6 +34,31 @@ public struct ActiveWorkoutView: View {
             ScrollView(.vertical) {
                 VStack(spacing: 14) {
                     headerCard(draft: draft)
+
+                    if store.injuryProfile.isActive {
+                        Button {
+                            showInjurySheet = true
+                        } label: {
+                            HStack(spacing: 7) {
+                                Image(systemName: "checkmark.shield.fill")
+                                    .font(.caption.weight(.bold))
+                                    .foregroundStyle(Color(hex: 0xF59E0B))
+                                Text(store.injuryProfile.shortBannerLabel(locale: store.resolvedLocale))
+                                    .font(.caption2.weight(.semibold))
+                                    .foregroundStyle(.primary)
+                                    .lineLimit(1)
+                                Spacer(minLength: 4)
+                                Text("Update")
+                                    .font(.caption2.weight(.bold))
+                                    .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
+                            }
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 8)
+                            .background(Color(hex: 0xF59E0B).opacity(colorScheme == .dark ? 0.16 : 0.10))
+                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        }
+                        .buttonStyle(.plain)
+                    }
 
                     liveCoachSection(draft: draft)
 
@@ -156,6 +182,11 @@ public struct ActiveWorkoutView: View {
                 ExerciseDetailSheet(exercise: ex)
                     .zoomSheetTransitionIfAvailable(sourceID: ex.id, in: exerciseDetailNamespace)
             }
+            .sheet(isPresented: $showInjurySheet) {
+                InjuryRecoverySheet()
+                    .environment(store)
+                    .environment(\.locale, store.resolvedLocale)
+            }
         }
     }
 
@@ -204,6 +235,7 @@ public struct ActiveWorkoutView: View {
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.glass)
+                        .tint(.primary)
                         .controlSize(.large)
                         .glassEffectID("keepWorkout", in: workoutActionsNamespace)
 
@@ -324,6 +356,8 @@ public struct ActiveWorkoutView: View {
 
                     musicBarToggleButton
 
+                    workoutOptionsMenu
+
                     finishWorkoutButton
                 }
             } else {
@@ -341,6 +375,8 @@ public struct ActiveWorkoutView: View {
                         timerToggleButton
 
                         musicBarToggleButton
+
+                        workoutOptionsMenu
 
                         finishWorkoutButton
                     }
@@ -451,6 +487,29 @@ public struct ActiveWorkoutView: View {
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
+    }
+
+    private var workoutOptionsMenu: some View {
+        Menu {
+            Button {
+                showInjurySheet = true
+            } label: {
+                Label(
+                    store.injuryProfile.isActive
+                        ? L10n.string("Update Injury & Recovery", locale: store.resolvedLocale)
+                        : L10n.string("Report Injury / Joint Pain", locale: store.resolvedLocale),
+                    systemImage: "bandage.fill"
+                )
+            }
+        } label: {
+            Image(systemName: "ellipsis.circle")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(.primary)
+                .frame(width: 34, height: 34)
+                .background(AppTheme.secondarySurface(for: colorScheme))
+                .clipShape(Circle())
+        }
+        .accessibilityLabel(L10n.string("Workout options", locale: store.resolvedLocale))
     }
 
     private var timerToggleButton: some View {
@@ -826,6 +885,7 @@ public struct ActiveWorkoutView: View {
                                     .frame(height: 30)
                             }
                             .buttonStyle(.glass)
+                            .tint(.primary)
                             .glassEffectID(action.rawValue, in: liveCoachNamespace)
                         }
                     }

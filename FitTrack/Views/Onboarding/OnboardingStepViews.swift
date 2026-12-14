@@ -415,6 +415,186 @@ struct OnboardingTrainingProfileStepView: View {
     }
 }
 
+// MARK: - Step 4: Injuries & Joint Sensitivity (Optional)
+
+struct OnboardingInjuriesStepView: View {
+    @Environment(DataStore.self) private var store
+    @Environment(\.colorScheme) private var colorScheme
+    @Bindable var viewModel: OnboardingViewModel
+
+    var body: some View {
+        let noInjuriesSelected = viewModel.selectedInjuryAreas.isEmpty
+
+        VStack(alignment: .leading, spacing: 20) {
+            OnboardingStepHeader(
+                title: "Any Injuries or Sensitive Areas?",
+                subtitle: "We'll automatically swap aggravating moves or lighten loads while you recover."
+            )
+
+            // Default "No injuries" card
+            OnboardingSelectableCard(
+                icon: "checkmark.shield.fill",
+                accent: AppTheme.tealCyan,
+                title: L10n.string("No injuries — all clear", locale: store.resolvedLocale),
+                subtitle: L10n.string("Keep full exercise variety with zero restrictions", locale: store.resolvedLocale),
+                isSelected: noInjuriesSelected
+            ) {
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                withAnimation(.spring(response: 0.30, dampingFraction: 0.82)) {
+                    viewModel.clearInjuries()
+                }
+            }
+
+            // 7 expandable anatomical cards
+            VStack(spacing: 10) {
+                ForEach(InjuryArea.allCases) { area in
+                    injuryAreaCard(area)
+                }
+            }
+
+            // Sensitivity toggle & recovery timeline when any injury is active
+            if !noInjuriesSelected {
+                VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("How should we adapt your workouts?")
+                            .font(.subheadline.weight(.bold))
+
+                        Picker("Sensitivity Mode", selection: $viewModel.injurySensitivityMode) {
+                            ForEach(InjurySensitivityMode.allCases) { mode in
+                                Text(mode.localizedTitle(locale: store.resolvedLocale)).tag(mode)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+
+                        Text(viewModel.injurySensitivityMode.localizedDescription(locale: store.resolvedLocale))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    Divider()
+
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Estimated recovery timeline")
+                            .font(.subheadline.weight(.bold))
+
+                        LazyVGrid(
+                            columns: [GridItem(.adaptive(minimum: 130), spacing: 8)],
+                            alignment: .leading,
+                            spacing: 8
+                        ) {
+                            ForEach(InjuryRecoveryTimeline.allCases) { timeline in
+                                let isSelected = viewModel.injuryRecoveryTimeline == timeline
+                                Button {
+                                    UISelectionFeedbackGenerator().selectionChanged()
+                                    viewModel.injuryRecoveryTimeline = timeline
+                                } label: {
+                                    Text(timeline.localizedTitle(locale: store.resolvedLocale))
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundStyle(isSelected ? .white : .primary)
+                                        .frame(maxWidth: .infinity)
+                                        .padding(.vertical, 10)
+                                        .padding(.horizontal, 10)
+                                        .background(
+                                            isSelected
+                                                ? AnyShapeStyle(AppTheme.electricBlue)
+                                                : AnyShapeStyle(AppTheme.secondarySurface(for: colorScheme))
+                                        )
+                                        .clipShape(Capsule())
+                                }
+                                .buttonStyle(.liquidGlassPill)
+                            }
+                        }
+
+                        Text("We'll use this timeline to keep your plan safe during recovery and check in when you're ready to return.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .padding(16)
+                .liquidGlassRoundedRect(cornerRadius: 22, interactive: false)
+                .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+        }
+    }
+
+    private func injuryAreaCard(_ area: InjuryArea) -> some View {
+        let isSelected = viewModel.selectedInjuryAreas.contains(area)
+
+        return VStack(alignment: .leading, spacing: 10) {
+            Button {
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                withAnimation(.spring(response: 0.30, dampingFraction: 0.82)) {
+                    viewModel.toggleInjuryArea(area)
+                }
+            } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: area.iconName)
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(isSelected ? .white : area.accentColor)
+                        .frame(width: 38, height: 38)
+                        .background(isSelected ? area.accentColor : area.accentColor.opacity(0.14))
+                        .clipShape(Circle())
+
+                    Text(area.localizedTitle(locale: store.resolvedLocale))
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(.primary)
+                        .multilineTextAlignment(.leading)
+
+                    Spacer()
+
+                    Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                        .font(.title3)
+                        .foregroundStyle(isSelected ? area.accentColor : Color.secondary.opacity(0.35))
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+
+            if isSelected {
+                LazyVGrid(
+                    columns: [GridItem(.adaptive(minimum: 125), spacing: 6)],
+                    alignment: .leading,
+                    spacing: 6
+                ) {
+                    ForEach(area.conditionKeys, id: \.self) { condKey in
+                        let condSelected = viewModel.selectedInjuryConditions.contains(condKey)
+                        Button {
+                            UISelectionFeedbackGenerator().selectionChanged()
+                            viewModel.toggleInjuryCondition(condKey)
+                        } label: {
+                            Text(L10n.string(condKey, locale: store.resolvedLocale))
+                                .font(.caption2.weight(.semibold))
+                                .lineLimit(1)
+                                .foregroundStyle(condSelected ? .white : .primary)
+                                .frame(maxWidth: .infinity)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 6)
+                                .background(condSelected ? area.accentColor : AppTheme.secondarySurface(for: colorScheme))
+                                .clipShape(Capsule())
+                        }
+                        .buttonStyle(.liquidGlassPill)
+                    }
+                }
+                .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+        }
+        .padding(14)
+        .background(
+            isSelected
+                ? area.accentColor.opacity(colorScheme == .dark ? 0.14 : 0.08)
+                : AppTheme.cardBackground(for: colorScheme)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .strokeBorder(
+                    isSelected ? area.accentColor : AppTheme.cardBorder(for: colorScheme),
+                    lineWidth: isSelected ? 1.5 : 1
+                )
+        )
+    }
+}
+
 // MARK: - Step 5: Apple Health Quick-Fill + Biometrics
 
 struct OnboardingBiometricsStepView: View {

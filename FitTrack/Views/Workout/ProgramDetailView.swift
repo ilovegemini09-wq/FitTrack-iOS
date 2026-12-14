@@ -4,14 +4,16 @@ public struct ProgramDetailSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     public let program: WorkoutProgram
+    public let isAdaptedPreview: Bool
 
-    public init(program: WorkoutProgram) {
+    public init(program: WorkoutProgram, isAdaptedPreview: Bool = false) {
         self.program = program
+        self.isAdaptedPreview = isAdaptedPreview
     }
 
     public var body: some View {
         NavigationStack {
-            ProgramDetailView(program: program) {
+            ProgramDetailView(program: program, isAdaptedPreview: isAdaptedPreview) {
                 dismiss()
             }
             .toolbar {
@@ -29,12 +31,21 @@ public struct ProgramDetailView: View {
     @Environment(\.responsiveLayout) private var layout
 
     public let program: WorkoutProgram
+    public let isAdaptedPreview: Bool
     public var onStartWorkout: () -> Void
 
     @State private var selectedDayIndex: Int = 0
     @State private var detailExercise: ExerciseDefinition?
     @State private var importFeedback = false
+    @State private var showInjurySheet = false
     @Namespace private var ctaNamespace
+
+    private var resolvedProgram: WorkoutProgram {
+        if isAdaptedPreview {
+            return program
+        }
+        return store.resolvedProgram(id: program.id) ?? program
+    }
 
     private var exerciseMap: [String: ExerciseDefinition] {
         var map = Dictionary(uniqueKeysWithValues: SeedData.defaultExercises.map { ($0.id, $0) })
@@ -45,9 +56,10 @@ public struct ProgramDetailView: View {
     }
 
     private var selectedDay: ProgramDay? {
-        guard !program.days.isEmpty else { return nil }
-        let safeIndex = max(0, min(program.days.count - 1, selectedDayIndex))
-        return program.days[safeIndex]
+        let days = resolvedProgram.days
+        guard !days.isEmpty else { return nil }
+        let safeIndex = max(0, min(days.count - 1, selectedDayIndex))
+        return days[safeIndex]
     }
 
     private var isPinned: Bool {
@@ -55,22 +67,29 @@ public struct ProgramDetailView: View {
     }
 
     private var isImported: Bool {
-        store.isProgramImported(program)
+        store.isProgramImported(resolvedProgram)
     }
 
-    public init(program: WorkoutProgram, onStartWorkout: @escaping () -> Void = {}) {
+    public init(
+        program: WorkoutProgram,
+        isAdaptedPreview: Bool = false,
+        onStartWorkout: @escaping () -> Void = {}
+    ) {
         self.program = program
+        self.isAdaptedPreview = isAdaptedPreview
         self.onStartWorkout = onStartWorkout
     }
 
     public var body: some View {
+        let activeProgram = resolvedProgram
+
         ScrollView(.vertical) {
             VStack(alignment: .leading, spacing: 16) {
-                heroCard
+                heroCard(for: activeProgram)
 
-                if program.days.count > 1 {
+                if activeProgram.days.count > 1 {
                     Picker("Program Day", selection: $selectedDayIndex) {
-                        ForEach(Array(program.days.enumerated()), id: \.element.id) { idx, day in
+                        ForEach(Array(activeProgram.days.enumerated()), id: \.element.id) { idx, day in
                             Text(L10n.format("Day %lld", day.dayNumber)).tag(idx)
                         }
                     }
@@ -78,7 +97,7 @@ public struct ProgramDetailView: View {
                 }
 
                 if let day = selectedDay {
-                    dayDetailCard(day)
+                    dayDetailCard(day, in: activeProgram)
                 }
             }
             .responsivePageContainer(
@@ -89,25 +108,46 @@ public struct ProgramDetailView: View {
         }
         .softTopAndBottomScrollEdgeEffect()
         .background(AppTheme.canvasBackground(for: colorScheme).ignoresSafeArea())
-        .navigationTitle(program.localizedTitle())
+        .navigationTitle(activeProgram.localizedTitle())
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if !isAdaptedPreview {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        Button {
+                            showInjurySheet = true
+                        } label: {
+                            Label(
+                                store.injuryProfile.isActive
+                                    ? L10n.string("Update Injury & Recovery", locale: store.resolvedLocale)
+                                    : L10n.string("Report Injury / Joint Pain", locale: store.resolvedLocale),
+                                systemImage: "bandage.fill"
+                            )
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis.circle")
+                    }
+                    .tint(.primary)
+                }
+            }
+        }
         .modifier(
             ProgramDetailBottomBar(
                 selectedDayNumber: selectedDay?.dayNumber ?? 1,
                 isImported: isImported || importFeedback,
-                accentColor: program.goal.accentColor,
+                accentColor: activeProgram.goal.accentColor,
                 namespace: ctaNamespace,
                 onStartDay: {
                     guard let day = selectedDay else { return }
                     let generator = UIImpactFeedbackGenerator(style: .medium)
                     generator.impactOccurred()
-                    store.startProgramDay(day, program: program)
+                    store.startProgramDay(day, program: activeProgram)
                     onStartWorkout()
                 },
                 onImportProgram: {
                     let generator = UIImpactFeedbackGenerator(style: .light)
                     generator.impactOccurred()
-                    _ = store.importProgramToRoutines(program)
+                    _ = store.importProgramToRoutines(activeProgram)
                     withAnimation(.spring(response: 0.34, dampingFraction: 0.78)) {
                         importFeedback = true
                     }
@@ -117,30 +157,35 @@ public struct ProgramDetailView: View {
         .sheet(item: $detailExercise) { ex in
             ExerciseDetailSheet(exercise: ex)
         }
+        .sheet(isPresented: $showInjurySheet) {
+            InjuryRecoverySheet()
+                .environment(store)
+                .environment(\.locale, store.resolvedLocale)
+        }
         .onAppear {
             if isPinned,
-               let next = store.activeProgramState?.nextDay(in: program),
-               let idx = program.days.firstIndex(where: { $0.id == next.id }) {
+               let next = store.activeProgramState?.nextDay(in: activeProgram),
+               let idx = activeProgram.days.firstIndex(where: { $0.id == next.id }) {
                 selectedDayIndex = idx
             }
         }
     }
 
-    private var heroCard: some View {
+    private func heroCard(for activeProgram: WorkoutProgram) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
-                Image(systemName: program.iconName)
+                Image(systemName: activeProgram.iconName)
                     .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(program.goal.accentColor)
+                    .foregroundStyle(activeProgram.goal.accentColor)
                     .frame(width: 42, height: 42)
-                    .background(program.goal.accentColor.opacity(0.14))
+                    .background(activeProgram.goal.accentColor.opacity(0.14))
                     .clipShape(Circle())
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(program.goal.localizedTitle())
+                    Text(activeProgram.goal.localizedTitle())
                         .font(.caption.weight(.bold))
-                        .foregroundStyle(program.goal.accentColor)
-                    Text(program.localizedAudienceTag())
+                        .foregroundStyle(activeProgram.goal.accentColor)
+                    Text(activeProgram.localizedAudienceTag())
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(.secondary)
                 }
@@ -151,7 +196,7 @@ public struct ProgramDetailView: View {
                     let generator = UIImpactFeedbackGenerator(style: .light)
                     generator.impactOccurred()
                     withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
-                        store.pinActiveProgram(isPinned ? nil : program)
+                        store.pinActiveProgram(isPinned ? nil : activeProgram)
                     }
                 } label: {
                     Label(
@@ -162,30 +207,55 @@ public struct ProgramDetailView: View {
                     .foregroundStyle(isPinned ? .white : .primary)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 7)
-                    .background(isPinned ? program.goal.accentColor : AppTheme.secondarySurface(for: colorScheme))
+                    .background(isPinned ? activeProgram.goal.accentColor : AppTheme.secondarySurface(for: colorScheme))
                     .clipShape(Capsule())
                 }
                 .buttonStyle(.liquidGlassPill)
             }
 
             VStack(alignment: .leading, spacing: 4) {
-                Text(program.localizedTitle())
+                Text(activeProgram.localizedTitle())
                     .font(.system(size: 20, weight: .bold))
-                Text(program.localizedOverview())
+                Text(activeProgram.localizedOverview())
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    metaPill(icon: "calendar", text: program.localizedScheduleBadge())
-                    metaPill(icon: "clock", text: L10n.format("~%lld min", program.minutesPerSession))
-                    metaPill(icon: "chart.bar.fill", text: program.level.localizedTitle())
-                    metaPill(icon: "arrow.triangle.2.circlepath", text: L10n.format("%lld wks", program.durationWeeks))
+                    metaPill(icon: "calendar", text: activeProgram.localizedScheduleBadge())
+                    metaPill(icon: "clock", text: L10n.format("~%lld min", activeProgram.minutesPerSession))
+                    metaPill(icon: "chart.bar.fill", text: activeProgram.level.localizedTitle())
+                    metaPill(icon: "arrow.triangle.2.circlepath", text: L10n.format("%lld wks", activeProgram.durationWeeks))
                 }
             }
 
-            if let coachAdjustment = store.resolvedCoachAdjustment(programId: program.id),
+            if store.injuryProfile.isActive {
+                Button {
+                    showInjurySheet = true
+                } label: {
+                    HStack(spacing: 7) {
+                        Image(systemName: "checkmark.shield.fill")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(Color(hex: 0xF59E0B))
+                        Text(store.injuryProfile.shortBannerLabel(locale: store.resolvedLocale))
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(.primary)
+                            .lineLimit(1)
+                        Spacer(minLength: 4)
+                        Text("Update")
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 7)
+                    .background(Color(hex: 0xF59E0B).opacity(colorScheme == .dark ? 0.16 : 0.10))
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                }
+                .buttonStyle(.plain)
+            }
+
+            if let coachAdjustment = store.resolvedCoachAdjustment(programId: activeProgram.id),
                !coachAdjustment.isBaseline {
                 let summary = coachAdjustment.activeSummaryChips().joined(separator: " · ")
                 HStack(spacing: 8) {
@@ -201,7 +271,7 @@ public struct ProgramDetailView: View {
                         let generator = UIImpactFeedbackGenerator(style: .light)
                         generator.impactOccurred()
                         withAnimation(.spring(response: 0.28, dampingFraction: 0.80)) {
-                            store.resetCoachAdjustments(forProgramId: program.id)
+                            store.resetCoachAdjustments(forProgramId: activeProgram.id)
                         }
                     } label: {
                         Text("Reset")
@@ -223,9 +293,9 @@ public struct ProgramDetailView: View {
         .fitTrackCard(padding: 16)
     }
 
-    private func dayDetailCard(_ day: ProgramDay) -> some View {
+    private func dayDetailCard(_ day: ProgramDay, in activeProgram: WorkoutProgram) -> some View {
         let isCompleted = isPinned && (store.activeProgramState?.completedDayIDs.contains(day.id) ?? false)
-        let coachAdjustment = store.resolvedCoachAdjustment(programId: program.id, programDayId: day.id)
+        let coachAdjustment = store.resolvedCoachAdjustment(programId: activeProgram.id, programDayId: day.id)
         let adjustedTotalSets = day.prescriptions.enumerated().reduce(0) { sum, entry in
             let def = exerciseMap[entry.element.exerciseId]
             let kind = def?.kind ?? .strength
@@ -392,6 +462,7 @@ private struct ProgramDetailBottomBar: ViewModifier {
                             .padding(.horizontal, 6)
                         }
                         .buttonStyle(.glass)
+                        .tint(.primary)
                         .glassEffectID("import-program-action", in: namespace)
 
                         Button(action: onStartDay) {

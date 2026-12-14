@@ -482,6 +482,9 @@ final class OnboardingAndRecommenderTests: XCTestCase {
         vm.equipment = .fullGym
 
         vm.goNext()
+        XCTAssertEqual(vm.step, .injuries)
+
+        vm.goNext()
         XCTAssertEqual(vm.step, .biometrics)
         vm.ageYears = 26
         vm.heightCm = 165

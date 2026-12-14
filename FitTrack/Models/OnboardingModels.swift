@@ -133,6 +133,7 @@ public struct OnboardingSurveyInput: Codable, Equatable, Hashable, Sendable {
     public var currentWeightKg: Double?
     public var targetWeightKg: Double?
     public var activityLevel: ActivityLevel
+    public var injuryProfile: InjuryProfile
 
     public static let `default` = OnboardingSurveyInput()
 
@@ -152,7 +153,8 @@ public struct OnboardingSurveyInput: Codable, Equatable, Hashable, Sendable {
         heightCm: Double? = nil,
         currentWeightKg: Double? = nil,
         targetWeightKg: Double? = nil,
-        activityLevel: ActivityLevel = .moderatelyActive
+        activityLevel: ActivityLevel = .moderatelyActive,
+        injuryProfile: InjuryProfile = .none
     ) {
         self.language = language
         self.units = units
@@ -170,6 +172,50 @@ public struct OnboardingSurveyInput: Codable, Equatable, Hashable, Sendable {
         self.currentWeightKg = currentWeightKg
         self.targetWeightKg = targetWeightKg
         self.activityLevel = activityLevel
+        self.injuryProfile = injuryProfile
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case language
+        case units
+        case gender
+        case primaryGoal
+        case focusAreas
+        case focusMuscles
+        case experienceLevel
+        case daysPerWeek
+        case minutesPerSession
+        case equipment
+        case ageYears
+        case dateOfBirth
+        case heightCm
+        case currentWeightKg
+        case targetWeightKg
+        case activityLevel
+        case injuryProfile
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            language: try c.decodeIfPresent(AppLanguage.self, forKey: .language) ?? .system,
+            units: try c.decodeIfPresent(UnitPreferences.self, forKey: .units) ?? .default,
+            gender: try c.decodeIfPresent(BiologicalSexOption.self, forKey: .gender) ?? .notSpecified,
+            primaryGoal: try c.decodeIfPresent(ProgramGoal.self, forKey: .primaryGoal) ?? .muscleBuilding,
+            focusAreas: try c.decodeIfPresent([OnboardingFocusArea].self, forKey: .focusAreas) ?? [],
+            focusMuscles: try c.decodeIfPresent([MuscleGroup].self, forKey: .focusMuscles) ?? [],
+            experienceLevel: try c.decodeIfPresent(ProgramLevel.self, forKey: .experienceLevel) ?? .beginner,
+            daysPerWeek: try c.decodeIfPresent(Int.self, forKey: .daysPerWeek) ?? 3,
+            minutesPerSession: try c.decodeIfPresent(Int.self, forKey: .minutesPerSession) ?? 45,
+            equipment: try c.decodeIfPresent(TrainingEnvironment.self, forKey: .equipment) ?? .fullGym,
+            ageYears: try c.decodeIfPresent(Int.self, forKey: .ageYears),
+            dateOfBirth: try c.decodeIfPresent(Date.self, forKey: .dateOfBirth),
+            heightCm: try c.decodeIfPresent(Double.self, forKey: .heightCm),
+            currentWeightKg: try c.decodeIfPresent(Double.self, forKey: .currentWeightKg),
+            targetWeightKg: try c.decodeIfPresent(Double.self, forKey: .targetWeightKg),
+            activityLevel: try c.decodeIfPresent(ActivityLevel.self, forKey: .activityLevel) ?? .moderatelyActive,
+            injuryProfile: try c.decodeIfPresent(InjuryProfile.self, forKey: .injuryProfile) ?? .none
+        )
     }
 
     public var effectiveFocusMuscles: Set<MuscleGroup> {

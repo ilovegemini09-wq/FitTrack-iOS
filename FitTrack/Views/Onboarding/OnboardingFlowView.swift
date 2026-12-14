@@ -65,7 +65,7 @@ public struct OnboardingFlowView: View {
                     ToolbarItem(placement: .principal) {
                         OnboardingProgressPill(
                             stepNumber: stepNum,
-                            totalSteps: 4,
+                            totalSteps: 5,
                             progress: progress
                         )
                     }
@@ -141,7 +141,7 @@ public struct OnboardingFlowView: View {
                 .environment(\.locale, store.resolvedLocale)
         }
         .sheet(item: $previewProgram) { program in
-            ProgramDetailSheet(program: program)
+            ProgramDetailSheet(program: program, isAdaptedPreview: true)
                 .environment(store)
                 .environment(\.locale, store.resolvedLocale)
                 .zoomSheetTransitionIfAvailable(sourceID: "onboarding-program-preview", in: previewNamespace)
@@ -160,6 +160,8 @@ public struct OnboardingFlowView: View {
                 OnboardingGoalAndFocusStepView(viewModel: viewModel)
             case .trainingProfile:
                 OnboardingTrainingProfileStepView(viewModel: viewModel)
+            case .injuries:
+                OnboardingInjuriesStepView(viewModel: viewModel)
             case .biometrics:
                 OnboardingBiometricsStepView(viewModel: viewModel)
             case .buildingPlan:
@@ -247,14 +249,14 @@ private struct OnboardingBottomCTABar: ViewModifier {
         switch step {
         case .welcome:
             return L10n.string("Personalize My Plan", locale: locale)
-        case .gender, .goalAndFocus, .trainingProfile:
+        case .gender, .goalAndFocus, .trainingProfile, .injuries:
             return L10n.string("Continue", locale: locale)
         case .biometrics:
             return L10n.string("Build My Plan", locale: locale)
         case .buildingPlan:
             return ""
         case .planReveal:
-            return L10n.string(isRetake ? "Update My Plan" : "Start This Plan", locale: locale)
+            return L10n.string(isRetake ? "Update My Plan" : "Start My Free Plan", locale: locale)
         }
     }
 
@@ -291,6 +293,7 @@ private struct OnboardingBottomCTABar: ViewModifier {
                                         .frame(maxWidth: .infinity)
                                 }
                                 .buttonStyle(.glass)
+                                .tint(.primary)
                                 .controlSize(.large)
                                 .glassEffectID("onboarding-secondary-cta", in: namespace)
                             }

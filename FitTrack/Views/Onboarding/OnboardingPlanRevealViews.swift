@@ -1,3 +1,4 @@
+import Charts
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -14,9 +15,9 @@ struct OnboardingBuildingPlanView: View {
     @State private var pulseScale: CGFloat = 0.94
 
     private let stageKeys = [
-        "Analyzing your schedule & equipment",
-        "Calculating your daily BMR & TDEE",
-        "Matching your ideal workout split",
+        "Tailoring your schedule & session length",
+        "Applying joint-safe exercise checks",
+        "Projecting your 8-week milestones",
     ]
 
     var body: some View {
@@ -128,11 +129,14 @@ struct OnboardingBuildingPlanView: View {
 struct OnboardingPlanRevealView: View {
     @Environment(DataStore.self) private var store
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @Bindable var viewModel: OnboardingViewModel
     let isRetake: Bool
     let previewNamespace: Namespace.ID
     let onPreviewProgram: (WorkoutProgram) -> Void
+
+    @State private var chartRevealProgress: Double = 0
 
     init(
         viewModel: OnboardingViewModel,
@@ -151,11 +155,20 @@ struct OnboardingPlanRevealView: View {
         let selected = viewModel.selectedProgram ?? result.topProgram
         let isTopPick = (selected.id == result.topProgram.id)
         let alternateOptions = ([result.topProgram] + result.alternatePrograms).filter { $0.id != selected.id }
+        let survey = viewModel.buildSurveyInput()
+        let selectedAdaptation = ProgramPersonalizer.adapt(
+            selected,
+            for: survey,
+            injuryProfile: survey.injuryProfile
+        )
+        let projection = (selected.id == result.topProgram.id)
+            ? result.projection
+            : ProgramPersonalizer.buildEightWeekProjection(for: survey, adaptedProgram: selected)
 
         VStack(alignment: .leading, spacing: 20) {
             OnboardingStepHeader(
-                title: "Your Personalized Plan",
-                subtitle: "Matched to your schedule, equipment, and goal—ready to start right away."
+                title: "Your 8-Week Blueprint Is Ready",
+                subtitle: "100% Free · Built for your exact schedule, equipment, and body."
             )
 
             if isRetake {
@@ -173,11 +186,13 @@ struct OnboardingPlanRevealView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
 
-            heroProgramCard(selected: selected, result: result, isTopPick: isTopPick)
+            projectionCard(projection: projection, selected: selected)
 
-            baselineMetricsStrip(result: result, selected: selected)
+            promiseMetricsStrip(projection: projection, selected: selected)
 
-            dayBreakdownCard(selected: selected)
+            heroProgramCard(selected: selected, result: result, adaptation: selectedAdaptation, isTopPick: isTopPick)
+
+            dayBreakdownCard(selected: selected, adaptation: selectedAdaptation)
 
             if !alternateOptions.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
@@ -190,11 +205,151 @@ struct OnboardingPlanRevealView: View {
                 }
             }
         }
+        .onAppear {
+            if reduceMotion {
+                chartRevealProgress = 1.0
+            } else {
+                chartRevealProgress = 0
+                withAnimation(.easeOut(duration: 0.9)) {
+                    chartRevealProgress = 1.0
+                }
+            }
+        }
+    }
+
+    private func projectionCard(projection: PlanProjection, selected: WorkoutProgram) -> some View {
+        let accent = selected.goal.accentColor
+        let wUnit = viewModel.unitSystem.unitPreferences.weight
+        let headline: String = {
+            switch projection.mode {
+            case .weightLoss, .leanGain:
+                if let wk8 = projection.projectedWeek8WeightKg {
+                    let displayVal = UnitConverter.formatWeightWithUnit(wk8, unit: wUnit)
+                    if let date = projection.estimatedGoalDate {
+                        let df = DateFormatter()
+                        df.locale = store.resolvedLocale
+                        df.setLocalizedDateFormatFromTemplate("MMM yyyy")
+                        return L10n.format("Reach %@ · Goal by %@", locale: store.resolvedLocale, displayVal, df.string(from: date))
+                    }
+                    return L10n.format("Projected %@ in 8 Weeks", locale: store.resolvedLocale, displayVal)
+                }
+                return L10n.format("Projected +%lld%% Strength in 8 Weeks", locale: store.resolvedLocale, projection.projectedStrengthGainPercent)
+            case .strengthAndConsistency:
+                return L10n.format("Projected +%lld%% Strength in 8 Weeks", locale: store.resolvedLocale, projection.projectedStrengthGainPercent)
+            }
+        }()
+
+        let values = projection.points.map { pointValue(for: $0, mode: projection.mode, unit: wUnit) }
+        let minVal = (values.min() ?? 0)
+        let maxVal = (values.max() ?? 100)
+        let span = max(2.0, maxVal - minVal)
+        let yLower = minVal - span * 0.25
+        let yUpper = maxVal + span * 0.25
+
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 8) {
+                Image(systemName: "chart.line.uptrend.xyaxis")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(accent)
+                    .frame(width: 28, height: 28)
+                    .background(accent.opacity(0.14))
+                    .clipShape(Circle())
+
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("8-Week Outlook")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(accent)
+                    Text(headline)
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(.primary)
+                        .lineLimit(2)
+                }
+
+                Spacer()
+
+                Text(L10n.format("%lld sessions", locale: store.resolvedLocale, projection.totalEightWeekSessions))
+                    .font(.caption2.weight(.bold))
+                    .foregroundStyle(AppTheme.tealCyan)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(AppTheme.tealCyan.opacity(0.14))
+                    .clipShape(Capsule())
+            }
+
+            Chart(projection.points) { pt in
+                let baseY = pointValue(for: pt, mode: projection.mode, unit: wUnit)
+                let firstY = pointValue(for: projection.points[0], mode: projection.mode, unit: wUnit)
+                let animatedY = firstY + (baseY - firstY) * chartRevealProgress
+
+                AreaMark(
+                    x: .value("Week", L10n.format("W%lld", locale: store.resolvedLocale, pt.week)),
+                    yStart: .value("Baseline", yLower),
+                    yEnd: .value("Projection", animatedY)
+                )
+                .interpolationMethod(.catmullRom)
+                .foregroundStyle(
+                    LinearGradient(
+                        colors: [accent.opacity(0.28), accent.opacity(0.02)],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
+
+                LineMark(
+                    x: .value("Week", L10n.format("W%lld", locale: store.resolvedLocale, pt.week)),
+                    y: .value("Projection", animatedY)
+                )
+                .interpolationMethod(.catmullRom)
+                .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round))
+                .foregroundStyle(accent)
+
+                PointMark(
+                    x: .value("Week", L10n.format("W%lld", locale: store.resolvedLocale, pt.week)),
+                    y: .value("Projection", animatedY)
+                )
+                .foregroundStyle(pt.week == 8 ? AppTheme.tealCyan : accent)
+                .symbolSize(pt.week == 0 || pt.week == 8 ? 55 : 32)
+            }
+            .chartYScale(domain: yLower...yUpper)
+            .chartYAxis(.hidden)
+            .frame(height: 138)
+
+            HStack(spacing: 6) {
+                milestoneBadge(L10n.string("Wk 2: Momentum", locale: store.resolvedLocale))
+                milestoneBadge(L10n.string("Wk 4: Visible Changes", locale: store.resolvedLocale))
+                milestoneBadge(L10n.string("Wk 8: Goal Milestone", locale: store.resolvedLocale))
+            }
+        }
+        .padding(16)
+        .liquidGlassRoundedRect(cornerRadius: 24, interactive: false)
+    }
+
+    private func pointValue(for pt: ProjectionPoint, mode: PlanProjection.Mode, unit: WeightUnit) -> Double {
+        switch mode {
+        case .weightLoss, .leanGain:
+            return UnitConverter.displayWeight(pt.value, unit: unit)
+        case .strengthAndConsistency:
+            return pt.value
+        }
+    }
+
+    private func milestoneBadge(_ text: String) -> some View {
+        Text(text)
+            .font(.system(size: 10, weight: .semibold))
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 5)
+            .background(AppTheme.secondarySurface(for: colorScheme))
+            .clipShape(Capsule())
     }
 
     private func heroProgramCard(
         selected: WorkoutProgram,
         result: RecommendationResult,
+        adaptation: AdaptedProgramResult,
         isTopPick: Bool
     ) -> some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -216,10 +371,18 @@ struct OnboardingPlanRevealView: View {
                             .background(selected.goal.accentColor)
                             .clipShape(Capsule())
 
-                        Text(selected.requiredEquipment.localizedTitle(locale: store.resolvedLocale))
-                            .font(.caption2.weight(.semibold))
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
+                        if adaptation.hasInjuryAdaptations {
+                            let badgeText = adaptation.swappedExercisesCount > 0
+                                ? L10n.format("Joint-Safe · %lld swaps", locale: store.resolvedLocale, adaptation.swappedExercisesCount)
+                                : L10n.string("Gentle Load", locale: store.resolvedLocale)
+                            Label(badgeText, systemImage: "checkmark.shield.fill")
+                                .font(.caption2.weight(.bold))
+                                .foregroundStyle(AppTheme.tealCyan)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 3)
+                                .background(AppTheme.tealCyan.opacity(0.14))
+                                .clipShape(Capsule())
+                        }
                     }
 
                     Text(selected.localizedTitle(locale: store.resolvedLocale))
@@ -236,7 +399,7 @@ struct OnboardingPlanRevealView: View {
             HStack(spacing: 8) {
                 metaBadge(icon: "calendar", text: selected.localizedScheduleBadge(locale: store.resolvedLocale))
                 metaBadge(icon: "clock", text: L10n.format("~%lld min", locale: store.resolvedLocale, selected.minutesPerSession))
-                metaBadge(icon: "chart.bar.fill", text: selected.level.localizedTitle(locale: store.resolvedLocale))
+                metaBadge(icon: "dumbbell.fill", text: selected.requiredEquipment.localizedTitle(locale: store.resolvedLocale))
             }
 
             if isTopPick {
@@ -272,25 +435,39 @@ struct OnboardingPlanRevealView: View {
         .fitTrackCard(padding: 18)
     }
 
-    private func baselineMetricsStrip(result: RecommendationResult, selected: WorkoutProgram) -> some View {
-        HStack(spacing: 10) {
+    private func promiseMetricsStrip(projection: PlanProjection, selected: WorkoutProgram) -> some View {
+        let wUnit = viewModel.unitSystem.unitPreferences.weight
+        let outcomeValue: String = {
+            if let current = projection.currentWeightKg,
+               let wk8 = projection.projectedWeek8WeightKg {
+                let delta = UnitConverter.displayWeight(wk8, unit: wUnit) - UnitConverter.displayWeight(current, unit: wUnit)
+                let sign = delta >= 0 ? "+" : ""
+                return "\(sign)\(UnitConverter.formatNumber(delta)) \(wUnit.rawValue)"
+            }
+            return "+\(projection.projectedStrengthGainPercent)%"
+        }()
+        let outcomeSubtitle = (projection.mode == .strengthAndConsistency)
+            ? L10n.string("strength boost", locale: store.resolvedLocale)
+            : L10n.string("8-wk target", locale: store.resolvedLocale)
+
+        return HStack(spacing: 10) {
             metricTile(
-                title: "Est. BMR",
-                value: UnitConverter.formatInteger(result.estimatedBMR, locale: store.resolvedLocale),
-                unit: "kcal/day",
+                title: "Your Pace",
+                value: "\(selected.daysPerWeek)d · ~\(selected.minutesPerSession)m",
+                unit: "exact match",
                 accent: AppTheme.electricBlue
             )
             metricTile(
-                title: "Est. TDEE",
-                value: UnitConverter.formatInteger(result.estimatedTDEE, locale: store.resolvedLocale),
-                unit: "kcal/day",
-                accent: AppTheme.coralOrange
+                title: "8-Week Outcome",
+                value: outcomeValue,
+                unit: outcomeSubtitle,
+                accent: AppTheme.tealCyan
             )
             metricTile(
-                title: "Weekly Goal",
-                value: "\(selected.daysPerWeek)",
-                unit: "workouts",
-                accent: AppTheme.tealCyan
+                title: "Weekly Burn",
+                value: "~\(UnitConverter.formatInteger(Double(projection.estimatedWeeklyActiveKcal), locale: store.resolvedLocale))",
+                unit: "kcal/wk",
+                accent: AppTheme.coralOrange
             )
         }
     }
@@ -305,6 +482,7 @@ struct OnboardingPlanRevealView: View {
                 .nativeNumeric(.title3, weight: .bold)
                 .foregroundStyle(accent)
                 .lineLimit(1)
+                .minimumScaleFactor(0.78)
             Text(L10n.string(unit, locale: store.resolvedLocale))
                 .font(.caption2)
                 .foregroundStyle(.secondary)
@@ -320,7 +498,7 @@ struct OnboardingPlanRevealView: View {
         )
     }
 
-    private func dayBreakdownCard(selected: WorkoutProgram) -> some View {
+    private func dayBreakdownCard(selected: WorkoutProgram, adaptation: AdaptedProgramResult) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Weekly Split Breakdown")
                 .font(.headline)
@@ -336,9 +514,16 @@ struct OnboardingPlanRevealView: View {
                             .clipShape(Circle())
 
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(day.localizedTitle(locale: store.resolvedLocale))
-                                .font(.subheadline.weight(.semibold))
-                                .lineLimit(1)
+                            HStack(spacing: 5) {
+                                Text(day.localizedTitle(locale: store.resolvedLocale))
+                                    .font(.subheadline.weight(.semibold))
+                                    .lineLimit(1)
+                                if adaptation.swappedDayIDs.contains(day.id) {
+                                    Image(systemName: "checkmark.shield.fill")
+                                        .font(.caption2)
+                                        .foregroundStyle(AppTheme.tealCyan)
+                                }
+                            }
                             Text(day.localizedFocus(locale: store.resolvedLocale))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
@@ -347,7 +532,7 @@ struct OnboardingPlanRevealView: View {
 
                         Spacer()
 
-                        Text(L10n.format("%lld ex", locale: store.resolvedLocale, day.prescriptions.count))
+                        Text("~\(day.estimatedMinutes)m · \(L10n.format("%lld ex", locale: store.resolvedLocale, day.prescriptions.count))")
                             .font(.caption2.weight(.bold))
                             .foregroundStyle(.secondary)
                             .padding(.horizontal, 8)

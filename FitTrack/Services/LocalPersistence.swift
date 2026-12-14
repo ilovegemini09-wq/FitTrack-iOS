@@ -17,6 +17,7 @@ public enum StorageKeys {
     public static let deletedDefaultExerciseIDs = "fittrack_deleted_default_exercises_v1"
     public static let activeProgramState = "fittrack_active_program_state_v1"
     public static let programCoachState = "fittrack_program_coach_state_v1"
+    public static let injuryProfile = "fittrack_injury_profile_v1"
     public static let onboardingCompleted = "fittrack_onboarding_completed_v1"
     public static let onboardingSurvey = "fittrack_onboarding_survey_v1"
 }
@@ -179,6 +180,28 @@ public final class LocalPersistence: Sendable {
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
         if let data = try? encoder.encode(state) {
+            try? data.write(to: url, options: .atomic)
+        }
+    }
+
+    public func loadInjuryProfile() -> InjuryProfile {
+        let url = fileURL(for: StorageKeys.injuryProfile)
+        guard let data = try? Data(contentsOf: url) else { return .none }
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return (try? decoder.decode(InjuryProfile.self, from: data)) ?? .none
+    }
+
+    public func saveInjuryProfile(_ profile: InjuryProfile) {
+        let url = fileURL(for: StorageKeys.injuryProfile)
+        if !profile.isActive {
+            try? FileManager.default.removeItem(at: url)
+            return
+        }
+        ensureDirectory()
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        if let data = try? encoder.encode(profile) {
             try? data.write(to: url, options: .atomic)
         }
     }

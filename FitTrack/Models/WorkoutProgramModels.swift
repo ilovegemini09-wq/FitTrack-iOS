@@ -248,17 +248,37 @@ public struct ActiveProgramState: Codable, Equatable, Hashable, Sendable {
     public var completedDayIDs: [String]
     public var completedCycles: Int
     public var startedAt: Date
+    public var appliedSurvey: OnboardingSurveyInput?
 
     public init(
         programId: String,
         completedDayIDs: [String] = [],
         completedCycles: Int = 0,
-        startedAt: Date = Date()
+        startedAt: Date = Date(),
+        appliedSurvey: OnboardingSurveyInput? = nil
     ) {
         self.programId = programId
         self.completedDayIDs = completedDayIDs
         self.completedCycles = completedCycles
         self.startedAt = startedAt
+        self.appliedSurvey = appliedSurvey
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case programId
+        case completedDayIDs
+        case completedCycles
+        case startedAt
+        case appliedSurvey
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.programId = try c.decode(String.self, forKey: .programId)
+        self.completedDayIDs = try c.decodeIfPresent([String].self, forKey: .completedDayIDs) ?? []
+        self.completedCycles = try c.decodeIfPresent(Int.self, forKey: .completedCycles) ?? 0
+        self.startedAt = try c.decodeIfPresent(Date.self, forKey: .startedAt) ?? Date()
+        self.appliedSurvey = try c.decodeIfPresent(OnboardingSurveyInput.self, forKey: .appliedSurvey)
     }
 
     public func nextDay(in program: WorkoutProgram) -> ProgramDay? {

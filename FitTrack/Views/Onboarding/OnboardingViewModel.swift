@@ -8,9 +8,10 @@ public enum OnboardingStep: Int, CaseIterable, Identifiable, Hashable, Sendable 
     case gender = 1
     case goalAndFocus = 2
     case trainingProfile = 3
-    case biometrics = 4
-    case buildingPlan = 5
-    case planReveal = 6
+    case injuries = 4
+    case biometrics = 5
+    case buildingPlan = 6
+    case planReveal = 7
 
     public var id: Int { rawValue }
 
@@ -19,14 +20,15 @@ public enum OnboardingStep: Int, CaseIterable, Identifiable, Hashable, Sendable 
         case .gender: return 1
         case .goalAndFocus: return 2
         case .trainingProfile: return 3
-        case .biometrics: return 4
+        case .injuries: return 4
+        case .biometrics: return 5
         case .welcome, .buildingPlan, .planReveal: return nil
         }
     }
 
     public var progressFraction: Double? {
         guard let idx = surveyStepIndex else { return nil }
-        return Double(idx) / 4.0
+        return Double(idx) / 5.0
     }
 }
 
@@ -302,6 +304,11 @@ public final class OnboardingViewModel {
     public var durationOption: OnboardingDurationOption = .standard
     public var equipment: TrainingEnvironment = .fullGym
 
+    public var selectedInjuryAreas: Set<InjuryArea> = []
+    public var selectedInjuryConditions: Set<String> = []
+    public var injurySensitivityMode: InjurySensitivityMode = .avoidAggravating
+    public var injuryRecoveryTimeline: InjuryRecoveryTimeline = .threeToFourWeeks
+
     public var useDateOfBirth: Bool = false
     public var ageYears: Int = 28
     public var dateOfBirth: Date
@@ -358,6 +365,16 @@ public final class OnboardingViewModel {
             } else {
                 durationOption = .extended
             }
+            let activeInjury = store.injuryProfile.isActive ? store.injuryProfile : previous.injuryProfile
+            selectedInjuryAreas = Set(activeInjury.activeAreas)
+            selectedInjuryConditions = Set(activeInjury.selectedConditions)
+            injurySensitivityMode = activeInjury.sensitivityMode
+            injuryRecoveryTimeline = activeInjury.timeline
+        } else if store.injuryProfile.isActive {
+            selectedInjuryAreas = Set(store.injuryProfile.activeAreas)
+            selectedInjuryConditions = Set(store.injuryProfile.selectedConditions)
+            injurySensitivityMode = store.injuryProfile.sensitivityMode
+            injuryRecoveryTimeline = store.injuryProfile.timeline
         }
 
         let profile = store.userProfile
@@ -454,6 +471,30 @@ public final class OnboardingViewModel {
         targetWeightKg = defaults.targetWeightKg
     }
 
+    public func toggleInjuryArea(_ area: InjuryArea) {
+        if selectedInjuryAreas.contains(area) {
+            selectedInjuryAreas.remove(area)
+            for cond in area.conditionKeys {
+                selectedInjuryConditions.remove(cond)
+            }
+        } else {
+            selectedInjuryAreas.insert(area)
+        }
+    }
+
+    public func toggleInjuryCondition(_ condition: String) {
+        if selectedInjuryConditions.contains(condition) {
+            selectedInjuryConditions.remove(condition)
+        } else {
+            selectedInjuryConditions.insert(condition)
+        }
+    }
+
+    public func clearInjuries() {
+        selectedInjuryAreas.removeAll()
+        selectedInjuryConditions.removeAll()
+    }
+
     public func goNext() {
         isMovingForward = true
         switch step {
@@ -464,6 +505,8 @@ public final class OnboardingViewModel {
         case .goalAndFocus:
             step = .trainingProfile
         case .trainingProfile:
+            step = .injuries
+        case .injuries:
             step = .biometrics
         case .biometrics:
             skippedBiometrics = false
@@ -491,8 +534,10 @@ public final class OnboardingViewModel {
             step = .gender
         case .trainingProfile:
             step = .goalAndFocus
-        case .biometrics:
+        case .injuries:
             step = .trainingProfile
+        case .biometrics:
+            step = .injuries
         case .buildingPlan:
             step = .biometrics
         case .planReveal:
@@ -553,6 +598,14 @@ public final class OnboardingViewModel {
 
     public func buildSurveyInput() -> OnboardingSurveyInput {
         let sortedMuscles = selectedFocusMuscles.sorted { $0.rawValue < $1.rawValue }
+        let orderedAreas = InjuryArea.allCases.filter { selectedInjuryAreas.contains($0) }
+        let sortedConditions = selectedInjuryConditions.sorted()
+        let injuryProfile = InjuryProfile.make(
+            areas: orderedAreas,
+            conditions: sortedConditions,
+            mode: injurySensitivityMode,
+            timeline: injuryRecoveryTimeline
+        )
         return OnboardingSurveyInput(
             language: language,
             units: unitSystem.unitPreferences,
@@ -569,7 +622,8 @@ public final class OnboardingViewModel {
             heightCm: skippedBiometrics ? nil : heightCm,
             currentWeightKg: skippedBiometrics ? nil : currentWeightKg,
             targetWeightKg: skippedBiometrics ? nil : targetWeightKg,
-            activityLevel: activityLevel
+            activityLevel: activityLevel,
+            injuryProfile: injuryProfile
         )
     }
 
