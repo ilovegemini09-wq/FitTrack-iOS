@@ -156,11 +156,17 @@ struct OnboardingPlanRevealView: View {
         let isTopPick = (selected.id == result.topProgram.id)
         let alternateOptions = ([result.topProgram] + result.alternatePrograms).filter { $0.id != selected.id }
         let survey = viewModel.buildSurveyInput()
-        let selectedAdaptation = ProgramPersonalizer.adapt(
-            selected,
-            for: survey,
-            injuryProfile: survey.injuryProfile
-        )
+        let selectedAdaptation: AdaptedProgramResult = {
+            if isTopPick {
+                return result.adaptation
+            }
+            let rawSelected = ProgramCatalog.program(id: selected.id) ?? selected
+            return ProgramPersonalizer.adapt(
+                rawSelected,
+                for: survey,
+                injuryProfile: survey.injuryProfile
+            )
+        }()
         let projection = (selected.id == result.topProgram.id)
             ? result.projection
             : ProgramPersonalizer.buildEightWeekProjection(for: survey, adaptedProgram: selected)

@@ -190,7 +190,7 @@ final class PlanPersonalizationAndInjuryTests: XCTestCase {
           "daysPerWeek": 4,
           "minutesPerSession": 60,
           "equipment": "full_gym",
-          "activityLevel": "Moderately Active"
+          "activityLevel": "moderatelyActive"
         }
         """
         let decodedSurvey = try JSONDecoder().decode(OnboardingSurveyInput.self, from: Data(legacySurveyJSON.utf8))

@@ -448,8 +448,9 @@ public final class DataStore {
             return max(2, min(6, input.daysPerWeek))
         }()
 
+        let rawProgramToPin = ProgramCatalog.program(id: programToPin.id) ?? programToPin
         let adaptedProgramToPin = ProgramPersonalizer.adapt(
-            programToPin,
+            rawProgramToPin,
             for: input,
             injuryProfile: input.injuryProfile
         ).program

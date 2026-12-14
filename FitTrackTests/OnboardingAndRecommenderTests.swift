@@ -865,7 +865,8 @@ final class OnboardingAndRecommenderTests: XCTestCase {
         )
 
         XCTAssertEqual(store.activeProgramState?.programId, alt3d.id)
-        XCTAssertEqual(store.appData.goals.weeklyWorkouts, 3)
+        XCTAssertEqual(store.appData.goals.weeklyWorkouts, 4)
+        XCTAssertEqual(store.resolvedProgram(id: alt3d.id)?.days.count, 4)
     }
 
     func testPhase3RetakeENAndVILocalizations() {

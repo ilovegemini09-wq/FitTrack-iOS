@@ -258,7 +258,7 @@ public struct InjuryProfile: Codable, Equatable, Hashable, Sendable {
     public var startedAt: Date
     public var estimatedEndDate: Date?
 
-    public static let none = InjuryProfile()
+    public static let none = InjuryProfile(startedAt: Date(timeIntervalSince1970: 0))
 
     public init(
         activeAreas: [InjuryArea] = [],
@@ -272,8 +272,8 @@ public struct InjuryProfile: Codable, Equatable, Hashable, Sendable {
         self.selectedConditions = selectedConditions
         self.sensitivityMode = sensitivityMode
         self.timeline = timeline
-        self.startedAt = startedAt
-        self.estimatedEndDate = estimatedEndDate
+        self.startedAt = Date(timeIntervalSince1970: floor(startedAt.timeIntervalSince1970))
+        self.estimatedEndDate = estimatedEndDate.map { Date(timeIntervalSince1970: floor($0.timeIntervalSince1970)) }
     }
 
     public static func make(
