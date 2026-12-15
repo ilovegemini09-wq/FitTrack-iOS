@@ -108,7 +108,6 @@ public struct RoutineTemplate: Codable, Identifiable, Equatable, Hashable, Senda
     public var ids: [String]
     public var programId: String?
     public var programDayId: String?
-    public var routineId: String?
     public var prescriptions: [ProgramExercisePrescription]?
 
     public init(
