@@ -36,6 +36,7 @@ public final class DataStore {
     public private(set) var routines: [RoutineTemplate]
     public private(set) var activeProgramState: ActiveProgramState?
     public private(set) var programCoachState: ProgramCoachState
+    public private(set) var programExerciseOverrides: [String: [String: String]]
     public private(set) var injuryProfile: InjuryProfile
     public private(set) var userProfile: UserProfile
     public private(set) var homeBentoItems: [HomeBentoItem]
@@ -141,6 +142,7 @@ public final class DataStore {
         self.routines = persistence.loadRoutines()
         self.activeProgramState = persistence.loadActiveProgramState()
         self.programCoachState = persistence.loadProgramCoachState()
+        self.programExerciseOverrides = persistence.loadProgramExerciseOverrides()
         self.injuryProfile = persistence.loadInjuryProfile()
         self.userProfile = persistence.loadUserProfile()
         self.homeBentoItems = persistence.loadHomeBentoLayout()
@@ -412,6 +414,8 @@ public final class DataStore {
         persistence.saveDeletedDefaultExerciseIDs([])
         programCoachState = .empty
         persistence.saveProgramCoachState(.empty)
+        programExerciseOverrides = [:]
+        persistence.saveProgramExerciseOverrides([:])
         injuryProfile = .none
         persistence.saveInjuryProfile(.none)
         commitLocalAppData { data in
@@ -588,7 +592,8 @@ public final class DataStore {
         exerciseIDs: [String],
         prescriptions: [ProgramExercisePrescription]? = nil,
         programId: String? = nil,
-        programDayId: String? = nil
+        programDayId: String? = nil,
+        routineId: String? = nil
     ) {
         audioManager.configureAudioSession()
         ensureDefaultExercisesAvailable(for: exerciseIDs)
@@ -633,7 +638,8 @@ public final class DataStore {
             startedAt: Date(),
             exercises: logs,
             programId: programId,
-            programDayId: programDayId
+            programDayId: programDayId,
+            routineId: routineId
         )
     }
 
@@ -643,7 +649,8 @@ public final class DataStore {
             exerciseIDs: routine.ids,
             prescriptions: routine.prescriptions,
             programId: routine.programId,
-            programDayId: routine.programDayId
+            programDayId: routine.programDayId,
+            routineId: routine.id
         )
     }
 
@@ -785,11 +792,24 @@ public final class DataStore {
 
     // MARK: - Active Workout Exercise Management (Replace, Reorder, Cardio Settings)
 
+    public func canApplyExerciseSwapToPlan(in draft: ActiveWorkoutDraft) -> Bool {
+        draft.programId != nil || draft.routineId != nil
+    }
+
     public func replaceActiveExercise(
         exerciseLogId: String,
         with newExercise: ExerciseDefinition,
-        preserveLoggedSets: Bool
+        preserveLoggedSets: Bool,
+        applyToPlan: Bool = false
     ) {
+        guard let currentDraft = activeDraft,
+              let targetLog = currentDraft.exercises.first(where: { $0.id == exerciseLogId }) else {
+            return
+        }
+        let oldExerciseId = targetLog.exerciseId
+        let draftProgramId = currentDraft.programId
+        let draftRoutineId = currentDraft.routineId
+
         updateActiveDraft { draft in
             guard let idx = draft.exercises.firstIndex(where: { $0.id == exerciseLogId }) else { return }
             let oldLog = draft.exercises[idx]
@@ -828,6 +848,120 @@ public final class DataStore {
             }
             recomputeEstimatedSteps(for: &draft.exercises[idx], exercise: newExercise)
         }
+
+        if applyToPlan, oldExerciseId != newExercise.id {
+            applyPlanExerciseSwap(
+                from: oldExerciseId,
+                to: newExercise,
+                programId: draftProgramId,
+                routineId: draftRoutineId
+            )
+        }
+    }
+
+    private func applyPlanExerciseSwap(
+        from oldExerciseId: String,
+        to newExercise: ExerciseDefinition,
+        programId: String?,
+        routineId: String?
+    ) {
+        if let programId {
+            let baseIDs: Set<String> = {
+                guard let baseResult = resolvedBaseProgramAdaptation(for: programId) else { return [] }
+                return Set(baseResult.program.days.flatMap { $0.prescriptions.map(\.exerciseId) })
+            }()
+
+            var programMap = programExerciseOverrides[programId] ?? [:]
+            let wasProducedByOverride = programMap.values.contains(oldExerciseId)
+            let existsInBase = baseIDs.contains(oldExerciseId)
+
+            for (sourceId, targetId) in programMap where targetId == oldExerciseId {
+                if sourceId == newExercise.id {
+                    programMap.removeValue(forKey: sourceId)
+                } else {
+                    programMap[sourceId] = newExercise.id
+                }
+            }
+
+            if existsInBase || !wasProducedByOverride {
+                programMap[oldExerciseId] = newExercise.id
+            }
+
+            if programMap.isEmpty {
+                programExerciseOverrides.removeValue(forKey: programId)
+            } else {
+                programExerciseOverrides[programId] = programMap
+            }
+            persistence.saveProgramExerciseOverrides(programExerciseOverrides)
+        }
+
+        var nextRoutines = routines
+        var routinesChanged = false
+        for idx in nextRoutines.indices {
+            let matchesProgram = programId != nil && nextRoutines[idx].programId == programId
+            let matchesRoutine = routineId != nil && nextRoutines[idx].id == routineId
+            guard matchesProgram || matchesRoutine else { continue }
+
+            var updated = nextRoutines[idx]
+            var thisChanged = false
+
+            if updated.ids.contains(oldExerciseId) {
+                updated.ids = updated.ids.map { $0 == oldExerciseId ? newExercise.id : $0 }
+                thisChanged = true
+            }
+
+            if var prescriptions = updated.prescriptions {
+                for pIdx in prescriptions.indices where prescriptions[pIdx].exerciseId == oldExerciseId {
+                    prescriptions[pIdx] = swappedPrescription(prescriptions[pIdx], to: newExercise, dayId: updated.programDayId ?? updated.id, index: pIdx)
+                    thisChanged = true
+                }
+                updated.prescriptions = prescriptions
+            }
+
+            if thisChanged {
+                nextRoutines[idx] = updated
+                routinesChanged = true
+            }
+        }
+
+        if routinesChanged {
+            routines = nextRoutines
+            persistence.saveRoutines(nextRoutines)
+        }
+
+        if programId != nil || routinesChanged {
+            publishWidgetSnapshot()
+        }
+    }
+
+    private func swappedPrescription(
+        _ rx: ProgramExercisePrescription,
+        to newExercise: ExerciseDefinition,
+        dayId: String,
+        index: Int
+    ) -> ProgramExercisePrescription {
+        var copy = rx
+        copy.exerciseId = newExercise.id
+        copy.id = "\(dayId)-\(newExercise.id)-\(index)"
+        copy.noteKey = nil
+        if newExercise.kind == .cardio {
+            copy.restSec = 0
+            copy.sets = 1
+            if copy.targetDurationMin == nil {
+                copy.targetDurationMin = 15
+                copy.repRange = "15 min"
+            }
+        } else {
+            if copy.targetDurationMin != nil {
+                copy.targetDurationMin = nil
+                copy.sets = max(3, copy.sets)
+                copy.repRange = "8–12"
+            }
+            if copy.restSec == 0 {
+                copy.restSec = 90
+            }
+        }
+        return copy
     }
 
     public func moveActiveExercise(id: String, direction: Int) {
@@ -1381,7 +1515,7 @@ public final class DataStore {
         publishWidgetSnapshot()
     }
 
-    public func resolvedProgramAdaptation(for programId: String) -> AdaptedProgramResult? {
+    private func resolvedBaseProgramAdaptation(for programId: String) -> AdaptedProgramResult? {
         guard let base = ProgramCatalog.program(id: programId) else { return nil }
         let surveyForProgram: OnboardingSurveyInput? = (activeProgramState?.programId == programId)
             ? (activeProgramState?.appliedSurvey ?? lastOnboardingSurvey)
@@ -1394,6 +1528,36 @@ public final class DataStore {
             )
         }
         return AdaptedProgramResult(program: base)
+    }
+
+    public func resolvedProgramAdaptation(for programId: String) -> AdaptedProgramResult? {
+        guard let baseResult = resolvedBaseProgramAdaptation(for: programId) else { return nil }
+        guard let overrides = programExerciseOverrides[programId], !overrides.isEmpty else {
+            return baseResult
+        }
+
+        let exMap = Dictionary(uniqueKeysWithValues: appData.exercises.map { ($0.id, $0) })
+        var updatedProgram = baseResult.program
+        updatedProgram.days = updatedProgram.days.map { day in
+            var updatedDay = day
+            updatedDay.prescriptions = day.prescriptions.enumerated().map { idx, rx in
+                guard let replacementID = overrides[rx.exerciseId],
+                      let replacementDef = exMap[replacementID] else {
+                    return rx
+                }
+                return swappedPrescription(rx, to: replacementDef, dayId: day.id, index: idx)
+            }
+            return updatedDay
+        }
+
+        return AdaptedProgramResult(
+            program: updatedProgram,
+            swappedExercisesCount: baseResult.swappedExercisesCount,
+            gentleLoadAdjustedCount: baseResult.gentleLoadAdjustedCount,
+            swappedDayIDs: baseResult.swappedDayIDs,
+            activeInjuryAreas: baseResult.activeInjuryAreas,
+            sensitivityMode: baseResult.sensitivityMode
+        )
     }
 
     public func resolvedProgram(id: String) -> WorkoutProgram? {

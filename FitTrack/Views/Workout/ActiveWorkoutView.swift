@@ -23,6 +23,8 @@ public struct ActiveWorkoutView: View {
     @State private var replaceTarget: WorkoutExerciseLog?
     @State private var pendingReplaceLog: WorkoutExerciseLog?
     @State private var pendingReplaceDefinition: ExerciseDefinition?
+    @State private var pendingReplaceApplyToPlan = false
+    @State private var showReplaceScopeAlert = false
     @State private var showReplaceSetsDialog = false
     @State private var showReorderSheet = false
     @State private var estimatorInfoTarget: EstimatorInfoTarget?
@@ -46,9 +48,13 @@ public struct ActiveWorkoutView: View {
 
     public var body: some View {
         if let draft = store.activeDraft {
-            ScrollView(.vertical) {
-                VStack(spacing: 14) {
-                    headerCard(draft: draft)
+            ScrollViewReader { scrollProxy in
+                ScrollView(.vertical) {
+                    VStack(spacing: 14) {
+                        headerCard(draft: draft, onFinish: {
+                            attemptFinishWorkout(scrollProxy: scrollProxy)
+                        })
+                        .id("workoutTop")
 
                     if store.injuryProfile.isActive {
                         Button {
@@ -116,30 +122,37 @@ public struct ActiveWorkoutView: View {
                         }
                     }
 
-                    // Add Exercise & Discard Buttons
-                    if layout.isWide {
-                        HStack(spacing: 12) {
+                        // Add Exercise, Finish Workout & Discard Buttons
+                        if layout.isWide {
+                            HStack(spacing: 12) {
+                                addExerciseButton
+                                bottomFinishWorkoutButton(onFinish: {
+                                    attemptFinishWorkout(scrollProxy: scrollProxy)
+                                })
+                            }
+                            discardWorkoutControls
+                        } else {
                             addExerciseButton
+                            bottomFinishWorkoutButton(onFinish: {
+                                attemptFinishWorkout(scrollProxy: scrollProxy)
+                            })
                             discardWorkoutControls
                         }
-                    } else {
-                        addExerciseButton
-                        discardWorkoutControls
                     }
-                }
-                .responsivePageContainer(
-                    layout,
-                    topPadding: layout.isCompactHeight ? 6 : 10,
-                    bottomPadding: layout.bottomScrollInset(
-                        hasOngoingBar: false,
-                        hasRestTimer: store.restTimer.isActive,
-                        hasMusicBar: store.workoutMusic.isBarEnabled && !isKeyboardVisible,
-                        isMusicBarExpanded: store.workoutMusic.isExpanded,
-                        usesNativeTabBar: true
+                    .responsivePageContainer(
+                        layout,
+                        topPadding: layout.isCompactHeight ? 6 : 10,
+                        bottomPadding: layout.bottomScrollInset(
+                            hasOngoingBar: false,
+                            hasRestTimer: store.restTimer.isActive,
+                            hasMusicBar: store.workoutMusic.isBarEnabled && !isKeyboardVisible,
+                            isMusicBarExpanded: store.workoutMusic.isExpanded,
+                            usesNativeTabBar: true
+                        )
                     )
-                )
+                }
+                .softTopScrollEdgeEffect()
             }
-            .softTopScrollEdgeEffect()
             .overlay(alignment: .bottom) {
                 bottomFloatingDock
             }
@@ -194,65 +207,57 @@ public struct ActiveWorkoutView: View {
                     saveWarning = nil
                 }
             }
-            .sheet(item: $replaceTarget) { targetLog in
+            .sheet(item: $replaceTarget, onDismiss: {
+                presentPendingReplacePromptIfNeeded()
+            }) { targetLog in
                 let currentDef = exerciseMap[targetLog.exerciseId]
                 ExercisePickerSheet(
                     title: "Replace Exercise",
                     initialFilter: currentDef?.muscleGroup
                 ) { selectedEx in
                     guard selectedEx.id != targetLog.exerciseId else { return }
-                    let hasCompleted = targetLog.sets.contains(where: \.completed)
-                    if hasCompleted {
-                        pendingReplaceLog = targetLog
-                        pendingReplaceDefinition = selectedEx
-                        showReplaceSetsDialog = true
-                    } else {
-                        withAnimation(.spring(response: 0.30, dampingFraction: 0.82)) {
-                            store.replaceActiveExercise(
-                                exerciseLogId: targetLog.id,
-                                with: selectedEx,
-                                preserveLoggedSets: false
-                            )
-                        }
-                    }
+                    pendingReplaceLog = targetLog
+                    pendingReplaceDefinition = selectedEx
+                    pendingReplaceApplyToPlan = false
                     saveWarning = nil
                 }
+            }
+            .alert(
+                L10n.string("Replace Exercise"),
+                isPresented: $showReplaceScopeAlert
+            ) {
+                Button(L10n.string("Switch Only for Today")) {
+                    pendingReplaceApplyToPlan = false
+                    continueAfterScopeSelection()
+                }
+                Button(L10n.string("Switch for All")) {
+                    pendingReplaceApplyToPlan = true
+                    continueAfterScopeSelection()
+                }
+                Button(L10n.string("Cancel"), role: .cancel) {
+                    clearPendingReplace()
+                }
+            } message: {
+                Text("Do you want to switch this exercise for the entire plan?")
             }
             .confirmationDialog(
                 L10n.string("Replace Exercise"),
                 isPresented: $showReplaceSetsDialog,
                 titleVisibility: .visible
             ) {
-                if let log = pendingReplaceLog, let newDef = pendingReplaceDefinition {
+                if let log = pendingReplaceLog {
                     let oldKind = exerciseMap[log.exerciseId]?.kind ?? .strength
-                    if oldKind == newDef.kind {
+                    if let newDef = pendingReplaceDefinition, oldKind == newDef.kind {
                         Button(L10n.string("Keep Logged Sets")) {
-                            withAnimation(.spring(response: 0.30, dampingFraction: 0.82)) {
-                                store.replaceActiveExercise(
-                                    exerciseLogId: log.id,
-                                    with: newDef,
-                                    preserveLoggedSets: true
-                                )
-                            }
-                            pendingReplaceLog = nil
-                            pendingReplaceDefinition = nil
+                            performPendingReplace(preserveLoggedSets: true)
                         }
                     }
                     Button(L10n.string("Reset to New Exercise"), role: .destructive) {
-                        withAnimation(.spring(response: 0.30, dampingFraction: 0.82)) {
-                            store.replaceActiveExercise(
-                                exerciseLogId: log.id,
-                                with: newDef,
-                                preserveLoggedSets: false
-                            )
-                        }
-                        pendingReplaceLog = nil
-                        pendingReplaceDefinition = nil
+                        performPendingReplace(preserveLoggedSets: false)
                     }
                 }
                 Button(L10n.string("Cancel"), role: .cancel) {
-                    pendingReplaceLog = nil
-                    pendingReplaceDefinition = nil
+                    clearPendingReplace()
                 }
             } message: {
                 Text("This exercise already has completed sets. Keep them or start fresh with the new exercise's history?")
@@ -315,6 +320,92 @@ public struct ActiveWorkoutView: View {
             }
             .buttonStyle(.plain)
         }
+    }
+
+    @ViewBuilder
+    private func bottomFinishWorkoutButton(onFinish: @escaping () -> Void) -> some View {
+        if #available(iOS 26.0, *) {
+            Button(action: onFinish) {
+                Label("Finish Workout", systemImage: "checkmark.circle.fill")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.glassProminent)
+            .controlSize(.large)
+            .tint(AppTheme.tealCyan)
+        } else {
+            Button(action: onFinish) {
+                Label("Finish Workout", systemImage: "checkmark.circle.fill")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: layout.isCompactHeight ? 44 : 48)
+                    .background(AppTheme.tealCyan)
+                    .clipShape(Capsule())
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private func attemptFinishWorkout(scrollProxy: ScrollViewProxy) {
+        if !store.finishActiveWorkout() {
+            saveWarning = L10n.string("Complete at least one set (tap the checkmark) before finishing.")
+            withAnimation(.easeInOut(duration: 0.25)) {
+                scrollProxy.scrollTo("workoutTop", anchor: .top)
+            }
+        } else {
+            saveWarning = nil
+        }
+    }
+
+    private func presentPendingReplacePromptIfNeeded() {
+        guard let log = pendingReplaceLog, pendingReplaceDefinition != nil else { return }
+        if let active = store.activeDraft, store.canApplyExerciseSwapToPlan(in: active) {
+            showReplaceScopeAlert = true
+        } else if log.sets.contains(where: \.completed) {
+            showReplaceSetsDialog = true
+        } else {
+            performPendingReplace(preserveLoggedSets: false)
+        }
+    }
+
+    private func continueAfterScopeSelection() {
+        guard let log = pendingReplaceLog else {
+            clearPendingReplace()
+            return
+        }
+        if log.sets.contains(where: \.completed) {
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(250))
+                guard pendingReplaceLog != nil, pendingReplaceDefinition != nil else { return }
+                showReplaceSetsDialog = true
+            }
+        } else {
+            performPendingReplace(preserveLoggedSets: false)
+        }
+    }
+
+    private func performPendingReplace(preserveLoggedSets: Bool) {
+        guard let log = pendingReplaceLog, let newDef = pendingReplaceDefinition else {
+            clearPendingReplace()
+            return
+        }
+        let applyToPlan = pendingReplaceApplyToPlan
+        withAnimation(.spring(response: 0.30, dampingFraction: 0.82)) {
+            store.replaceActiveExercise(
+                exerciseLogId: log.id,
+                with: newDef,
+                preserveLoggedSets: preserveLoggedSets,
+                applyToPlan: applyToPlan
+            )
+        }
+        clearPendingReplace()
+    }
+
+    private func clearPendingReplace() {
+        pendingReplaceLog = nil
+        pendingReplaceDefinition = nil
+        pendingReplaceApplyToPlan = false
     }
 
     @ViewBuilder
@@ -404,7 +495,7 @@ public struct ActiveWorkoutView: View {
     }
 
     @ViewBuilder
-    private func headerCard(draft: ActiveWorkoutDraft) -> some View {
+    private func headerCard(draft: ActiveWorkoutDraft, onFinish: @escaping () -> Void) -> some View {
         let fakeSession = WorkoutSession(
             id: "draft",
             title: draft.title,
@@ -418,7 +509,7 @@ public struct ActiveWorkoutView: View {
 
         Group {
             if layout.isWide {
-                HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 10) {
                     TextField(
                         "Workout Title",
                         text: Binding(
@@ -427,48 +518,31 @@ public struct ActiveWorkoutView: View {
                         )
                     )
                     .font(.title3.bold())
-                    .frame(minWidth: 140)
+                    .frame(maxWidth: .infinity, alignment: .leading)
 
-                    TimelineView(.periodic(from: .now, by: 1.0)) { context in
-                        let elapsed = max(0, Int(context.date.timeIntervalSince(draft.startedAt)))
-                        HStack(spacing: 12) {
-                            compactMetricChip(
-                                value: DateKey.formatDurationMMSS(elapsed),
-                                label: L10n.string("MIN"),
-                                color: AppTheme.adaptiveBlue(for: colorScheme)
-                            )
-                            compactMetricChip(
-                                value: UnitConverter.formatInteger(UnitConverter.displayVolume(liveVol, unit: wUnit)),
-                                label: wUnit.rawValue.uppercased(),
-                                color: .primary
-                            )
-                            compactMetricChip(
-                                value: "\(liveSets)",
-                                label: L10n.string("SETS"),
-                                color: AppTheme.tealCyan
-                            )
+                    HStack(spacing: 12) {
+                        TimelineView(.periodic(from: .now, by: 1.0)) { context in
+                            let elapsed = max(0, Int(context.date.timeIntervalSince(draft.startedAt)))
+                            HStack(spacing: 12) {
+                                compactMetricChip(
+                                    value: DateKey.formatDurationMMSS(elapsed),
+                                    label: L10n.string("MIN"),
+                                    color: AppTheme.adaptiveBlue(for: colorScheme)
+                                )
+                                compactMetricChip(
+                                    value: UnitConverter.formatInteger(UnitConverter.displayVolume(liveVol, unit: wUnit)),
+                                    label: wUnit.rawValue.uppercased(),
+                                    color: .primary
+                                )
+                                compactMetricChip(
+                                    value: "\(liveSets)",
+                                    label: L10n.string("SETS"),
+                                    color: AppTheme.tealCyan
+                                )
+                            }
                         }
-                    }
 
-                    timerToggleButton
-
-                    musicBarToggleButton
-
-                    workoutOptionsMenu
-
-                    finishWorkoutButton
-                }
-            } else {
-                VStack(spacing: 12) {
-                    HStack(spacing: 10) {
-                        TextField(
-                            "Workout Title",
-                            text: Binding(
-                                get: { draft.title },
-                                set: { newTitle in store.updateActiveDraft { $0.title = newTitle } }
-                            )
-                        )
-                        .font(.title3.bold())
+                        Spacer(minLength: 8)
 
                         timerToggleButton
 
@@ -476,7 +550,31 @@ public struct ActiveWorkoutView: View {
 
                         workoutOptionsMenu
 
-                        finishWorkoutButton
+                        finishWorkoutButton(onFinish: onFinish)
+                    }
+                }
+            } else {
+                VStack(alignment: .leading, spacing: 12) {
+                    TextField(
+                        "Workout Title",
+                        text: Binding(
+                            get: { draft.title },
+                            set: { newTitle in store.updateActiveDraft { $0.title = newTitle } }
+                        )
+                    )
+                    .font(.title3.bold())
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                    HStack(spacing: 10) {
+                        timerToggleButton
+
+                        musicBarToggleButton
+
+                        workoutOptionsMenu
+
+                        Spacer(minLength: 8)
+
+                        finishWorkoutButton(onFinish: onFinish)
                     }
 
                     Divider()
@@ -643,33 +741,21 @@ public struct ActiveWorkoutView: View {
     }
 
     @ViewBuilder
-    private var finishWorkoutButton: some View {
+    private func finishWorkoutButton(onFinish: @escaping () -> Void) -> some View {
         if #available(iOS 26.0, *) {
-            Button("Finish") {
-                if !store.finishActiveWorkout() {
-                    saveWarning = L10n.string("Complete at least one set (tap the checkmark) before finishing.")
-                } else {
-                    saveWarning = nil
-                }
-            }
-            .font(.subheadline.weight(.semibold))
-            .buttonStyle(.glassProminent)
-            .tint(AppTheme.electricBlue)
+            Button("Finish", action: onFinish)
+                .font(.subheadline.weight(.semibold))
+                .buttonStyle(.glassProminent)
+                .tint(AppTheme.electricBlue)
         } else {
-            Button("Finish") {
-                if !store.finishActiveWorkout() {
-                    saveWarning = L10n.string("Complete at least one set (tap the checkmark) before finishing.")
-                } else {
-                    saveWarning = nil
-                }
-            }
-            .font(.subheadline.weight(.semibold))
-            .foregroundStyle(.white)
-            .padding(.horizontal, 18)
-            .padding(.vertical, 9)
-            .background(AppTheme.electricBlue)
-            .clipShape(Capsule())
-            .buttonStyle(.plain)
+            Button("Finish", action: onFinish)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 18)
+                .padding(.vertical, 9)
+                .background(AppTheme.electricBlue)
+                .clipShape(Capsule())
+                .buttonStyle(.plain)
         }
     }
 

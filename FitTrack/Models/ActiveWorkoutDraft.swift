@@ -9,6 +9,7 @@ public struct ActiveWorkoutDraft: Codable, Equatable, Sendable {
     public var restExerciseName: String?
     public var programId: String?
     public var programDayId: String?
+    public var routineId: String?
 
     // Phase B mid-workout coaching telemetry (all backward-compatible / local-only)
     public var lastSetCompletedAt: Date?
@@ -29,6 +30,7 @@ public struct ActiveWorkoutDraft: Codable, Equatable, Sendable {
         restExerciseName: String? = nil,
         programId: String? = nil,
         programDayId: String? = nil,
+        routineId: String? = nil,
         lastSetCompletedAt: Date? = nil,
         lastRestExpiredAt: Date? = nil,
         restOverrunCount: Int = 0,
@@ -46,6 +48,7 @@ public struct ActiveWorkoutDraft: Codable, Equatable, Sendable {
         self.restExerciseName = restExerciseName
         self.programId = programId
         self.programDayId = programDayId
+        self.routineId = routineId
         self.lastSetCompletedAt = lastSetCompletedAt
         self.lastRestExpiredAt = lastRestExpiredAt
         self.restOverrunCount = restOverrunCount
@@ -65,6 +68,7 @@ public struct ActiveWorkoutDraft: Codable, Equatable, Sendable {
         case restExerciseName
         case programId
         case programDayId
+        case routineId
         case lastSetCompletedAt
         case lastRestExpiredAt
         case restOverrunCount
@@ -85,6 +89,7 @@ public struct ActiveWorkoutDraft: Codable, Equatable, Sendable {
         self.restExerciseName = try container.decodeIfPresent(String.self, forKey: .restExerciseName)
         self.programId = try container.decodeIfPresent(String.self, forKey: .programId)
         self.programDayId = try container.decodeIfPresent(String.self, forKey: .programDayId)
+        self.routineId = try container.decodeIfPresent(String.self, forKey: .routineId)
         self.lastSetCompletedAt = try container.decodeIfPresent(Date.self, forKey: .lastSetCompletedAt)
         self.lastRestExpiredAt = try container.decodeIfPresent(Date.self, forKey: .lastRestExpiredAt)
         self.restOverrunCount = try container.decodeIfPresent(Int.self, forKey: .restOverrunCount) ?? 0
@@ -103,6 +108,7 @@ public struct RoutineTemplate: Codable, Identifiable, Equatable, Hashable, Senda
     public var ids: [String]
     public var programId: String?
     public var programDayId: String?
+    public var routineId: String?
     public var prescriptions: [ProgramExercisePrescription]?
 
     public init(

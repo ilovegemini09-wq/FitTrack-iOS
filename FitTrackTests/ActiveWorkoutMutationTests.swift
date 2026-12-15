@@ -115,4 +115,102 @@ final class ActiveWorkoutMutationTests: XCTestCase {
         let todaySnap = store.resolvedTodayActivitySnapshot()
         XCTAssertEqual(todaySnap.treadmillSteps, Double(savedSteps))
     }
+
+    @MainActor
+    func testReplaceActiveExerciseScopeForTodayVsEntirePlan() throws {
+        let dir = try makeTempDirectory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = makeStore(tempDir: dir)
+
+        let program = try XCTUnwrap(ProgramCatalog.allPrograms.first)
+        _ = store.importProgramToRoutines(program)
+        store.pinActiveProgram(program)
+
+        let firstDay = try XCTUnwrap(program.days.first)
+        let originalExerciseId = try XCTUnwrap(firstDay.prescriptions.first?.exerciseId)
+        let replacement = try XCTUnwrap(store.appData.exercises.first { $0.id != originalExerciseId && $0.kind == .strength })
+        let thirdExercise = try XCTUnwrap(store.appData.exercises.first {
+            $0.id != originalExerciseId && $0.id != replacement.id && $0.kind == .strength
+        })
+
+        // Empty workout has no plan scope
+        store.startEmptyWorkout()
+        let emptyDraft = try XCTUnwrap(store.activeDraft)
+        XCTAssertFalse(store.canApplyExerciseSwapToPlan(in: emptyDraft))
+
+        // Program workout has plan scope
+        store.startProgramDay(firstDay, program: program)
+        let activeDraft = try XCTUnwrap(store.activeDraft)
+        XCTAssertTrue(store.canApplyExerciseSwapToPlan(in: activeDraft))
+        let firstLogId = try XCTUnwrap(activeDraft.exercises.first?.id)
+
+        // 1. Switch only for today: leaves program & routines untouched
+        store.replaceActiveExercise(
+            exerciseLogId: firstLogId,
+            with: replacement,
+            preserveLoggedSets: false,
+            applyToPlan: false
+        )
+        XCTAssertEqual(store.activeDraft?.exercises.first?.exerciseId, replacement.id)
+        let untouchedProgram = try XCTUnwrap(store.resolvedProgram(id: program.id))
+        XCTAssertEqual(untouchedProgram.days.first?.prescriptions.first?.exerciseId, originalExerciseId)
+        let untouchedRoutine = try XCTUnwrap(store.routines.first { $0.programDayId == firstDay.id })
+        XCTAssertEqual(untouchedRoutine.ids.first, originalExerciseId)
+
+        // 2. Restart day and switch for entire plan (including subsequent swap & revert)
+        store.startProgramDay(firstDay, program: program)
+        let restartedDraft = try XCTUnwrap(store.activeDraft)
+        let restartedLogId = try XCTUnwrap(restartedDraft.exercises.first?.id)
+        store.replaceActiveExercise(
+            exerciseLogId: restartedLogId,
+            with: replacement,
+            preserveLoggedSets: false,
+            applyToPlan: true
+        )
+        XCTAssertEqual(store.activeDraft?.exercises.first?.exerciseId, replacement.id)
+        let updatedProgram = try XCTUnwrap(store.resolvedProgram(id: program.id))
+        XCTAssertEqual(updatedProgram.days.first?.prescriptions.first?.exerciseId, replacement.id)
+        let updatedRoutine = try XCTUnwrap(store.routines.first { $0.programDayId == firstDay.id })
+        XCTAssertEqual(updatedRoutine.ids.first, replacement.id)
+
+        // Persists across reload
+        let reloadedStore = makeStore(tempDir: dir)
+        let reloadedProgram = try XCTUnwrap(reloadedStore.resolvedProgram(id: program.id))
+        XCTAssertEqual(reloadedProgram.days.first?.prescriptions.first?.exerciseId, replacement.id)
+
+        // Chained swap (replacement -> thirdExercise) and revert back to original
+        reloadedStore.startProgramDay(try XCTUnwrap(reloadedProgram.days.first), program: reloadedProgram)
+        let chainedLogId = try XCTUnwrap(reloadedStore.activeDraft?.exercises.first?.id)
+        reloadedStore.replaceActiveExercise(
+            exerciseLogId: chainedLogId,
+            with: thirdExercise,
+            preserveLoggedSets: false,
+            applyToPlan: true
+        )
+        XCTAssertEqual(
+            reloadedStore.resolvedProgram(id: program.id)?.days.first?.prescriptions.first?.exerciseId,
+            thirdExercise.id
+        )
+
+        // 3. Standalone routine swap for all
+        let customRoutine = RoutineTemplate(
+            id: "routine-custom-test",
+            title: "Custom Push",
+            subtitle: "Test",
+            ids: [originalExerciseId, thirdExercise.id]
+        )
+        reloadedStore.saveRoutine(customRoutine)
+        reloadedStore.startRoutine(customRoutine)
+        let customDraft = try XCTUnwrap(reloadedStore.activeDraft)
+        XCTAssertTrue(reloadedStore.canApplyExerciseSwapToPlan(in: customDraft))
+        let customLogId = try XCTUnwrap(customDraft.exercises.first?.id)
+        reloadedStore.replaceActiveExercise(
+            exerciseLogId: customLogId,
+            with: replacement,
+            preserveLoggedSets: false,
+            applyToPlan: true
+        )
+        let savedCustom = try XCTUnwrap(reloadedStore.routines.first { $0.id == customRoutine.id })
+        XCTAssertEqual(savedCustom.ids, [replacement.id, thirdExercise.id])
+    }
 }

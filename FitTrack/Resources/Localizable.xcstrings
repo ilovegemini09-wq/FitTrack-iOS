@@ -20179,6 +20179,74 @@
           }
         }
       }
+    },
+    "Finish Workout": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finish Workout"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoàn tất buổi tập"
+          }
+        }
+      }
+    },
+    "Switch Only for Today": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch Only for Today"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỉ đổi cho hôm nay"
+          }
+        }
+      }
+    },
+    "Switch for All": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch for All"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đổi cho tất cả"
+          }
+        }
+      }
+    },
+    "Do you want to switch this exercise for the entire plan?": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do you want to switch this exercise for the entire plan?"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn có muốn đổi bài tập này cho toàn bộ kế hoạch không?"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

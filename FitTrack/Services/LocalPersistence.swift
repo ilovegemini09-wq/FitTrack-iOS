@@ -17,6 +17,7 @@ public enum StorageKeys {
     public static let deletedDefaultExerciseIDs = "fittrack_deleted_default_exercises_v1"
     public static let activeProgramState = "fittrack_active_program_state_v1"
     public static let programCoachState = "fittrack_program_coach_state_v1"
+    public static let programExerciseOverrides = "fittrack_program_exercise_overrides_v1"
     public static let injuryProfile = "fittrack_injury_profile_v1"
     public static let onboardingCompleted = "fittrack_onboarding_completed_v1"
     public static let onboardingSurvey = "fittrack_onboarding_survey_v1"
@@ -180,6 +181,24 @@ public final class LocalPersistence: Sendable {
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
         if let data = try? encoder.encode(state) {
+            try? data.write(to: url, options: .atomic)
+        }
+    }
+
+    public func loadProgramExerciseOverrides() -> [String: [String: String]] {
+        let url = fileURL(for: StorageKeys.programExerciseOverrides)
+        guard let data = try? Data(contentsOf: url) else { return [:] }
+        return (try? JSONDecoder().decode([String: [String: String]].self, from: data)) ?? [:]
+    }
+
+    public func saveProgramExerciseOverrides(_ overrides: [String: [String: String]]) {
+        let url = fileURL(for: StorageKeys.programExerciseOverrides)
+        if overrides.isEmpty {
+            try? FileManager.default.removeItem(at: url)
+            return
+        }
+        ensureDirectory()
+        if let data = try? JSONEncoder().encode(overrides) {
             try? data.write(to: url, options: .atomic)
         }
     }
