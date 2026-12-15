@@ -214,6 +214,12 @@ public struct SetRowView: View {
     }
 
     public var body: some View {
+        attachCardioSyncModifiers(
+            attachPrimarySyncModifiers(rowContent)
+        )
+    }
+
+    private var rowContent: some View {
         VStack(spacing: 8) {
             HStack(spacing: isWide ? SetRowMetrics.wideSpacing : SetRowMetrics.compactSpacing) {
                 setTypeMenuButton
@@ -264,94 +270,102 @@ public struct SetRowView: View {
                 )
         )
         .animation(.spring(response: 0.28, dampingFraction: 0.78), value: set.completed)
-        .onChange(of: focusedField) { oldField, newField in
-            guard let target = newField, target != oldField else { return }
-            Task { @MainActor in
-                try? await Task.sleep(for: .milliseconds(35))
-                guard focusedField == target else { return }
-                UIApplication.shared.sendAction(#selector(UIResponder.selectAll(_:)), to: nil, from: nil, for: nil)
-            }
-        }
-        .onChange(of: unitPreferences) { _, newPrefs in
-            syncFromModel {
-                weightText = UnitConverter.formatWeightValue(set.weightKg, unit: newPrefs.weight)
-                distanceText = UnitConverter.formatNumber(UnitConverter.displayDistance(set.distanceKm ?? 0, unit: newPrefs.distance))
-                if let spd = UnitConverter.displaySpeed(distanceKm: set.distanceKm ?? 0, durationSec: set.durationSec ?? 0, unit: newPrefs.distance) {
-                    speedText = UnitConverter.formatNumber(spd)
-                } else {
-                    speedText = ""
+    }
+
+    private func attachPrimarySyncModifiers<Content: View>(_ content: Content) -> some View {
+        content
+            .onChange(of: focusedField) { oldField, newField in
+                guard let target = newField, target != oldField else { return }
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(35))
+                    guard focusedField == target else { return }
+                    UIApplication.shared.sendAction(#selector(UIResponder.selectAll(_:)), to: nil, from: nil, for: nil)
                 }
             }
-        }
-        .onChange(of: set.weightKg) { _, newWeight in
-            let formatted = UnitConverter.formatWeightValue(newWeight, unit: unitPreferences.weight)
-            let currentParsed = Double(weightText.replacingOccurrences(of: ",", with: "."))
-            let expectedDisplay = UnitConverter.displayWeight(newWeight, unit: unitPreferences.weight)
-            let differs = currentParsed.map { abs($0 - expectedDisplay) > 0.05 } ?? !weightText.isEmpty
-            if focusedField != .weight || differs {
-                if weightText != formatted {
-                    syncFromModel { weightText = formatted }
+            .onChange(of: unitPreferences) { _, newPrefs in
+                syncFromModel {
+                    weightText = UnitConverter.formatWeightValue(set.weightKg, unit: newPrefs.weight)
+                    distanceText = UnitConverter.formatNumber(UnitConverter.displayDistance(set.distanceKm ?? 0, unit: newPrefs.distance))
+                    if let spd = UnitConverter.displaySpeed(distanceKm: set.distanceKm ?? 0, durationSec: set.durationSec ?? 0, unit: newPrefs.distance) {
+                        speedText = UnitConverter.formatNumber(spd)
+                    } else {
+                        speedText = ""
+                    }
                 }
             }
-        }
-        .onChange(of: set.reps) { _, newReps in
-            let formatted = String(newReps)
-            let currentParsed = Int(repsText)
-            if focusedField != .reps || currentParsed != newReps {
-                if repsText != formatted {
-                    syncFromModel { repsText = formatted }
+            .onChange(of: set.weightKg) { _, newWeight in
+                let formatted = UnitConverter.formatWeightValue(newWeight, unit: unitPreferences.weight)
+                let currentParsed = Double(weightText.replacingOccurrences(of: ",", with: "."))
+                let expectedDisplay = UnitConverter.displayWeight(newWeight, unit: unitPreferences.weight)
+                let differs = currentParsed.map { abs($0 - expectedDisplay) > 0.05 } ?? !weightText.isEmpty
+                if focusedField != .weight || differs {
+                    if weightText != formatted {
+                        syncFromModel { weightText = formatted }
+                    }
                 }
             }
-        }
-        .onChange(of: set.distanceKm) { _, newDist in
-            let displayDist = UnitConverter.displayDistance(newDist ?? 0, unit: unitPreferences.distance)
-            let formatted = UnitConverter.formatNumber(displayDist)
-            let currentParsed = Double(distanceText.replacingOccurrences(of: ",", with: "."))
-            let differs = currentParsed.map { abs($0 - displayDist) > 0.05 } ?? !distanceText.isEmpty
-            if focusedField != .distance && differs && distanceText != formatted {
-                syncFromModel { distanceText = formatted }
-            }
-            if focusedField != .speed {
-                let nextSpeed: String = if let spd = UnitConverter.displaySpeed(distanceKm: newDist ?? 0, durationSec: set.durationSec ?? 0, unit: unitPreferences.distance) {
-                    UnitConverter.formatNumber(spd)
-                } else {
-                    ""
-                }
-                if speedText != nextSpeed {
-                    syncFromModel { speedText = nextSpeed }
+            .onChange(of: set.reps) { _, newReps in
+                let formatted = String(newReps)
+                let currentParsed = Int(repsText)
+                if focusedField != .reps || currentParsed != newReps {
+                    if repsText != formatted {
+                        syncFromModel { repsText = formatted }
+                    }
                 }
             }
-        }
-        .onChange(of: set.durationSec) { _, newDur in
-            let formatted = DateKey.formatDurationMMSS(newDur ?? 0)
-            if focusedField != .duration && durationText != formatted {
-                syncFromModel { durationText = formatted }
-            }
-            if focusedField != .speed {
-                let nextSpeed: String = if let spd = UnitConverter.displaySpeed(distanceKm: set.distanceKm ?? 0, durationSec: newDur ?? 0, unit: unitPreferences.distance) {
-                    UnitConverter.formatNumber(spd)
-                } else {
-                    ""
+    }
+
+    private func attachCardioSyncModifiers<Content: View>(_ content: Content) -> some View {
+        content
+            .onChange(of: set.distanceKm) { _, newDist in
+                let displayDist = UnitConverter.displayDistance(newDist ?? 0, unit: unitPreferences.distance)
+                let formatted = UnitConverter.formatNumber(displayDist)
+                let currentParsed = Double(distanceText.replacingOccurrences(of: ",", with: "."))
+                let differs = currentParsed.map { abs($0 - displayDist) > 0.05 } ?? !distanceText.isEmpty
+                if focusedField != .distance && differs && distanceText != formatted {
+                    syncFromModel { distanceText = formatted }
                 }
-                if speedText != nextSpeed {
-                    syncFromModel { speedText = nextSpeed }
+                if focusedField != .speed {
+                    let nextSpeed: String = if let spd = UnitConverter.displaySpeed(distanceKm: newDist ?? 0, durationSec: set.durationSec ?? 0, unit: unitPreferences.distance) {
+                        UnitConverter.formatNumber(spd)
+                    } else {
+                        ""
+                    }
+                    if speedText != nextSpeed {
+                        syncFromModel { speedText = nextSpeed }
+                    }
                 }
             }
-        }
-        .onChange(of: set.inclinePercent) { _, newInc in
-            guard focusedField != .incline else { return }
-            let formatted = (newInc ?? 0) > 0 ? UnitConverter.formatNumber(newInc ?? 0) : ""
-            if inclineText != formatted {
-                syncFromModel { inclineText = formatted }
+            .onChange(of: set.durationSec) { _, newDur in
+                let formatted = DateKey.formatDurationMMSS(newDur ?? 0)
+                if focusedField != .duration && durationText != formatted {
+                    syncFromModel { durationText = formatted }
+                }
+                if focusedField != .speed {
+                    let nextSpeed: String = if let spd = UnitConverter.displaySpeed(distanceKm: set.distanceKm ?? 0, durationSec: newDur ?? 0, unit: unitPreferences.distance) {
+                        UnitConverter.formatNumber(spd)
+                    } else {
+                        ""
+                    }
+                    if speedText != nextSpeed {
+                        syncFromModel { speedText = nextSpeed }
+                    }
+                }
             }
-        }
-        .onChange(of: set.caloriesKcal) { _, newCal in
-            guard focusedField != .calories else { return }
-            let formatted = (newCal ?? 0) > 0 ? String(Int((newCal ?? 0).rounded())) : ""
-            if caloriesText != formatted {
-                syncFromModel { caloriesText = formatted }
+            .onChange(of: set.inclinePercent) { _, newInc in
+                guard focusedField != .incline else { return }
+                let formatted = (newInc ?? 0) > 0 ? UnitConverter.formatNumber(newInc ?? 0) : ""
+                if inclineText != formatted {
+                    syncFromModel { inclineText = formatted }
+                }
             }
-        }
+            .onChange(of: set.caloriesKcal) { _, newCal in
+                guard focusedField != .calories else { return }
+                let formatted = (newCal ?? 0) > 0 ? String(Int((newCal ?? 0).rounded())) : ""
+                if caloriesText != formatted {
+                    syncFromModel { caloriesText = formatted }
+                }
+            }
     }
 
     private func syncFromModel(_ apply: () -> Void) {
