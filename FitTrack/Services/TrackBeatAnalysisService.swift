@@ -110,16 +110,27 @@ private struct DeezerTrackDetailResponse: Decodable {
     let gain: Double?
 }
 
+public enum DeezerSearchOutcome: Equatable, Sendable {
+    case found(Int64)
+    case empty
+    case errorOrMalformed
+}
+
 public actor TrackBeatAnalysisService {
+    private static let maxCacheEntries = 200
     private var cache: [String: TrackBeatProfile] = [:]
     private let session: URLSession
 
-    public init() {
-        let config = URLSessionConfiguration.default
-        config.timeoutIntervalForRequest = 6
-        config.timeoutIntervalForResource = 10
-        config.waitsForConnectivity = false
-        self.session = URLSession(configuration: config)
+    public init(session: URLSession? = nil) {
+        if let session {
+            self.session = session
+        } else {
+            let config = URLSessionConfiguration.default
+            config.timeoutIntervalForRequest = 6
+            config.timeoutIntervalForResource = 10
+            config.waitsForConnectivity = false
+            self.session = URLSession(configuration: config)
+        }
     }
 
     public nonisolated static func deterministicSeed(for trackKey: String) -> UInt64 {
@@ -187,11 +198,39 @@ public actor TrackBeatAnalysisService {
         )
     }
 
-    public nonisolated static func decodeSearchTrackID(from data: Data) -> Int64? {
-        guard let decoded = try? JSONDecoder().decode(DeezerSearchResponse.self, from: data) else {
-            return nil
+    public nonisolated static func makeSearchURL(query: String) -> URL? {
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        var components = URLComponents()
+        components.scheme = "https"
+        components.host = "api.deezer.com"
+        components.path = "/search/track"
+        components.queryItems = [
+            URLQueryItem(name: "q", value: trimmed),
+            URLQueryItem(name: "limit", value: "2"),
+        ]
+        return components.url
+    }
+
+    public nonisolated static func decodeSearchResult(from data: Data) -> DeezerSearchOutcome {
+        if let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+           obj["error"] != nil {
+            return .errorOrMalformed
         }
-        return decoded.data.first?.id
+        guard let decoded = try? JSONDecoder().decode(DeezerSearchResponse.self, from: data) else {
+            return .errorOrMalformed
+        }
+        if let firstID = decoded.data.first?.id {
+            return .found(firstID)
+        }
+        return .empty
+    }
+
+    public nonisolated static func decodeSearchTrackID(from data: Data) -> Int64? {
+        if case .found(let id) = decodeSearchResult(from: data) {
+            return id
+        }
+        return nil
     }
 
     public nonisolated static func decodeTrackMetrics(from data: Data) -> DeezerTrackMetrics? {
@@ -219,6 +258,13 @@ public actor TrackBeatAnalysisService {
         cache[trackKey]
     }
 
+    private func storeInCache(_ profile: TrackBeatProfile, for trackKey: String) {
+        if cache.count >= Self.maxCacheEntries && cache[trackKey] == nil {
+            cache.removeAll()
+        }
+        cache[trackKey] = profile
+    }
+
     public func fetchProfile(trackKey: String, artist: String, title: String) async -> TrackBeatProfile {
         guard !trackKey.isEmpty else {
             return .defaultFallback
@@ -228,41 +274,45 @@ public actor TrackBeatAnalysisService {
         }
 
         let query = Self.cleanedSearchQuery(artist: artist, title: title)
-        guard !query.isEmpty,
-              let encoded = query.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
-              let searchURL = URL(string: "https://api.deezer.com/search/track?q=\(encoded)&limit=2") else {
+        guard let searchURL = Self.makeSearchURL(query: query) else {
             let fallback = Self.fallbackProfile(trackKey: trackKey)
-            cache[trackKey] = fallback
+            storeInCache(fallback, for: trackKey)
             return fallback
         }
 
         do {
             let (searchData, searchResp) = try await session.data(from: searchURL)
-            guard (searchResp as? HTTPURLResponse)?.statusCode == 200,
-                  let trackID = Self.decodeSearchTrackID(from: searchData),
-                  let detailURL = URL(string: "https://api.deezer.com/track/\(trackID)") else {
+            guard (searchResp as? HTTPURLResponse)?.statusCode == 200 else {
+                return Self.fallbackProfile(trackKey: trackKey)
+            }
+
+            let trackID: Int64
+            switch Self.decodeSearchResult(from: searchData) {
+            case .found(let id):
+                trackID = id
+            case .empty:
                 let fallback = Self.fallbackProfile(trackKey: trackKey)
-                cache[trackKey] = fallback
+                storeInCache(fallback, for: trackKey)
                 return fallback
+            case .errorOrMalformed:
+                return Self.fallbackProfile(trackKey: trackKey)
+            }
+
+            guard let detailURL = URL(string: "https://api.deezer.com/track/\(trackID)") else {
+                return Self.fallbackProfile(trackKey: trackKey)
             }
 
             let (detailData, detailResp) = try await session.data(from: detailURL)
             guard (detailResp as? HTTPURLResponse)?.statusCode == 200,
                   let metrics = Self.decodeTrackMetrics(from: detailData) else {
-                let fallback = Self.fallbackProfile(trackKey: trackKey)
-                cache[trackKey] = fallback
-                return fallback
+                return Self.fallbackProfile(trackKey: trackKey)
             }
 
             let resolved = Self.profile(from: metrics, trackKey: trackKey)
-            cache[trackKey] = resolved
+            storeInCache(resolved, for: trackKey)
             return resolved
-        } catch is CancellationError {
-            return Self.fallbackProfile(trackKey: trackKey)
         } catch {
-            let fallback = Self.fallbackProfile(trackKey: trackKey)
-            cache[trackKey] = fallback
-            return fallback
+            return Self.fallbackProfile(trackKey: trackKey)
         }
     }
 }

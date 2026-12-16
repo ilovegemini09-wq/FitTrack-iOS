@@ -4,6 +4,7 @@ extension DataStore {
     // MARK: - Active Workout Draft & Routines
 
     public func startEmptyWorkout() {
+        restTimer.clear()
         audioManager.configureAudioSession()
         activeDraft = ActiveWorkoutDraft(title: L10n.string("Quick Workout"), startedAt: Date(), exercises: [])
     }
@@ -16,6 +17,7 @@ extension DataStore {
         programDayId: String? = nil,
         routineId: String? = nil
     ) {
+        restTimer.clear()
         audioManager.configureAudioSession()
         ensureDefaultExercisesAvailable(for: exerciseIDs)
         let exMap = Dictionary(uniqueKeysWithValues: appData.exercises.map { ($0.id, $0) })
@@ -39,7 +41,7 @@ extension DataStore {
             let baseRest = prescription?.restSec ?? (def.kind == .cardio ? 0 : 90)
             let restSec = coachAdjustment?.adjustedRestSec(baseRestSec: baseRest, kind: def.kind) ?? baseRest
             let note = prescription?.workoutLogNote(locale: resolvedLocale)
-            let isTreadmill = CardioMetricsEngine.supportsTreadmillMetrics(for: def)
+            let isTreadmill = CardioMetricsEngine.defaultsToOffBodyTreadmill(for: def)
             return WorkoutExerciseLog(
                 id: "we_\(nowMs)_\(idx)",
                 exerciseId: def.id,
@@ -179,7 +181,7 @@ extension DataStore {
             let defaultDist = (prescription?.targetDurationMin != nil || exercise.id == "incline-treadmill-walk") ? 0.0 : 5.0
             let defaultIncline: Double? = exercise.id == "incline-treadmill-walk" ? 10.0 : nil
             return [WorkoutSet(
-                id: "set_\(nowMs)_0",
+                id: "set_\(nowMs)_0_\(UUID().uuidString.prefix(8))",
                 weightKg: 0,
                 reps: 1,
                 distanceKm: defaultDist,
@@ -191,14 +193,14 @@ extension DataStore {
             let baseReps = prescription?.defaultRepsValue ?? 10
             let targetReps = coachAdjustment?.adjustedReps(baseReps: baseReps, kind: .reps) ?? baseReps
             return (0..<targetCount).map { idx in
-                WorkoutSet(id: "set_\(nowMs)_\(idx)", weightKg: 0, reps: targetReps, completed: false)
+                WorkoutSet(id: "set_\(nowMs)_\(idx)_\(UUID().uuidString.prefix(8))", weightKg: 0, reps: targetReps, completed: false)
             }
         case .strength:
             let baseReps = prescription?.defaultRepsValue ?? 10
             let targetReps = coachAdjustment?.adjustedReps(baseReps: baseReps, kind: .strength) ?? baseReps
             let targetWeight = coachAdjustment?.adjustedWeightKg(baseWeightKg: 20, kind: .strength) ?? 20
             return (0..<targetCount).map { idx in
-                WorkoutSet(id: "set_\(nowMs)_\(idx)", weightKg: targetWeight, reps: targetReps, completed: false)
+                WorkoutSet(id: "set_\(nowMs)_\(idx)_\(UUID().uuidString.prefix(8))", weightKg: targetWeight, reps: targetReps, completed: false)
             }
         }
     }
@@ -240,7 +242,7 @@ extension DataStore {
             draft.exercises[idx].exerciseId = newExercise.id
             draft.exercises[idx].restSec = newExercise.kind == .cardio ? 0 : (oldLog.restSec == 0 ? 90 : (oldLog.restSec ?? 90))
             draft.exercises[idx].cardioGait = nil
-            draft.exercises[idx].countTowardDailySteps = CardioMetricsEngine.supportsTreadmillMetrics(for: newExercise) ? true : nil
+            draft.exercises[idx].countTowardDailySteps = CardioMetricsEngine.defaultsToOffBodyTreadmill(for: newExercise) ? true : nil
 
             if preserveLoggedSets && oldKind == newExercise.kind {
                 let completedSets = oldLog.sets.filter(\.completed)

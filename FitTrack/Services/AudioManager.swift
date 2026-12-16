@@ -21,23 +21,76 @@ public final class AudioManager {
     private let persistence: LocalPersistence
     private var players: [SoundEffect: AVAudioPlayer] = [:]
     private var sessionConfigured = false
+    nonisolated(unsafe) private var observerTokens: [NSObjectProtocol] = []
 
     public init(persistence: LocalPersistence) {
         self.persistence = persistence
         self.uiSoundEnabled = persistence.loadUISoundEnabled()
-        configureAudioSession()
+        if uiSoundEnabled {
+            configureAudioSession()
+        }
         preloadSounds()
+        registerSessionObservers()
     }
 
-    public func configureAudioSession() {
-        guard !sessionConfigured else { return }
+    deinit {
+        for token in observerTokens {
+            NotificationCenter.default.removeObserver(token)
+        }
+    }
+
+    private func registerSessionObservers() {
+        let center = NotificationCenter.default
+        let interruptionToken = center.addObserver(
+            forName: AVAudioSession.interruptionNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] notification in
+            let typeRaw = (notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? NSNumber)?.uintValue
+            Task { @MainActor [weak self] in
+                guard let self, let typeRaw,
+                      let type = AVAudioSession.InterruptionType(rawValue: typeRaw) else { return }
+                switch type {
+                case .began:
+                    self.sessionConfigured = false
+                case .ended:
+                    self.sessionConfigured = false
+                    if self.uiSoundEnabled {
+                        self.configureAudioSession(force: true)
+                    }
+                @unknown default:
+                    break
+                }
+            }
+        }
+        let resetToken = center.addObserver(
+            forName: AVAudioSession.mediaServicesWereResetNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                self.sessionConfigured = false
+                self.players.removeAll()
+                self.preloadSounds()
+                if self.uiSoundEnabled {
+                    self.configureAudioSession(force: true)
+                }
+            }
+        }
+        observerTokens = [interruptionToken, resetToken]
+    }
+
+    public func configureAudioSession(force: Bool = false) {
+        guard uiSoundEnabled || force else { return }
+        guard force || !sessionConfigured else { return }
         do {
             let session = AVAudioSession.sharedInstance()
             try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
             try session.setActive(true)
             sessionConfigured = true
         } catch {
-            // Audio session configuration may fail in simulator/restricted contexts; non-fatal.
+            sessionConfigured = false
         }
     }
 
@@ -60,11 +113,17 @@ public final class AudioManager {
 
         if let player = players[effect] {
             player.currentTime = 0
-            player.play()
+            if !player.play() {
+                configureAudioSession(force: true)
+                _ = player.play()
+            }
         } else if let url = Bundle.main.url(forResource: effect.rawValue, withExtension: "wav"),
                   let player = try? AVAudioPlayer(contentsOf: url) {
             players[effect] = player
-            player.play()
+            if !player.play() {
+                configureAudioSession(force: true)
+                _ = player.play()
+            }
         }
     }
 

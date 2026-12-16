@@ -352,4 +352,20 @@ final class PedometerAndUnifiedActivityTests: XCTestCase {
         XCTAssertNil(resolved.sensorSteps)
         XCTAssertTrue(resolved.hasAnyValue)
     }
+
+    @MainActor
+    func testLiveUpdateAfterMidnightRolloverDiscardsStaleDateKey() {
+        let (persistence, dir) = makeIsolatedPersistence()
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        let client = MockPedometerClient(stepAvailable: true, status: .authorized)
+        let manager = PedometerManager(client: client, persistence: persistence)
+
+        let today = DateKey.parse("2026-12-16")
+        let yesterdayRecord = PedometerDailyRecord(dateKey: "2026-12-15", steps: 15_000, distanceKm: 11.0)
+        let applied = manager.applyLiveUpdate(yesterdayRecord, now: today)
+
+        XCTAssertFalse(applied)
+        XCTAssertNil(manager.dailyRecordsByDateKey["2026-12-15"])
+    }
 }

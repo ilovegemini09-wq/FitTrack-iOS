@@ -84,12 +84,16 @@ public enum ExerciseAIService {
     public static let requestTimeoutSeconds: TimeInterval = 35
     private static let cacheDefaultsKey = "fittrack_ai_exercise_cache_v2"
 
-    private static var urlSession: URLSession {
+    private static let urlSession: URLSession = {
         let config = URLSessionConfiguration.default
         config.timeoutIntervalForRequest = requestTimeoutSeconds
         config.timeoutIntervalForResource = requestTimeoutSeconds + 10
         config.waitsForConnectivity = false
         return URLSession(configuration: config)
+    }()
+
+    private static func isCancellationError(_ error: Error) -> Bool {
+        error is CancellationError || (error as? URLError)?.code == .cancelled || Task.isCancelled
     }
 
     public static func clearCache() {
@@ -198,11 +202,16 @@ public enum ExerciseAIService {
                 saveCachedSuggestion(suggestion, for: trimmed, languageCode: languageCode)
                 return suggestion
             } catch {
+                if isCancellationError(error) {
+                    var cancelledFallback = offlineAnalyze(exerciseName: trimmed, languageCode: languageCode)
+                    cancelledFallback.fallbackReason = friendlyErrorMessage(for: error)
+                    return cancelledFallback
+                }
                 lastError = error
             }
         }
 
-        if let apiKey = bundledAPIKey() {
+        if let apiKey = bundledAPIKey(), !Task.isCancelled {
             do {
                 let suggestion = try await raceGeminiModels(exerciseName: trimmed, apiKey: apiKey, languageCode: languageCode)
                 saveCachedSuggestion(suggestion, for: trimmed, languageCode: languageCode)
@@ -267,6 +276,7 @@ public enum ExerciseAIService {
         case primaryFailed(String)
         case backupFailed(String)
         case hedgeTick
+        case cancelled
     }
 
     private static func raceGeminiModels(
@@ -274,6 +284,7 @@ public enum ExerciseAIService {
         apiKey: String,
         languageCode: String
     ) async throws -> ExerciseAISuggestion {
+        try Task.checkCancellation()
         return try await withThrowingTaskGroup(of: RaceEvent.self) { group in
             for spec in primaryModels {
                 group.addTask {
@@ -286,14 +297,21 @@ public enum ExerciseAIService {
                         )
                         return .suggestion(result)
                     } catch {
+                        if isCancellationError(error) {
+                            return .cancelled
+                        }
                         return .primaryFailed(friendlyErrorMessage(for: error))
                     }
                 }
             }
 
             group.addTask {
-                try? await Task.sleep(for: .seconds(hedgeDelaySeconds))
-                return .hedgeTick
+                do {
+                    try await Task.sleep(for: .seconds(hedgeDelaySeconds))
+                    return .hedgeTick
+                } catch {
+                    return .cancelled
+                }
             }
 
             var hedgeStarted = false
@@ -313,6 +331,9 @@ public enum ExerciseAIService {
                             )
                             return .suggestion(result)
                         } catch {
+                            if isCancellationError(error) {
+                                return .cancelled
+                            }
                             return .backupFailed(friendlyErrorMessage(for: error))
                         }
                     }
@@ -320,6 +341,10 @@ public enum ExerciseAIService {
             }
 
             while let event = try await group.next() {
+                if Task.isCancelled {
+                    group.cancelAll()
+                    throw CancellationError()
+                }
                 switch event {
                 case .suggestion(let suggestion):
                     group.cancelAll()
@@ -327,18 +352,23 @@ public enum ExerciseAIService {
                 case .primaryFailed(let msg):
                     primaryFailures += 1
                     lastErrorMessage = msg
-                    if !hedgeStarted && primaryFailures >= primaryModels.count {
+                    if !hedgeStarted && primaryFailures >= primaryModels.count && !Task.isCancelled {
                         hedgeStarted = true
                         launchBackups(&group)
                     }
                 case .hedgeTick:
-                    if !hedgeStarted {
+                    if !hedgeStarted && !Task.isCancelled {
                         hedgeStarted = true
                         launchBackups(&group)
                     }
                 case .backupFailed(let msg):
                     backupFailures += 1
                     lastErrorMessage = msg
+                case .cancelled:
+                    if Task.isCancelled {
+                        group.cancelAll()
+                        throw CancellationError()
+                    }
                 }
 
                 if primaryFailures >= primaryModels.count && hedgeStarted && backupFailures >= backupModels.count {
@@ -423,17 +453,24 @@ public enum ExerciseAIService {
             throw AIError.invalidHTTPResponse(http.statusCode, detail)
         }
 
+        let text = try extractGeminiCandidateText(from: data)
+        return try parseGeminiResponseJSON(text)
+    }
+
+    public static func extractGeminiCandidateText(from data: Data) throws -> String {
         guard let root = try JSONSerialization.jsonObject(with: data, options: []) as? [String: Any],
               let candidates = root["candidates"] as? [[String: Any]],
               let first = candidates.first,
               let content = first["content"] as? [String: Any],
               let parts = content["parts"] as? [[String: Any]],
-              let text = parts.compactMap({ $0["text"] as? String }).first,
+              let text = parts.first(where: { part in
+                  (part["thought"] as? Bool) != true
+                      && (part["text"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
+              })?["text"] as? String,
               !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             throw AIError.emptyContent
         }
-
-        return try parseGeminiResponseJSON(text)
+        return text
     }
 
     private static func extractAPIErrorMessage(from data: Data) -> String? {

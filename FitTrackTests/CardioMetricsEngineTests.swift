@@ -191,4 +191,12 @@ final class CardioMetricsEngineTests: XCTestCase {
         XCTAssertEqual(UnitConverter.formatInteger(.nan), "0")
         XCTAssertFalse(UnitConverter.formatHeight(1e25, unit: .cm).isEmpty)
     }
+
+    func testOutdoorRunningDoesNotDefaultToOffBodyTreadmillSteps() {
+        XCTAssertTrue(CardioMetricsEngine.defaultsToOffBodyTreadmill(for: walkDef))
+        XCTAssertFalse(CardioMetricsEngine.defaultsToOffBodyTreadmill(for: runDef))
+        let plainWalk = SeedData.defaultExercises.first { $0.id == "walk" }
+        XCTAssertFalse(CardioMetricsEngine.defaultsToOffBodyTreadmill(for: plainWalk))
+        XCTAssertFalse(CardioMetricsEngine.defaultsToOffBodyTreadmill(for: cycleDef))
+    }
 }

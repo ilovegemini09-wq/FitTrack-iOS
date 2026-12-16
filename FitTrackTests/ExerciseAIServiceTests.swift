@@ -140,4 +140,24 @@ final class ExerciseAIServiceTests: XCTestCase {
         let timedOut = URLError(.timedOut)
         XCTAssertEqual(ExerciseAIService.friendlyErrorMessage(for: timedOut), "AI request timed out")
     }
+
+    func testGeminiResponseSkipsThoughtPartAndParsesJSONPart() throws {
+        let payload: [String: Any] = [
+            "candidates": [
+                [
+                    "content": [
+                        "parts": [
+                            ["thought": true, "text": "Thinking about muscle groups..."],
+                            ["text": #"{"kind":"strength","muscleGroup":"Chest","secondaryMuscles":["Triceps"],"equipment":"Dumbbell","isUnilateral":false,"instructions":["Set bench flat.","Press up."]}"#],
+                        ]
+                    ]
+                ]
+            ]
+        ]
+        let data = try JSONSerialization.data(withJSONObject: payload)
+        let text = try ExerciseAIService.extractGeminiCandidateText(from: data)
+        let suggestion = try ExerciseAIService.parseGeminiResponseJSON(text)
+        XCTAssertEqual(suggestion.primaryMuscle, .chest)
+        XCTAssertEqual(suggestion.equipment, "Dumbbell")
+    }
 }

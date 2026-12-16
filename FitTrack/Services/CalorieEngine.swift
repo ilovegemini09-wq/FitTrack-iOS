@@ -154,6 +154,7 @@ public struct DailyCalorieSummary: Equatable, Sendable {
 // MARK: - 3-Tier Calorie Engine
 
 public enum CalorieEngine: Sendable {
+    public static let maxTrackedWorkoutDurationSec: Int = 4 * 3600
 
     // MARK: - Mifflin-St Jeor BMR & TDEE
 
@@ -294,9 +295,10 @@ public enum CalorieEngine: Sendable {
         }
 
         let completedSets = AnalyticsEngine.computeWorkoutCompletedSets(session)
-        let activeDurationSec = session.durationSec > 0
+        let rawActiveDurationSec = session.durationSec > 0
             ? session.durationSec
             : max(0, completedSets * 150)
+        let activeDurationSec = min(Self.maxTrackedWorkoutDurationSec, rawActiveDurationSec)
 
         // Tier 2: Heart-Rate Keytel Formula
         if let avgHR = healthMetrics?.averageHeartRateBpm, avgHR.isFinite, avgHR >= 40, activeDurationSec > 0 {
@@ -307,18 +309,20 @@ public enum CalorieEngine: Sendable {
                 averageHeartRateBpm: avgHR,
                 durationSeconds: activeDurationSec
             )
-            return WorkoutCalorieEstimate(
-                workoutId: session.id,
-                caloriesKcal: kcal,
-                tier: .tier2HeartRateKeytel,
-                metUsed: nil,
-                averageHeartRateBpm: avgHR
-            )
+            if kcal > 0 {
+                return WorkoutCalorieEstimate(
+                    workoutId: session.id,
+                    caloriesKcal: kcal,
+                    tier: .tier2HeartRateKeytel,
+                    metUsed: nil,
+                    averageHeartRateBpm: avgHR
+                )
+            }
         }
 
         // Tier 3: iPhone-Only Dynamic MET & ACSM / Manual Cardio Fallback
         let exMap = Dictionary(uniqueKeysWithValues: exercises.map { ($0.id, $0) })
-        var hasCustomCardioMetrics = false
+        var hasCardioSetWithMetrics = false
         var hasCompletedCardio = false
         var hasCompletedStrengthOrReps = false
 
@@ -328,8 +332,8 @@ public enum CalorieEngine: Sendable {
             for s in log.sets where s.completed {
                 if isCardio {
                     hasCompletedCardio = true
-                    if (s.caloriesKcal ?? 0) > 0 || (s.inclinePercent ?? 0) > 0 {
-                        hasCustomCardioMetrics = true
+                    if (s.caloriesKcal ?? 0) > 0 || (s.inclinePercent ?? 0) > 0 || (s.durationSec ?? 0) > 0 || (s.distanceKm ?? 0) > 0 {
+                        hasCardioSetWithMetrics = true
                     }
                 } else if s.setType != .warmup {
                     hasCompletedStrengthOrReps = true
@@ -337,7 +341,7 @@ public enum CalorieEngine: Sendable {
             }
         }
 
-        if hasCustomCardioMetrics || (hasCompletedCardio && hasCompletedStrengthOrReps) {
+        if hasCardioSetWithMetrics || (hasCompletedCardio && hasCompletedStrengthOrReps) {
             var cardioKcal = 0.0
             var cardioDurationSec = 0
             var strengthLogs: [WorkoutExerciseLog] = []
@@ -369,7 +373,10 @@ public enum CalorieEngine: Sendable {
             var strengthKcal = 0.0
             if !strengthLogs.isEmpty {
                 let remainingSec = max(0, activeDurationSec - cardioDurationSec)
-                let strengthSec = remainingSec > 0 ? remainingSec : (strengthWorkingSets * 120)
+                let minPlausibleStrengthSec = strengthWorkingSets * 45
+                let strengthSec = remainingSec >= minPlausibleStrengthSec
+                    ? remainingSec
+                    : max(remainingSec, strengthWorkingSets * 90)
                 let strengthSession = WorkoutSession(
                     id: session.id,
                     title: session.title,
@@ -384,13 +391,15 @@ public enum CalorieEngine: Sendable {
             }
 
             let totalKcal = max(0, (cardioKcal + strengthKcal).rounded())
-            return WorkoutCalorieEstimate(
-                workoutId: session.id,
-                caloriesKcal: totalKcal,
-                tier: .tier3EstimatedMET,
-                metUsed: nil,
-                averageHeartRateBpm: nil
-            )
+            if totalKcal > 0 || hasCompletedStrengthOrReps {
+                return WorkoutCalorieEstimate(
+                    workoutId: session.id,
+                    caloriesKcal: totalKcal,
+                    tier: .tier3EstimatedMET,
+                    metUsed: nil,
+                    averageHeartRateBpm: nil
+                )
+            }
         }
 
         let met = computeDynamicMET(for: session, exercises: exercises)
@@ -442,26 +451,47 @@ public enum CalorieEngine: Sendable {
         let bmr = computeBMR(biometrics: biometrics)
         let tdee = computeTDEE(biometrics: biometrics)
 
-        // Tier 1: HealthKit daily activeEnergyBurned matches Apple Fitness directly (no double-counting).
+        let todaysWorkouts = workouts.filter { $0.date == dateKey }
+
+        // Tier 1: HealthKit daily activeEnergyBurned matches Apple Fitness directly,
+        // topped up with any FitTrack workouts today that have no HealthKit active energy recorded.
         if dailySnapshot.dateKey == dateKey,
            let hkActive = dailySnapshot.activeEnergyKcal,
            hkActive.isFinite,
            hkActive > 0 {
-            let activeRounded = hkActive.rounded()
+            var recordedHKWorkoutKcal = 0.0
+            var unrecordedFitTrackKcal = 0.0
+            for session in todaysWorkouts {
+                if let recorded = workoutMetricsByID[session.id]?.activeEnergyKcal,
+                   recorded.isFinite,
+                   recorded > 0 {
+                    recordedHKWorkoutKcal += recorded
+                } else {
+                    let est = estimateWorkoutBurn(
+                        session: session,
+                        exercises: exercises,
+                        biometrics: biometrics,
+                        healthMetrics: workoutMetricsByID[session.id]
+                    )
+                    unrecordedFitTrackKcal += est.caloriesKcal
+                }
+            }
+            let totalActive = (hkActive + unrecordedFitTrackKcal).rounded()
+            let totalWorkout = (recordedHKWorkoutKcal + unrecordedFitTrackKcal).rounded()
+            let nonWorkoutActive = max(0, hkActive - recordedHKWorkoutKcal).rounded()
             return DailyCalorieSummary(
                 dateKey: dateKey,
                 bmrKcal: bmr,
                 tdeeKcal: tdee,
-                activeKcal: activeRounded,
-                workoutKcal: 0,
-                stepDistanceKcal: activeRounded,
-                totalEstimatedKcal: (bmr + activeRounded).rounded(),
+                activeKcal: totalActive,
+                workoutKcal: totalWorkout,
+                stepDistanceKcal: nonWorkoutActive,
+                totalEstimatedKcal: (bmr + totalActive).rounded(),
                 tier: .tier1ActiveEnergy
             )
         }
 
         // Tier 2 / Tier 3: Sum today's workout burn + net step/distance expenditure
-        let todaysWorkouts = workouts.filter { $0.date == dateKey }
         var totalWorkoutKcal = 0.0
         var usedHeartRateTier = false
         var loggedCardioDistanceKm = 0.0
@@ -491,9 +521,19 @@ public enum CalorieEngine: Sendable {
             }
         }
 
+        let sensorStepsForBurn: Double? = if dailySnapshot.source == .loggedWorkout {
+            nil
+        } else if let sensor = dailySnapshot.sensorSteps {
+            sensor
+        } else if dailySnapshot.treadmillSteps != nil {
+            nil
+        } else {
+            dailySnapshot.steps
+        }
+
         let stepDistKcal: Double = if dailySnapshot.dateKey == dateKey {
             estimateStepDistanceBurn(
-                steps: dailySnapshot.sensorSteps ?? dailySnapshot.steps,
+                steps: sensorStepsForBurn,
                 distanceKm: dailySnapshot.walkingRunningDistanceKm,
                 loggedCardioDistanceKm: loggedCardioDistanceKm,
                 biometrics: biometrics

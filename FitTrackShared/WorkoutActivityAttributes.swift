@@ -13,6 +13,14 @@ public struct WorkoutActivityAttributes: ActivityAttributes, Sendable {
         public var restEndDate: Date?
         public var restTotalSec: Int?
         public var languageCode: String
+        public var nextExerciseName: String?
+
+        public var displayNextExerciseName: String {
+            if let next = nextExerciseName?.trimmingCharacters(in: .whitespacesAndNewlines), !next.isEmpty {
+                return next
+            }
+            return currentExerciseName
+        }
 
         public init(
             workoutTitle: String,
@@ -24,7 +32,8 @@ public struct WorkoutActivityAttributes: ActivityAttributes, Sendable {
             restStartDate: Date? = nil,
             restEndDate: Date? = nil,
             restTotalSec: Int? = nil,
-            languageCode: String = "en"
+            languageCode: String = "en",
+            nextExerciseName: String? = nil
         ) {
             self.workoutTitle = workoutTitle
             self.currentExerciseName = currentExerciseName
@@ -36,6 +45,7 @@ public struct WorkoutActivityAttributes: ActivityAttributes, Sendable {
             self.restEndDate = restEndDate
             self.restTotalSec = restTotalSec
             self.languageCode = languageCode
+            self.nextExerciseName = nextExerciseName
         }
 
         public func isResting(at date: Date = Date()) -> Bool {

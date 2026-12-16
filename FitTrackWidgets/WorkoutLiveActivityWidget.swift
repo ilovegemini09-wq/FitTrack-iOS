@@ -33,7 +33,7 @@ struct WorkoutLiveActivityWidget: Widget {
                                 .foregroundStyle(.secondary)
                                 .lineLimit(1)
                         }
-                        Text(context.state.currentExerciseName)
+                        Text(activelyResting ? context.state.currentExerciseName : context.state.displayNextExerciseName)
                             .font(.subheadline.weight(.bold))
                             .foregroundStyle(.primary)
                             .lineLimit(1)
@@ -243,7 +243,7 @@ private struct LockScreenWorkoutLiveActivityView: View {
 
                 HStack(alignment: .center, spacing: 10) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(context.state.currentExerciseName)
+                        Text(context.state.displayNextExerciseName)
                             .font(.headline.weight(.bold))
                             .foregroundStyle(.primary)
                             .lineLimit(1)

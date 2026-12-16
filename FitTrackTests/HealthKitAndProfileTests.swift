@@ -181,4 +181,45 @@ final class HealthKitAndProfileTests: XCTestCase {
         let result = await manager.requestAuthorizationAndRefresh(workouts: [])
         XCTAssertEqual(result, .missingEntitlement)
     }
+
+    @MainActor
+    func testLockedDeviceDatabaseErrorPreservesCachedHistoryAndRevocationClearsWorkoutMetrics() async {
+        let mock = MockHealthKitClient(
+            available: true,
+            status: .unnecessary,
+            payload: HealthKitSyncPayload(
+                todaySnapshot: HealthKitDailySnapshot(dateKey: "2026-12-16", steps: 6400, activeEnergyKcal: 310),
+                workoutMetrics: ["w1": WorkoutHealthMetrics(workoutId: "w1", activeEnergyKcal: 250)],
+                hasReadableData: true
+            )
+        )
+        let manager = HealthKitManager(client: mock)
+        await manager.refreshIfAuthorized(workouts: [])
+        XCTAssertEqual(manager.todaySnapshot.steps, 6400)
+        XCTAssertNotNil(manager.workoutMetricsByID["w1"])
+
+        // Locked device database error must preserve cached data
+        await mock.setState(
+            payload: HealthKitSyncPayload(
+                todaySnapshot: HealthKitDailySnapshot(dateKey: "2026-12-16"),
+                hasReadableData: false,
+                hadDatabaseAccessError: true
+            )
+        )
+        await manager.refreshIfAuthorized(workouts: [])
+        XCTAssertEqual(manager.todaySnapshot.steps, 6400)
+        XCTAssertNotNil(manager.workoutMetricsByID["w1"])
+
+        // Confirmed revocation (non-error !hasReadableData) clears cached workoutMetrics
+        await mock.setState(
+            payload: HealthKitSyncPayload(
+                todaySnapshot: HealthKitDailySnapshot(dateKey: "2026-12-16"),
+                hasReadableData: false,
+                hadDatabaseAccessError: false
+            )
+        )
+        await manager.refreshIfAuthorized(workouts: [])
+        XCTAssertNil(manager.todaySnapshot.steps)
+        XCTAssertTrue(manager.workoutMetricsByID.isEmpty)
+    }
 }

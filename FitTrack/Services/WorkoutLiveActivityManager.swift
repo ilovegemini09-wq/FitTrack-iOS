@@ -43,6 +43,7 @@ public enum WorkoutLiveActivityStateBuilder: Sendable {
         }()
 
         let currentExerciseName: String
+        let resolvedNextExerciseName: String
         let nextSetSummary: String
         let hasUncompletedSet: Bool
 
@@ -54,6 +55,7 @@ public enum WorkoutLiveActivityStateBuilder: Sendable {
             } else {
                 nextExerciseTitle = nextTarget.log.exerciseId
             }
+            resolvedNextExerciseName = nextExerciseTitle
 
             if activeRestEnd != nil,
                let restName = restExerciseName?.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -72,6 +74,7 @@ public enum WorkoutLiveActivityStateBuilder: Sendable {
             )
         } else if draft.exercises.isEmpty {
             hasUncompletedSet = false
+            resolvedNextExerciseName = workoutTitle
             if activeRestEnd != nil,
                let restName = restExerciseName?.trimmingCharacters(in: .whitespacesAndNewlines),
                !restName.isEmpty {
@@ -82,14 +85,19 @@ public enum WorkoutLiveActivityStateBuilder: Sendable {
             nextSetSummary = L10n.string("Add your first exercise", locale: locale)
         } else {
             hasUncompletedSet = false
+            let fallbackDoneName: String
+            if let lastLog = draft.exercises.last, let def = exMap[lastLog.exerciseId] {
+                fallbackDoneName = ExerciseLocalization.localizedName(for: def, locale: locale)
+            } else {
+                fallbackDoneName = workoutTitle
+            }
+            resolvedNextExerciseName = fallbackDoneName
             if activeRestEnd != nil,
                let restName = restExerciseName?.trimmingCharacters(in: .whitespacesAndNewlines),
                !restName.isEmpty {
                 currentExerciseName = restName
-            } else if let lastLog = draft.exercises.last, let def = exMap[lastLog.exerciseId] {
-                currentExerciseName = ExerciseLocalization.localizedName(for: def, locale: locale)
             } else {
-                currentExerciseName = workoutTitle
+                currentExerciseName = fallbackDoneName
             }
             nextSetSummary = L10n.string("All sets logged", locale: locale)
         }
@@ -104,7 +112,8 @@ public enum WorkoutLiveActivityStateBuilder: Sendable {
             restStartDate: activeRestStart,
             restEndDate: activeRestEnd,
             restTotalSec: resolvedRestTotal,
-            languageCode: languageCode
+            languageCode: languageCode,
+            nextExerciseName: resolvedNextExerciseName
         )
     }
 
@@ -220,10 +229,15 @@ public final class WorkoutLiveActivityManager {
 
             guard let payload = pendingDesiredPayload else { break }
             pendingDesiredPayload = nil
-            activeActivityID = await Self.upsertActivity(
+            let resultID = await Self.upsertActivity(
                 startedAt: payload.startedAt,
                 state: payload.state
             )
+            activeActivityID = resultID
+            if resultID == nil {
+                lastSyncedState = nil
+                lastSyncedStartedAt = nil
+            }
         }
         #endif
     }
@@ -242,7 +256,10 @@ public final class WorkoutLiveActivityManager {
         let existing = Activity<WorkoutActivityAttributes>.activities
         let content = ActivityContent(state: state, staleDate: state.restEndDate)
 
-        if let matching = existing.first(where: { abs($0.attributes.startedAt.timeIntervalSince(startedAt)) < 1.0 }) {
+        if let matching = existing.first(where: {
+            ($0.activityState == .active || $0.activityState == .stale)
+                && abs($0.attributes.startedAt.timeIntervalSince(startedAt)) < 1.0
+        }) {
             for extra in existing where extra.id != matching.id {
                 await extra.end(nil, dismissalPolicy: .immediate)
             }

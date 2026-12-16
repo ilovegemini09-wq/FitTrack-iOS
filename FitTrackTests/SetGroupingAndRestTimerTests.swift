@@ -172,4 +172,25 @@ final class SetGroupingAndRestTimerTests: XCTestCase {
         XCTAssertEqual(parts3.seconds, 0)
         XCTAssertEqual(WorkoutDurationComponents.formatted(hours: 0, minutes: 0, seconds: 42), "42s")
     }
+
+    @MainActor
+    func testLateForegroundNotificationCannotKillNewlyExtendedTimerOrOrphanExtend() {
+        let persistence = LocalPersistence()
+        let audio = AudioManager(persistence: persistence)
+        let manager = RestTimerManager(audioManager: audio)
+
+        manager.start(seconds: 60, exerciseName: "Squat")
+        // Late notification delivery for generation 999 while timer still has ~60s left must NOT kill active timer
+        manager.handleForegroundNotificationDelivered(generation: 999)
+        XCTAssertTrue(manager.isActive)
+        XCTAssertEqual(manager.foregroundAlertCount, 0)
+
+        manager.clear()
+
+        // Guarded orphan extend (when no activeDraft exists) clears instead of starting timer
+        manager.canExtendFromNotification = { false }
+        manager.handleNotificationAction(.extend(seconds: 30, exerciseName: "Squat"))
+        XCTAssertFalse(manager.isActive)
+        XCTAssertNil(manager.endDate)
+    }
 }

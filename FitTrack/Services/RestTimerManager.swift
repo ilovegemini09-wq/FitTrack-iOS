@@ -9,11 +9,11 @@ public enum RestNotificationAction: Equatable, Sendable {
 }
 
 public final class RestNotificationDelegate: NSObject, UNUserNotificationCenterDelegate, Sendable {
-    private let onForegroundRestDelivered: @MainActor @Sendable () -> Void
+    private let onForegroundRestDelivered: @MainActor @Sendable (UInt64?) -> Void
     private let onNotificationAction: @MainActor @Sendable (RestNotificationAction) -> Void
 
     public init(
-        onForegroundRestDelivered: @escaping @MainActor @Sendable () -> Void,
+        onForegroundRestDelivered: @escaping @MainActor @Sendable (UInt64?) -> Void,
         onNotificationAction: @escaping @MainActor @Sendable (RestNotificationAction) -> Void = { _ in }
     ) {
         self.onForegroundRestDelivered = onForegroundRestDelivered
@@ -27,8 +27,9 @@ public final class RestNotificationDelegate: NSObject, UNUserNotificationCenterD
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
         if notification.request.identifier == RestTimerManager.notificationIdentifier {
+            let gen = (notification.request.content.userInfo[RestTimerManager.userInfoGenerationKey] as? NSNumber)?.uint64Value
             Task { @MainActor in
-                onForegroundRestDelivered()
+                onForegroundRestDelivered(gen)
             }
             completionHandler([])
             return
@@ -65,18 +66,22 @@ public final class RestTimerManager {
     public nonisolated static let actionSkipIdentifier = "fittrack.rest.action.skip"
     public nonisolated static let actionDismissIdentifier = "fittrack.rest.action.dismiss"
     public nonisolated static let userInfoExerciseNameKey = "exerciseName"
+    public nonisolated static let userInfoGenerationKey = "scheduleGeneration"
 
     public private(set) var endDate: Date?
     public private(set) var totalSeconds: Int = 90
     public private(set) var exerciseName: String?
     public private(set) var foregroundAlertCount: Int = 0
     public var onStateChanged: (@MainActor () -> Void)?
+    public var canExtendFromNotification: (@MainActor () -> Bool)?
 
     private let audioManager: AudioManager
     private var notificationDelegate: RestNotificationDelegate?
     private var completionFiredForCurrentEndDate = false
     private var isAppInBackground = false
     private var notificationScheduleTask: Task<Void, Never>?
+    private var expirationTask: Task<Void, Never>?
+    private var scheduleGeneration: UInt64 = 0
 
     public var isActive: Bool {
         guard let endDate else { return false }
@@ -86,8 +91,8 @@ public final class RestTimerManager {
     public init(audioManager: AudioManager) {
         self.audioManager = audioManager
         let delegate = RestNotificationDelegate(
-            onForegroundRestDelivered: { [weak self] in
-                self?.handleForegroundTimerCompleted()
+            onForegroundRestDelivered: { [weak self] generation in
+                self?.handleForegroundTimerCompleted(generation: generation)
             },
             onNotificationAction: { [weak self] action in
                 self?.handleNotificationAction(action)
@@ -96,6 +101,11 @@ public final class RestTimerManager {
         self.notificationDelegate = delegate
         UNUserNotificationCenter.current().delegate = delegate
         registerNotificationCategories()
+    }
+
+    deinit {
+        notificationScheduleTask?.cancel()
+        expirationTask?.cancel()
     }
 
     public nonisolated static func parseNotificationAction(
@@ -164,12 +174,15 @@ public final class RestTimerManager {
     public func restore(endDate: Date?, totalSeconds: Int?, exerciseName: String?) {
         guard let endDate, endDate.timeIntervalSinceNow > 0 else {
             self.endDate = nil
+            expirationTask?.cancel()
+            expirationTask = nil
             return
         }
         self.endDate = endDate
         self.totalSeconds = max(1, totalSeconds ?? 90)
         self.exerciseName = exerciseName
         self.completionFiredForCurrentEndDate = false
+        scheduleForegroundExpirationTask()
     }
 
     public func remainingSeconds(at date: Date = Date()) -> Int {
@@ -195,6 +208,7 @@ public final class RestTimerManager {
         self.exerciseName = exerciseName
         self.completionFiredForCurrentEndDate = false
         scheduleNotification(at: targetEnd, exerciseName: exerciseName)
+        scheduleForegroundExpirationTask()
         onStateChanged?()
     }
 
@@ -210,6 +224,7 @@ public final class RestTimerManager {
         endDate = nextEnd
         completionFiredForCurrentEndDate = false
         scheduleNotification(at: nextEnd, exerciseName: exerciseName)
+        scheduleForegroundExpirationTask()
         onStateChanged?()
     }
 
@@ -231,6 +246,7 @@ public final class RestTimerManager {
         }
         completionFiredForCurrentEndDate = false
         scheduleNotification(at: nextEnd, exerciseName: self.exerciseName, now: now)
+        scheduleForegroundExpirationTask(now: now)
         onStateChanged?()
     }
 
@@ -240,6 +256,10 @@ public final class RestTimerManager {
 
         switch action {
         case .extend(let seconds, let exerciseName):
+            guard canExtendFromNotification?() ?? true else {
+                clear()
+                return
+            }
             extendFromNotification(by: seconds, exerciseName: exerciseName, now: now)
         case .skip, .dismiss:
             clear()
@@ -247,8 +267,11 @@ public final class RestTimerManager {
     }
 
     public func clear() {
+        scheduleGeneration &+= 1
         notificationScheduleTask?.cancel()
         notificationScheduleTask = nil
+        expirationTask?.cancel()
+        expirationTask = nil
         endDate = nil
         exerciseName = nil
         completionFiredForCurrentEndDate = false
@@ -260,6 +283,8 @@ public final class RestTimerManager {
 
     public func markEnteredBackground() {
         isAppInBackground = true
+        expirationTask?.cancel()
+        expirationTask = nil
     }
 
     public func markBecameActive(at now: Date = Date()) {
@@ -267,12 +292,17 @@ public final class RestTimerManager {
             self.endDate = nil
             self.exerciseName = nil
             self.completionFiredForCurrentEndDate = true
+            expirationTask?.cancel()
+            expirationTask = nil
             UNUserNotificationCenter.current().removeDeliveredNotifications(
                 withIdentifiers: [Self.notificationIdentifier]
             )
             onStateChanged?()
         }
         isAppInBackground = false
+        if endDate != nil {
+            scheduleForegroundExpirationTask(now: now)
+        }
     }
 
     public func checkExpiration(at now: Date = Date(), playAlertIfExpired: Bool) {
@@ -280,6 +310,8 @@ public final class RestTimerManager {
         if endDate.timeIntervalSince(now) <= 0 {
             self.endDate = nil
             self.exerciseName = nil
+            expirationTask?.cancel()
+            expirationTask = nil
             let shouldPlay = playAlertIfExpired && !isAppInBackground && !completionFiredForCurrentEndDate
             completionFiredForCurrentEndDate = true
             if shouldPlay {
@@ -290,19 +322,43 @@ public final class RestTimerManager {
         }
     }
 
-    private func handleForegroundTimerCompleted() {
+    public func handleForegroundNotificationDelivered(generation: UInt64?, at now: Date = Date()) {
+        handleForegroundTimerCompleted(generation: generation, now: now)
+    }
+
+    private func handleForegroundTimerCompleted(generation: UInt64? = nil, now: Date = Date()) {
         guard !isAppInBackground, !completionFiredForCurrentEndDate else { return }
+        if let generation, generation != scheduleGeneration { return }
+        guard let currentEnd = endDate, currentEnd.timeIntervalSince(now) <= 1.5 else { return }
         completionFiredForCurrentEndDate = true
         endDate = nil
         exerciseName = nil
+        expirationTask?.cancel()
+        expirationTask = nil
         foregroundAlertCount += 1
         audioManager.playRestCompleteAlert()
         onStateChanged?()
     }
 
+    private func scheduleForegroundExpirationTask(now: Date = Date()) {
+        expirationTask?.cancel()
+        expirationTask = nil
+        guard !isAppInBackground, let endDate else { return }
+        let delay = endDate.timeIntervalSince(now)
+        guard delay > 0 else { return }
+        expirationTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(delay + 0.05))
+            guard !Task.isCancelled, let self else { return }
+            self.checkExpiration(playAlertIfExpired: true)
+        }
+    }
+
     private func scheduleNotification(at targetEnd: Date, exerciseName: String?, now: Date = Date()) {
         let interval = targetEnd.timeIntervalSince(now)
         guard interval > 0 else { return }
+
+        scheduleGeneration &+= 1
+        let generation = scheduleGeneration
 
         let titleText = L10n.string("Rest Complete — Next Set!")
         let bodyText = if let exerciseName, !exerciseName.isEmpty {
@@ -320,7 +376,8 @@ public final class RestTimerManager {
                 titleText: titleText,
                 bodyText: bodyText,
                 exerciseName: userInfoExercise,
-                interval: interval
+                targetEnd: targetEnd,
+                generation: generation
             )
         }
     }
@@ -334,12 +391,15 @@ public final class RestTimerManager {
         titleText: String,
         bodyText: String,
         exerciseName: String,
-        interval: TimeInterval
+        targetEnd: Date,
+        generation: UInt64
     ) async {
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: [identifier])
+        guard !Task.isCancelled else { return }
 
         let settings = await center.notificationSettings()
+        guard !Task.isCancelled else { return }
         let authorized: Bool
         switch settings.authorizationStatus {
         case .authorized, .provisional, .ephemeral:
@@ -351,22 +411,27 @@ public final class RestTimerManager {
         @unknown default:
             authorized = false
         }
-        guard authorized else { return }
+        guard authorized, !Task.isCancelled else { return }
+
+        let remaining = targetEnd.timeIntervalSinceNow
+        guard remaining > 0 else { return }
 
         let content = UNMutableNotificationContent()
         content.title = titleText
         content.body = bodyText
         content.categoryIdentifier = categoryIdentifier
+        var info: [AnyHashable: Any] = [userInfoGenerationKey: NSNumber(value: generation)]
         if !exerciseName.isEmpty {
-            content.userInfo = [userInfoExerciseNameKey: exerciseName]
+            info[userInfoExerciseNameKey] = exerciseName
         }
+        content.userInfo = info
         if Bundle.main.url(forResource: "rest_complete", withExtension: "wav") != nil {
             content.sound = UNNotificationSound(named: UNNotificationSoundName("rest_complete.wav"))
         } else {
             content.sound = .default
         }
 
-        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, interval), repeats: false)
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, remaining), repeats: false)
         let request = UNNotificationRequest(
             identifier: identifier,
             content: content,

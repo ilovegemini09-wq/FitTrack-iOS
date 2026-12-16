@@ -337,4 +337,39 @@ final class LockScreenAndLiveActivityTests: XCTestCase {
         await LiveActivityActionBridge.dispatch(.adjustRest(deltaSeconds: 15))
         XCTAssertEqual(received, [.adjustRest(deltaSeconds: 15)])
     }
+
+    func testPostRestContentStateShowsNextExerciseNameWhenSwitchingExercises() {
+        let bench = SeedData.defaultExercises.first { $0.id == "bench-press-barbell" }!
+        let row = SeedData.defaultExercises.first { $0.id == "barbell-row" }!
+        let now = Date()
+        let draft = ActiveWorkoutDraft(
+            title: "Upper",
+            startedAt: now.addingTimeInterval(-300),
+            exercises: [
+                WorkoutExerciseLog(
+                    id: "e1",
+                    exerciseId: bench.id,
+                    sets: [WorkoutSet(id: "s1", weightKg: 80, reps: 8, completed: true)]
+                ),
+                WorkoutExerciseLog(
+                    id: "e2",
+                    exerciseId: row.id,
+                    sets: [WorkoutSet(id: "s2", weightKg: 70, reps: 10, completed: false)]
+                ),
+            ]
+        )
+
+        let state = WorkoutLiveActivityStateBuilder.makeContentState(
+            draft: draft,
+            exercises: SeedData.defaultExercises,
+            restEndDate: now.addingTimeInterval(60),
+            restTotalSec: 90,
+            restExerciseName: bench.name,
+            unitPreferences: .default,
+            locale: Locale(identifier: "en"),
+            now: now
+        )
+        XCTAssertEqual(state.currentExerciseName, bench.name)
+        XCTAssertEqual(state.displayNextExerciseName, row.name)
+    }
 }

@@ -11,6 +11,8 @@ public struct WorkoutCelebrationSheet: View {
     public let onDone: () -> Void
 
     @State private var weightText: String = ""
+    @State private var hasEditedWeight = false
+    @State private var isLoadingInitialWeight = false
     @State private var cachedInsights: CelebrationInsights?
     @State private var selectedEffort: WorkoutEffortFeedback?
     @State private var selectedCoachAction: CoachAdjustmentAction?
@@ -141,11 +143,22 @@ public struct WorkoutCelebrationSheet: View {
                             goals: store.appData.goals
                         )
                     }
-                    let latestKg = store.appData.bodyweight.first?.weightKg ?? 75.0
-                    weightText = UnitConverter.formatWeightValue(latestKg, unit: wUnit)
+                    isLoadingInitialWeight = true
+                    if let latestKg = store.appData.bodyweight.first?.weightKg ?? store.userProfile.currentWeightKg {
+                        weightText = UnitConverter.formatWeightValue(latestKg, unit: wUnit)
+                    } else {
+                        weightText = ""
+                    }
+                    hasEditedWeight = false
+                    isLoadingInitialWeight = false
                     if let existing = store.programCoachState.checkIn(forSessionId: session.id) {
                         selectedEffort = existing.feedback
                         selectedCoachAction = existing.action
+                    }
+                }
+                .onChange(of: weightText) { _, _ in
+                    if !isLoadingInitialWeight {
+                        hasEditedWeight = true
                     }
                 }
                 .onChange(of: store.appLanguage) { _, _ in
@@ -791,12 +804,18 @@ public struct WorkoutCelebrationSheet: View {
     }
 
     private func adjustWeight(_ deltaDisplay: Double) {
-        let current = Double(weightText.replacingOccurrences(of: ",", with: ".")) ?? 75.0
+        let fallback = UnitConverter.displayWeight(
+            store.appData.bodyweight.first?.weightKg ?? store.userProfile.currentWeightKg ?? 70.0,
+            unit: wUnit
+        )
+        let current = Double(weightText.replacingOccurrences(of: ",", with: ".")) ?? fallback
         let next = max(20.0, min(500.0, ((current + deltaDisplay) * 10.0).rounded() / 10.0))
         weightText = UnitConverter.formatNumber(next)
+        hasEditedWeight = true
     }
 
     private func commitWeightIfValid() {
+        guard hasEditedWeight else { return }
         guard let val = Double(weightText.replacingOccurrences(of: ",", with: ".")), val >= 20, val <= 500 else {
             return
         }

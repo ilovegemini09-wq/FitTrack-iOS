@@ -207,7 +207,7 @@ extension DataStore {
             exercises: appData.exercises,
             biometrics: resolvedBiometrics(asOf: now),
             dailySnapshot: resolvedTodayActivitySnapshot(now: now),
-            workoutMetricsByID: healthKit.workoutMetricsByID
+            workoutMetricsByID: isHealthKitActivelyAuthorized ? healthKit.workoutMetricsByID : [:]
         )
     }
 
@@ -216,7 +216,7 @@ extension DataStore {
             session: session,
             exercises: appData.exercises,
             biometrics: resolvedBiometrics(),
-            healthMetrics: healthKit.workoutMetricsByID[session.id]
+            healthMetrics: isHealthKitActivelyAuthorized ? healthKit.workoutMetricsByID[session.id] : nil
         )
     }
 

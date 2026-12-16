@@ -95,6 +95,16 @@ public enum CardioMetricsEngine: Sendable {
         return false
     }
 
+    /// True only for indoor off-body treadmill exercises whose steps/distance are NOT reliably
+    /// captured by iPhone/Apple Watch outdoor motion sensors.
+    public static func defaultsToOffBodyTreadmill(for exercise: ExerciseDefinition?) -> Bool {
+        guard let exercise, exercise.kind == .cardio else { return false }
+        if exercise.id == "incline-treadmill-walk" { return true }
+        if exercise.id == "outdoor-running" || exercise.id == "walk" { return false }
+        let haystack = "\(exercise.name) \(exercise.equipment)".lowercased()
+        return haystack.contains("treadmill")
+    }
+
     public static func defaultGait(for exercise: ExerciseDefinition?) -> CardioGait {
         guard let exercise else { return .walking }
         if exercise.id == "outdoor-running" {

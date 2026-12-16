@@ -1,6 +1,9 @@
 @preconcurrency import CoreMotion
 import Foundation
 import Observation
+#if canImport(UIKit)
+import UIKit
+#endif
 
 // MARK: - Sendable CoreMotion Pedometer Value Types
 
@@ -316,6 +319,7 @@ public actor LivePedometerClient: PedometerClientProtocol {
 
         pedometer.startUpdates(from: startOfDay) { data, error in
             guard error == nil, let data else { return }
+            guard DateKey.format(Date()) == dateKey else { return }
             let steps = max(0, data.numberOfSteps.doubleValue).rounded()
             let distKm: Double? = distanceSupported
                 ? data.distance.map { max(0, ($0.doubleValue / 1000.0 * 100.0).rounded() / 100.0) }
@@ -356,6 +360,8 @@ public final class PedometerManager: Sendable {
     public private(set) var lastRefreshedAt: Date?
 
     private var hasUnsavedLiveDelta: Bool = false
+    private var activeRefreshTask: Task<Bool, Never>?
+    nonisolated(unsafe) private var significantTimeObserver: NSObjectProtocol?
     private let client: any PedometerClientProtocol
     private let persistence: LocalPersistence
 
@@ -378,6 +384,23 @@ public final class PedometerManager: Sendable {
         self.client = client
         self.persistence = persistence
         self.historyPayload = persistence.loadPedometerHistory()
+        #if canImport(UIKit)
+        self.significantTimeObserver = NotificationCenter.default.addObserver(
+            forName: UIApplication.significantTimeChangeNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                _ = await self?.refreshIfAuthorized(now: Date())
+            }
+        }
+        #endif
+    }
+
+    deinit {
+        if let significantTimeObserver {
+            NotificationCenter.default.removeObserver(significantTimeObserver)
+        }
     }
 
     /// Passive launch/foreground status check & refresh: never triggers a cold-start permission prompt.
@@ -487,6 +510,22 @@ public final class PedometerManager: Sendable {
     // MARK: - Private Helpers
 
     private func performSevenDayRefresh(now: Date) async -> Bool {
+        if let existing = activeRefreshTask {
+            return await existing.value
+        }
+        let task = Task<Bool, Never> { @MainActor [weak self] in
+            guard let self else { return false }
+            return await self.executeSevenDayRefresh(now: now)
+        }
+        activeRefreshTask = task
+        let result = await task.value
+        if activeRefreshTask == task {
+            activeRefreshTask = nil
+        }
+        return result
+    }
+
+    private func executeSevenDayRefresh(now: Date) async -> Bool {
         isSyncing = true
         defer { isSyncing = false }
 
@@ -519,8 +558,21 @@ public final class PedometerManager: Sendable {
         }
     }
 
-    private func applyLiveUpdate(_ record: PedometerDailyRecord) {
+    @discardableResult
+    public func applyLiveUpdate(_ record: PedometerDailyRecord, now: Date = Date()) -> Bool {
+        guard record.dateKey == DateKey.format(now) else {
+            Task { @MainActor [weak self] in
+                _ = await self?.refreshIfAuthorized(now: Date())
+            }
+            return false
+        }
         let (merged, didChange) = PedometerHistoryPayload.merge(existing: historyPayload, incoming: [record])
+        if didChange {
+            historyPayload = merged
+            hasUnsavedLiveDelta = true
+        }
+        return didChange
+    }
         if didChange {
             historyPayload = merged
             hasUnsavedLiveDelta = true

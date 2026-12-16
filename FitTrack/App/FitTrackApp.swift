@@ -110,9 +110,11 @@ private struct FitTrackRootView: View {
                 store.spotify.disconnect()
                 store.handleEnteredBackground()
             case .active:
+                let hadActiveDraftRest = store.activeDraft?.restEndDate != nil
                 store.restTimer.markBecameActive()
-                store.syncRestTimerMetadataToDraft()
-                store.syncLiveActivity()
+                if !hadActiveDraftRest || store.restTimer.endDate != nil {
+                    store.syncLiveActivity()
+                }
                 store.publishWidgetSnapshot()
                 store.workoutMusic.refreshState()
                 store.flushPendingCloudSyncIfNeeded()

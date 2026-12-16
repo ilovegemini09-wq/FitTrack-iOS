@@ -59,6 +59,12 @@ extension DataStore {
             }
             data.bodyweight.sort { $0.date > $1.date }
         }
+        if appData.bodyweight.first?.date == entry.date {
+            var nextProfile = userProfile
+            nextProfile.currentWeightKg = entry.weightKg
+            userProfile = nextProfile
+            persistence.saveUserProfile(nextProfile)
+        }
     }
 
     public func deleteBodyweight(id: String) {

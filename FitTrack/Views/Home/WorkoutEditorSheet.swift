@@ -502,7 +502,7 @@ public struct WorkoutEditorSheet: View {
                     id: "we_\(Int(Date().timeIntervalSince1970 * 1000))_\(UUID().uuidString.prefix(4))",
                     exerciseId: def.id,
                     sets: sets,
-                    countTowardDailySteps: CardioMetricsEngine.supportsTreadmillMetrics(for: def) ? true : nil
+                    countTowardDailySteps: CardioMetricsEngine.defaultsToOffBodyTreadmill(for: def) ? true : nil
                 )
             )
         }

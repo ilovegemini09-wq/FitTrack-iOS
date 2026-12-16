@@ -49,11 +49,12 @@ extension DataStore {
                 }
 
                 let isHighEffort = (targetSet.setType == .failure) || ((targetSet.rpe ?? 0) >= 9.5)
+                let effortKey = "\(exerciseLogId)::\(targetSet.id)"
                 if isHighEffort,
-                   !draft.countedHighEffortSetIDs.contains(targetSet.id),
+                   !draft.countedHighEffortSetIDs.contains(effortKey),
                    LiveWorkoutCoachEngine.isFirstHalfOfSession(draft: draft, exercises: appData.exercises) {
                     draft.highEffortEarlyCount += 1
-                    draft.countedHighEffortSetIDs.append(targetSet.id)
+                    draft.countedHighEffortSetIDs.append(effortKey)
                 }
 
                 draft.lastSetCompletedAt = now
@@ -71,7 +72,6 @@ extension DataStore {
                SetGrouping.shouldAutoStartRest(in: updatedLog.sets, completedIndex: si) {
                 let exerciseTitle = def.map { ExerciseLocalization.localizedName(for: $0, locale: resolvedLocale) }
                 restTimer.start(seconds: rest, exerciseName: exerciseTitle)
-                syncRestTimerMetadataToDraft(now: now)
             } else {
                 syncLiveActivity(now: now)
             }
@@ -114,11 +114,12 @@ extension DataStore {
             let kind = def?.kind ?? .strength
             if LiveWorkoutCoachEngine.isWorkingSet(nextSet, kind: kind) {
                 let isHighEffort = (nextSet.setType == .failure) || ((nextSet.rpe ?? 0) >= 9.5)
+                let effortKey = "\(exerciseLogId)::\(nextSet.id)"
                 if isHighEffort,
-                   !draft.countedHighEffortSetIDs.contains(nextSet.id),
+                   !draft.countedHighEffortSetIDs.contains(effortKey),
                    LiveWorkoutCoachEngine.isFirstHalfOfSession(draft: draft, exercises: appData.exercises) {
                     draft.highEffortEarlyCount += 1
-                    draft.countedHighEffortSetIDs.append(nextSet.id)
+                    draft.countedHighEffortSetIDs.append(effortKey)
                 }
 
                 if let newRPE = nextSet.rpe, newRPE > 6.5, (prevSet.rpe ?? 0) <= 6.5 {
@@ -358,8 +359,6 @@ extension DataStore {
            activeProgramState?.programId == draftProgramId {
             markActiveProgramDayCompleted(draftDayId)
         }
-        let latestBw = userProfile.currentWeightKg ?? appData.bodyweight.first?.weightKg ?? 75.0
-        addBodyweight(BodyweightEntry(id: "bw_\(Int(now.timeIntervalSince1970 * 1000))", date: DateKey.format(now), weightKg: latestBw))
 
         completedCelebrationContext = CompletedWorkoutContext(
             sessionId: session.id,

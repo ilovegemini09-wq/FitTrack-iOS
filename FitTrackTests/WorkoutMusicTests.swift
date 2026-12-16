@@ -539,4 +539,21 @@ final class WorkoutMusicTests: XCTestCase {
         )
         XCTAssertEqual(r1, r2)
     }
+
+    func testTrackBeatURLBuilderEncodesAmpersandAndPlusAndDistinguishesQuotaErrors() throws {
+        let url = try XCTUnwrap(TrackBeatAnalysisService.makeSearchURL(query: "Drake & Future + 21"))
+        let components = try XCTUnwrap(URLComponents(url: url, resolvingAgainstBaseURL: false))
+        let qItem = components.queryItems?.first(where: { $0.name == "q" })
+        XCTAssertEqual(qItem?.value, "Drake & Future + 21")
+        XCTAssertFalse(url.absoluteString.contains("Drake & Future"))
+
+        let quotaData = Data(#"{"error":{"code":4,"message":"Quota limit exceeded"}}"#.utf8)
+        XCTAssertEqual(TrackBeatAnalysisService.decodeSearchResult(from: quotaData), .errorOrMalformed)
+
+        let emptyData = Data(#"{"data":[]}"#.utf8)
+        XCTAssertEqual(TrackBeatAnalysisService.decodeSearchResult(from: emptyData), .empty)
+
+        let hitData = Data(#"{"data":[{"id":12345}]}"#.utf8)
+        XCTAssertEqual(TrackBeatAnalysisService.decodeSearchResult(from: hitData), .found(12345))
+    }
 }

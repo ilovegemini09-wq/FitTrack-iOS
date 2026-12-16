@@ -30,7 +30,10 @@ public final class DataStore {
         didSet {
             persistence.saveActiveDraft(activeDraft)
             syncLiveActivity()
-            publishWidgetSnapshot()
+            let widgetKeyChanged = (oldValue != nil) != (activeDraft != nil) || oldValue?.title != activeDraft?.title
+            if widgetKeyChanged {
+                publishWidgetSnapshot()
+            }
         }
     }
     public internal(set) var routines: [RoutineTemplate]
@@ -213,6 +216,9 @@ public final class DataStore {
         )
 
         self.restTimer.registerNotificationCategories(locale: AppLocalization.locale(for: self.appLanguage))
+        self.restTimer.canExtendFromNotification = { [weak self] in
+            self?.activeDraft != nil
+        }
         self.restTimer.onStateChanged = { [weak self] in
             self?.handleRestTimerStateChanged()
         }

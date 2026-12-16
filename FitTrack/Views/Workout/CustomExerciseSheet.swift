@@ -15,6 +15,7 @@ public struct CustomExerciseSheet: View {
     @State private var notesText = ""
     @State private var isLoadingAI = false
     @State private var aiStatus: (isGemini: Bool, text: String)?
+    @State private var aiTask: Task<Void, Never>?
 
     public let onCreate: (ExerciseDefinition) -> Void
 
@@ -34,7 +35,8 @@ public struct CustomExerciseSheet: View {
                         .submitLabel(.done)
 
                     Button {
-                        Task { await runAIAutoFill() }
+                        aiTask?.cancel()
+                        aiTask = Task { await runAIAutoFill() }
                     } label: {
                         HStack(spacing: 8) {
                             if isLoadingAI {
@@ -198,6 +200,10 @@ public struct CustomExerciseSheet: View {
                 }
             }
         }
+        .onDisappear {
+            aiTask?.cancel()
+            aiTask = nil
+        }
     }
 
     private func runAIAutoFill() async {
@@ -207,6 +213,7 @@ public struct CustomExerciseSheet: View {
         defer { isLoadingAI = false }
 
         let suggestion = await ExerciseAIService.suggest(for: trimmed, languageCode: store.effectiveLanguageCode)
+        guard !Task.isCancelled else { return }
 
         withAnimation(.easeInOut(duration: 0.25)) {
             kind = suggestion.kind

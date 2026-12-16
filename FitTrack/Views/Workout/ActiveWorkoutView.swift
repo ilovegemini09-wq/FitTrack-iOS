@@ -200,7 +200,7 @@ public struct ActiveWorkoutView: View {
                                 exerciseId: selectedEx.id,
                                 restSec: selectedEx.kind == .cardio ? 0 : 90,
                                 sets: store.buildPreFilledSets(for: selectedEx),
-                                countTowardDailySteps: CardioMetricsEngine.supportsTreadmillMetrics(for: selectedEx) ? true : nil
+                                countTowardDailySteps: CardioMetricsEngine.defaultsToOffBodyTreadmill(for: selectedEx) ? true : nil
                             )
                         )
                     }
@@ -1042,7 +1042,7 @@ public struct ActiveWorkoutView: View {
         let totalSteps = estimates.reduce(0) { $0 + $1.steps }
         let primary = estimates.first
         let activeGait = exLog.cardioGait ?? primary?.gait ?? CardioMetricsEngine.defaultGait(for: def)
-        let countSteps = exLog.countTowardDailySteps ?? true
+        let countSteps = exLog.countTowardDailySteps ?? false
 
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {

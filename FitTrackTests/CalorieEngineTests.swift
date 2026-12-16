@@ -321,4 +321,184 @@ final class CalorieEngineTests: XCTestCase {
         XCTAssertEqual(daily.workoutKcal, 340)
         XCTAssertEqual(daily.activeKcal, 438)
     }
+
+    func testTier1TopsUpUnrecordedFitTrackWorkoutWhilePreservingRecordedOnes() {
+        let biometrics = BiometricProfileInput(gender: .male, ageYears: 30, heightCm: 178, weightKg: 80)
+        let recordedSession = WorkoutSession(
+            id: "w_watch",
+            title: "Morning Run",
+            date: "2026-12-16",
+            startedAt: "2026-12-16T07:00:00Z",
+            durationSec: 1800,
+            exercises: [
+                WorkoutExerciseLog(
+                    id: "e1",
+                    exerciseId: "running-treadmill",
+                    sets: [WorkoutSet(id: "s1", weightKg: 0, reps: 1, distanceKm: 4.0, durationSec: 1800, completed: true)]
+                )
+            ]
+        )
+        let unrecordedStrength = WorkoutSession(
+            id: "w_evening_lift",
+            title: "Evening Lift",
+            date: "2026-12-16",
+            startedAt: "2026-12-16T18:00:00Z",
+            durationSec: 3600,
+            exercises: [
+                WorkoutExerciseLog(
+                    id: "e2",
+                    exerciseId: "bench-press-barbell",
+                    sets: [WorkoutSet(id: "s2", weightKg: 100, reps: 5, rpe: 8.5, completed: true)]
+                )
+            ]
+        )
+        let snapshot = HealthKitDailySnapshot(dateKey: "2026-12-16", steps: 7000, activeEnergyKcal: 350)
+        let metricsByID = [
+            "w_watch": WorkoutHealthMetrics(workoutId: "w_watch", activeEnergyKcal: 250, averageHeartRateBpm: 150)
+        ]
+
+        let daily = CalorieEngine.computeDailySummary(
+            dateKey: "2026-12-16",
+            workouts: [recordedSession, unrecordedStrength],
+            exercises: [benchDef, runDef],
+            biometrics: biometrics,
+            dailySnapshot: snapshot,
+            workoutMetricsByID: metricsByID
+        )
+
+        // Evening lift (6.0 MET * 80 * 1h = 480 kcal) has no HK metrics, so it tops up HK's 350 kcal -> 830 kcal
+        XCTAssertEqual(daily.tier, .tier1ActiveEnergy)
+        XCTAssertEqual(daily.workoutKcal, 250 + 480)
+        XCTAssertEqual(daily.activeKcal, 350 + 480)
+    }
+
+    func testLoggedWorkoutTreadmillModeDoesNotDoubleCountOwnSteps() {
+        let walkDef = SeedData.defaultExercises.first { $0.id == "incline-treadmill-walk" }!
+        let biometrics = BiometricProfileInput(gender: .male, ageYears: 30, heightCm: 178, weightKg: 75)
+        let session = WorkoutSession(
+            id: "w_only_treadmill",
+            title: "Treadmill",
+            date: "2026-12-16",
+            startedAt: "2026-12-16T08:00:00Z",
+            durationSec: 1800,
+            exercises: [
+                WorkoutExerciseLog(
+                    id: "e1",
+                    exerciseId: "incline-treadmill-walk",
+                    sets: [
+                        WorkoutSet(
+                            id: "s1",
+                            weightKg: 0,
+                            reps: 1,
+                            distanceKm: 2.4,
+                            durationSec: 1800,
+                            completed: true,
+                            inclinePercent: 10.0,
+                            caloriesKcal: 300,
+                            estimatedSteps: 3600
+                        )
+                    ],
+                    countTowardDailySteps: true
+                )
+            ]
+        )
+
+        let loggedOnlySnapshot = ActivitySnapshotResolver.resolveDay(
+            dateKey: "2026-12-16",
+            healthKitAuthorized: false,
+            healthKitSnapshot: nil,
+            pedometerRecord: nil,
+            treadmillSteps: 3600
+        )
+        XCTAssertEqual(loggedOnlySnapshot.source, .loggedWorkout)
+
+        let daily = CalorieEngine.computeDailySummary(
+            dateKey: "2026-12-16",
+            workouts: [session],
+            exercises: [walkDef],
+            biometrics: biometrics,
+            dailySnapshot: loggedOnlySnapshot,
+            workoutMetricsByID: [:]
+        )
+        XCTAssertEqual(daily.stepDistanceKcal, 0)
+        XCTAssertEqual(daily.workoutKcal, 300)
+        XCTAssertEqual(daily.activeKcal, 300)
+    }
+
+    func testPureCardioZeroInclineUsesCardioSetDurationAndKeytelZeroFallsBackToMET() {
+        let biometrics = BiometricProfileInput(gender: .female, ageYears: 35, heightCm: 165, weightKg: 75)
+        let quickLoggedRun = WorkoutSession(
+            id: "w_quick_run",
+            title: "Run",
+            date: "2026-12-16",
+            startedAt: "2026-12-16T09:00:00Z",
+            durationSec: 120, // logged in 2 min
+            exercises: [
+                WorkoutExerciseLog(
+                    id: "e1",
+                    exerciseId: "running-treadmill",
+                    sets: [
+                        WorkoutSet(id: "s1", weightKg: 0, reps: 1, distanceKm: 5.0, durationSec: 1800, completed: true, inclinePercent: 0)
+                    ]
+                )
+            ]
+        )
+        let runEst = CalorieEngine.estimateWorkoutBurn(
+            session: quickLoggedRun,
+            exercises: [runDef],
+            biometrics: biometrics,
+            healthMetrics: nil
+        )
+        XCTAssertGreaterThan(runEst.caloriesKcal, 200)
+
+        // Low HR (55 bpm) where Keytel yields 0 -> falls back to Tier 3 MET
+        let lowHRSession = WorkoutSession(
+            id: "w_low_hr",
+            title: "Lift",
+            date: "2026-12-16",
+            startedAt: "2026-12-16T10:00:00Z",
+            durationSec: 3600,
+            exercises: [
+                WorkoutExerciseLog(
+                    id: "e1",
+                    exerciseId: "bench-press-barbell",
+                    sets: [WorkoutSet(id: "s1", weightKg: 60, reps: 8, completed: true)]
+                )
+            ]
+        )
+        let lowHREst = CalorieEngine.estimateWorkoutBurn(
+            session: lowHRSession,
+            exercises: [benchDef],
+            biometrics: biometrics,
+            healthMetrics: WorkoutHealthMetrics(workoutId: "w_low_hr", averageHeartRateBpm: 55)
+        )
+        XCTAssertEqual(lowHREst.tier, .tier3EstimatedMET)
+        XCTAssertGreaterThan(lowHREst.caloriesKcal, 200)
+    }
+
+    func testMultiDayForgottenWorkoutDurationClampedToFourHours() {
+        let biometrics = BiometricProfileInput(gender: .male, ageYears: 30, heightCm: 178, weightKg: 80)
+        let forgotten = WorkoutSession(
+            id: "w_forgotten",
+            title: "Forgotten",
+            date: "2026-12-16",
+            startedAt: "2026-12-13T09:00:00Z",
+            durationSec: 72 * 3600,
+            exercises: [
+                WorkoutExerciseLog(
+                    id: "e1",
+                    exerciseId: "bench-press-barbell",
+                    sets: [WorkoutSet(id: "s1", weightKg: 80, reps: 8, completed: true)]
+                )
+            ]
+        )
+        let est = CalorieEngine.estimateWorkoutBurn(
+            session: forgotten,
+            exercises: [benchDef],
+            biometrics: biometrics,
+            healthMetrics: nil
+        )
+        // Clamped to 4h max: <= 6.0 * 80 * 4 = 1920 kcal
+        XCTAssertLessThanOrEqual(est.caloriesKcal, 2000)
+    }
 }

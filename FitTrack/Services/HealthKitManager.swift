@@ -218,17 +218,20 @@ public struct HealthKitSyncPayload: Equatable, Sendable {
     public let bodyMeasurements: HealthKitBodyMeasurements
     public let workoutMetrics: [String: WorkoutHealthMetrics]
     public let hasReadableData: Bool
+    public let hadDatabaseAccessError: Bool
 
     public init(
         todaySnapshot: HealthKitDailySnapshot = HealthKitDailySnapshot(),
         bodyMeasurements: HealthKitBodyMeasurements = HealthKitBodyMeasurements(),
         workoutMetrics: [String: WorkoutHealthMetrics] = [:],
-        hasReadableData: Bool = false
+        hasReadableData: Bool = false,
+        hadDatabaseAccessError: Bool = false
     ) {
         self.todaySnapshot = todaySnapshot
         self.bodyMeasurements = bodyMeasurements
         self.workoutMetrics = workoutMetrics
         self.hasReadableData = hasReadableData
+        self.hadDatabaseAccessError = hadDatabaseAccessError
     }
 }
 
@@ -382,15 +385,19 @@ public actor LiveHealthKitClient: HealthKitClientProtocol {
         }
 
         var hasReadable = todaySnapshot.hasAnyValue || body.hasAnyValue || !workoutMetrics.isEmpty
+        var hadDbError = false
         if !hasReadable {
-            hasReadable = await probeAnyRecentActivitySample(store: store, now: now)
+            let probe = await probeAnyRecentActivitySample(store: store, now: now)
+            hasReadable = probe.hasSamples
+            hadDbError = probe.hadDatabaseAccessError
         }
 
         return HealthKitSyncPayload(
             todaySnapshot: todaySnapshot,
             bodyMeasurements: body,
             workoutMetrics: workoutMetrics,
-            hasReadableData: hasReadable
+            hasReadableData: hasReadable,
+            hadDatabaseAccessError: hadDbError
         )
     }
 
@@ -431,9 +438,17 @@ public actor LiveHealthKitClient: HealthKitClientProtocol {
             end: now
         )
 
-        let stepsMap = await stepsTask
-        let distMap = await distMetersTask
-        let activeMap = await activeTask
+        let stepsRes = await stepsTask
+        let distRes = await distMetersTask
+        let activeRes = await activeTask
+
+        if stepsRes.hadDatabaseAccessError || distRes.hadDatabaseAccessError || activeRes.hadDatabaseAccessError {
+            return []
+        }
+
+        let stepsMap = stepsRes.values
+        let distMap = distRes.values
+        let activeMap = activeRes.values
 
         var result: [HealthKitDailySnapshot] = []
         result.reserveCapacity(clampedDays)
@@ -453,6 +468,11 @@ public actor LiveHealthKitClient: HealthKitClientProtocol {
         return result
     }
 
+    private static func isDatabaseInaccessible(_ error: Error) -> Bool {
+        let nsError = error as NSError
+        return nsError.domain == HKErrorDomain && nsError.code == HKError.Code.errorDatabaseInaccessible.rawValue
+    }
+
     private func queryDailyCollection(
         store: HKHealthStore,
         identifier: HKQuantityTypeIdentifier,
@@ -460,8 +480,8 @@ public actor LiveHealthKitClient: HealthKitClientProtocol {
         anchorDate: Date,
         start: Date,
         end: Date
-    ) async -> [String: Double] {
-        guard let qType = HKQuantityType.quantityType(forIdentifier: identifier) else { return [:] }
+    ) async -> (values: [String: Double], hadDatabaseAccessError: Bool) {
+        guard let qType = HKQuantityType.quantityType(forIdentifier: identifier) else { return ([:], false) }
         let predicate = HKQuery.predicateForSamples(withStart: start, end: end, options: .strictStartDate)
         let descriptor = HKStatisticsCollectionQueryDescriptor(
             predicate: .quantitySample(type: qType, predicate: predicate),
@@ -477,9 +497,9 @@ public actor LiveHealthKitClient: HealthKitClientProtocol {
                     map[DateKey.format(stats.startDate)] = val
                 }
             }
-            return map
+            return (map, false)
         } catch {
-            return [:]
+            return ([:], Self.isDatabaseInaccessible(error))
         }
     }
 
@@ -615,7 +635,7 @@ public actor LiveHealthKitClient: HealthKitClientProtocol {
         }
     }
 
-    private func probeAnyRecentActivitySample(store: HKHealthStore, now: Date) async -> Bool {
+    private func probeAnyRecentActivitySample(store: HKHealthStore, now: Date) async -> (hasSamples: Bool, hadDatabaseAccessError: Bool) {
         let thirtyDaysAgo = Calendar(identifier: .gregorian).date(byAdding: .day, value: -30, to: now) ?? now
         let probeIDs: [HKQuantityTypeIdentifier] = [
             .stepCount,
@@ -623,6 +643,7 @@ public actor LiveHealthKitClient: HealthKitClientProtocol {
             .activeEnergyBurned,
             .heartRate,
         ]
+        var sawDbError = false
         for identifier in probeIDs {
             if let qType = HKQuantityType.quantityType(forIdentifier: identifier) {
                 let predicate = HKQuery.predicateForSamples(withStart: thirtyDaysAgo, end: now, options: .strictStartDate)
@@ -631,12 +652,19 @@ public actor LiveHealthKitClient: HealthKitClientProtocol {
                     sortDescriptors: [SortDescriptor(\.endDate, order: .reverse)],
                     limit: 1
                 )
-                if let samples = try? await descriptor.result(for: store), !samples.isEmpty {
-                    return true
+                do {
+                    let samples = try await descriptor.result(for: store)
+                    if !samples.isEmpty {
+                        return (true, false)
+                    }
+                } catch {
+                    if Self.isDatabaseInaccessible(error) {
+                        sawDbError = true
+                    }
                 }
             }
         }
-        return false
+        return (false, sawDbError)
     }
 
     public static func workoutDateWindow(for session: WorkoutSession) -> (start: Date, end: Date)? {
@@ -648,7 +676,10 @@ public actor LiveHealthKitClient: HealthKitClientProtocol {
         guard let start = isoFrac.date(from: session.startedAt) ?? isoBasic.date(from: session.startedAt) else {
             return nil
         }
-        let duration = max(60, TimeInterval(session.durationSec))
+        let duration = min(
+            TimeInterval(CalorieEngine.maxTrackedWorkoutDurationSec),
+            max(60, TimeInterval(session.durationSec))
+        )
         return (start, start.addingTimeInterval(duration))
     }
 }
@@ -668,6 +699,7 @@ public final class HealthKitManager: Sendable {
     public private(set) var isSyncing: Bool = false
     public private(set) var lastRefreshedAt: Date?
     private var loadedHistoryDays: Int = 0
+    private var activeRefreshTask: Task<Void, Never>?
 
     private let client: any HealthKitClientProtocol
 
@@ -694,6 +726,7 @@ public final class HealthKitManager: Sendable {
         guard available else {
             authorizationRequestStatus = .unknown
             hasReadableHealthData = false
+            clearCachedData()
             return
         }
 
@@ -703,6 +736,7 @@ public final class HealthKitManager: Sendable {
         // Never cold-prompt the system sheet on launch/foreground when .shouldRequest
         guard status == .unnecessary else {
             hasReadableHealthData = false
+            clearCachedData()
             return
         }
 
@@ -773,18 +807,52 @@ public final class HealthKitManager: Sendable {
         }
     }
 
+    private func clearCachedData() {
+        todaySnapshot = HealthKitDailySnapshot()
+        dailyHistoryByDateKey = [:]
+        bodyMeasurements = HealthKitBodyMeasurements()
+        workoutMetricsByID = [:]
+        loadedHistoryDays = 0
+    }
+
     private func performDataRefresh(workouts: [WorkoutSession], now: Date) async {
+        if let existing = activeRefreshTask {
+            await existing.value
+            return
+        }
+        let task = Task<Void, Never> { @MainActor [weak self] in
+            guard let self else { return }
+            await self.executeDataRefresh(workouts: workouts, now: now)
+        }
+        activeRefreshTask = task
+        await task.value
+        if activeRefreshTask == task {
+            activeRefreshTask = nil
+        }
+    }
+
+    private func executeDataRefresh(workouts: [WorkoutSession], now: Date) async {
         isSyncing = true
         defer { isSyncing = false }
 
         let payload = await client.fetchSyncPayload(workouts: workouts, now: now)
+        if payload.hadDatabaseAccessError {
+            return
+        }
+
+        if !payload.hasReadableData {
+            hasReadableHealthData = false
+            clearCachedData()
+            return
+        }
+
         todaySnapshot = payload.todaySnapshot
         dailyHistoryByDateKey[payload.todaySnapshot.dateKey] = payload.todaySnapshot
         bodyMeasurements = payload.bodyMeasurements
         for (id, metrics) in payload.workoutMetrics {
             workoutMetricsByID[id] = metrics
         }
-        hasReadableHealthData = payload.hasReadableData
+        hasReadableHealthData = true
         lastRefreshedAt = now
 
         let daysToFetch = max(7, loadedHistoryDays)

@@ -213,4 +213,34 @@ final class ActiveWorkoutMutationTests: XCTestCase {
         let savedCustom = try XCTUnwrap(reloadedStore.routines.first { $0.id == customRoutine.id })
         XCTAssertEqual(savedCustom.ids, [replacement.id, thirdExercise.id])
     }
+
+    @MainActor
+    func testFinishActiveWorkoutDoesNotFabricateOrOverwriteBodyweightAndStartRoutineUsesUniqueSetIDs() throws {
+        let dir = try makeTempDirectory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = makeStore(tempDir: dir)
+
+        let todayKey = DateKey.format(Date())
+        store.addBodyweight(BodyweightEntry(id: "bw-morning", date: todayKey, weightKg: 71.4))
+
+        // Start a routine with 2 fresh exercises and verify set IDs are globally unique
+        store.startRoutine(
+            title: "Push",
+            exerciseIDs: ["bench-press-barbell", "overhead-press"]
+        )
+        let draft = try XCTUnwrap(store.activeDraft)
+        let setIDs = draft.exercises.flatMap { $0.sets.map(\.id) }
+        XCTAssertEqual(Set(setIDs).count, setIDs.count)
+
+        store.setWorkoutSetCompleted(
+            exerciseLogId: draft.exercises[0].id,
+            setId: draft.exercises[0].sets[0].id,
+            completed: true
+        )
+        XCTAssertTrue(store.finishActiveWorkout())
+
+        // Morning bodyweight must remain 71.4 kg (and never fabricate 75.0 kg)
+        XCTAssertEqual(store.appData.bodyweight.count, 1)
+        XCTAssertEqual(store.appData.bodyweight.first?.weightKg ?? 0, 71.4, accuracy: 0.01)
+    }
 }

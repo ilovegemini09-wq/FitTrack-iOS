@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import os
 @preconcurrency import SpotifyiOS
 import UIKit
 
@@ -59,7 +60,11 @@ public struct SpotifyContentItemSnapshot: Identifiable, Equatable, Sendable {
 private final class SpotifyDelegateBridge: NSObject, SPTAppRemoteDelegate, SPTAppRemotePlayerStateDelegate, @unchecked Sendable {
     weak var manager: SpotifyRemoteManager?
     weak var appRemote: SPTAppRemote?
-    var lastFetchedArtworkURI: String?
+    private let lastFetchedArtworkURI = OSAllocatedUnfairLock<String?>(initialState: nil)
+
+    func resetArtworkCache() {
+        lastFetchedArtworkURI.withLock { $0 = nil }
+    }
 
     func appRemoteDidEstablishConnection(_ appRemote: SPTAppRemote) {
         Task { @MainActor [weak manager] in
@@ -82,6 +87,10 @@ private final class SpotifyDelegateBridge: NSObject, SPTAppRemoteDelegate, SPTAp
     }
 
     func playerStateDidChange(_ playerState: any SPTAppRemotePlayerState) {
+        handleIncomingPlayerState(playerState)
+    }
+
+    func handleIncomingPlayerState(_ playerState: any SPTAppRemotePlayerState) {
         let uri = playerState.track.uri
         let name = playerState.track.name
         let artist = playerState.track.artist.name
@@ -90,11 +99,14 @@ private final class SpotifyDelegateBridge: NSObject, SPTAppRemoteDelegate, SPTAp
         let durationSec = Double(playerState.track.duration) / 1000.0
         let playbackSpeed = Double(playerState.playbackSpeed)
 
-        if !uri.isEmpty, uri != lastFetchedArtworkURI {
-            lastFetchedArtworkURI = uri
+        let shouldFetchArtwork = !uri.isEmpty && lastFetchedArtworkURI.withLock { $0 != uri }
+        if shouldFetchArtwork {
             let targetSize = CGSize(width: 160, height: 160)
-            appRemote?.imageAPI?.fetchImage(forItem: playerState.track, with: targetSize) { [weak manager] result, _ in
+            appRemote?.imageAPI?.fetchImage(forItem: playerState.track, with: targetSize) { [weak self, weak manager] result, _ in
                 let fetchedImage = result as? UIImage
+                if fetchedImage != nil {
+                    self?.lastFetchedArtworkURI.withLock { $0 = uri }
+                }
                 Task { @MainActor [weak manager] in
                     manager?.updateArtwork(fetchedImage, forURI: uri)
                 }
@@ -222,10 +234,34 @@ public final class SpotifyRemoteManager {
         return true
     }
 
+    private static let tokenSavedAtKey = "fittrack_spotify_token_saved_at_v1"
+    private static let tokenMaxAgeSeconds: TimeInterval = 55 * 60
+    private static let maxContentArtworkEntries = 50
+
     private let config: SpotifyConfig?
     private let delegateBridge = SpotifyDelegateBridge()
     private var appRemote: SPTAppRemote?
     private var shouldReauthorizeOnNextTap = false
+    private var isConnecting = false
+
+    private func validSavedToken() -> String? {
+        guard let token = KeychainHelper.read(account: KeychainHelper.spotifyAccessTokenAccount) else {
+            return nil
+        }
+        let savedAt = UserDefaults.standard.double(forKey: Self.tokenSavedAtKey)
+        if savedAt > 0, Date().timeIntervalSince1970 - savedAt > Self.tokenMaxAgeSeconds {
+            clearSavedToken()
+            shouldReauthorizeOnNextTap = true
+            return nil
+        }
+        return token
+    }
+
+    private func clearSavedToken() {
+        KeychainHelper.delete(account: KeychainHelper.spotifyAccessTokenAccount)
+        UserDefaults.standard.removeObject(forKey: Self.tokenSavedAtKey)
+        hasSavedToken = false
+    }
 
     public init(config: SpotifyConfig? = SpotifyRemoteManager.loadConfig()) {
         self.config = config
@@ -294,7 +330,7 @@ public final class SpotifyRemoteManager {
     // MARK: - Connection Lifecycle
 
     public func connect() {
-        guard isConfigured, let appRemote else { return }
+        guard isConfigured, let appRemote, !isConnecting else { return }
         lastError = nil
 
         if appRemote.isConnected {
@@ -303,16 +339,20 @@ public final class SpotifyRemoteManager {
             return
         }
 
-        if let token = KeychainHelper.read(account: KeychainHelper.spotifyAccessTokenAccount),
+        if let token = validSavedToken(),
            !shouldReauthorizeOnNextTap {
+            isConnecting = true
             appRemote.connectionParameters.accessToken = token
             appRemote.connect()
         } else {
             shouldReauthorizeOnNextTap = false
+            isConnecting = true
             appRemote.authorizeAndPlayURI("") { [weak self] launched in
-                if !launched {
-                    Task { @MainActor [weak self] in
-                        self?.lastError = L10n.string("Open Spotify to play music")
+                Task { @MainActor [weak self] in
+                    guard let self else { return }
+                    if !launched {
+                        self.isConnecting = false
+                        self.lastError = L10n.string("Open Spotify to play music")
                     }
                 }
             }
@@ -320,17 +360,22 @@ public final class SpotifyRemoteManager {
     }
 
     public func reconnectSilentlyIfAuthorized() {
-        guard isConfigured, let appRemote, !appRemote.isConnected else { return }
-        guard let token = KeychainHelper.read(account: KeychainHelper.spotifyAccessTokenAccount) else {
+        guard isConfigured, let appRemote, !appRemote.isConnected, !isConnecting, !shouldReauthorizeOnNextTap else { return }
+        guard let token = validSavedToken() else {
             hasSavedToken = false
             return
         }
         hasSavedToken = true
+        isConnecting = true
         appRemote.connectionParameters.accessToken = token
         appRemote.connect()
     }
 
     public func disconnect() {
+        isConnecting = false
+        isLoadingContent = false
+        delegateBridge.resetArtworkCache()
+        contentArtworkByURI.removeAll()
         guard let appRemote, appRemote.isConnected else {
             isConnected = false
             freezeTimeline()
@@ -353,14 +398,19 @@ public final class SpotifyRemoteManager {
         let params = appRemote.authorizationParameters(from: url)
         switch Self.parseCallbackParameters(params) {
         case .token(let token):
-            KeychainHelper.save(account: KeychainHelper.spotifyAccessTokenAccount, value: token)
-            hasSavedToken = true
+            let saved = KeychainHelper.save(account: KeychainHelper.spotifyAccessTokenAccount, value: token)
+            hasSavedToken = saved
+            if saved {
+                UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: Self.tokenSavedAtKey)
+            }
             shouldReauthorizeOnNextTap = false
             lastError = nil
+            isConnecting = true
             appRemote.connectionParameters.accessToken = token
             appRemote.connect()
             return true
         case .error(let message):
+            isConnecting = false
             lastError = message
             shouldReauthorizeOnNextTap = true
             return true
@@ -379,7 +429,6 @@ public final class SpotifyRemoteManager {
         let now = Date()
         let currentPos = playbackTimeline.interpolatedPosition(at: now)
         if isPaused {
-            playerAPI.resume(nil)
             isPaused = false
             playbackTimeline = PlaybackTimelineSnapshot(
                 trackKey: playbackTimeline.trackKey,
@@ -389,8 +438,14 @@ public final class SpotifyRemoteManager {
                 referenceDate: now,
                 isPlaying: true
             )
+            playerAPI.resume { [weak self] _, error in
+                guard error != nil else { return }
+                Task { @MainActor [weak self] in
+                    self?.isPaused = true
+                    self?.freezeTimeline()
+                }
+            }
         } else {
-            playerAPI.pause(nil)
             isPaused = true
             playbackTimeline = PlaybackTimelineSnapshot(
                 trackKey: playbackTimeline.trackKey,
@@ -400,6 +455,12 @@ public final class SpotifyRemoteManager {
                 referenceDate: now,
                 isPlaying: false
             )
+            playerAPI.pause { [weak self] _, error in
+                guard error != nil else { return }
+                Task { @MainActor [weak self] in
+                    self?.isPaused = false
+                }
+            }
         }
     }
 
@@ -441,6 +502,7 @@ public final class SpotifyRemoteManager {
     // MARK: - Delegate Callbacks
 
     fileprivate func handleDidConnect() {
+        isConnecting = false
         isConnected = true
         shouldReauthorizeOnNextTap = false
         lastError = nil
@@ -448,13 +510,20 @@ public final class SpotifyRemoteManager {
     }
 
     fileprivate func handleDidFailConnection(message: String?) {
+        isConnecting = false
         isConnected = false
+        isLoadingContent = false
         shouldReauthorizeOnNextTap = true
+        clearSavedToken()
         lastError = message
     }
 
     fileprivate func handleDidDisconnect(message: String?) {
+        isConnecting = false
         isConnected = false
+        isLoadingContent = false
+        delegateBridge.resetArtworkCache()
+        contentArtworkByURI.removeAll()
         freezeTimeline()
         if let message, !message.isEmpty {
             lastError = message
@@ -520,6 +589,9 @@ public final class SpotifyRemoteManager {
 
     fileprivate func updateContentArtwork(_ image: UIImage?, forURI uri: String) {
         guard let image else { return }
+        if contentArtworkByURI.count >= Self.maxContentArtworkEntries && contentArtworkByURI[uri] == nil {
+            contentArtworkByURI.removeAll()
+        }
         contentArtworkByURI[uri] = image
     }
 
@@ -535,24 +607,7 @@ public final class SpotifyRemoteManager {
                 return
             }
             if let state = result as? any SPTAppRemotePlayerState {
-                let uri = state.track.uri
-                let name = state.track.name
-                let artist = state.track.artist.name
-                let paused = state.isPaused
-                let positionSec = Double(max(0, state.playbackPosition)) / 1000.0
-                let durationSec = Double(state.track.duration) / 1000.0
-                let playbackSpeed = Double(state.playbackSpeed)
-                Task { @MainActor [weak self] in
-                    self?.handlePlayerState(
-                        uri: uri,
-                        name: name,
-                        artist: artist,
-                        paused: paused,
-                        positionSec: positionSec,
-                        durationSec: durationSec,
-                        playbackSpeed: playbackSpeed
-                    )
-                }
+                self?.delegateBridge.handleIncomingPlayerState(state)
             }
         }
     }
