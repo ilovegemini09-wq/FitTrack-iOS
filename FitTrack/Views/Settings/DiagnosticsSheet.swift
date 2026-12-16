@@ -3,6 +3,7 @@ import SwiftUI
 public struct DiagnosticsSheet: View {
     @Environment(DataStore.self) private var store
     @Environment(\.dismiss) private var dismiss
+    @State private var healthSummary: LocalStorageHealthSummary?
 
     public init() {}
 
@@ -29,6 +30,24 @@ public struct DiagnosticsSheet: View {
                     )
                 }
 
+                Section("Local Storage") {
+                    let summary = healthSummary ?? store.storageHealthSummary
+                    LabeledContent(
+                        "Primary Data File",
+                        value: summary.primaryAppDataBytes.map {
+                            ByteCountFormatter.string(fromByteCount: Int64($0), countStyle: .file)
+                        } ?? L10n.string("Not created yet")
+                    )
+                    LabeledContent("Safety Backup", value: backupStatusText(summary))
+                    LabeledContent("Quarantined Files", value: "\(summary.quarantinedFileCount)")
+                    if summary.quarantinedFileCount > 0 {
+                        Button("Clear Quarantined Files", role: .destructive) {
+                            _ = store.clearQuarantinedFiles()
+                            healthSummary = store.storageHealthSummary
+                        }
+                    }
+                }
+
                 Section("Recent Logs (\(store.diagnostics.entries.count))") {
                     if store.diagnostics.entries.isEmpty {
                         Text("No diagnostic events recorded.")
@@ -39,7 +58,7 @@ public struct DiagnosticsSheet: View {
                                 HStack {
                                     Text(entry.source)
                                         .font(.caption.weight(.bold))
-                                        .foregroundStyle(AppTheme.electricBlue)
+                                        .foregroundStyle(sourceColor(for: entry.source))
                                     Spacer()
                                     Text(entry.timestamp, style: .time)
                                         .font(.caption2)
@@ -52,6 +71,9 @@ public struct DiagnosticsSheet: View {
                     }
                 }
             }
+            .onAppear {
+                healthSummary = store.storageHealthSummary
+            }
             .navigationTitle("Diagnostics")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -63,5 +85,29 @@ public struct DiagnosticsSheet: View {
                 }
             }
         }
+    }
+
+    private func backupStatusText(_ summary: LocalStorageHealthSummary) -> String {
+        guard summary.hasAppDataBackup else {
+            return L10n.string("None")
+        }
+        if let modifiedAt = summary.appDataBackupModifiedAt {
+            let time = modifiedAt.formatted(date: .abbreviated, time: .shortened)
+            return "\(L10n.string("Available")) · \(time)"
+        }
+        return L10n.string("Available")
+    }
+
+    private func sourceColor(for source: String) -> Color {
+        if source.contains(".error") {
+            return .red
+        }
+        if source.contains(".warning") {
+            return Color(hex: 0xF59E0B)
+        }
+        if source.contains(".recovered") {
+            return AppTheme.tealCyan
+        }
+        return AppTheme.electricBlue
     }
 }

@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 public enum StorageKeys {
     public static let appData = "kinetix_app_data_v1"
@@ -58,8 +59,16 @@ public struct PersistedSyncState: Codable, Equatable, Sendable {
 }
 
 public final class LocalPersistence: Sendable {
+    public static let maxQuarantinedFiles = 10
+
+    private struct EventState: Sendable {
+        var buffered: [PersistenceEvent] = []
+        var handler: (@Sendable (PersistenceEvent) -> Void)?
+    }
+
     private let baseDirectory: URL
     private let userDefaultsSuiteName: String?
+    private let eventState = OSAllocatedUnfairLock(initialState: EventState())
 
     private var userDefaults: UserDefaults {
         userDefaultsSuiteName.flatMap(UserDefaults.init(suiteName:)) ?? .standard
@@ -80,203 +89,744 @@ public final class LocalPersistence: Sendable {
         }
     }
 
-    private func ensureDirectory() {
-        let fm = FileManager.default
-        if !fm.fileExists(atPath: baseDirectory.path) {
-            try? fm.createDirectory(at: baseDirectory, withIntermediateDirectories: true)
+    // MARK: - Event Logging Bridge
+
+    public func drainBufferedEvents() -> [PersistenceEvent] {
+        eventState.withLock { state in
+            let drained = state.buffered
+            state.buffered.removeAll()
+            return drained
         }
     }
+
+    public func attachEventHandler(_ handler: @escaping @Sendable (PersistenceEvent) -> Void) {
+        let pending = eventState.withLock { state -> [PersistenceEvent] in
+            state.handler = handler
+            let drained = state.buffered
+            state.buffered.removeAll()
+            return drained
+        }
+        for event in pending {
+            handler(event)
+        }
+    }
+
+    private func recordEvent(
+        severity: PersistenceEventSeverity,
+        key: String,
+        operation: String,
+        message: String
+    ) {
+        let event = PersistenceEvent(
+            timestamp: Date(),
+            severity: severity,
+            key: key,
+            operation: operation,
+            message: message
+        )
+        let activeHandler = eventState.withLock { state -> (@Sendable (PersistenceEvent) -> Void)? in
+            if let handler = state.handler {
+                return handler
+            }
+            state.buffered.append(event)
+            if state.buffered.count > 50 {
+                state.buffered.removeFirst(state.buffered.count - 50)
+            }
+            return nil
+        }
+        activeHandler?(event)
+    }
+
+    // MARK: - File, Backup & Quarantine Helpers
 
     private func fileURL(for key: String) -> URL {
         baseDirectory.appendingPathComponent("\(key).json", isDirectory: false)
     }
 
-    // MARK: - AppData
+    private func backupURL(for key: String) -> URL {
+        baseDirectory.appendingPathComponent("\(key).bak.json", isDirectory: false)
+    }
 
-    public func loadAppData() -> AppData? {
-        let url = fileURL(for: StorageKeys.appData)
-        guard let raw = try? String(contentsOf: url, encoding: .utf8) else {
+    private var quarantineDirectoryURL: URL {
+        baseDirectory.appendingPathComponent("Quarantine", isDirectory: true)
+    }
+
+    @discardableResult
+    private func ensureDirectory(at url: URL, key: String) -> Bool {
+        let fm = FileManager.default
+        var isDir: ObjCBool = false
+        if fm.fileExists(atPath: url.path, isDirectory: &isDir) {
+            if isDir.boolValue {
+                return true
+            }
+            recordEvent(
+                severity: .error,
+                key: key,
+                operation: "mkdir",
+                message: "Expected directory at \(url.lastPathComponent) but found a file."
+            )
+            return false
+        }
+        do {
+            try fm.createDirectory(at: url, withIntermediateDirectories: true)
+            return true
+        } catch {
+            recordEvent(
+                severity: .error,
+                key: key,
+                operation: "mkdir",
+                message: "Failed to create storage directory: \(error.localizedDescription)"
+            )
+            return false
+        }
+    }
+
+    private func quarantineFile(at sourceURL: URL, key: String) -> String? {
+        let fm = FileManager.default
+        guard fm.fileExists(atPath: sourceURL.path) else { return nil }
+        guard ensureDirectory(at: quarantineDirectoryURL, key: key) else { return nil }
+
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withFullDate, .withTime]
+        let slug = formatter.string(from: Date()).replacingOccurrences(of: ":", with: "-")
+        let shortID = String(UUID().uuidString.prefix(6))
+        let destName = "\(key)-\(slug)-\(shortID).corrupt.json"
+        let destURL = quarantineDirectoryURL.appendingPathComponent(destName, isDirectory: false)
+
+        do {
+            try fm.moveItem(at: sourceURL, to: destURL)
+        } catch {
+            do {
+                let bytes = try Data(contentsOf: sourceURL)
+                try bytes.write(to: destURL, options: .atomic)
+                try fm.removeItem(at: sourceURL)
+            } catch {
+                recordEvent(
+                    severity: .error,
+                    key: key,
+                    operation: "quarantine",
+                    message: "Failed to quarantine corrupt file: \(error.localizedDescription)"
+                )
+                return nil
+            }
+        }
+
+        recordEvent(
+            severity: .warning,
+            key: key,
+            operation: "quarantine",
+            message: "Quarantined unreadable file to \(destName)."
+        )
+        pruneQuarantineDirectory(maxFiles: Self.maxQuarantinedFiles)
+        return destURL.path
+    }
+
+    private func pruneQuarantineDirectory(maxFiles: Int) {
+        let fm = FileManager.default
+        guard fm.fileExists(atPath: quarantineDirectoryURL.path) else { return }
+        do {
+            let urls = try fm.contentsOfDirectory(
+                at: quarantineDirectoryURL,
+                includingPropertiesForKeys: [.contentModificationDateKey, .creationDateKey],
+                options: [.skipsHiddenFiles]
+            )
+            guard urls.count > maxFiles else { return }
+            let sorted = urls.sorted { lhs, rhs in
+                let lDate = (try? lhs.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
+                let rDate = (try? rhs.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
+                if lDate != rDate {
+                    return lDate > rDate
+                }
+                return lhs.lastPathComponent > rhs.lastPathComponent
+            }
+            for stale in sorted.dropFirst(maxFiles) {
+                do {
+                    try fm.removeItem(at: stale)
+                } catch {
+                    recordEvent(
+                        severity: .warning,
+                        key: "quarantine",
+                        operation: "prune",
+                        message: "Failed to prune old quarantined file \(stale.lastPathComponent): \(error.localizedDescription)"
+                    )
+                }
+            }
+        } catch {
+            recordEvent(
+                severity: .warning,
+                key: "quarantine",
+                operation: "prune",
+                message: "Failed to list quarantine directory: \(error.localizedDescription)"
+            )
+        }
+    }
+
+    @discardableResult
+    private func writeAtomically(_ data: Data, forKey key: String) -> Bool {
+        guard ensureDirectory(at: baseDirectory, key: key) else { return false }
+        do {
+            try data.write(to: fileURL(for: key), options: .atomic)
+            return true
+        } catch {
+            recordEvent(
+                severity: .error,
+                key: key,
+                operation: "write",
+                message: "Failed to write file: \(error.localizedDescription)"
+            )
+            return false
+        }
+    }
+
+    @discardableResult
+    private func writeAtomicallyWithBackup(
+        _ data: Data,
+        forKey key: String,
+        validateExisting: ((Data) -> Bool)? = nil
+    ) -> Bool {
+        guard ensureDirectory(at: baseDirectory, key: key) else { return false }
+        let primary = fileURL(for: key)
+        let backup = backupURL(for: key)
+        let fm = FileManager.default
+
+        if fm.fileExists(atPath: primary.path) {
+            do {
+                let existing = try Data(contentsOf: primary)
+                if !existing.isEmpty && (validateExisting?(existing) ?? true) {
+                    try existing.write(to: backup, options: .atomic)
+                }
+            } catch {
+                recordEvent(
+                    severity: .warning,
+                    key: key,
+                    operation: "backup",
+                    message: "Could not rotate previous snapshot to backup: \(error.localizedDescription)"
+                )
+            }
+        }
+
+        do {
+            try data.write(to: primary, options: .atomic)
+            return true
+        } catch {
+            recordEvent(
+                severity: .error,
+                key: key,
+                operation: "write",
+                message: "Failed to write file: \(error.localizedDescription)"
+            )
+            return false
+        }
+    }
+
+    private func removeFile(at url: URL, key: String) {
+        let fm = FileManager.default
+        guard fm.fileExists(atPath: url.path) else { return }
+        do {
+            try fm.removeItem(at: url)
+        } catch {
+            recordEvent(
+                severity: .error,
+                key: key,
+                operation: "delete",
+                message: "Failed to remove \(url.lastPathComponent): \(error.localizedDescription)"
+            )
+        }
+    }
+
+    private func removeFileAndBackup(forKey key: String) {
+        removeFile(at: fileURL(for: key), key: key)
+        removeFile(at: backupURL(for: key), key: key)
+    }
+
+    private func readAndDecodeWithBackup<T>(
+        forKey key: String,
+        decode: (Data) throws -> T
+    ) -> PersistenceLoadOutcome<T> {
+        let fm = FileManager.default
+        let primary = fileURL(for: key)
+        let backup = backupURL(for: key)
+        let primaryExists = fm.fileExists(atPath: primary.path)
+        let backupExists = fm.fileExists(atPath: backup.path)
+
+        guard primaryExists || backupExists else {
+            return .missing
+        }
+
+        var lastQuarantined: String?
+        var lastReason = ""
+
+        if primaryExists {
+            do {
+                let data = try Data(contentsOf: primary)
+                let decoded = try decode(data)
+                return .loaded(decoded)
+            } catch {
+                lastReason = error.localizedDescription
+                recordEvent(
+                    severity: .error,
+                    key: key,
+                    operation: "read",
+                    message: "Primary file unreadable or corrupt: \(error.localizedDescription)"
+                )
+                lastQuarantined = quarantineFile(at: primary, key: key)
+            }
+        }
+
+        if backupExists {
+            do {
+                let backupData = try Data(contentsOf: backup)
+                let decoded = try decode(backupData)
+                let restored = writeAtomically(backupData, forKey: key)
+                recordEvent(
+                    severity: .recovered,
+                    key: key,
+                    operation: "recover",
+                    message: restored
+                        ? "Restored primary file from safety backup."
+                        : "Decoded from safety backup; primary restore write failed."
+                )
+                return .recoveredFromBackup(decoded, quarantinedPath: lastQuarantined)
+            } catch {
+                lastReason = error.localizedDescription
+                recordEvent(
+                    severity: .error,
+                    key: key,
+                    operation: "recover",
+                    message: "Safety backup is also unreadable: \(error.localizedDescription)"
+                )
+                let backupQuarantined = quarantineFile(at: backup, key: "\(key).bak")
+                return .corruptedUnrecoverable(
+                    quarantinedPath: lastQuarantined ?? backupQuarantined,
+                    reason: lastReason
+                )
+            }
+        }
+
+        return .corruptedUnrecoverable(quarantinedPath: lastQuarantined, reason: lastReason)
+    }
+
+    private func readAndDecode<T>(
+        forKey key: String,
+        decode: (Data) throws -> T
+    ) -> T? {
+        let fm = FileManager.default
+        let url = fileURL(for: key)
+        guard fm.fileExists(atPath: url.path) else {
             return nil
         }
-        if case .success(let parsed) = AppDataValidator.validateAndParse(raw) {
-            return parsed
+        do {
+            let data = try Data(contentsOf: url)
+            return try decode(data)
+        } catch {
+            recordEvent(
+                severity: .error,
+                key: key,
+                operation: "read",
+                message: "File unreadable or corrupt: \(error.localizedDescription)"
+            )
+            _ = quarantineFile(at: url, key: key)
+            return nil
         }
-        return nil
+    }
+
+    private static func makeStorageError(_ message: String) -> NSError {
+        NSError(domain: "FitTrackPersistence", code: -1, userInfo: [NSLocalizedDescriptionKey: message])
+    }
+
+    // MARK: - Storage Health & Maintenance
+
+    public func clearBackup(forKey key: String) {
+        removeFile(at: backupURL(for: key), key: key)
+    }
+
+    public func storageHealthSummary() -> LocalStorageHealthSummary {
+        let fm = FileManager.default
+        let primary = fileURL(for: StorageKeys.appData)
+        let backup = backupURL(for: StorageKeys.appData)
+
+        var primaryBytes: Int?
+        if fm.fileExists(atPath: primary.path) {
+            do {
+                let attrs = try fm.attributesOfItem(atPath: primary.path)
+                if let size = attrs[.size] as? NSNumber {
+                    primaryBytes = size.intValue
+                }
+            } catch {
+                recordEvent(
+                    severity: .warning,
+                    key: StorageKeys.appData,
+                    operation: "stat",
+                    message: "Could not inspect primary file size: \(error.localizedDescription)"
+                )
+            }
+        }
+
+        let hasBackup = fm.fileExists(atPath: backup.path)
+        var backupModifiedAt: Date?
+        if hasBackup {
+            do {
+                let attrs = try fm.attributesOfItem(atPath: backup.path)
+                backupModifiedAt = attrs[.modificationDate] as? Date
+            } catch {
+                recordEvent(
+                    severity: .warning,
+                    key: StorageKeys.appData,
+                    operation: "stat",
+                    message: "Could not inspect backup timestamp: \(error.localizedDescription)"
+                )
+            }
+        }
+
+        var quarantinedCount = 0
+        if fm.fileExists(atPath: quarantineDirectoryURL.path) {
+            do {
+                let files = try fm.contentsOfDirectory(
+                    at: quarantineDirectoryURL,
+                    includingPropertiesForKeys: nil,
+                    options: [.skipsHiddenFiles]
+                )
+                quarantinedCount = files.count
+            } catch {
+                recordEvent(
+                    severity: .warning,
+                    key: "quarantine",
+                    operation: "list",
+                    message: "Could not inspect quarantine directory: \(error.localizedDescription)"
+                )
+            }
+        }
+
+        return LocalStorageHealthSummary(
+            primaryAppDataBytes: primaryBytes,
+            hasAppDataBackup: hasBackup,
+            appDataBackupModifiedAt: backupModifiedAt,
+            quarantinedFileCount: quarantinedCount
+        )
+    }
+
+    @discardableResult
+    public func clearQuarantine() -> Int {
+        let fm = FileManager.default
+        guard fm.fileExists(atPath: quarantineDirectoryURL.path) else { return 0 }
+        var removed = 0
+        do {
+            let files = try fm.contentsOfDirectory(
+                at: quarantineDirectoryURL,
+                includingPropertiesForKeys: nil,
+                options: [.skipsHiddenFiles]
+            )
+            for file in files {
+                do {
+                    try fm.removeItem(at: file)
+                    removed += 1
+                } catch {
+                    recordEvent(
+                        severity: .error,
+                        key: "quarantine",
+                        operation: "delete",
+                        message: "Failed to delete quarantined file \(file.lastPathComponent): \(error.localizedDescription)"
+                    )
+                }
+            }
+        } catch {
+            recordEvent(
+                severity: .error,
+                key: "quarantine",
+                operation: "list",
+                message: "Failed to list quarantine directory: \(error.localizedDescription)"
+            )
+        }
+        return removed
+    }
+
+    // MARK: - AppData (Backed Up)
+
+    public func loadAppDataWithRecovery() -> PersistenceLoadOutcome<AppData> {
+        readAndDecodeWithBackup(forKey: StorageKeys.appData) { data in
+            guard let raw = String(data: data, encoding: .utf8) else {
+                throw Self.makeStorageError("AppData file is not valid UTF-8.")
+            }
+            switch AppDataValidator.validateAndParse(raw) {
+            case .success(let parsed):
+                return parsed
+            case .failure(let err):
+                throw err
+            }
+        }
+    }
+
+    public func loadAppData() -> AppData? {
+        loadAppDataWithRecovery().value
     }
 
     public func saveAppData(_ data: AppData) {
-        ensureDirectory()
-        guard let json = try? AppDataValidator.serializeCompactJSON(data),
-              let bytes = json.data(using: .utf8) else {
-            return
+        do {
+            let json = try AppDataValidator.serializeCompactJSON(data)
+            guard let bytes = json.data(using: .utf8) else {
+                recordEvent(
+                    severity: .error,
+                    key: StorageKeys.appData,
+                    operation: "encode",
+                    message: "Failed to convert AppData JSON to UTF-8."
+                )
+                return
+            }
+            writeAtomicallyWithBackup(bytes, forKey: StorageKeys.appData) { existingData in
+                guard let raw = String(data: existingData, encoding: .utf8) else { return false }
+                if case .success = AppDataValidator.validateAndParse(raw) {
+                    return true
+                }
+                return false
+            }
+        } catch {
+            recordEvent(
+                severity: .error,
+                key: StorageKeys.appData,
+                operation: "encode",
+                message: "Failed to encode AppData: \(error.localizedDescription)"
+            )
         }
-        try? bytes.write(to: fileURL(for: StorageKeys.appData), options: .atomic)
     }
 
-    // MARK: - Active Workout Draft
+    // MARK: - Active Workout Draft (Backed Up)
 
     public func loadActiveDraft() -> ActiveWorkoutDraft? {
-        let url = fileURL(for: StorageKeys.activeDraft)
-        guard let data = try? Data(contentsOf: url) else { return nil }
-        return try? JSONDecoder().decode(ActiveWorkoutDraft.self, from: data)
+        readAndDecodeWithBackup(forKey: StorageKeys.activeDraft) { data in
+            try JSONDecoder().decode(ActiveWorkoutDraft.self, from: data)
+        }.value
     }
 
     public func saveActiveDraft(_ draft: ActiveWorkoutDraft?) {
-        let url = fileURL(for: StorageKeys.activeDraft)
-        if let draft {
-            ensureDirectory()
-            if let data = try? JSONEncoder().encode(draft) {
-                try? data.write(to: url, options: .atomic)
+        guard let draft else {
+            removeFileAndBackup(forKey: StorageKeys.activeDraft)
+            return
+        }
+        do {
+            let data = try JSONEncoder().encode(draft)
+            writeAtomicallyWithBackup(data, forKey: StorageKeys.activeDraft) { existing in
+                do {
+                    _ = try JSONDecoder().decode(ActiveWorkoutDraft.self, from: existing)
+                    return true
+                } catch {
+                    return false
+                }
             }
-        } else {
-            try? FileManager.default.removeItem(at: url)
+        } catch {
+            recordEvent(
+                severity: .error,
+                key: StorageKeys.activeDraft,
+                operation: "encode",
+                message: "Failed to encode ActiveWorkoutDraft: \(error.localizedDescription)"
+            )
         }
     }
 
-    // MARK: - Routines
+    // MARK: - Routines (Backed Up)
 
     public func loadRoutines() -> [RoutineTemplate] {
-        let url = fileURL(for: StorageKeys.routines)
-        if let data = try? Data(contentsOf: url),
-           let decoded = try? JSONDecoder().decode([RoutineTemplate].self, from: data),
-           !decoded.isEmpty {
+        let outcome = readAndDecodeWithBackup(forKey: StorageKeys.routines) { data in
+            let decoded = try JSONDecoder().decode([RoutineTemplate].self, from: data)
+            if decoded.isEmpty {
+                throw Self.makeStorageError("Routines array is empty.")
+            }
             return decoded
         }
-        return RoutineTemplate.defaults
+        return outcome.value ?? RoutineTemplate.defaults
     }
 
     public func saveRoutines(_ routines: [RoutineTemplate]) {
-        ensureDirectory()
-        if let data = try? JSONEncoder().encode(routines) {
-            try? data.write(to: fileURL(for: StorageKeys.routines), options: .atomic)
+        do {
+            let data = try JSONEncoder().encode(routines)
+            writeAtomicallyWithBackup(data, forKey: StorageKeys.routines) { existing in
+                do {
+                    let decoded = try JSONDecoder().decode([RoutineTemplate].self, from: existing)
+                    return !decoded.isEmpty
+                } catch {
+                    return false
+                }
+            }
+        } catch {
+            recordEvent(
+                severity: .error,
+                key: StorageKeys.routines,
+                operation: "encode",
+                message: "Failed to encode routines: \(error.localizedDescription)"
+            )
         }
     }
 
     // MARK: - Deleted Default Exercises & Active Program State
 
     public func loadDeletedDefaultExerciseIDs() -> Set<String> {
-        let url = fileURL(for: StorageKeys.deletedDefaultExerciseIDs)
-        guard let data = try? Data(contentsOf: url),
-              let decoded = try? JSONDecoder().decode([String].self, from: data) else {
-            return []
+        let decoded = readAndDecode(forKey: StorageKeys.deletedDefaultExerciseIDs) { data in
+            try JSONDecoder().decode([String].self, from: data)
         }
-        return Set(decoded)
+        return decoded.map(Set.init) ?? []
     }
 
     public func saveDeletedDefaultExerciseIDs(_ ids: Set<String>) {
-        let url = fileURL(for: StorageKeys.deletedDefaultExerciseIDs)
         if ids.isEmpty {
-            try? FileManager.default.removeItem(at: url)
+            removeFile(at: fileURL(for: StorageKeys.deletedDefaultExerciseIDs), key: StorageKeys.deletedDefaultExerciseIDs)
             return
         }
-        ensureDirectory()
-        if let data = try? JSONEncoder().encode(Array(ids).sorted()) {
-            try? data.write(to: url, options: .atomic)
+        do {
+            let data = try JSONEncoder().encode(Array(ids).sorted())
+            writeAtomically(data, forKey: StorageKeys.deletedDefaultExerciseIDs)
+        } catch {
+            recordEvent(
+                severity: .error,
+                key: StorageKeys.deletedDefaultExerciseIDs,
+                operation: "encode",
+                message: "Failed to encode deleted default exercise IDs: \(error.localizedDescription)"
+            )
         }
     }
 
     public func loadActiveProgramState() -> ActiveProgramState? {
-        let url = fileURL(for: StorageKeys.activeProgramState)
-        guard let data = try? Data(contentsOf: url) else { return nil }
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
-        return try? decoder.decode(ActiveProgramState.self, from: data)
+        readAndDecode(forKey: StorageKeys.activeProgramState) { data in
+            let decoder = JSONDecoder()
+            decoder.dateDecodingStrategy = .iso8601
+            return try decoder.decode(ActiveProgramState.self, from: data)
+        }
     }
 
     public func saveActiveProgramState(_ state: ActiveProgramState?) {
-        let url = fileURL(for: StorageKeys.activeProgramState)
         guard let state else {
-            try? FileManager.default.removeItem(at: url)
+            removeFile(at: fileURL(for: StorageKeys.activeProgramState), key: StorageKeys.activeProgramState)
             return
         }
-        ensureDirectory()
-        let encoder = JSONEncoder()
-        encoder.dateEncodingStrategy = .iso8601
-        if let data = try? encoder.encode(state) {
-            try? data.write(to: url, options: .atomic)
+        do {
+            let encoder = JSONEncoder()
+            encoder.dateEncodingStrategy = .iso8601
+            let data = try encoder.encode(state)
+            writeAtomically(data, forKey: StorageKeys.activeProgramState)
+        } catch {
+            recordEvent(
+                severity: .error,
+                key: StorageKeys.activeProgramState,
+                operation: "encode",
+                message: "Failed to encode active program state: \(error.localizedDescription)"
+            )
         }
     }
 
     public func loadProgramCoachState() -> ProgramCoachState {
-        let url = fileURL(for: StorageKeys.programCoachState)
-        guard let data = try? Data(contentsOf: url) else { return .empty }
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
-        return (try? decoder.decode(ProgramCoachState.self, from: data)) ?? .empty
+        let decoded = readAndDecode(forKey: StorageKeys.programCoachState) { data in
+            let decoder = JSONDecoder()
+            decoder.dateDecodingStrategy = .iso8601
+            return try decoder.decode(ProgramCoachState.self, from: data)
+        }
+        return decoded ?? .empty
     }
 
     public func saveProgramCoachState(_ state: ProgramCoachState) {
-        let url = fileURL(for: StorageKeys.programCoachState)
         if state.isEmpty {
-            try? FileManager.default.removeItem(at: url)
+            removeFile(at: fileURL(for: StorageKeys.programCoachState), key: StorageKeys.programCoachState)
             return
         }
-        ensureDirectory()
-        let encoder = JSONEncoder()
-        encoder.dateEncodingStrategy = .iso8601
-        if let data = try? encoder.encode(state) {
-            try? data.write(to: url, options: .atomic)
+        do {
+            let encoder = JSONEncoder()
+            encoder.dateEncodingStrategy = .iso8601
+            let data = try encoder.encode(state)
+            writeAtomically(data, forKey: StorageKeys.programCoachState)
+        } catch {
+            recordEvent(
+                severity: .error,
+                key: StorageKeys.programCoachState,
+                operation: "encode",
+                message: "Failed to encode program coach state: \(error.localizedDescription)"
+            )
         }
     }
 
     public func loadProgramExerciseOverrides() -> [String: [String: String]] {
-        let url = fileURL(for: StorageKeys.programExerciseOverrides)
-        guard let data = try? Data(contentsOf: url) else { return [:] }
-        return (try? JSONDecoder().decode([String: [String: String]].self, from: data)) ?? [:]
+        let decoded = readAndDecode(forKey: StorageKeys.programExerciseOverrides) { data in
+            try JSONDecoder().decode([String: [String: String]].self, from: data)
+        }
+        return decoded ?? [:]
     }
 
     public func saveProgramExerciseOverrides(_ overrides: [String: [String: String]]) {
-        let url = fileURL(for: StorageKeys.programExerciseOverrides)
         if overrides.isEmpty {
-            try? FileManager.default.removeItem(at: url)
+            removeFile(at: fileURL(for: StorageKeys.programExerciseOverrides), key: StorageKeys.programExerciseOverrides)
             return
         }
-        ensureDirectory()
-        if let data = try? JSONEncoder().encode(overrides) {
-            try? data.write(to: url, options: .atomic)
+        do {
+            let data = try JSONEncoder().encode(overrides)
+            writeAtomically(data, forKey: StorageKeys.programExerciseOverrides)
+        } catch {
+            recordEvent(
+                severity: .error,
+                key: StorageKeys.programExerciseOverrides,
+                operation: "encode",
+                message: "Failed to encode program exercise overrides: \(error.localizedDescription)"
+            )
         }
     }
 
     public func loadInjuryProfile() -> InjuryProfile {
-        let url = fileURL(for: StorageKeys.injuryProfile)
-        guard let data = try? Data(contentsOf: url) else { return .none }
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
-        return (try? decoder.decode(InjuryProfile.self, from: data)) ?? .none
+        let decoded = readAndDecode(forKey: StorageKeys.injuryProfile) { data in
+            let decoder = JSONDecoder()
+            decoder.dateDecodingStrategy = .iso8601
+            return try decoder.decode(InjuryProfile.self, from: data)
+        }
+        return decoded ?? .none
     }
 
     public func saveInjuryProfile(_ profile: InjuryProfile) {
-        let url = fileURL(for: StorageKeys.injuryProfile)
         if !profile.isActive {
-            try? FileManager.default.removeItem(at: url)
+            removeFile(at: fileURL(for: StorageKeys.injuryProfile), key: StorageKeys.injuryProfile)
             return
         }
-        ensureDirectory()
-        let encoder = JSONEncoder()
-        encoder.dateEncodingStrategy = .iso8601
-        if let data = try? encoder.encode(profile) {
-            try? data.write(to: url, options: .atomic)
+        do {
+            let encoder = JSONEncoder()
+            encoder.dateEncodingStrategy = .iso8601
+            let data = try encoder.encode(profile)
+            writeAtomically(data, forKey: StorageKeys.injuryProfile)
+        } catch {
+            recordEvent(
+                severity: .error,
+                key: StorageKeys.injuryProfile,
+                operation: "encode",
+                message: "Failed to encode injury profile: \(error.localizedDescription)"
+            )
         }
     }
 
-    // MARK: - UserProfile
+    // MARK: - UserProfile (Backed Up)
 
     public func loadUserProfile() -> UserProfile {
-        let url = fileURL(for: StorageKeys.userProfile)
-        guard let data = try? Data(contentsOf: url) else {
-            return .default
+        let outcome = readAndDecodeWithBackup(forKey: StorageKeys.userProfile) { data in
+            let decoder = JSONDecoder()
+            decoder.dateDecodingStrategy = .iso8601
+            return try decoder.decode(UserProfile.self, from: data)
         }
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
-        return (try? decoder.decode(UserProfile.self, from: data)) ?? .default
+        return outcome.value ?? .default
     }
 
     public func saveUserProfile(_ profile: UserProfile) {
-        ensureDirectory()
-        let encoder = JSONEncoder()
-        encoder.dateEncodingStrategy = .iso8601
-        if let data = try? encoder.encode(profile) {
-            try? data.write(to: fileURL(for: StorageKeys.userProfile), options: .atomic)
+        do {
+            let encoder = JSONEncoder()
+            encoder.dateEncodingStrategy = .iso8601
+            let data = try encoder.encode(profile)
+            writeAtomicallyWithBackup(data, forKey: StorageKeys.userProfile) { existing in
+                let decoder = JSONDecoder()
+                decoder.dateDecodingStrategy = .iso8601
+                do {
+                    _ = try decoder.decode(UserProfile.self, from: existing)
+                    return true
+                } catch {
+                    return false
+                }
+            }
+        } catch {
+            recordEvent(
+                severity: .error,
+                key: StorageKeys.userProfile,
+                operation: "encode",
+                message: "Failed to encode user profile: \(error.localizedDescription)"
+            )
         }
     }
 
@@ -291,24 +841,30 @@ public final class LocalPersistence: Sendable {
     }
 
     public func loadOnboardingSurvey() -> OnboardingSurveyInput? {
-        let url = fileURL(for: StorageKeys.onboardingSurvey)
-        guard let data = try? Data(contentsOf: url) else { return nil }
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
-        return try? decoder.decode(OnboardingSurveyInput.self, from: data)
+        readAndDecode(forKey: StorageKeys.onboardingSurvey) { data in
+            let decoder = JSONDecoder()
+            decoder.dateDecodingStrategy = .iso8601
+            return try decoder.decode(OnboardingSurveyInput.self, from: data)
+        }
     }
 
     public func saveOnboardingSurvey(_ survey: OnboardingSurveyInput?) {
-        let url = fileURL(for: StorageKeys.onboardingSurvey)
         guard let survey else {
-            try? FileManager.default.removeItem(at: url)
+            removeFile(at: fileURL(for: StorageKeys.onboardingSurvey), key: StorageKeys.onboardingSurvey)
             return
         }
-        ensureDirectory()
-        let encoder = JSONEncoder()
-        encoder.dateEncodingStrategy = .iso8601
-        if let data = try? encoder.encode(survey) {
-            try? data.write(to: url, options: .atomic)
+        do {
+            let encoder = JSONEncoder()
+            encoder.dateEncodingStrategy = .iso8601
+            let data = try encoder.encode(survey)
+            writeAtomically(data, forKey: StorageKeys.onboardingSurvey)
+        } catch {
+            recordEvent(
+                severity: .error,
+                key: StorageKeys.onboardingSurvey,
+                operation: "encode",
+                message: "Failed to encode onboarding survey: \(error.localizedDescription)"
+            )
         }
     }
 
@@ -316,17 +872,42 @@ public final class LocalPersistence: Sendable {
 
     public func loadUnitPreferences() -> UnitPreferences {
         guard let raw = userDefaults.string(forKey: StorageKeys.unitPreferences),
-              let data = raw.data(using: .utf8),
-              let decoded = try? JSONDecoder().decode(UnitPreferences.self, from: data) else {
+              let data = raw.data(using: .utf8) else {
             return .default
         }
-        return decoded
+        do {
+            return try JSONDecoder().decode(UnitPreferences.self, from: data)
+        } catch {
+            recordEvent(
+                severity: .error,
+                key: StorageKeys.unitPreferences,
+                operation: "decode",
+                message: "Failed to decode unit preferences: \(error.localizedDescription)"
+            )
+            return .default
+        }
     }
 
     public func saveUnitPreferences(_ prefs: UnitPreferences) {
-        if let data = try? JSONEncoder().encode(prefs),
-           let raw = String(data: data, encoding: .utf8) {
+        do {
+            let data = try JSONEncoder().encode(prefs)
+            guard let raw = String(data: data, encoding: .utf8) else {
+                recordEvent(
+                    severity: .error,
+                    key: StorageKeys.unitPreferences,
+                    operation: "encode",
+                    message: "Failed to convert unit preferences JSON to UTF-8."
+                )
+                return
+            }
             userDefaults.set(raw, forKey: StorageKeys.unitPreferences)
+        } catch {
+            recordEvent(
+                severity: .error,
+                key: StorageKeys.unitPreferences,
+                operation: "encode",
+                message: "Failed to encode unit preferences: \(error.localizedDescription)"
+            )
         }
     }
 
@@ -399,59 +980,109 @@ public final class LocalPersistence: Sendable {
     // MARK: - Home Bento Layout
 
     public func loadHomeBentoLayout() -> [HomeBentoItem] {
-        guard let data = userDefaults.data(forKey: StorageKeys.homeBentoLayout),
-              let decoded = try? JSONDecoder().decode([HomeBentoItem].self, from: data),
-              !decoded.isEmpty else {
+        guard let data = userDefaults.data(forKey: StorageKeys.homeBentoLayout) else {
             return HomeBentoItem.defaultLayout
         }
-        return decoded
+        do {
+            let decoded = try JSONDecoder().decode([HomeBentoItem].self, from: data)
+            return decoded.isEmpty ? HomeBentoItem.defaultLayout : decoded
+        } catch {
+            recordEvent(
+                severity: .error,
+                key: StorageKeys.homeBentoLayout,
+                operation: "decode",
+                message: "Failed to decode Home bento layout: \(error.localizedDescription)"
+            )
+            return HomeBentoItem.defaultLayout
+        }
     }
 
     public func saveHomeBentoLayout(_ items: [HomeBentoItem]) {
-        if let data = try? JSONEncoder().encode(items) {
+        do {
+            let data = try JSONEncoder().encode(items)
             userDefaults.set(data, forKey: StorageKeys.homeBentoLayout)
+        } catch {
+            recordEvent(
+                severity: .error,
+                key: StorageKeys.homeBentoLayout,
+                operation: "encode",
+                message: "Failed to encode Home bento layout: \(error.localizedDescription)"
+            )
         }
     }
 
-    // MARK: - Pedometer History
+    // MARK: - Pedometer History (Backed Up)
 
     public func loadPedometerHistory() -> PedometerHistoryPayload {
-        let url = fileURL(for: StorageKeys.pedometerHistory)
-        guard let raw = try? String(contentsOf: url, encoding: .utf8),
-              let parsed = PedometerHistoryPayload.parseJSON(raw) else {
-            return PedometerHistoryPayload()
+        let outcome = readAndDecodeWithBackup(forKey: StorageKeys.pedometerHistory) { data in
+            guard let raw = String(data: data, encoding: .utf8),
+                  let parsed = PedometerHistoryPayload.parseJSON(raw) else {
+                throw Self.makeStorageError("Pedometer history JSON is invalid.")
+            }
+            return parsed
         }
-        return parsed
+        return outcome.value ?? PedometerHistoryPayload()
     }
 
     public func savePedometerHistory(_ payload: PedometerHistoryPayload) {
-        ensureDirectory()
-        guard let json = try? PedometerHistoryPayload.serializeCompactJSON(payload),
-              let bytes = json.data(using: .utf8) else {
-            return
+        do {
+            let json = try PedometerHistoryPayload.serializeCompactJSON(payload)
+            guard let bytes = json.data(using: .utf8) else {
+                recordEvent(
+                    severity: .error,
+                    key: StorageKeys.pedometerHistory,
+                    operation: "encode",
+                    message: "Failed to convert pedometer history JSON to UTF-8."
+                )
+                return
+            }
+            writeAtomicallyWithBackup(bytes, forKey: StorageKeys.pedometerHistory) { existing in
+                guard let raw = String(data: existing, encoding: .utf8) else { return false }
+                return PedometerHistoryPayload.parseJSON(raw) != nil
+            }
+        } catch {
+            recordEvent(
+                severity: .error,
+                key: StorageKeys.pedometerHistory,
+                operation: "encode",
+                message: "Failed to encode pedometer history: \(error.localizedDescription)"
+            )
         }
-        try? bytes.write(to: fileURL(for: StorageKeys.pedometerHistory), options: .atomic)
     }
 
-    // MARK: - Cloud Sync State
+    // MARK: - Cloud Sync State (Backed Up)
 
     public func loadSyncState() -> PersistedSyncState {
-        let url = fileURL(for: StorageKeys.syncState)
-        guard let data = try? Data(contentsOf: url) else {
-            return .empty
+        let outcome = readAndDecodeWithBackup(forKey: StorageKeys.syncState) { data in
+            let decoder = JSONDecoder()
+            decoder.dateDecodingStrategy = .iso8601
+            return try decoder.decode(PersistedSyncState.self, from: data)
         }
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
-        return (try? decoder.decode(PersistedSyncState.self, from: data)) ?? .empty
+        return outcome.value ?? .empty
     }
 
     public func saveSyncState(_ state: PersistedSyncState) {
-        ensureDirectory()
-        let encoder = JSONEncoder()
-        encoder.dateEncodingStrategy = .iso8601
-        guard let data = try? encoder.encode(state) else {
-            return
+        do {
+            let encoder = JSONEncoder()
+            encoder.dateEncodingStrategy = .iso8601
+            let data = try encoder.encode(state)
+            writeAtomicallyWithBackup(data, forKey: StorageKeys.syncState) { existing in
+                let decoder = JSONDecoder()
+                decoder.dateDecodingStrategy = .iso8601
+                do {
+                    _ = try decoder.decode(PersistedSyncState.self, from: existing)
+                    return true
+                } catch {
+                    return false
+                }
+            }
+        } catch {
+            recordEvent(
+                severity: .error,
+                key: StorageKeys.syncState,
+                operation: "encode",
+                message: "Failed to encode sync state: \(error.localizedDescription)"
+            )
         }
-        try? data.write(to: fileURL(for: StorageKeys.syncState), options: .atomic)
     }
 }

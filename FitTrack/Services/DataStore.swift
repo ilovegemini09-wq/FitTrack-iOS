@@ -53,6 +53,8 @@ public final class DataStore {
     public var completedCelebrationSession: WorkoutSession?
     public var completedCelebrationContext: CompletedWorkoutContext?
     public var pendingNavigationTab: FitTrackTab?
+    public var persistenceNotice: PersistenceRecoveryNotice?
+    public var storageHealthSummary: LocalStorageHealthSummary { persistence.storageHealthSummary() }
 
     public let persistence: LocalPersistence
     public let syncService: any CloudSyncTransport
@@ -118,7 +120,7 @@ public final class DataStore {
         self.spotify = spotifyManager
         self.workoutMusic = workoutMusic ?? WorkoutMusicManager(persistence: persistence, spotify: spotifyManager)
 
-        if let saved = persistence.loadAppData() {
+        let applyLoadedAppData: (AppData) -> Void = { saved in
             let deletedIDs = persistence.loadDeletedDefaultExerciseIDs()
             let merged = SeedData.mergingMissingDefaultExercises(into: saved.exercises, excludedIDs: deletedIDs)
             if merged.addedCount > 0 {
@@ -133,7 +135,21 @@ public final class DataStore {
                 persistence.saveOnboardingCompleted(true)
             }
             self.onboardingCompleted = true
-        } else {
+        }
+
+        switch persistence.loadAppDataWithRecovery() {
+        case .loaded(let saved):
+            applyLoadedAppData(saved)
+        case .recoveredFromBackup(let restored, _):
+            applyLoadedAppData(restored)
+            self.persistenceNotice = .recoveredFromBackup(workoutCount: self.appData.workouts.count)
+        case .corruptedUnrecoverable(let quarantinedPath, _):
+            self.appData = SeedData.createEmptyAppData()
+            self.onboardingCompleted = persistence.loadOnboardingCompleted()
+            self.persistenceNotice = .corruptedUnrecoverable(
+                quarantinedFileName: quarantinedPath.map { URL(fileURLWithPath: $0).lastPathComponent }
+            )
+        case .missing:
             self.appData = SeedData.createEmptyAppData()
             self.onboardingCompleted = persistence.loadOnboardingCompleted()
         }
@@ -189,6 +205,17 @@ public final class DataStore {
         self.restTimer.onStateChanged = { [weak self] in
             self?.handleRestTimerStateChanged()
         }
+
+        for event in persistence.drainBufferedEvents() {
+            diagnostics.record(source: event.diagnosticSource, message: event.diagnosticMessage)
+        }
+        let diagnosticsLog = self.diagnostics
+        persistence.attachEventHandler { event in
+            Task { @MainActor in
+                diagnosticsLog.record(source: event.diagnosticSource, message: event.diagnosticMessage)
+            }
+        }
+
         self.syncLiveActivity()
         self.publishWidgetSnapshot()
     }
@@ -451,8 +478,18 @@ public final class DataStore {
         commitLocalAppData { data in
             data = SeedData.createEmptyAppData()
         }
+        persistence.clearBackup(forKey: StorageKeys.appData)
         activeDraft = nil
         restTimer.clear()
+    }
+
+    public func dismissPersistenceNotice() {
+        persistenceNotice = nil
+    }
+
+    @discardableResult
+    public func clearQuarantinedFiles() -> Int {
+        persistence.clearQuarantine()
     }
 
     // MARK: - Onboarding & Plan Recommendation

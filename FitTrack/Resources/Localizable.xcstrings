@@ -20383,6 +20383,210 @@
           }
         }
       }
+    },
+    "Data Restored from Backup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data Restored from Backup"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã khôi phục dữ liệu từ bản sao lưu"
+          }
+        }
+      }
+    },
+    "FitTrack detected a corrupted local data file and automatically restored your %lld workouts from the safety backup.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FitTrack detected a corrupted local data file and automatically restored your %lld workouts from the safety backup."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FitTrack phát hiện tệp dữ liệu cục bộ bị lỗi và đã tự động khôi phục %lld buổi tập từ bản sao lưu an toàn."
+          }
+        }
+      }
+    },
+    "FitTrack detected a corrupted local data file and automatically restored your data from the safety backup.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FitTrack detected a corrupted local data file and automatically restored your data from the safety backup."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FitTrack phát hiện tệp dữ liệu cục bộ bị lỗi và đã tự động khôi phục dữ liệu từ bản sao lưu an toàn."
+          }
+        }
+      }
+    },
+    "Local Data File Corrupted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local Data File Corrupted"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tệp dữ liệu cục bộ bị lỗi"
+          }
+        }
+      }
+    },
+    "FitTrack could not read your local workout file. The original file was safely quarantined (not deleted). Sign in to Cloud Sync or import a JSON backup in Settings to restore your history.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FitTrack could not read your local workout file. The original file was safely quarantined (not deleted). Sign in to Cloud Sync or import a JSON backup in Settings to restore your history."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FitTrack không thể đọc tệp tập luyện cục bộ. Tệp gốc đã được cách ly an toàn (không bị xóa). Hãy đăng nhập Đồng bộ đám mây hoặc nhập tệp sao lưu JSON trong Cài đặt để khôi phục lịch sử."
+          }
+        }
+      }
+    },
+    "Local Storage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local Storage"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bộ nhớ cục bộ"
+          }
+        }
+      }
+    },
+    "Primary Data File": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primary Data File"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tệp dữ liệu chính"
+          }
+        }
+      }
+    },
+    "Not created yet": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not created yet"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa tạo"
+          }
+        }
+      }
+    },
+    "Safety Backup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Safety Backup"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản sao lưu an toàn"
+          }
+        }
+      }
+    },
+    "Available": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Available"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khả dụng"
+          }
+        }
+      }
+    },
+    "Quarantined Files": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quarantined Files"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tệp bị cách ly"
+          }
+        }
+      }
+    },
+    "Clear Quarantined Files": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clear Quarantined Files"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xóa tệp bị cách ly"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

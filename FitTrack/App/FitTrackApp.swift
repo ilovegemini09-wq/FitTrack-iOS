@@ -136,6 +136,26 @@ private struct FitTrackRootView: View {
                 }
             }
         }
+        .alert(
+            store.persistenceNotice?.title ?? "",
+            isPresented: Binding(
+                get: { store.persistenceNotice != nil },
+                set: { if !$0 { store.dismissPersistenceNotice() } }
+            ),
+            presenting: store.persistenceNotice
+        ) { notice in
+            if case .corruptedUnrecoverable = notice {
+                Button("Open Settings") {
+                    store.dismissPersistenceNotice()
+                    showSettings = true
+                }
+            }
+            Button("OK", role: .cancel) {
+                store.dismissPersistenceNotice()
+            }
+        } message: { notice in
+            Text(notice.message)
+        }
     }
 
     @ViewBuilder
