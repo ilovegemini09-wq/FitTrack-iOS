@@ -68,224 +68,41 @@ public struct SettingsTabView: View {
 
     public var body: some View {
         NavigationStack {
-            List {
-                if let feedback {
-                    Section {
-                        HStack(spacing: 8) {
-                            Image(systemName: feedback.isError ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
-                                .foregroundStyle(feedback.isError ? .red : AppTheme.tealCyan)
-                            Text(feedback.text)
-                                .font(.subheadline.weight(.medium))
+            attachAlertsAndDialogs(
+                attachSheetsAndFileHandlers(
+                    settingsList
+                        .navigationTitle("Settings")
+                        .navigationBarTitleDisplayMode(.large)
+                        .toolbar {
+                            ToolbarItem(placement: .topBarTrailing) {
+                                ModalCloseButton("Done") {
+                                    dismiss()
+                                }
+                            }
                         }
-                    }
-                }
+                )
+            )
+        }
+    }
 
-                // SECTION 1: PROFILE & SYNC BLOCK
+    @ViewBuilder
+    private var settingsList: some View {
+        List {
+            if let feedback {
                 Section {
-                    Button {
-                        showProfileSheet = true
-                    } label: {
-                        HStack(spacing: 14) {
-                            ProfileAvatarView(
-                                config: store.userProfile.avatar,
-                                initials: store.userProfile.initials(email: store.cloudUserEmail),
-                                size: 54
-                            )
-
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(store.userProfile.resolvedDisplayName(email: store.cloudUserEmail))
-                                    .font(.headline)
-                                    .foregroundStyle(.primary)
-
-                                Text(biometricSummaryLine)
-                                    .font(.footnote)
-                                    .foregroundStyle(.secondary)
-                                    .lineLimit(1)
-
-                                HStack(spacing: 5) {
-                                    Image(systemName: cloudStatusIconName)
-                                        .font(.caption2)
-                                        .foregroundStyle(cloudStatusColor)
-                                    Text(cloudStatusText)
-                                        .font(.caption.weight(.medium))
-                                        .foregroundStyle(cloudStatusColor)
-                                        .lineLimit(1)
-                                }
-                            }
-
-                            Spacer()
-
-                            Image(systemName: "chevron.right")
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(.tertiary)
-                        }
-                        .padding(.vertical, 4)
+                    HStack(spacing: 8) {
+                        Image(systemName: feedback.isError ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
+                            .foregroundStyle(feedback.isError ? .red : AppTheme.tealCyan)
+                        Text(feedback.text)
+                            .font(.subheadline.weight(.medium))
                     }
-                    .buttonStyle(.plain)
-
-                    Button {
-                        showRetakeSurvey = true
-                    } label: {
-                        HStack(spacing: 12) {
-                            Label {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text("Retake Fitness Survey")
-                                        .font(.body)
-                                        .foregroundStyle(.primary)
-                                    Text("Find a fresh recommended plan without losing your history")
-                                        .font(.footnote)
-                                        .foregroundStyle(.secondary)
-                                }
-                            } icon: {
-                                Image(systemName: "sparkles")
-                                    .foregroundStyle(AppTheme.electricBlue)
-                            }
-
-                            Spacer()
-
-                            Image(systemName: "chevron.right")
-                                .font(.footnote.weight(.semibold))
-                                .foregroundStyle(.tertiary)
-                        }
-                        .padding(.vertical, 2)
-                    }
-                    .buttonStyle(.plain)
-
-                    Button {
-                        showInjurySheet = true
-                    } label: {
-                        HStack(spacing: 12) {
-                            Image(systemName: "bandage.fill")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(store.injuryProfile.isActive ? Color(hex: 0xF59E0B) : AppTheme.tealCyan)
-                                .frame(width: 30, height: 30)
-                                .background((store.injuryProfile.isActive ? Color(hex: 0xF59E0B) : AppTheme.tealCyan).opacity(0.12))
-                                .clipShape(Circle())
-
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Injuries & Recovery")
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(.primary)
-                                Text(
-                                    store.injuryProfile.isActive
-                                        ? store.injuryProfile.shortBannerLabel(locale: store.resolvedLocale)
-                                        : L10n.string("No active injuries", locale: store.resolvedLocale)
-                                )
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                                .lineLimit(1)
-                            }
-
-                            Spacer()
-
-                            Image(systemName: "chevron.right")
-                                .font(.footnote.weight(.semibold))
-                                .foregroundStyle(.tertiary)
-                        }
-                        .padding(.vertical, 2)
-                    }
-                    .buttonStyle(.plain)
-
-                    if store.healthKit.shouldShowSyncButton {
-                        Button {
-                            Task { await handleAppleHealthSyncTap() }
-                        } label: {
-                            HStack(spacing: 10) {
-                                Label(
-                                    store.healthKit.isSyncing ? L10n.string("Syncing Apple Health...") : L10n.string("Sync from Apple Health"),
-                                    systemImage: "heart.fill"
-                                )
-                                .foregroundStyle(AppTheme.coralOrange)
-                                .font(.body)
-
-                                Spacer()
-
-                                if store.healthKit.isSyncing {
-                                    ProgressView()
-                                }
-                            }
-                        }
-                        .disabled(store.healthKit.isSyncing)
-                    }
-
-                    if store.pedometer.isStepCountingAvailable {
-                        motionAndStepsRow
-                    }
-
-                    if !store.isFirebaseConfigured {
-                        Text("Firebase is not configured in this build. Workouts are saved safely on this device.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    } else if store.cloudUserUID != nil {
-                        Button {
-                            Task { await performManualSync() }
-                        } label: {
-                            HStack {
-                                Label(
-                                    syncBusy ? L10n.string("Syncing...") : (store.hasPendingCloudSync ? L10n.string("Retry Sync") : L10n.string("Sync Now")),
-                                    systemImage: "arrow.triangle.2.circlepath"
-                                )
-                                if syncBusy {
-                                    Spacer()
-                                    ProgressView()
-                                }
-                            }
-                        }
-                        .disabled(syncBusy)
-
-                        if case .error(let errMsg) = store.syncStatus {
-                            Text(errMsg)
-                                .font(.caption)
-                                .foregroundStyle(.red)
-                        }
-
-                        Button("Sign Out", role: .destructive) {
-                            if store.hasPendingCloudSync {
-                                confirmSignOutWithPendingAlert = true
-                            } else {
-                                performSignOut()
-                            }
-                        }
-                    } else {
-                        DisclosureGroup("Sign In / Cloud Sync", isExpanded: $showCloudAuthForm) {
-                            Picker("Auth Mode", selection: $authMode) {
-                                ForEach(AuthMode.allCases) { m in
-                                    Text(m.displayTitle).tag(m)
-                                }
-                            }
-                            .pickerStyle(.segmented)
-                            .padding(.top, 4)
-
-                            TextField("Email address", text: $email)
-                                .keyboardType(.emailAddress)
-                                .textInputAutocapitalization(.never)
-                                .autocorrectionDisabled()
-
-                            SecureField("Password (min 6 chars)", text: $password)
-
-                            Button {
-                                Task { await performCloudAuth() }
-                            } label: {
-                                HStack {
-                                    Spacer()
-                                    if authBusy {
-                                        ProgressView()
-                                    } else {
-                                        Text(authMode == .login ? "Sign In & Sync" : "Create Account & Upload")
-                                            .fontWeight(.semibold)
-                                    }
-                                    Spacer()
-                                }
-                            }
-                            .disabled(authBusy || email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || password.count < 6)
-                        }
-                    }
-                } header: {
-                    Text("Profile & Sync")
                 }
+            }
 
-                // SECTION 2: PREFERENCES
-                Section("Preferences") {
+            profileAndSyncSection
+
+            // SECTION 2: PREFERENCES
+            Section("Preferences") {
                     Picker(selection: Binding(
                         get: { store.appearance },
                         set: { store.appearance = $0 }
@@ -507,17 +324,224 @@ public struct SettingsTabView: View {
                         }
                     }
                     .buttonStyle(.plain)
-                }
             }
-            .navigationTitle("Settings")
-            .navigationBarTitleDisplayMode(.large)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    ModalCloseButton("Done") {
-                        dismiss()
+        }
+    }
+
+    @ViewBuilder
+    private var profileAndSyncSection: some View {
+        // SECTION 1: PROFILE & SYNC BLOCK
+        Section {
+            Button {
+                showProfileSheet = true
+            } label: {
+                HStack(spacing: 14) {
+                    ProfileAvatarView(
+                        config: store.userProfile.avatar,
+                        initials: store.userProfile.initials(email: store.cloudUserEmail),
+                        size: 54
+                    )
+
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(store.userProfile.resolvedDisplayName(email: store.cloudUserEmail))
+                            .font(.headline)
+                            .foregroundStyle(.primary)
+
+                        Text(biometricSummaryLine)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+
+                        HStack(spacing: 5) {
+                            Image(systemName: cloudStatusIconName)
+                                .font(.caption2)
+                                .foregroundStyle(cloudStatusColor)
+                            Text(cloudStatusText)
+                                .font(.caption.weight(.medium))
+                                .foregroundStyle(cloudStatusColor)
+                                .lineLimit(1)
+                        }
+                    }
+
+                    Spacer()
+
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                }
+                .padding(.vertical, 4)
+            }
+            .buttonStyle(.plain)
+
+            Button {
+                showRetakeSurvey = true
+            } label: {
+                HStack(spacing: 12) {
+                    Label {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Retake Fitness Survey")
+                                .font(.body)
+                                .foregroundStyle(.primary)
+                            Text("Find a fresh recommended plan without losing your history")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
+                    } icon: {
+                        Image(systemName: "sparkles")
+                            .foregroundStyle(AppTheme.electricBlue)
+                    }
+
+                    Spacer()
+
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                }
+                .padding(.vertical, 2)
+            }
+            .buttonStyle(.plain)
+
+            Button {
+                showInjurySheet = true
+            } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: "bandage.fill")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(store.injuryProfile.isActive ? Color(hex: 0xF59E0B) : AppTheme.tealCyan)
+                        .frame(width: 30, height: 30)
+                        .background((store.injuryProfile.isActive ? Color(hex: 0xF59E0B) : AppTheme.tealCyan).opacity(0.12))
+                        .clipShape(Circle())
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Injuries & Recovery")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.primary)
+                        Text(
+                            store.injuryProfile.isActive
+                                ? store.injuryProfile.shortBannerLabel(locale: store.resolvedLocale)
+                                : L10n.string("No active injuries", locale: store.resolvedLocale)
+                        )
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                    }
+
+                    Spacer()
+
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                }
+                .padding(.vertical, 2)
+            }
+            .buttonStyle(.plain)
+
+            if store.healthKit.shouldShowSyncButton {
+                Button {
+                    Task { await handleAppleHealthSyncTap() }
+                } label: {
+                    HStack(spacing: 10) {
+                        Label(
+                            store.healthKit.isSyncing ? L10n.string("Syncing Apple Health...") : L10n.string("Sync from Apple Health"),
+                            systemImage: "heart.fill"
+                        )
+                        .foregroundStyle(AppTheme.coralOrange)
+                        .font(.body)
+
+                        Spacer()
+
+                        if store.healthKit.isSyncing {
+                            ProgressView()
+                        }
+                    }
+                }
+                .disabled(store.healthKit.isSyncing)
+            }
+
+            if store.pedometer.isStepCountingAvailable {
+                motionAndStepsRow
+            }
+
+            cloudSyncRows
+        } header: {
+            Text("Profile & Sync")
+        }
+    }
+
+    @ViewBuilder
+    private var cloudSyncRows: some View {
+        if !store.isFirebaseConfigured {
+            Text("Firebase is not configured in this build. Workouts are saved safely on this device.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        } else if store.cloudUserUID != nil {
+            Button {
+                Task { await performManualSync() }
+            } label: {
+                HStack {
+                    Label(
+                        syncBusy ? L10n.string("Syncing...") : (store.hasPendingCloudSync ? L10n.string("Retry Sync") : L10n.string("Sync Now")),
+                        systemImage: "arrow.triangle.2.circlepath"
+                    )
+                    if syncBusy {
+                        Spacer()
+                        ProgressView()
                     }
                 }
             }
+            .disabled(syncBusy)
+
+            if case .error(let errMsg) = store.syncStatus {
+                Text(errMsg)
+                    .font(.caption)
+                    .foregroundStyle(.red)
+            }
+
+            Button("Sign Out", role: .destructive) {
+                if store.hasPendingCloudSync {
+                    confirmSignOutWithPendingAlert = true
+                } else {
+                    performSignOut()
+                }
+            }
+        } else {
+            DisclosureGroup("Sign In / Cloud Sync", isExpanded: $showCloudAuthForm) {
+                Picker("Auth Mode", selection: $authMode) {
+                    ForEach(AuthMode.allCases) { m in
+                        Text(m.displayTitle).tag(m)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .padding(.top, 4)
+
+                TextField("Email address", text: $email)
+                    .keyboardType(.emailAddress)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+
+                SecureField("Password (min 6 chars)", text: $password)
+
+                Button {
+                    Task { await performCloudAuth() }
+                } label: {
+                    HStack {
+                        Spacer()
+                        if authBusy {
+                            ProgressView()
+                        } else {
+                            Text(authMode == .login ? "Sign In & Sync" : "Create Account & Upload")
+                                .fontWeight(.semibold)
+                        }
+                        Spacer()
+                    }
+                }
+                .disabled(authBusy || email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || password.count < 6)
+            }
+        }
+    }
+
+    private func attachSheetsAndFileHandlers<Content: View>(_ content: Content) -> some View {
+        content
             .sheet(isPresented: $showProfileSheet) {
                 PersonalProfileSheet()
             }
@@ -562,6 +586,10 @@ public struct SettingsTabView: View {
             ) { result in
                 handleFileImport(result)
             }
+    }
+
+    private func attachAlertsAndDialogs<Content: View>(_ content: Content) -> some View {
+        content
             .alert("Apple Health Access Needed", isPresented: $showHealthPermissionAlert) {
                 Button("Open Settings") {
                     if let url = URL(string: UIApplication.openSettingsURLString) {
@@ -635,7 +663,6 @@ public struct SettingsTabView: View {
             } message: {
                 Text("Choose how to install \(store.updateChecker.latestRelease?.shortLabel ?? L10n.string("the latest build")). If AltStore/SideStore still shows Open, pull down on Browse or My Apps to refresh sources.")
             }
-        }
     }
 
     private var pasteJSONSheet: some View {
