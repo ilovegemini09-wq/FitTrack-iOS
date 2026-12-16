@@ -19,6 +19,7 @@ public struct DiagnosticEntry: Identifiable, Sendable {
 @Observable
 public final class DiagnosticsLog {
     public private(set) var entries: [DiagnosticEntry] = []
+    public var onRecord: (@MainActor (DiagnosticEntry) -> Void)?
 
     public init() {}
 
@@ -28,6 +29,7 @@ public final class DiagnosticsLog {
         if entries.count > 100 {
             entries.removeLast(entries.count - 100)
         }
+        onRecord?(entry)
     }
 
     public func clear() {

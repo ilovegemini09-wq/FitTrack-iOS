@@ -68,6 +68,7 @@ public final class DataStore {
     public let pedometer: PedometerManager
     public let spotify: SpotifyRemoteManager
     public let workoutMusic: WorkoutMusicManager
+    public let crashReporting: CrashReportingService
 
     public var isFirebaseConfigured: Bool { syncService.isConfigured }
 
@@ -104,7 +105,8 @@ public final class DataStore {
         workoutMusic: WorkoutMusicManager? = nil,
         syncDebounceDuration: Duration = .milliseconds(350),
         syncRetryDelays: [Duration] = [.seconds(5), .seconds(15), .seconds(45)],
-        enableSyncNetworkMonitor: Bool? = nil
+        enableSyncNetworkMonitor: Bool? = nil,
+        crashReporting: CrashReportingService? = nil
     ) {
         self.persistence = persistence
         self.syncService = syncService
@@ -119,6 +121,11 @@ public final class DataStore {
         let spotifyManager = spotify ?? SpotifyRemoteManager()
         self.spotify = spotifyManager
         self.workoutMusic = workoutMusic ?? WorkoutMusicManager(persistence: persistence, spotify: spotifyManager)
+        self.crashReporting = crashReporting ?? CrashReportingService(
+            persistence: persistence,
+            diagnostics: diagnostics,
+            enableMetricKit: !Self.isRunningUnitTests
+        )
 
         let prepareLoadedAppData: (AppData) -> AppData = { saved in
             let deletedIDs = persistence.loadDeletedDefaultExerciseIDs()
@@ -210,6 +217,11 @@ public final class DataStore {
             self?.handleRestTimerStateChanged()
         }
 
+        let crashReportingService = self.crashReporting
+        diagnostics.onRecord = { entry in
+            crashReportingService.handleDiagnosticEntry(entry)
+        }
+
         for event in persistence.drainBufferedEvents() {
             diagnostics.record(source: event.diagnosticSource, message: event.diagnosticMessage)
         }
@@ -220,12 +232,20 @@ public final class DataStore {
             }
         }
 
+        self.crashReporting.updateContext(
+            syncStatus: self.syncCoordinator.status,
+            workoutCount: self.appData.workouts.count,
+            hasPendingSync: self.syncCoordinator.hasPendingChanges,
+            languageCode: self.effectiveLanguageCode
+        )
+
         self.syncLiveActivity()
         self.publishWidgetSnapshot()
     }
 
     public func bootstrapCloudSync() {
         syncService.configureIfAvailable()
+        crashReporting.configureIfFirebaseReady()
         syncCoordinator.refreshConfigurationStatus()
         syncService.startAuthListener { [weak self] uid, email in
             guard let self else { return }
@@ -233,6 +253,13 @@ public final class DataStore {
             self.cloudUserEmail = email
             self.syncService.stopAllSubscriptions()
             self.syncCoordinator.handleAuthChange(uid: uid)
+            self.crashReporting.setUserID(uid)
+            self.crashReporting.updateContext(
+                syncStatus: self.syncCoordinator.status,
+                workoutCount: self.appData.workouts.count,
+                hasPendingSync: self.syncCoordinator.hasPendingChanges,
+                languageCode: self.effectiveLanguageCode
+            )
 
             guard let uid else { return }
             self.syncService.subscribeCloudData(
@@ -333,6 +360,12 @@ public final class DataStore {
         persistence.saveAppData(next)
         publishWidgetSnapshot()
         syncCoordinator.markAppDataDirty()
+        crashReporting.updateContext(
+            syncStatus: syncCoordinator.status,
+            workoutCount: next.workouts.count,
+            hasPendingSync: syncCoordinator.hasPendingChanges,
+            languageCode: effectiveLanguageCode
+        )
     }
 
     public func updateUnitPreferences(_ next: UnitPreferences) {
@@ -367,6 +400,7 @@ public final class DataStore {
         cloudUserUID = nil
         cloudUserEmail = nil
         syncCoordinator.handleAuthChange(uid: nil)
+        crashReporting.setUserID(nil)
     }
 
 

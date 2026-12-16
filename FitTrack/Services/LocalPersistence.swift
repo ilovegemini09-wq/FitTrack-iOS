@@ -23,6 +23,7 @@ public enum StorageKeys {
     public static let onboardingCompleted = "fittrack_onboarding_completed_v1"
     public static let onboardingSurvey = "fittrack_onboarding_survey_v1"
     public static let syncState = "fittrack_sync_state_v1"
+    public static let crashReportingEnabled = "fittrack_crash_reporting_enabled"
 }
 
 public struct PersistedSyncState: Codable, Equatable, Sendable {
@@ -944,6 +945,17 @@ public final class LocalPersistence: Sendable {
 
     public func saveUISoundEnabled(_ enabled: Bool) {
         userDefaults.set(enabled, forKey: StorageKeys.uiSoundEnabled)
+    }
+
+    public func loadCrashReportingEnabled() -> Bool {
+        if userDefaults.object(forKey: StorageKeys.crashReportingEnabled) == nil {
+            return true
+        }
+        return userDefaults.bool(forKey: StorageKeys.crashReportingEnabled)
+    }
+
+    public func saveCrashReportingEnabled(_ enabled: Bool) {
+        userDefaults.set(enabled, forKey: StorageKeys.crashReportingEnabled)
     }
 
     public func loadWorkoutMusicBarEnabled() -> Bool {

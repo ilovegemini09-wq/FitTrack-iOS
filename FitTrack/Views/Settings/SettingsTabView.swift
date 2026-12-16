@@ -159,6 +159,13 @@ public struct SettingsTabView: View {
                                 .foregroundStyle(.tertiary)
                         }
                     }
+
+                    Toggle(isOn: Binding(
+                        get: { store.crashReporting.isEnabled },
+                        set: { store.crashReporting.setEnabled($0) }
+                    )) {
+                        Label("Share Crash & Error Reports", systemImage: "ladybug.fill")
+                    }
                 }
 
                 // SECTION 3: ON-DEVICE BACKUPS & RESET

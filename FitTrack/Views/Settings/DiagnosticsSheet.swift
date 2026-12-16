@@ -28,6 +28,15 @@ public struct DiagnosticsSheet: View {
                         "App Group",
                         value: SharedAppGroup.resolvedGroupIdentifier ?? L10n.string("Fallback (No Shared Container)")
                     )
+                    LabeledContent(
+                        "Crash Reporting",
+                        value: store.crashReporting.statusText(locale: store.resolvedLocale)
+                    )
+                    if store.crashReporting.isEnabled {
+                        Button("Send Test Error Report") {
+                            store.crashReporting.sendTestNonFatalReport()
+                        }
+                    }
                 }
 
                 Section("Local Storage") {

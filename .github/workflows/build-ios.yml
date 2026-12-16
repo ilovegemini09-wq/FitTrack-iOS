@@ -107,6 +107,12 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY=""
 
+          UPLOAD_SYMBOLS=".build/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/upload-symbols"
+          if [ -x "$UPLOAD_SYMBOLS" ] && [ -f "FitTrack/Resources/GoogleService-Info.plist" ] && [ -d "$RUNNER_TEMP/FitTrack.xcarchive/dSYMs" ]; then
+            echo "Uploading dSYMs to Firebase Crashlytics..."
+            "$UPLOAD_SYMBOLS" -gsp "FitTrack/Resources/GoogleService-Info.plist" -p ios "$RUNNER_TEMP/FitTrack.xcarchive/dSYMs" || echo "Warning: Crashlytics dSYM upload failed (non-blocking)."
+          fi
+
       - name: Package .xcarchive into unsigned .ipa
         run: |
           mkdir -p Payload
