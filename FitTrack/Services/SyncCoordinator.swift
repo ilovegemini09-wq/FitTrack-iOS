@@ -61,8 +61,8 @@ private final class NetworkReachabilityWatcher: @unchecked Sendable {
 @MainActor
 @Observable
 public final class SyncCoordinator {
-    public static let payloadWarningBytes = 700_000
-    public static let payloadMaxBytes = 1_000_000
+    nonisolated public static let payloadWarningBytes = 700_000
+    nonisolated public static let payloadMaxBytes = 1_000_000
 
     public private(set) var status: CloudSyncStatus
     public private(set) var persistedState: PersistedSyncState

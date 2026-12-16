@@ -20587,6 +20587,40 @@
           }
         }
       }
+    },
+    "Cloud Payload Quota": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud Payload Quota"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dung lượng đồng bộ đám mây"
+          }
+        }
+      }
+    },
+    "Approaching 1 MB cloud sync limit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approaching 1 MB cloud sync limit"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sắp đạt giới hạn đồng bộ đám mây 1 MB"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

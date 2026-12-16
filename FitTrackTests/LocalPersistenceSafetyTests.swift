@@ -347,4 +347,46 @@ final class LocalPersistenceSafetyTests: XCTestCase {
         XCTAssertNotNil(afterTwoSaves.appDataBackupModifiedAt)
         XCTAssertEqual(afterTwoSaves.quarantinedFileCount, 0)
     }
+
+    func testStorageHealthSummaryCloudPayloadQuotaThresholds() {
+        let empty = LocalStorageHealthSummary(
+            primaryAppDataBytes: nil,
+            hasAppDataBackup: false,
+            appDataBackupModifiedAt: nil,
+            quarantinedFileCount: 0
+        )
+        XCTAssertEqual(empty.cloudPayloadUsageRatio, 0)
+        XCTAssertFalse(empty.isApproachingCloudLimit)
+        XCTAssertFalse(empty.exceedsCloudLimit)
+
+        let half = LocalStorageHealthSummary(
+            primaryAppDataBytes: 500_000,
+            hasAppDataBackup: true,
+            appDataBackupModifiedAt: nil,
+            quarantinedFileCount: 0
+        )
+        XCTAssertEqual(half.cloudPayloadUsageRatio, 0.5, accuracy: 0.0001)
+        XCTAssertFalse(half.isApproachingCloudLimit)
+        XCTAssertFalse(half.exceedsCloudLimit)
+
+        let warning = LocalStorageHealthSummary(
+            primaryAppDataBytes: 700_000,
+            hasAppDataBackup: true,
+            appDataBackupModifiedAt: nil,
+            quarantinedFileCount: 0
+        )
+        XCTAssertEqual(warning.cloudPayloadUsageRatio, 0.7, accuracy: 0.0001)
+        XCTAssertTrue(warning.isApproachingCloudLimit)
+        XCTAssertFalse(warning.exceedsCloudLimit)
+
+        let over = LocalStorageHealthSummary(
+            primaryAppDataBytes: 1_000_000,
+            hasAppDataBackup: true,
+            appDataBackupModifiedAt: nil,
+            quarantinedFileCount: 0
+        )
+        XCTAssertEqual(over.cloudPayloadUsageRatio, 1.0, accuracy: 0.0001)
+        XCTAssertTrue(over.isApproachingCloudLimit)
+        XCTAssertTrue(over.exceedsCloudLimit)
+    }
 }

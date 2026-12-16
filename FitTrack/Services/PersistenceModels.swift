@@ -110,4 +110,17 @@ public struct LocalStorageHealthSummary: Equatable, Sendable {
         self.appDataBackupModifiedAt = appDataBackupModifiedAt
         self.quarantinedFileCount = quarantinedFileCount
     }
+
+    public var cloudPayloadUsageRatio: Double {
+        let bytes = max(0, primaryAppDataBytes ?? 0)
+        return Double(bytes) / Double(SyncCoordinator.payloadMaxBytes)
+    }
+
+    public var isApproachingCloudLimit: Bool {
+        (primaryAppDataBytes ?? 0) >= SyncCoordinator.payloadWarningBytes
+    }
+
+    public var exceedsCloudLimit: Bool {
+        (primaryAppDataBytes ?? 0) >= SyncCoordinator.payloadMaxBytes
+    }
 }

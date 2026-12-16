@@ -38,6 +38,17 @@ public struct DiagnosticsSheet: View {
                             ByteCountFormatter.string(fromByteCount: Int64($0), countStyle: .file)
                         } ?? L10n.string("Not created yet")
                     )
+                    LabeledContent {
+                        Text(cloudPayloadQuotaText(summary))
+                            .foregroundStyle(cloudPayloadQuotaColor(summary))
+                    } label: {
+                        Text("Cloud Payload Quota")
+                    }
+                    if summary.isApproachingCloudLimit {
+                        Text("Approaching 1 MB cloud sync limit")
+                            .font(.caption)
+                            .foregroundStyle(summary.exceedsCloudLimit ? .red : Color(hex: 0xF59E0B))
+                    }
                     LabeledContent("Safety Backup", value: backupStatusText(summary))
                     LabeledContent("Quarantined Files", value: "\(summary.quarantinedFileCount)")
                     if summary.quarantinedFileCount > 0 {
@@ -96,6 +107,23 @@ public struct DiagnosticsSheet: View {
             return "\(L10n.string("Available")) · \(time)"
         }
         return L10n.string("Available")
+    }
+
+    private func cloudPayloadQuotaText(_ summary: LocalStorageHealthSummary) -> String {
+        let usedBytes = summary.primaryAppDataBytes ?? 0
+        let usedText = ByteCountFormatter.string(fromByteCount: Int64(usedBytes), countStyle: .file)
+        let pct = Int((summary.cloudPayloadUsageRatio * 100.0).rounded())
+        return "\(usedText) / 1.0 MB (\(pct)%)"
+    }
+
+    private func cloudPayloadQuotaColor(_ summary: LocalStorageHealthSummary) -> Color {
+        if summary.exceedsCloudLimit {
+            return .red
+        }
+        if summary.isApproachingCloudLimit {
+            return Color(hex: 0xF59E0B)
+        }
+        return .secondary
     }
 
     private func sourceColor(for source: String) -> Color {

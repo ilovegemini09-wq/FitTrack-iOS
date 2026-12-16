@@ -1,0 +1,112 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Firebase Project: fittrack-987e3
+// Shared by FitTrack-iOS (FirebaseSyncService.swift) and simplefittrack (firebaseSync.ts)
+//
+// Collection: users/{userId}/appData
+// Document ID: Strictly one of:
+//   - 'kinetix_app_data_v1'
+//   - 'fittrack_unit_preferences'
+//   - 'fittrack_pedometer_history_v1'
+// Fields:
+//   - value: string (required, non-empty, UTF-8 byte size capped per docId:
+//       kinetix_app_data_v1 <= 1,000,000 bytes;
+//       fittrack_pedometer_history_v1 <= 262,144 bytes;
+//       fittrack_unit_preferences <= 4,096 bytes) - compact JSON payload
+//   - updatedAt: int (required, > 0) - epoch milliseconds
+//
+// Collection: app_config
+// Document ID: 'release'
+// Access: Public single-document get only (used by simplefittrack fetchRemoteReleaseInfo).
+//   All list and write operations are denied.
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the request is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user owns the target user path
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Validate that the document contains only the allowed fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate that all required fields exist
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Whitelist of allowed appData document IDs
+    function isAllowedAppDataDoc(docId) {
+      return docId in [
+        'kinetix_app_data_v1',
+        'fittrack_unit_preferences',
+        'fittrack_pedometer_history_v1'
+      ];
+    }
+
+    // Per-document UTF-8 byte size limit for the JSON string payload
+    function maxBytesForAppDataDoc(docId) {
+      return docId == 'kinetix_app_data_v1' ? 1000000 :
+             docId == 'fittrack_pedometer_history_v1' ? 262144 :
+             docId == 'fittrack_unit_preferences' ? 4096 : 0;
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update)
+    // ===============================================================
+
+    function isValidAppDataPayload(docId) {
+      let data = request.resource.data;
+      let maxBytes = maxBytesForAppDataDoc(docId);
+      return isAllowedAppDataDoc(docId) &&
+             hasOnlyAllowedFields(['value', 'updatedAt']) &&
+             hasRequiredFields(['value', 'updatedAt']) &&
+             data.value is string &&
+             data.value.size() > 0 &&
+             data.value.toUtf8().size() <= maxBytes &&
+             data.updatedAt is int &&
+             data.updatedAt > 0;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Owner-only sync documents under users/{userId}/appData/{docId}
+    match /users/{userId}/appData/{docId} {
+      allow get: if isOwner(userId) && isAllowedAppDataDoc(docId);
+      allow list: if false;
+      allow create, update: if isOwner(userId) && isValidAppDataPayload(docId);
+      allow delete: if false;
+    }
+
+    // Public single-document read for release metadata (simplefittrack)
+    match /app_config/release {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // Explicit catch-all default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
