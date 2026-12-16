@@ -210,9 +210,9 @@ final class LocalPersistenceSafetyTests: XCTestCase {
         let persistence = makePersistence(directory: dir)
 
         // Routines
-        let customRoutine = [RoutineTemplate(id: "r-custom", name: "My Split", exerciseIds: ["bench-press-barbell"])]
+        let customRoutine = [RoutineTemplate(id: "r-custom", title: "My Split", subtitle: "Custom", ids: ["bench-press-barbell"])]
         persistence.saveRoutines(customRoutine)
-        persistence.saveRoutines([RoutineTemplate(id: "r-v2", name: "Split V2", exerciseIds: ["squat-barbell"])])
+        persistence.saveRoutines([RoutineTemplate(id: "r-v2", title: "Split V2", subtitle: "Custom", ids: ["squat-barbell"])])
         try "bad-routines".write(
             to: dir.appendingPathComponent("\(StorageKeys.routines).json"),
             atomically: true,
