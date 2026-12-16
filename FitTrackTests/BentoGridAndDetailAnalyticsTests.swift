@@ -188,7 +188,7 @@ final class BentoGridAndDetailAnalyticsTests: XCTestCase {
             appData: appData,
             userProfile: .default,
             healthKitDaily: hkDaily,
-            healthKitWorkouts: [:],
+            healthKitWorkouts: ["w1": WorkoutHealthMetrics(workoutId: "w1", activeEnergyKcal: 342)],
             bodyMeasurements: HealthKitBodyMeasurements(),
             units: .default,
             now: now
