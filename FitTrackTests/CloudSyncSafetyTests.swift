@@ -458,7 +458,9 @@ final class CloudSyncSafetyTests: XCTestCase {
         // Offline local edit fails to push
         transport.nextPushError = NSError(domain: NSURLErrorDomain, code: NSURLErrorNotConnectedToInternet)
         store.saveWorkout(makeWorkout(id: "w-ios", title: "iOS Offline", date: "2026-12-12"))
-        await waitUntil { store.syncStatus == .pendingOffline }
+        await waitUntil {
+            store.diagnostics.entries.contains(where: { $0.source == "firestore.push" })
+        }
 
         // Remote snapshot arrives from web with a different workout
         var webData = SeedData.createEmptyAppData()
