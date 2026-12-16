@@ -79,8 +79,8 @@ public final class RestTimerManager {
     private var notificationDelegate: RestNotificationDelegate?
     private var completionFiredForCurrentEndDate = false
     private var isAppInBackground = false
-    private var notificationScheduleTask: Task<Void, Never>?
-    private var expirationTask: Task<Void, Never>?
+    nonisolated(unsafe) private var notificationScheduleTask: Task<Void, Never>?
+    nonisolated(unsafe) private var expirationTask: Task<Void, Never>?
     private var scheduleGeneration: UInt64 = 0
 
     public var isActive: Bool {
