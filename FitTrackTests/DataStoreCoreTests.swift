@@ -97,7 +97,15 @@ final class DataStoreCoreTests: XCTestCase {
     func testDeleteExerciseRemovesFromActiveDraftAndTracksDeletedDefaultID() {
         let (store, persistence) = makeStore()
         store.startEmptyWorkout()
-        store.addExerciseToDraft(exerciseId: "burpees")
+        store.updateActiveDraft { draft in
+            draft.exercises.append(
+                WorkoutExerciseLog(
+                    id: "log-burpees",
+                    exerciseId: "burpees",
+                    sets: [WorkoutSet(id: "s1", weightKg: 0, reps: 10, completed: false)]
+                )
+            )
+        }
         XCTAssertTrue(store.activeDraft?.exercises.contains(where: { $0.exerciseId == "burpees" }) == true)
 
         store.deleteExercise(id: "burpees")
@@ -181,11 +189,11 @@ final class DataStoreCoreTests: XCTestCase {
             todayKey: "2026-12-16"
         )
 
-        XCTAssertEqual(calendar.currentStreakDays, 3)
-        XCTAssertEqual(calendar.longestStreakDays, 3)
-        XCTAssertEqual(calendar.totalActiveDays, 3)
-        XCTAssertEqual(calendar.daySummaryMap["2026-12-16"]?.totalSets, 1)
-        XCTAssertEqual(calendar.daySummaryMap["2026-12-16"]?.totalVolumeKg ?? 0, 550, accuracy: 0.01)
+        XCTAssertEqual(calendar.currentDailyStreak, 3)
+        XCTAssertEqual(calendar.bestDailyStreak, 3)
+        XCTAssertEqual(calendar.dayMap.count, 3)
+        XCTAssertEqual(calendar.dayMap["2026-12-16"]?.sessionsCount, 1)
+        XCTAssertEqual(calendar.dayMap["2026-12-16"]?.totalVolumeKg ?? 0, 550, accuracy: 0.01)
     }
 
     func testAnalyticsEngineCelebrationInsightsDetectsNewPRsAndVolumeDelta() {
@@ -200,8 +208,8 @@ final class DataStoreCoreTests: XCTestCase {
         )
 
         XCTAssertFalse(insights.brokenPRs.isEmpty)
-        XCTAssertEqual(insights.workoutVolumeKg, 800, accuracy: 0.01)
-        XCTAssertEqual(insights.completedSets, 1)
+        XCTAssertEqual(insights.totalVolumeKg, 800, accuracy: 0.01)
+        XCTAssertEqual(insights.workingSetsCount, 1)
     }
 
     func testDateKeyFormatParseAddDaysAndMondayStart() {
