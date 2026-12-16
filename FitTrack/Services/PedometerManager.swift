@@ -573,9 +573,4 @@ public final class PedometerManager: Sendable {
         }
         return didChange
     }
-        if didChange {
-            historyPayload = merged
-            hasUnsavedLiveDelta = true
-        }
-    }
 }
