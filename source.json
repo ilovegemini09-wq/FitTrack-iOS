@@ -17,6 +17,16 @@
       "category": "health",
       "versions": [
         {
+          "version": "2.2.75",
+          "buildVersion": "75",
+          "date": "2026-12-16T05:06:39Z",
+          "downloadURL": "https://github.com/ilovegemini09-wq/FitTrack-iOS/releases/download/v2.2.75-b75/FitTrack-unsigned.ipa",
+          "size": 10179995,
+          "sha256": "8dc6bfc626039bd6c1280462e9bf3d8168c4be25c8943dbf5427d9793c24963c",
+          "minOSVersion": "17.0",
+          "localizedDescription": "FitTrack v2.2.75 (Build 75)"
+        },
+        {
           "version": "2.2.74",
           "buildVersion": "74",
           "date": "2026-12-16T04:33:47Z",
@@ -105,24 +115,14 @@
           "sha256": "4c13e0c75bea96980fce8f42b5abfbf5fcc6405d4e06166707f8845de8e1c8e4",
           "minOSVersion": "17.0",
           "localizedDescription": "FitTrack v2.2.56 (Build 56)"
-        },
-        {
-          "version": "2.2.55",
-          "buildVersion": "55",
-          "date": "2026-12-13T03:46:18Z",
-          "downloadURL": "https://github.com/ilovegemini09-wq/FitTrack-iOS/releases/download/v2.2.55-b55/FitTrack-unsigned.ipa",
-          "size": 9372616,
-          "sha256": "d663dea2370bede81f805822e437c4544015037c8b6a0953b308156c6d8df4c3",
-          "minOSVersion": "17.0",
-          "localizedDescription": "FitTrack v2.2.55 (Build 55)"
         }
       ],
-      "version": "2.2.74",
-      "buildVersion": "74",
-      "versionDate": "2026-12-16T04:33:47Z",
-      "downloadURL": "https://github.com/ilovegemini09-wq/FitTrack-iOS/releases/download/v2.2.74-b74/FitTrack-unsigned.ipa",
-      "size": 10138447,
-      "sha256": "5156c0f7165d9acba8a0cd8e5c56b43ed002a677be4361522697d6abdf0f540f",
+      "version": "2.2.75",
+      "buildVersion": "75",
+      "versionDate": "2026-12-16T05:06:39Z",
+      "downloadURL": "https://github.com/ilovegemini09-wq/FitTrack-iOS/releases/download/v2.2.75-b75/FitTrack-unsigned.ipa",
+      "size": 10179995,
+      "sha256": "8dc6bfc626039bd6c1280462e9bf3d8168c4be25c8943dbf5427d9793c24963c",
       "minOSVersion": "17.0"
     }
   ]
