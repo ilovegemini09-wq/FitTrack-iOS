@@ -120,29 +120,33 @@ public final class DataStore {
         self.spotify = spotifyManager
         self.workoutMusic = workoutMusic ?? WorkoutMusicManager(persistence: persistence, spotify: spotifyManager)
 
-        let applyLoadedAppData: (AppData) -> Void = { saved in
+        let prepareLoadedAppData: (AppData) -> AppData = { saved in
             let deletedIDs = persistence.loadDeletedDefaultExerciseIDs()
             let merged = SeedData.mergingMissingDefaultExercises(into: saved.exercises, excludedIDs: deletedIDs)
+            let finalData: AppData
             if merged.addedCount > 0 {
                 var updated = saved
                 updated.exercises = merged.exercises
-                self.appData = updated
                 persistence.saveAppData(updated)
+                finalData = updated
             } else {
-                self.appData = saved
+                finalData = saved
             }
             if !persistence.loadOnboardingCompleted() {
                 persistence.saveOnboardingCompleted(true)
             }
-            self.onboardingCompleted = true
+            return finalData
         }
 
         switch persistence.loadAppDataWithRecovery() {
         case .loaded(let saved):
-            applyLoadedAppData(saved)
+            self.appData = prepareLoadedAppData(saved)
+            self.onboardingCompleted = true
         case .recoveredFromBackup(let restored, _):
-            applyLoadedAppData(restored)
-            self.persistenceNotice = .recoveredFromBackup(workoutCount: self.appData.workouts.count)
+            let finalData = prepareLoadedAppData(restored)
+            self.appData = finalData
+            self.onboardingCompleted = true
+            self.persistenceNotice = .recoveredFromBackup(workoutCount: finalData.workouts.count)
         case .corruptedUnrecoverable(let quarantinedPath, _):
             self.appData = SeedData.createEmptyAppData()
             self.onboardingCompleted = persistence.loadOnboardingCompleted()
