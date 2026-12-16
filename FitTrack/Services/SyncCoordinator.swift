@@ -453,7 +453,7 @@ public final class SyncCoordinator {
                         source: "firestore.payload_limit",
                         message: "AppData payload (\(byteCount) bytes) exceeds \(Self.payloadMaxBytes) byte limit."
                     )
-                    status = .error(err.localizedDescription ?? "Payload too large")
+                    status = .error(err.localizedDescription)
                     throw err
                 }
 

@@ -117,25 +117,17 @@ final class MockCloudSyncTransport: CloudSyncTransport {
     }
 }
 
-@MainActor
 final class CloudSyncSafetyTests: XCTestCase {
-    private var tempDirs: [URL] = []
-
-    override func tearDown() {
-        for dir in tempDirs {
-            try? FileManager.default.removeItem(at: dir)
-        }
-        tempDirs.removeAll()
-        super.tearDown()
-    }
-
     private func makePersistence() -> LocalPersistence {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("fittrack-sync-\(UUID().uuidString)", isDirectory: true)
-        tempDirs.append(dir)
+        addTeardownBlock {
+            try? FileManager.default.removeItem(at: dir)
+        }
         let suite = "fittrack.sync.test.\(UUID().uuidString)"
         return LocalPersistence(baseDirectory: dir, userDefaultsSuiteName: suite)
     }
 
+    @MainActor
     private func makeStore(
         persistence: LocalPersistence? = nil,
         transport: MockCloudSyncTransport = MockCloudSyncTransport(),
@@ -176,6 +168,7 @@ final class CloudSyncSafetyTests: XCTestCase {
         )
     }
 
+    @MainActor
     private func waitUntil(
         timeout: Duration = .seconds(2),
         condition: @escaping @MainActor () -> Bool
@@ -395,6 +388,7 @@ final class CloudSyncSafetyTests: XCTestCase {
 
     // MARK: - Coordinator & DataStore Integration Tests
 
+    @MainActor
     func testRapidMutationsSerializeWithoutOutOfOrderClobbering() async throws {
         let (store, _, transport) = makeStore()
         store.bootstrapCloudSync()
@@ -422,6 +416,7 @@ final class CloudSyncSafetyTests: XCTestCase {
         XCTAssertEqual(Set(pushedAppData.workouts.map(\.id)), ["w-1", "w-2", "w-3"])
     }
 
+    @MainActor
     func testOfflinePushFailurePersistsPendingStateAcrossRestartAndFlushesOnReconnect() async throws {
         let persistence = makePersistence()
         let transport1 = MockCloudSyncTransport()
@@ -454,6 +449,7 @@ final class CloudSyncSafetyTests: XCTestCase {
         }
     }
 
+    @MainActor
     func testRemoteSnapshotDuringPendingOfflineEditsMergesAndConvergesWithoutEchoLoop() async throws {
         let (store, _, transport) = makeStore()
         store.bootstrapCloudSync()
@@ -483,6 +479,7 @@ final class CloudSyncSafetyTests: XCTestCase {
         XCTAssertEqual(transport.pushHistory.filter { $0.key == StorageKeys.appData }.count, 1)
     }
 
+    @MainActor
     func testStaleCacheSnapshotIgnoredWhilePendingLocalChangesExist() async throws {
         let (store, _, transport) = makeStore()
         store.bootstrapCloudSync()
@@ -503,6 +500,7 @@ final class CloudSyncSafetyTests: XCTestCase {
         XCTAssertTrue(store.appData.workouts.contains(where: { $0.id == "w-local" }))
     }
 
+    @MainActor
     func testAccountSwitchClearsSyncBaseSoPreviousUserCannotDeleteNewUserData() async throws {
         let (store, persistence, transport) = makeStore()
         store.bootstrapCloudSync()
@@ -527,6 +525,7 @@ final class CloudSyncSafetyTests: XCTestCase {
         XCTAssertTrue(store.appData.workouts.contains(where: { $0.id == "w-B" }))
     }
 
+    @MainActor
     func testPayloadExceedingOneMegabyteFailsCleanlyWithErrorStatus() async {
         let (store, _, transport) = makeStore()
         store.bootstrapCloudSync()
@@ -551,6 +550,7 @@ final class CloudSyncSafetyTests: XCTestCase {
         XCTAssertTrue(store.diagnostics.entries.contains(where: { $0.source == "firestore.payload_limit" }))
     }
 
+    @MainActor
     func testFirestoreListenerErrorRecordedInDiagnostics() {
         let (store, _, transport) = makeStore()
         store.bootstrapCloudSync()
