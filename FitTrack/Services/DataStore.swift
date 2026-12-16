@@ -73,7 +73,7 @@ public final class DataStore {
 
     var isSyncingRestMetadata = false
 
-    private static var isRunningUnitTests: Bool {
+    static var isRunningUnitTests: Bool {
         ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
     }
 
