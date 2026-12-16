@@ -87,10 +87,14 @@ public enum DateKey {
             let parts = trimmed.split(separator: ":", maxSplits: 1)
             let mins = max(0, Int(parts.first ?? "") ?? 0)
             let secs = max(0, Int(parts.count > 1 ? parts[1] : "") ?? 0)
-            return mins * 60 + secs
+            let (minSec, mulOverflow) = mins.multipliedReportingOverflow(by: 60)
+            if mulOverflow { return DomainBounds.maxDurationSec }
+            let (total, addOverflow) = minSec.addingReportingOverflow(secs)
+            if addOverflow { return DomainBounds.maxDurationSec }
+            return min(DomainBounds.maxDurationSec, total)
         }
         if let minsDouble = Double(trimmed), minsDouble.isFinite, minsDouble >= 0 {
-            return Int((minsDouble * 60.0).rounded())
+            return (minsDouble * 60.0).clampedInt(min: 0, max: DomainBounds.maxDurationSec)
         }
         return 0
     }

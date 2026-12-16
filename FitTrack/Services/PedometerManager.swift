@@ -467,6 +467,12 @@ public final class PedometerManager: Sendable {
         return didChange
     }
 
+    public func clearLocalHistory() {
+        historyPayload = PedometerHistoryPayload()
+        hasUnsavedLiveDelta = false
+        persistence.savePedometerHistory(historyPayload)
+    }
+
     /// Stops live foreground sensor streaming and flushes any unsaved live step delta to disk.
     /// Returns `true` if new data was flushed and should be synced to Firestore.
     @discardableResult

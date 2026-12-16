@@ -142,7 +142,8 @@ public final class SyncCoordinator {
 
     // MARK: - Auth & Reset Lifecycle
 
-    public func handleAuthChange(uid: String?) {
+    @discardableResult
+    public func handleAuthChange(uid: String?) -> Bool {
         if uid != currentUID {
             cancelScheduledTasks()
         }
@@ -152,15 +153,17 @@ public final class SyncCoordinator {
 
         guard transport.isConfigured else {
             status = .disabled
-            return
+            return false
         }
 
         guard let uid else {
             status = .signedOut
-            return
+            return false
         }
 
+        var didSwitchAccount = false
         if let previousUID = persistedState.accountUID, previousUID != uid {
+            didSwitchAccount = true
             persistedState.baseAppData = nil
             persistedState.lastKnownRemoteAppDataUpdatedAtMs = nil
             persistedState.hasPendingAppDataSync = false
@@ -180,16 +183,22 @@ public final class SyncCoordinator {
         } else {
             status = .synced(persistedState.lastSuccessfulSyncDate)
         }
+        return didSwitchAccount
     }
 
     public func handleSignedOutLocalReset() {
+        cancelScheduledTasks()
+        currentUID = nil
+        persistedState.accountUID = nil
         persistedState.baseAppData = nil
         persistedState.lastKnownRemoteAppDataUpdatedAtMs = nil
         persistedState.hasPendingAppDataSync = false
         persistedState.hasPendingUnitPrefsSync = false
         persistedState.hasPendingPedometerSync = false
+        persistedState.lastSuccessfulSyncDate = nil
         lastPushedAppDataJSON = nil
         lastPushedPedometerJSON = nil
+        status = transport.isConfigured ? .signedOut : .disabled
         persistence.saveSyncState(persistedState)
     }
 
@@ -293,15 +302,6 @@ public final class SyncCoordinator {
             return nil
         }
 
-        // Ignore out-of-order older server snapshots when local state is clean.
-        if !persistedState.hasPendingAppDataSync,
-           persistedState.baseAppData != nil,
-           let remoteTs = doc.updatedAtMs,
-           let knownTs = persistedState.lastKnownRemoteAppDataUpdatedAtMs,
-           remoteTs < knownTs {
-            return nil
-        }
-
         let parsedRemote: AppData
         switch AppDataValidator.validateAndParse(doc.value) {
         case .success(let parsed):
@@ -311,6 +311,13 @@ public final class SyncCoordinator {
                 source: "firestore.remote",
                 message: "Skipped invalid remote AppData: \(err.localizedDescription)"
             )
+            return nil
+        }
+
+        // Skip redundant re-delivery of an identical base snapshot when local state is clean.
+        if !persistedState.hasPendingAppDataSync,
+           let base = persistedState.baseAppData,
+           parsedRemote == base {
             return nil
         }
 

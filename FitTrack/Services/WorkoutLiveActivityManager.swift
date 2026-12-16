@@ -199,6 +199,12 @@ public final class WorkoutLiveActivityManager {
         }
     }
 
+    public func waitForPendingOperations() async {
+        while let task = activeOperationTask {
+            await task.value
+        }
+    }
+
     private func drainPendingOperations() async {
         defer { activeOperationTask = nil }
 

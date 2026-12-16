@@ -101,22 +101,41 @@ extension DataStore {
     }
 
     public func clearAllLocalData() {
+        if cloudUserUID != nil {
+            syncService.stopAllSubscriptions()
+            try? syncService.signOut()
+            cloudUserUID = nil
+            cloudUserEmail = nil
+            crashReporting.setUserID(nil)
+        }
+        syncCoordinator.handleSignedOutLocalReset()
+
         persistence.saveDeletedDefaultExerciseIDs([])
+        activeProgramState = nil
+        persistence.saveActiveProgramState(nil)
+        lastOnboardingSurvey = nil
+        persistence.saveOnboardingSurvey(nil)
         programCoachState = .empty
         persistence.saveProgramCoachState(.empty)
         programExerciseOverrides = [:]
         persistence.saveProgramExerciseOverrides([:])
         injuryProfile = .none
         persistence.saveInjuryProfile(.none)
-        if cloudUserUID == nil {
-            syncCoordinator.handleSignedOutLocalReset()
-        }
-        commitLocalAppData { data in
-            data = SeedData.createEmptyAppData()
-        }
+        pedometer.clearLocalHistory()
+
+        let empty = SeedData.createEmptyAppData()
+        appData = empty
+        persistence.saveAppData(empty)
         persistence.clearBackup(forKey: StorageKeys.appData)
         activeDraft = nil
         restTimer.clear()
+        publishWidgetSnapshot()
+        crashReporting.updateContext(
+            syncStatus: syncCoordinator.status,
+            workoutCount: 0,
+            hasPendingSync: syncCoordinator.hasPendingChanges,
+            languageCode: effectiveLanguageCode
+        )
     }
 
     public func dismissPersistenceNotice() {

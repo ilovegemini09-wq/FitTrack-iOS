@@ -46,11 +46,14 @@ public enum UnitConverter {
 
     public static func round1(_ value: Double) -> Double {
         guard value.isFinite else { return 0 }
-        return (max(0, value) * 10.0).rounded() / 10.0
+        let nonNegative = max(0, value)
+        if nonNegative >= 1e14 { return nonNegative.rounded() }
+        return (nonNegative * 10.0).rounded() / 10.0
     }
 
     public static func round1Signed(_ value: Double) -> Double {
         guard value.isFinite else { return 0 }
+        if abs(value) >= 1e14 { return value.rounded() }
         return (value * 10.0).rounded() / 10.0
     }
 
@@ -149,17 +152,23 @@ public enum UnitConverter {
         guard value.isFinite else { return "0" }
         let rounded = round1(value)
         if rounded.truncatingRemainder(dividingBy: 1) == 0 {
-            return String(Int(rounded))
+            if abs(rounded) < 1e15 {
+                return String(rounded.clampedInt(min: -1_000_000_000_000, max: 1_000_000_000_000))
+            }
+            return String(format: "%.0f", rounded)
         }
         return String(format: "%.\(maxDecimals)f", rounded)
     }
 
     public static func formatInteger(_ value: Double, locale: Locale = AppLocalization.currentLocale) -> String {
+        guard value.isFinite else { return "0" }
+        let clamped = value.clamped(to: -1e15...1e15).rounded()
         let formatter = NumberFormatter()
         formatter.numberStyle = .decimal
         formatter.locale = locale
         formatter.maximumFractionDigits = 0
-        return formatter.string(from: NSNumber(value: value.rounded())) ?? "\(Int(value.rounded()))"
+        return formatter.string(from: NSNumber(value: clamped))
+            ?? String(clamped.clampedInt(min: -1_000_000_000_000, max: 1_000_000_000_000))
     }
 
     public static func formatWeightValue(_ kg: Double, unit: WeightUnit) -> String {
@@ -182,12 +191,12 @@ public enum UnitConverter {
 
     public static func heightToFeetInches(_ cm: Double) -> (feet: Int, inches: Int) {
         guard cm.isFinite, cm > 0 else { return (0, 0) }
-        let totalInches = Int((cm / 2.54).rounded())
+        let totalInches = (cm / 2.54).clampedInt(min: 0, max: 120)
         return (totalInches / 12, totalInches % 12)
     }
 
     public static func feetInchesToCm(feet: Int, inches: Int) -> Double {
-        let totalInches = max(0, feet) * 12 + max(0, inches)
+        let totalInches = max(0, min(10, feet)) * 12 + max(0, min(11, inches))
         return round1(Double(totalInches) * 2.54)
     }
 
@@ -195,7 +204,7 @@ public enum UnitConverter {
         guard cm.isFinite, cm > 0 else { return "—" }
         switch unit {
         case .cm:
-            return "\(Int(cm.rounded())) cm"
+            return "\(cm.clampedInt(min: 0, max: 300)) cm"
         case .in:
             let parts = heightToFeetInches(cm)
             return "\(parts.feet)'\(parts.inches)\""

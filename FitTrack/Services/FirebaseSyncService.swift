@@ -187,7 +187,7 @@ public final class FirebaseSyncService: CloudSyncTransport {
         case let value as Int:
             return Int64(value)
         case let value as Double:
-            return value.isFinite ? Int64(value) : nil
+            return value.isFinite ? value.clampedInt64(min: 0, max: 9_000_000_000_000) : nil
         case let value as NSNumber:
             return value.int64Value
         default:

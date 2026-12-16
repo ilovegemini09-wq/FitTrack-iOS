@@ -76,6 +76,7 @@ public final class RestTimerManager {
     private var notificationDelegate: RestNotificationDelegate?
     private var completionFiredForCurrentEndDate = false
     private var isAppInBackground = false
+    private var notificationScheduleTask: Task<Void, Never>?
 
     public var isActive: Bool {
         guard let endDate else { return false }
@@ -246,6 +247,8 @@ public final class RestTimerManager {
     }
 
     public func clear() {
+        notificationScheduleTask?.cancel()
+        notificationScheduleTask = nil
         endDate = nil
         exerciseName = nil
         completionFiredForCurrentEndDate = false
@@ -310,7 +313,8 @@ public final class RestTimerManager {
         let identifier = Self.notificationIdentifier
         let userInfoExercise = exerciseName ?? ""
 
-        Task {
+        notificationScheduleTask?.cancel()
+        notificationScheduleTask = Task {
             await Self.scheduleLocalNotification(
                 identifier: identifier,
                 titleText: titleText,
@@ -319,6 +323,10 @@ public final class RestTimerManager {
                 interval: interval
             )
         }
+    }
+
+    public func awaitPendingNotificationScheduling() async {
+        await notificationScheduleTask?.value
     }
 
     private nonisolated static func scheduleLocalNotification(

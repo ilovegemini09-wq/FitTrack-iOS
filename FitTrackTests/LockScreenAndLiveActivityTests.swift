@@ -315,4 +315,26 @@ final class LockScreenAndLiveActivityTests: XCTestCase {
 
         store.discardActiveWorkout()
     }
+
+    @MainActor
+    func testLiveActivityBridgeFallbackBootstrapInvokesHandlerAndAwaitsCompletion() async {
+        let prevHandler = LiveActivityActionBridge.handler
+        let prevBootstrap = LiveActivityActionBridge.fallbackBootstrap
+        defer {
+            LiveActivityActionBridge.handler = prevHandler
+            LiveActivityActionBridge.fallbackBootstrap = prevBootstrap
+        }
+
+        var received: [LiveActivityAction] = []
+        LiveActivityActionBridge.handler = nil
+        LiveActivityActionBridge.fallbackBootstrap = {
+            LiveActivityActionBridge.handler = { action in
+                try? await Task.sleep(for: .milliseconds(10))
+                received.append(action)
+            }
+        }
+
+        await LiveActivityActionBridge.dispatch(.adjustRest(deltaSeconds: 15))
+        XCTAssertEqual(received, [.adjustRest(deltaSeconds: 15)])
+    }
 }

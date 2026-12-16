@@ -206,7 +206,7 @@ public enum AnalyticsEngine {
                             bestSetVol = setVol
                         }
                         if s.reps > 0 {
-                            sumReps += s.reps
+                            sumReps = sumReps.saturatingAdd(s.reps, max: 1_000_000)
                             if s.reps > bestReps {
                                 bestReps = s.reps
                                 if best1RM == 0 && totalDist == 0 {
@@ -448,7 +448,7 @@ public enum AnalyticsEngine {
                 bodyweightPct = abs(currentBw - target) <= 0.3 ? 100 : 50
             } else {
                 let achieved = target < start ? (start - currentBw) : (currentBw - start)
-                bodyweightPct = max(0, min(100, Int(((achieved / totalDelta) * 100.0).rounded())))
+                bodyweightPct = ((achieved / totalDelta) * 100.0).clampedInt(min: 0, max: 100)
             }
         }
 
@@ -457,10 +457,10 @@ public enum AnalyticsEngine {
         return GoalProgressSummary(
             weekSessionsDone: weekSessionsDone,
             weekSessionsTarget: sessionsTarget,
-            weekSessionsPct: min(100, Int(((Double(weekSessionsDone) / Double(sessionsTarget)) * 100.0).rounded())),
+            weekSessionsPct: ((Double(weekSessionsDone) / Double(sessionsTarget)) * 100.0).clampedInt(min: 0, max: 100),
             weekVolumeKg: weekVolumeKg.rounded(),
             weekVolumeTargetKg: volumeTarget,
-            weekVolumePct: min(100, Int(((weekVolumeKg / volumeTarget) * 100.0).rounded())),
+            weekVolumePct: ((weekVolumeKg / volumeTarget) * 100.0).clampedInt(min: 0, max: 100),
             currentBodyweightKg: currentBw,
             targetBodyweightKg: goals.targetBodyweightKg,
             bodyweightPct: bodyweightPct

@@ -566,4 +566,71 @@ final class CloudSyncSafetyTests: XCTestCase {
         }))
         XCTAssertEqual(store.syncStatus, .error("Missing or insufficient permissions."))
     }
+
+    @MainActor
+    func testLaggingClockRemoteSnapshotStillMergesInsteadOfDropping() async throws {
+        let (store, _, transport) = makeStore()
+        store.bootstrapCloudSync()
+        transport.simulateAuth(uid: "user-clock", email: "clock@test.com")
+
+        // iOS saves w-ios at a high remote timestamp
+        store.saveWorkout(makeWorkout(id: "w-ios", title: "iOS", date: "2026-12-15"))
+        await waitUntil { !store.hasPendingCloudSync && !transport.pushHistory.isEmpty }
+        let iosPush = try XCTUnwrap(transport.pushHistory.last(where: { $0.key == StorageKeys.appData }))
+        transport.emitRemote(key: StorageKeys.appData, value: iosPush.jsonValue, updatedAtMs: 50_000, isFromCache: false)
+
+        // Web with lagging clock pushes w-web at updatedAtMs = 10_000 (< 50_000)
+        var webData = SeedData.createEmptyAppData()
+        webData.workouts = [
+            makeWorkout(id: "w-ios", title: "iOS", date: "2026-12-15"),
+            makeWorkout(id: "w-web", title: "Web Lagging Clock", date: "2026-12-16"),
+        ]
+        let webJSON = try AppDataValidator.serializeCompactJSON(webData)
+        transport.emitRemote(key: StorageKeys.appData, value: webJSON, updatedAtMs: 10_000, isFromCache: false)
+
+        XCTAssertEqual(Set(store.appData.workouts.map(\.id)), ["w-ios", "w-web"])
+    }
+
+    @MainActor
+    func testAccountSwitchIsolatesPreviousUsersLocalDataFromNewAccount() async throws {
+        let (store, _, transport) = makeStore()
+        store.bootstrapCloudSync()
+
+        transport.simulateAuth(uid: "user-A", email: "a@test.com")
+        store.saveWorkout(makeWorkout(id: "w-userA", title: "User A", date: "2026-12-10"))
+        await waitUntil { !store.hasPendingCloudSync && !transport.pushHistory.isEmpty }
+
+        let pushesBeforeSwitch = transport.pushHistory.count
+        try store.signOut()
+        transport.simulateAuth(uid: "user-B", email: "b@test.com")
+
+        XCTAssertFalse(store.appData.workouts.contains(where: { $0.id == "w-userA" }))
+        XCTAssertEqual(transport.pushHistory.count, pushesBeforeSwitch)
+
+        var userBCloud = SeedData.createEmptyAppData()
+        userBCloud.workouts = [makeWorkout(id: "w-userB", title: "User B", date: "2026-12-11")]
+        let userBJSON = try AppDataValidator.serializeCompactJSON(userBCloud)
+        transport.emitRemote(key: StorageKeys.appData, value: userBJSON, updatedAtMs: 2_000, isFromCache: false)
+
+        XCTAssertEqual(store.appData.workouts.map(\.id), ["w-userB"])
+    }
+
+    @MainActor
+    func testClearAllLocalDataDoesNotPushEmptyDocumentToCloud() async throws {
+        let (store, _, transport) = makeStore()
+        store.bootstrapCloudSync()
+        transport.simulateAuth(uid: "user-reset", email: "reset@test.com")
+
+        store.saveWorkout(makeWorkout(id: "w-keep-in-cloud", title: "Cloud Workout", date: "2026-12-15"))
+        await waitUntil { !store.hasPendingCloudSync && !transport.pushHistory.isEmpty }
+        let pushCountBeforeReset = transport.pushHistory.count
+
+        store.clearAllLocalData()
+        try? await Task.sleep(for: .milliseconds(50))
+
+        XCTAssertTrue(store.appData.workouts.isEmpty)
+        XCTAssertNil(store.cloudUserUID)
+        XCTAssertFalse(store.hasPendingCloudSync)
+        XCTAssertEqual(transport.pushHistory.count, pushCountBeforeReset)
+    }
 }

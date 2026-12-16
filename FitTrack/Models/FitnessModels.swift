@@ -514,6 +514,33 @@ public enum AppDataValidator {
                 return updated
             }
 
+        result.workouts = result.workouts.map { session in
+            var s = session
+            s.durationSec = min(86_400 * 7, max(0, s.durationSec))
+            s.exercises = s.exercises.map { log in
+                var l = log
+                l.sets = l.sets.map { ws in
+                    var w = ws
+                    w.weightKg = w.weightKg.clamped(to: 0...DomainBounds.maxWeightKg)
+                    w.reps = min(DomainBounds.maxReps, max(0, w.reps))
+                    if let d = w.distanceKm { w.distanceKm = d.clamped(to: 0...DomainBounds.maxDistanceKm) }
+                    if let dur = w.durationSec { w.durationSec = min(DomainBounds.maxDurationSec, max(0, dur)) }
+                    if let inc = w.inclinePercent { w.inclinePercent = inc.clamped(to: 0...DomainBounds.maxInclinePercent) }
+                    if let cal = w.caloriesKcal { w.caloriesKcal = cal.clamped(to: 0...DomainBounds.maxManualCaloriesKcal) }
+                    if let steps = w.estimatedSteps { w.estimatedSteps = min(DomainBounds.maxSteps, max(0, steps)) }
+                    return w
+                }
+                return l
+            }
+            return s
+        }
+
+        result.bodyweight = result.bodyweight.map { entry in
+            var e = entry
+            e.weightKg = e.weightKg.clamped(to: DomainBounds.minBodyweightKg...DomainBounds.maxBodyweightKg, fallback: 70)
+            return e
+        }
+
         if result.goals.weeklyWorkouts <= 0 { result.goals.weeklyWorkouts = 4 }
         if result.goals.weeklyVolumeKg <= 0 { result.goals.weeklyVolumeKg = 24000 }
         if result.goals.targetBodyweightKg <= 0 { result.goals.targetBodyweightKg = 73.5 }

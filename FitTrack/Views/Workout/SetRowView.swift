@@ -145,8 +145,8 @@ public struct SetRowView: View {
         } else {
             _speedText = State(initialValue: "")
         }
-        if let kcal = set.caloriesKcal, kcal > 0 {
-            _caloriesText = State(initialValue: String(Int(kcal.rounded())))
+        if let kcal = set.caloriesKcal, kcal.isFinite, kcal > 0 {
+            _caloriesText = State(initialValue: String(kcal.clampedInt(min: 0, max: Int(DomainBounds.maxManualCaloriesKcal))))
         } else {
             _caloriesText = State(initialValue: "")
         }
@@ -361,7 +361,9 @@ public struct SetRowView: View {
             }
             .onChange(of: set.caloriesKcal) { _, newCal in
                 guard focusedField != .calories else { return }
-                let formatted = (newCal ?? 0) > 0 ? String(Int((newCal ?? 0).rounded())) : ""
+                let formatted = (newCal ?? 0) > 0 && (newCal ?? 0).isFinite
+                    ? String((newCal ?? 0).clampedInt(min: 0, max: Int(DomainBounds.maxManualCaloriesKcal)))
+                    : ""
                 if caloriesText != formatted {
                     syncFromModel { caloriesText = formatted }
                 }
@@ -452,7 +454,8 @@ public struct SetRowView: View {
                             let clean = newVal.replacingOccurrences(of: ",", with: ".")
                             if let d = Double(clean), d.isFinite {
                                 var next = set
-                                next.distanceKm = UnitConverter.canonicalDistance(d, unit: unitPreferences.distance)
+                                let canonical = UnitConverter.canonicalDistance(d, unit: unitPreferences.distance)
+                                next.distanceKm = canonical.clamped(to: 0...DomainBounds.maxDistanceKm)
                                 onUpdate(next)
                             } else if clean.isEmpty {
                                 var next = set
@@ -510,7 +513,8 @@ public struct SetRowView: View {
                                 let clean = newVal.replacingOccurrences(of: ",", with: ".")
                                 if let w = Double(clean), w.isFinite {
                                     var next = set
-                                    next.weightKg = UnitConverter.canonicalWeight(w, unit: unitPreferences.weight)
+                                    let canonical = UnitConverter.canonicalWeight(w, unit: unitPreferences.weight)
+                                    next.weightKg = canonical.clamped(to: 0...DomainBounds.maxWeightKg)
                                     onUpdate(next)
                                 } else if clean.isEmpty {
                                     var next = set
@@ -543,7 +547,7 @@ public struct SetRowView: View {
                             guard !isSyncingFromModel else { return }
                             if let r = Int(newVal) {
                                 var next = set
-                                next.reps = max(0, r)
+                                next.reps = min(DomainBounds.maxReps, max(0, r))
                                 onUpdate(next)
                             } else if newVal.isEmpty {
                                 var next = set
@@ -769,8 +773,8 @@ public struct SetRowView: View {
     private var cardioExtraMetricsRow: some View {
         let pillHeight: CGFloat = 34
         let calPlaceholder: String = {
-            if let est = estimatedCaloriesPlaceholder, est > 0 {
-                return "~\(Int(est.rounded()))"
+            if let est = estimatedCaloriesPlaceholder, est.isFinite, est > 0 {
+                return "~\(est.clampedInt(min: 0, max: Int(DomainBounds.maxManualCaloriesKcal)))"
             }
             return "0"
         }()
@@ -869,7 +873,7 @@ public struct SetRowView: View {
                         let clean = newVal.replacingOccurrences(of: ",", with: ".")
                         var next = set
                         if let kcal = Double(clean), kcal.isFinite, kcal > 0 {
-                            next.caloriesKcal = kcal.rounded()
+                            next.caloriesKcal = kcal.clamped(to: 0...DomainBounds.maxManualCaloriesKcal).rounded()
                         } else if clean.isEmpty {
                             next.caloriesKcal = nil
                         }

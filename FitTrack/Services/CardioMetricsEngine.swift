@@ -288,9 +288,9 @@ public enum CardioMetricsEngine: Sendable {
             gender: biometrics.gender,
             gait: gait
         )
-        let steps = max(0, Int((resolvedDistanceMeters / stepLen).rounded()))
+        let steps = (resolvedDistanceMeters / stepLen).clampedInt(min: 0, max: DomainBounds.maxSteps)
         let cadence = resolvedDurationMinutes > 0
-            ? max(0, Int((Double(steps) / resolvedDurationMinutes).rounded()))
+            ? (Double(steps) / resolvedDurationMinutes).clampedInt(min: 0, max: DomainBounds.maxSteps)
             : 0
 
         let acsm = computeACSMCalories(
@@ -372,7 +372,7 @@ public enum CardioMetricsEngine: Sendable {
                 hasCustomHeight: hasCustomHeight,
                 hasCustomWeight: hasCustomWeight
             )?.steps ?? (s.estimatedSteps ?? 0)
-            return sum + max(0, computed)
+            return sum.saturatingAdd(max(0, computed), max: DomainBounds.maxSteps * 10)
         }
     }
 

@@ -165,4 +165,30 @@ final class CardioMetricsEngineTests: XCTestCase {
         XCTAssertNotNil(clamped)
         XCTAssertGreaterThan(clamped!.steps, 2000)
     }
+
+    func testExtremeDoubleInputsNeverTrapInCardioFormattingOrDurationParsing() {
+        let bio = BiometricProfileInput(gender: .male, ageYears: 30, heightCm: 175, weightKg: 75)
+        let hugeSet = WorkoutSet(
+            id: "huge",
+            weightKg: 1e308,
+            reps: 1,
+            distanceKm: 1e25,
+            durationSec: 1_000_000,
+            completed: true,
+            inclinePercent: 1e18,
+            caloriesKcal: 1e308
+        )
+        let est = CardioMetricsEngine.estimateSet(hugeSet, exercise: walkDef, explicitGait: nil, biometrics: bio)
+        XCTAssertNotNil(est)
+        XCTAssertLessThanOrEqual(est?.steps ?? 0, DomainBounds.maxSteps)
+
+        XCTAssertEqual(DateKey.parseDurationMMSS("999999999999999999:00"), DomainBounds.maxDurationSec)
+        XCTAssertEqual(DateKey.parseDurationMMSS("1e25"), DomainBounds.maxDurationSec)
+
+        XCTAssertEqual(UnitConverter.round1(.infinity), 0)
+        XCTAssertTrue(UnitConverter.round1(1e308).isFinite)
+        XCTAssertFalse(UnitConverter.formatNumber(1e25).isEmpty)
+        XCTAssertEqual(UnitConverter.formatInteger(.nan), "0")
+        XCTAssertFalse(UnitConverter.formatHeight(1e25, unit: .cm).isEmpty)
+    }
 }

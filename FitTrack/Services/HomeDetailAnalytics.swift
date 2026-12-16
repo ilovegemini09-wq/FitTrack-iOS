@@ -230,7 +230,7 @@ public enum HomeDetailAnalytics: Sendable {
             return ("0%", nil)
         }
         let pct = ((current - previous) / previous) * 100.0
-        let rounded = Int(pct.rounded())
+        let rounded = pct.clampedInt(min: -999, max: 999)
         if rounded == 0 { return ("0%", nil) }
         let sign = rounded > 0 ? "+" : ""
         let positive = higherIsBetter ? (rounded > 0) : (rounded < 0)

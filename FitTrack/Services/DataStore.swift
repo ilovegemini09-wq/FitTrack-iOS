@@ -252,7 +252,10 @@ public final class DataStore {
             self.cloudUserUID = uid
             self.cloudUserEmail = email
             self.syncService.stopAllSubscriptions()
-            self.syncCoordinator.handleAuthChange(uid: uid)
+            let didSwitchAccount = self.syncCoordinator.handleAuthChange(uid: uid)
+            if didSwitchAccount {
+                self.resetLocalUserScopedDataForAccountSwitch()
+            }
             self.crashReporting.setUserID(uid)
             self.crashReporting.updateContext(
                 syncStatus: self.syncCoordinator.status,
@@ -387,8 +390,31 @@ public final class DataStore {
         let user = try await syncService.register(email: email.trimmingCharacters(in: .whitespacesAndNewlines), password: password)
         cloudUserUID = user.uid
         cloudUserEmail = user.email
-        syncCoordinator.handleAuthChange(uid: user.uid)
+        let didSwitchAccount = syncCoordinator.handleAuthChange(uid: user.uid)
+        if didSwitchAccount {
+            resetLocalUserScopedDataForAccountSwitch()
+        }
         try await syncCoordinator.flushManualSync()
+    }
+
+    private func resetLocalUserScopedDataForAccountSwitch() {
+        let empty = SeedData.createEmptyAppData()
+        appData = empty
+        persistence.saveAppData(empty)
+        persistence.clearBackup(forKey: StorageKeys.appData)
+        persistence.saveDeletedDefaultExerciseIDs([])
+        pedometer.clearLocalHistory()
+        activeProgramState = nil
+        persistence.saveActiveProgramState(nil)
+        programCoachState = .empty
+        persistence.saveProgramCoachState(.empty)
+        programExerciseOverrides = [:]
+        persistence.saveProgramExerciseOverrides([:])
+        injuryProfile = .none
+        persistence.saveInjuryProfile(.none)
+        activeDraft = nil
+        restTimer.clear()
+        publishWidgetSnapshot()
     }
 
     public func pushManualSync() async throws {

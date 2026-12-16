@@ -277,7 +277,7 @@ public enum ProgramPersonalizer: Sendable {
                 return ProjectionPoint(week: wk, value: val, milestoneKey: milestone)
             }
 
-            let weeksToGoal = max(4, min(36, Int(ceil(totalDelta / weeklyRate))))
+            let weeksToGoal = ceil(totalDelta / max(0.01, weeklyRate)).clampedInt(min: 4, max: 36, fallback: 8)
             let goalDate = Calendar(identifier: .gregorian).date(byAdding: .day, value: weeksToGoal * 7, to: referenceDate)
 
             return PlanProjection(

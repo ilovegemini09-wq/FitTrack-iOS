@@ -1,5 +1,19 @@
 import SwiftUI
 
+@MainActor
+public final class FitTrackAppContainer {
+    public static let shared = FitTrackAppContainer()
+    public let store: DataStore
+
+    private init() {
+        let store = DataStore()
+        self.store = store
+        LiveActivityActionBridge.handler = { [weak store] action in
+            await store?.handleLiveActivityAction(action)
+        }
+    }
+}
+
 @main
 @MainActor
 public struct FitTrackApp: App {
@@ -8,11 +22,10 @@ public struct FitTrackApp: App {
     public typealias RootTab = FitTrackTab
 
     public init() {
-        let store = DataStore()
-        self.store = store
-        LiveActivityActionBridge.handler = { [weak store] action in
-            await store?.handleLiveActivityAction(action)
+        LiveActivityActionBridge.fallbackBootstrap = {
+            _ = FitTrackAppContainer.shared
         }
+        self.store = FitTrackAppContainer.shared.store
     }
 
     public var body: some Scene {

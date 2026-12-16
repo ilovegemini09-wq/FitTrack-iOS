@@ -22,6 +22,11 @@ public enum LiveActivityActionBridge {
         if handler == nil {
             fallbackBootstrap?()
         }
+        #if !WIDGET_EXTENSION
+        if handler == nil {
+            _ = FitTrackAppContainer.shared
+        }
+        #endif
         if let handler {
             await handler(action)
         }

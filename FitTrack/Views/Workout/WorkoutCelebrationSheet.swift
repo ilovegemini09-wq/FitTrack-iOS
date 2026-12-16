@@ -165,7 +165,9 @@ public struct WorkoutCelebrationSheet: View {
 
     @ViewBuilder
     private var cardioSummaryCardIfPresent: some View {
-        let totalSteps = session.exercises.flatMap(\.sets).filter(\.completed).compactMap(\.estimatedSteps).reduce(0, +)
+        let totalSteps = session.exercises.flatMap(\.sets).filter(\.completed).compactMap(\.estimatedSteps).reduce(0) { acc, step in
+            acc.saturatingAdd(max(0, step), max: DomainBounds.maxSteps * 10)
+        }
         let calEst = store.workoutCalorieEstimate(for: session)
         let hasCardio = session.exercises.contains { ex in
             store.appData.exercises.first(where: { $0.id == ex.exerciseId })?.kind == .cardio
@@ -193,7 +195,7 @@ public struct WorkoutCelebrationSheet: View {
                             .font(.callout.weight(.semibold))
                             .foregroundStyle(AppTheme.coralOrange)
                         VStack(alignment: .leading, spacing: 1) {
-                            Text("\(Int(calEst.caloriesKcal.rounded())) kcal")
+                            Text("\(calEst.caloriesKcal.clampedInt(min: 0, max: 100_000)) kcal")
                                 .nativeNumeric(.headline, weight: .bold)
                             Text("Workout Burn")
                                 .font(.caption2)

@@ -339,6 +339,8 @@ extension DataStore {
             }
             pendingNavigationTab = .workout
         }
+        await restTimer.awaitPendingNotificationScheduling()
+        await liveActivityManager.waitForPendingOperations()
     }
 
     @discardableResult
@@ -423,8 +425,8 @@ extension DataStore {
             upNextDayTitle: upNextDayTitle,
             upNextDaySubtitle: upNextDaySubtitle,
             upNextEstimatedMinutes: upNextEstimatedMinutes,
-            todayActiveKcal: Int(calorieSummary.activeKcal.rounded()),
-            todaySteps: Int((activitySnapshot.steps ?? 0).rounded())
+            todayActiveKcal: calorieSummary.activeKcal.clampedInt(min: 0, max: 500_000),
+            todaySteps: (activitySnapshot.steps ?? 0).clampedInt(min: 0, max: 500_000)
         )
     }
 
