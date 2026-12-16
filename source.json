@@ -17,6 +17,16 @@
       "category": "health",
       "versions": [
         {
+          "version": "2.2.76",
+          "buildVersion": "76",
+          "date": "2026-12-16T06:48:37Z",
+          "downloadURL": "https://github.com/ilovegemini09-wq/FitTrack-iOS/releases/download/v2.2.76-b76/FitTrack-unsigned.ipa",
+          "size": 10183510,
+          "sha256": "6e32382ec0a1a8eda8d849a682d15b7a3d695ac66485164424c80dc67cd62d89",
+          "minOSVersion": "17.0",
+          "localizedDescription": "FitTrack v2.2.76 (Build 76)"
+        },
+        {
           "version": "2.2.75",
           "buildVersion": "75",
           "date": "2026-12-16T05:06:39Z",
@@ -105,24 +115,14 @@
           "sha256": "43343635bac7ec3fdb92d8647ef87655c79869f6cef865d860ce31124a1829c6",
           "minOSVersion": "17.0",
           "localizedDescription": "FitTrack v2.2.57 (Build 57)"
-        },
-        {
-          "version": "2.2.56",
-          "buildVersion": "56",
-          "date": "2026-12-13T04:14:26Z",
-          "downloadURL": "https://github.com/ilovegemini09-wq/FitTrack-iOS/releases/download/v2.2.56-b56/FitTrack-unsigned.ipa",
-          "size": 9594761,
-          "sha256": "4c13e0c75bea96980fce8f42b5abfbf5fcc6405d4e06166707f8845de8e1c8e4",
-          "minOSVersion": "17.0",
-          "localizedDescription": "FitTrack v2.2.56 (Build 56)"
         }
       ],
-      "version": "2.2.75",
-      "buildVersion": "75",
-      "versionDate": "2026-12-16T05:06:39Z",
-      "downloadURL": "https://github.com/ilovegemini09-wq/FitTrack-iOS/releases/download/v2.2.75-b75/FitTrack-unsigned.ipa",
-      "size": 10179995,
-      "sha256": "8dc6bfc626039bd6c1280462e9bf3d8168c4be25c8943dbf5427d9793c24963c",
+      "version": "2.2.76",
+      "buildVersion": "76",
+      "versionDate": "2026-12-16T06:48:37Z",
+      "downloadURL": "https://github.com/ilovegemini09-wq/FitTrack-iOS/releases/download/v2.2.76-b76/FitTrack-unsigned.ipa",
+      "size": 10183510,
+      "sha256": "6e32382ec0a1a8eda8d849a682d15b7a3d695ac66485164424c80dc67cd62d89",
       "minOSVersion": "17.0"
     }
   ]
