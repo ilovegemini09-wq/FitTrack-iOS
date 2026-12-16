@@ -397,6 +397,22 @@ public final class DataStore {
         try await syncCoordinator.flushManualSync()
     }
 
+    func clearCloudSessionForLocalReset() {
+        if cloudUserUID != nil {
+            syncService.stopAllSubscriptions()
+            try? syncService.signOut()
+            cloudUserUID = nil
+            cloudUserEmail = nil
+            crashReporting.setUserID(nil)
+        }
+        syncCoordinator.handleSignedOutLocalReset()
+    }
+
+    func replaceLocalAppDataWithoutCloudSync(_ next: AppData) {
+        appData = next
+        persistence.saveAppData(next)
+    }
+
     private func resetLocalUserScopedDataForAccountSwitch() {
         let empty = SeedData.createEmptyAppData()
         appData = empty

@@ -101,14 +101,7 @@ extension DataStore {
     }
 
     public func clearAllLocalData() {
-        if cloudUserUID != nil {
-            syncService.stopAllSubscriptions()
-            try? syncService.signOut()
-            cloudUserUID = nil
-            cloudUserEmail = nil
-            crashReporting.setUserID(nil)
-        }
-        syncCoordinator.handleSignedOutLocalReset()
+        clearCloudSessionForLocalReset()
 
         persistence.saveDeletedDefaultExerciseIDs([])
         activeProgramState = nil
@@ -123,9 +116,7 @@ extension DataStore {
         persistence.saveInjuryProfile(.none)
         pedometer.clearLocalHistory()
 
-        let empty = SeedData.createEmptyAppData()
-        appData = empty
-        persistence.saveAppData(empty)
+        replaceLocalAppDataWithoutCloudSync(SeedData.createEmptyAppData())
         persistence.clearBackup(forKey: StorageKeys.appData)
         activeDraft = nil
         restTimer.clear()
