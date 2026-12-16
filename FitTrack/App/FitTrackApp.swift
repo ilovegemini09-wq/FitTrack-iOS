@@ -102,6 +102,7 @@ private struct FitTrackRootView: View {
                 store.syncLiveActivity()
                 store.publishWidgetSnapshot()
                 store.workoutMusic.refreshState()
+                store.flushPendingCloudSyncIfNeeded()
                 if store.activeDraft != nil {
                     store.spotify.reconnectSilentlyIfAuthorized()
                 }

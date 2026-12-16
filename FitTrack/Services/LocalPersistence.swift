@@ -21,6 +21,40 @@ public enum StorageKeys {
     public static let injuryProfile = "fittrack_injury_profile_v1"
     public static let onboardingCompleted = "fittrack_onboarding_completed_v1"
     public static let onboardingSurvey = "fittrack_onboarding_survey_v1"
+    public static let syncState = "fittrack_sync_state_v1"
+}
+
+public struct PersistedSyncState: Codable, Equatable, Sendable {
+    public var accountUID: String?
+    public var baseAppData: AppData?
+    public var hasPendingAppDataSync: Bool
+    public var hasPendingUnitPrefsSync: Bool
+    public var hasPendingPedometerSync: Bool
+    public var lastLocalAppDataMutationMs: Int64
+    public var lastKnownRemoteAppDataUpdatedAtMs: Int64?
+    public var lastSuccessfulSyncDate: Date?
+
+    public init(
+        accountUID: String? = nil,
+        baseAppData: AppData? = nil,
+        hasPendingAppDataSync: Bool = false,
+        hasPendingUnitPrefsSync: Bool = false,
+        hasPendingPedometerSync: Bool = false,
+        lastLocalAppDataMutationMs: Int64 = 0,
+        lastKnownRemoteAppDataUpdatedAtMs: Int64? = nil,
+        lastSuccessfulSyncDate: Date? = nil
+    ) {
+        self.accountUID = accountUID
+        self.baseAppData = baseAppData
+        self.hasPendingAppDataSync = hasPendingAppDataSync
+        self.hasPendingUnitPrefsSync = hasPendingUnitPrefsSync
+        self.hasPendingPedometerSync = hasPendingPedometerSync
+        self.lastLocalAppDataMutationMs = lastLocalAppDataMutationMs
+        self.lastKnownRemoteAppDataUpdatedAtMs = lastKnownRemoteAppDataUpdatedAtMs
+        self.lastSuccessfulSyncDate = lastSuccessfulSyncDate
+    }
+
+    public static let empty = PersistedSyncState()
 }
 
 public final class LocalPersistence: Sendable {
@@ -397,5 +431,27 @@ public final class LocalPersistence: Sendable {
             return
         }
         try? bytes.write(to: fileURL(for: StorageKeys.pedometerHistory), options: .atomic)
+    }
+
+    // MARK: - Cloud Sync State
+
+    public func loadSyncState() -> PersistedSyncState {
+        let url = fileURL(for: StorageKeys.syncState)
+        guard let data = try? Data(contentsOf: url) else {
+            return .empty
+        }
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return (try? decoder.decode(PersistedSyncState.self, from: data)) ?? .empty
+    }
+
+    public func saveSyncState(_ state: PersistedSyncState) {
+        ensureDirectory()
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        guard let data = try? encoder.encode(state) else {
+            return
+        }
+        try? data.write(to: fileURL(for: StorageKeys.syncState), options: .atomic)
     }
 }

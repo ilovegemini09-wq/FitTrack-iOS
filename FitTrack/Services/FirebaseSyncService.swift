@@ -3,8 +3,38 @@
 @preconcurrency import FirebaseFirestore
 import Foundation
 
+public struct RemoteCloudDocument: Equatable, Sendable {
+    public let value: String
+    public let updatedAtMs: Int64?
+    public let isFromCache: Bool
+
+    public init(value: String, updatedAtMs: Int64? = nil, isFromCache: Bool = false) {
+        self.value = value
+        self.updatedAtMs = updatedAtMs
+        self.isFromCache = isFromCache
+    }
+}
+
 @MainActor
-public final class FirebaseSyncService {
+public protocol CloudSyncTransport: AnyObject {
+    var isConfigured: Bool { get }
+    func configureIfAvailable()
+    func startAuthListener(onChange: @escaping @MainActor (String?, String?) -> Void)
+    func signIn(email: String, password: String) async throws -> (uid: String, email: String?)
+    func register(email: String, password: String) async throws -> (uid: String, email: String?)
+    func signOut() throws
+    func pushCloudData(uid: String, key: String, jsonValue: String, updatedAtMs: Int64) async throws
+    func subscribeCloudData(
+        uid: String,
+        key: String,
+        onRemoteUpdate: @escaping @MainActor (RemoteCloudDocument) -> Void,
+        onError: @escaping @MainActor (String) -> Void
+    )
+    func stopAllSubscriptions()
+}
+
+@MainActor
+public final class FirebaseSyncService: CloudSyncTransport {
     public private(set) var isConfigured: Bool = false
 
     private var authHandle: AuthStateDidChangeListenerHandle?
@@ -75,12 +105,21 @@ public final class FirebaseSyncService {
     }
 
     public func pushCloudData(uid: String, key: String, jsonValue: String) async throws {
+        try await pushCloudData(
+            uid: uid,
+            key: key,
+            jsonValue: jsonValue,
+            updatedAtMs: Int64(Date().timeIntervalSince1970 * 1000.0)
+        )
+    }
+
+    public func pushCloudData(uid: String, key: String, jsonValue: String, updatedAtMs: Int64) async throws {
         guard isConfigured else { return }
         let db = Firestore.firestore()
         let ref = db.collection("users").document(uid).collection("appData").document(key)
         let payload: [String: Any] = [
             "value": jsonValue,
-            "updatedAt": Int64(Date().timeIntervalSince1970 * 1000.0),
+            "updatedAt": updatedAtMs,
         ]
         try await ref.setData(payload, merge: true)
     }
@@ -88,34 +127,71 @@ public final class FirebaseSyncService {
     public func subscribeCloudData(
         uid: String,
         key: String,
-        onRemoteUpdate: @escaping @MainActor (String) -> Void
+        onRemoteUpdate: @escaping @MainActor (RemoteCloudDocument) -> Void,
+        onError: @escaping @MainActor (String) -> Void
     ) {
         guard isConfigured else { return }
         snapshotListeners[key]?.remove()
 
-        let listener = Self.registerSnapshotListener(uid: uid, key: key) { rawValue in
-            Task { @MainActor in
-                onRemoteUpdate(rawValue)
+        let listener = Self.registerSnapshotListener(
+            uid: uid,
+            key: key,
+            onRemoteUpdate: { doc in
+                Task { @MainActor in
+                    onRemoteUpdate(doc)
+                }
+            },
+            onError: { message in
+                Task { @MainActor in
+                    onError(message)
+                }
             }
-        }
+        )
         snapshotListeners[key] = listener
     }
 
     private nonisolated static func registerSnapshotListener(
         uid: String,
         key: String,
-        onRemoteUpdate: @escaping @Sendable (String) -> Void
+        onRemoteUpdate: @escaping @Sendable (RemoteCloudDocument) -> Void,
+        onError: @escaping @Sendable (String) -> Void
     ) -> ListenerRegistration {
         let db = Firestore.firestore()
         let ref = db.collection("users").document(uid).collection("appData").document(key)
-        return ref.addSnapshotListener { snapshot, _ in
+        return ref.addSnapshotListener { snapshot, error in
+            if let error {
+                onError(error.localizedDescription)
+                return
+            }
             guard let snapshot, snapshot.exists, !snapshot.metadata.hasPendingWrites else {
                 return
             }
-            guard let rawValue = snapshot.data()?["value"] as? String else {
+            let data = snapshot.data()
+            guard let rawValue = data?["value"] as? String else {
                 return
             }
-            onRemoteUpdate(rawValue)
+            let updatedAtMs = parseUpdatedAtMs(data?["updatedAt"])
+            let doc = RemoteCloudDocument(
+                value: rawValue,
+                updatedAtMs: updatedAtMs,
+                isFromCache: snapshot.metadata.isFromCache
+            )
+            onRemoteUpdate(doc)
+        }
+    }
+
+    private nonisolated static func parseUpdatedAtMs(_ raw: Any?) -> Int64? {
+        switch raw {
+        case let value as Int64:
+            return value
+        case let value as Int:
+            return Int64(value)
+        case let value as Double:
+            return value.isFinite ? Int64(value) : nil
+        case let value as NSNumber:
+            return value.int64Value
+        default:
+            return nil
         }
     }
 

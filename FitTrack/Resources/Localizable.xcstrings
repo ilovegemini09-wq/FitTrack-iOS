@@ -20247,6 +20247,142 @@
           }
         }
       }
+    },
+    "Unsynced changes queued": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unsynced changes queued"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Có thay đổi chưa đồng bộ"
+          }
+        }
+      }
+    },
+    "Sync issue — tap Sync Now to retry": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync issue — tap Sync Now to retry"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lỗi đồng bộ — nhấn Đồng bộ ngay để thử lại"
+          }
+        }
+      }
+    },
+    "Retry Sync": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retry Sync"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thử đồng bộ lại"
+          }
+        }
+      }
+    },
+    "Unsynced Changes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unsynced Changes"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thay đổi chưa đồng bộ"
+          }
+        }
+      }
+    },
+    "You have local changes that haven't been uploaded to the cloud yet. Signing out keeps your data safe on this device, but it won't sync until you sign back in.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You have local changes that haven't been uploaded to the cloud yet. Signing out keeps your data safe on this device, but it won't sync until you sign back in."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn có thay đổi cục bộ chưa được tải lên đám mây. Đăng xuất vẫn giữ an toàn dữ liệu trên thiết bị này, nhưng sẽ không đồng bộ cho đến khi bạn đăng nhập lại."
+          }
+        }
+      }
+    },
+    "Cloud payload exceeds the 1 MB sync limit. Export a JSON backup in Settings.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud payload exceeds the 1 MB sync limit. Export a JSON backup in Settings."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dữ liệu vượt quá giới hạn đồng bộ 1 MB. Hãy xuất bản sao lưu JSON trong Cài đặt."
+          }
+        }
+      }
+    },
+    "Sign in to sync your workout data to the cloud.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign in to sync your workout data to the cloud."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đăng nhập để đồng bộ dữ liệu tập luyện lên đám mây."
+          }
+        }
+      }
+    },
+    "Synced": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synced"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã đồng bộ"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

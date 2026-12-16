@@ -55,6 +55,7 @@ public struct SettingsTabView: View {
     @State private var pasteText = ""
     @State private var backupDocument = JSONBackupDocument(text: "")
     @State private var confirmResetAlert = false
+    @State private var confirmSignOutWithPendingAlert = false
     @State private var feedback: (isError: Bool, text: String)?
     @State private var copiedBackup = false
 
@@ -102,12 +103,12 @@ public struct SettingsTabView: View {
                                     .lineLimit(1)
 
                                 HStack(spacing: 5) {
-                                    Image(systemName: store.cloudUserUID != nil ? "icloud.fill" : "icloud.slash")
+                                    Image(systemName: cloudStatusIconName)
                                         .font(.caption2)
-                                        .foregroundStyle(store.cloudUserUID != nil ? AppTheme.tealCyan : .secondary)
-                                    Text(store.cloudUserUID != nil ? (store.cloudUserEmail ?? L10n.string("Cloud Sync Connected")) : L10n.string("Local Only"))
+                                        .foregroundStyle(cloudStatusColor)
+                                    Text(cloudStatusText)
                                         .font(.caption.weight(.medium))
-                                        .foregroundStyle(store.cloudUserUID != nil ? AppTheme.tealCyan : .secondary)
+                                        .foregroundStyle(cloudStatusColor)
                                         .lineLimit(1)
                                 }
                             }
@@ -215,12 +216,15 @@ public struct SettingsTabView: View {
                         Text("Firebase is not configured in this build. Workouts are saved safely on this device.")
                             .font(.caption)
                             .foregroundStyle(.secondary)
-                    } else if store.cloudUserEmail != nil {
+                    } else if store.cloudUserUID != nil {
                         Button {
                             Task { await performManualSync() }
                         } label: {
                             HStack {
-                                Label(syncBusy ? L10n.string("Syncing...") : L10n.string("Sync Now"), systemImage: "arrow.triangle.2.circlepath")
+                                Label(
+                                    syncBusy ? L10n.string("Syncing...") : (store.hasPendingCloudSync ? L10n.string("Retry Sync") : L10n.string("Sync Now")),
+                                    systemImage: "arrow.triangle.2.circlepath"
+                                )
                                 if syncBusy {
                                     Spacer()
                                     ProgressView()
@@ -229,12 +233,17 @@ public struct SettingsTabView: View {
                         }
                         .disabled(syncBusy)
 
+                        if case .error(let errMsg) = store.syncStatus {
+                            Text(errMsg)
+                                .font(.caption)
+                                .foregroundStyle(.red)
+                        }
+
                         Button("Sign Out", role: .destructive) {
-                            do {
-                                try store.signOut()
-                                feedback = (false, L10n.string("Signed out. Local data remains on this device."))
-                            } catch {
-                                feedback = (true, L10n.string("Failed to sign out."))
+                            if store.hasPendingCloudSync {
+                                confirmSignOutWithPendingAlert = true
+                            } else {
+                                performSignOut()
                             }
                         }
                     } else {
@@ -592,6 +601,14 @@ public struct SettingsTabView: View {
             } message: {
                 Text("This permanently erases all locally stored workouts, weigh-ins, and measurements on this device.")
             }
+            .alert("Unsynced Changes", isPresented: $confirmSignOutWithPendingAlert) {
+                Button("Cancel", role: .cancel) {}
+                Button("Sign Out", role: .destructive) {
+                    performSignOut()
+                }
+            } message: {
+                Text("You have local changes that haven't been uploaded to the cloud yet. Signing out keeps your data safe on this device, but it won't sync until you sign back in.")
+            }
             .confirmationDialog(
                 "Update FitTrack",
                 isPresented: $showUpdateOptions,
@@ -796,12 +813,71 @@ public struct SettingsTabView: View {
         }
     }
 
+    private var cloudStatusIconName: String {
+        guard store.cloudUserUID != nil else { return "icloud.slash" }
+        switch store.syncStatus {
+        case .synced:
+            return "icloud.fill"
+        case .syncing:
+            return "arrow.triangle.2.circlepath"
+        case .pendingOffline:
+            return "icloud.and.arrow.up"
+        case .error:
+            return "exclamationmark.icloud.fill"
+        case .signedOut, .disabled:
+            return "icloud.slash"
+        }
+    }
+
+    private var cloudStatusColor: Color {
+        guard store.cloudUserUID != nil else { return .secondary }
+        switch store.syncStatus {
+        case .synced:
+            return AppTheme.tealCyan
+        case .syncing:
+            return AppTheme.electricBlue
+        case .pendingOffline:
+            return Color(hex: 0xF59E0B)
+        case .error:
+            return .red
+        case .signedOut, .disabled:
+            return .secondary
+        }
+    }
+
+    private var cloudStatusText: String {
+        guard store.cloudUserUID != nil else { return L10n.string("Local Only") }
+        switch store.syncStatus {
+        case .synced:
+            return store.cloudUserEmail ?? L10n.string("Cloud Sync Connected")
+        case .syncing:
+            return L10n.string("Syncing...")
+        case .pendingOffline:
+            return L10n.string("Unsynced changes queued")
+        case .error:
+            return L10n.string("Sync issue — tap Sync Now to retry")
+        case .signedOut, .disabled:
+            return L10n.string("Local Only")
+        }
+    }
+
+    private func performSignOut() {
+        do {
+            try store.signOut()
+            feedback = (false, L10n.string("Signed out. Local data remains on this device."))
+        } catch {
+            feedback = (true, L10n.string("Failed to sign out."))
+        }
+    }
+
     private func performManualSync() async {
         syncBusy = true
         defer { syncBusy = false }
         do {
             try await store.pushManualSync()
             feedback = (false, L10n.format("Synced %lld workouts and %lld weigh-ins to cloud.", store.appData.workouts.count, store.appData.bodyweight.count))
+        } catch let err as CloudSyncError {
+            feedback = (true, err.localizedDescription)
         } catch {
             feedback = (true, L10n.string("Could not reach cloud right now—changes are queued locally."))
         }

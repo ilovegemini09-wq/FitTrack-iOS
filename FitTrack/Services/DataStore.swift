@@ -47,13 +47,16 @@ public final class DataStore {
 
     public private(set) var cloudUserUID: String?
     public private(set) var cloudUserEmail: String?
-    public private(set) var lastSyncDate: Date?
+    public var lastSyncDate: Date? { syncCoordinator.lastSuccessfulSyncDate }
+    public var syncStatus: CloudSyncStatus { syncCoordinator.status }
+    public var hasPendingCloudSync: Bool { syncCoordinator.hasPendingChanges }
     public var completedCelebrationSession: WorkoutSession?
     public var completedCelebrationContext: CompletedWorkoutContext?
     public var pendingNavigationTab: FitTrackTab?
 
     public let persistence: LocalPersistence
-    public let syncService: FirebaseSyncService
+    public let syncService: any CloudSyncTransport
+    public private(set) var syncCoordinator: SyncCoordinator!
     public let audioManager: AudioManager
     public let restTimer: RestTimerManager
     public let liveActivityManager: WorkoutLiveActivityManager
@@ -66,8 +69,6 @@ public final class DataStore {
 
     public var isFirebaseConfigured: Bool { syncService.isConfigured }
 
-    private var lastAppliedRemoteAppDataJSON: String?
-    private var lastAppliedRemotePedometerJSON: String?
     private var isSyncingRestMetadata = false
 
     private static var isRunningUnitTests: Bool {
@@ -89,7 +90,7 @@ public final class DataStore {
 
     public init(
         persistence: LocalPersistence,
-        syncService: FirebaseSyncService,
+        syncService: any CloudSyncTransport,
         audioManager: AudioManager? = nil,
         restTimer: RestTimerManager? = nil,
         liveActivityManager: WorkoutLiveActivityManager? = nil,
@@ -98,7 +99,10 @@ public final class DataStore {
         healthKit: HealthKitManager? = nil,
         pedometer: PedometerManager? = nil,
         spotify: SpotifyRemoteManager? = nil,
-        workoutMusic: WorkoutMusicManager? = nil
+        workoutMusic: WorkoutMusicManager? = nil,
+        syncDebounceDuration: Duration = .milliseconds(350),
+        syncRetryDelays: [Duration] = [.seconds(5), .seconds(15), .seconds(45)],
+        enableSyncNetworkMonitor: Bool? = nil
     ) {
         self.persistence = persistence
         self.syncService = syncService
@@ -162,6 +166,25 @@ public final class DataStore {
             )
         }
 
+        self.syncCoordinator = nil
+        self.syncCoordinator = SyncCoordinator(
+            transport: syncService,
+            persistence: persistence,
+            diagnostics: diagnostics,
+            debounceDuration: syncDebounceDuration,
+            retryDelays: syncRetryDelays,
+            enableNetworkMonitor: enableSyncNetworkMonitor ?? !Self.isRunningUnitTests,
+            readAppData: { [weak self] in
+                self?.appData ?? SeedData.createEmptyAppData()
+            },
+            readUnitPreferences: { [weak self] in
+                self?.unitPreferences ?? .default
+            },
+            readPedometerPayload: { [weak self] in
+                self?.pedometer.historyPayload ?? PedometerHistoryPayload()
+            }
+        )
+
         self.restTimer.registerNotificationCategories(locale: AppLocalization.locale(for: self.appLanguage))
         self.restTimer.onStateChanged = { [weak self] in
             self?.handleRestTimerStateChanged()
@@ -172,48 +195,81 @@ public final class DataStore {
 
     public func bootstrapCloudSync() {
         syncService.configureIfAvailable()
+        syncCoordinator.refreshConfigurationStatus()
         syncService.startAuthListener { [weak self] uid, email in
             guard let self else { return }
             self.cloudUserUID = uid
             self.cloudUserEmail = email
             self.syncService.stopAllSubscriptions()
+            self.syncCoordinator.handleAuthChange(uid: uid)
 
             guard let uid else { return }
-            self.syncService.subscribeCloudData(uid: uid, key: StorageKeys.appData) { [weak self] remoteJSON in
-                self?.applyRemoteAppData(remoteJSON)
-            }
-            self.syncService.subscribeCloudData(uid: uid, key: StorageKeys.unitPreferences) { [weak self] remoteUnitsJSON in
-                self?.applyRemoteUnitPreferences(remoteUnitsJSON)
-            }
-            self.syncService.subscribeCloudData(uid: uid, key: StorageKeys.pedometerHistory) { [weak self] remotePedometerJSON in
-                self?.applyRemotePedometerHistory(remotePedometerJSON)
-            }
+            self.syncService.subscribeCloudData(
+                uid: uid,
+                key: StorageKeys.appData,
+                onRemoteUpdate: { [weak self] doc in
+                    self?.applyRemoteAppData(
+                        doc.value,
+                        updatedAtMs: doc.updatedAtMs,
+                        isFromCache: doc.isFromCache
+                    )
+                },
+                onError: { [weak self] message in
+                    self?.syncCoordinator.recordListenerError(key: StorageKeys.appData, message: message)
+                }
+            )
+            self.syncService.subscribeCloudData(
+                uid: uid,
+                key: StorageKeys.unitPreferences,
+                onRemoteUpdate: { [weak self] doc in
+                    self?.applyRemoteUnitPreferences(doc.value)
+                },
+                onError: { [weak self] message in
+                    self?.syncCoordinator.recordListenerError(key: StorageKeys.unitPreferences, message: message)
+                }
+            )
+            self.syncService.subscribeCloudData(
+                uid: uid,
+                key: StorageKeys.pedometerHistory,
+                onRemoteUpdate: { [weak self] doc in
+                    self?.applyRemotePedometerHistory(doc.value, updatedAtMs: doc.updatedAtMs, isFromCache: doc.isFromCache)
+                },
+                onError: { [weak self] message in
+                    self?.syncCoordinator.recordListenerError(key: StorageKeys.pedometerHistory, message: message)
+                }
+            )
         }
     }
 
-    // MARK: - Remote Hydration (Never echoes back to Firestore)
+    public func flushPendingCloudSyncIfNeeded() {
+        syncCoordinator.flushIfNeeded(immediate: true)
+    }
 
-    public func applyRemoteAppData(_ remoteJSON: String) {
-        guard remoteJSON != lastAppliedRemoteAppDataJSON else { return }
-        switch AppDataValidator.validateAndParse(remoteJSON) {
-        case .success(let parsed):
-            lastAppliedRemoteAppDataJSON = remoteJSON
-            let deletedIDs = persistence.loadDeletedDefaultExerciseIDs()
-            let merged = SeedData.mergingMissingDefaultExercises(into: parsed.exercises, excludedIDs: deletedIDs)
-            var finalData = parsed
-            if merged.addedCount > 0 {
-                finalData.exercises = merged.exercises
-            }
-            appData = finalData
-            persistence.saveAppData(finalData)
-            if !onboardingCompleted && (!finalData.workouts.isEmpty || !finalData.bodyweight.isEmpty || !finalData.measurements.isEmpty) {
+    // MARK: - Remote Hydration (Never echoes back via commitLocalAppData)
+
+    public func applyRemoteAppData(
+        _ remoteJSON: String,
+        updatedAtMs: Int64? = nil,
+        isFromCache: Bool = false
+    ) {
+        let deletedIDs = persistence.loadDeletedDefaultExerciseIDs()
+        let doc = RemoteCloudDocument(value: remoteJSON, updatedAtMs: updatedAtMs, isFromCache: isFromCache)
+        guard let result = syncCoordinator.processRemoteAppData(
+            doc,
+            currentLocal: appData,
+            deletedDefaultExerciseIDs: deletedIDs
+        ) else {
+            return
+        }
+
+        if result.localChanged {
+            appData = result.merged
+            persistence.saveAppData(result.merged)
+            if !onboardingCompleted && (!result.merged.workouts.isEmpty || !result.merged.bodyweight.isEmpty || !result.merged.measurements.isEmpty) {
                 onboardingCompleted = true
                 persistence.saveOnboardingCompleted(true)
             }
-            lastSyncDate = Date()
             publishWidgetSnapshot()
-        case .failure(let err):
-            diagnostics.record(source: "firestore.remote", message: "Skipped invalid remote AppData: \(err.localizedDescription)")
         }
     }
 
@@ -227,9 +283,13 @@ public final class DataStore {
         persistence.saveUnitPreferences(decoded)
     }
 
-    public func applyRemotePedometerHistory(_ remoteJSON: String) {
-        guard remoteJSON != lastAppliedRemotePedometerJSON else { return }
-        lastAppliedRemotePedometerJSON = remoteJSON
+    public func applyRemotePedometerHistory(
+        _ remoteJSON: String,
+        updatedAtMs: Int64? = nil,
+        isFromCache: Bool = false
+    ) {
+        let doc = RemoteCloudDocument(value: remoteJSON, updatedAtMs: updatedAtMs, isFromCache: isFromCache)
+        guard syncCoordinator.isNewerOrFreshPedometerSnapshot(doc) else { return }
         _ = pedometer.applyRemoteHistoryJSON(remoteJSON)
     }
 
@@ -241,31 +301,14 @@ public final class DataStore {
         appData = next
         persistence.saveAppData(next)
         publishWidgetSnapshot()
-
-        if let uid = cloudUserUID, let json = try? AppDataValidator.serializeCompactJSON(next) {
-            lastAppliedRemoteAppDataJSON = json
-            Task {
-                do {
-                    try await syncService.pushCloudData(uid: uid, key: StorageKeys.appData, jsonValue: json)
-                    lastSyncDate = Date()
-                } catch {
-                    diagnostics.record(source: "firestore.push", message: error.localizedDescription)
-                }
-            }
-        }
+        syncCoordinator.markAppDataDirty()
     }
 
     public func updateUnitPreferences(_ next: UnitPreferences) {
         unitPreferences = next
         persistence.saveUnitPreferences(next)
         syncLiveActivity()
-        if let uid = cloudUserUID,
-           let encoded = try? JSONEncoder().encode(next),
-           let json = String(data: encoded, encoding: .utf8) {
-            Task {
-                try? await syncService.pushCloudData(uid: uid, key: StorageKeys.unitPreferences, jsonValue: json)
-            }
-        }
+        syncCoordinator.markUnitPreferencesDirty()
     }
 
     // MARK: - Auth Actions
@@ -280,35 +323,19 @@ public final class DataStore {
         let user = try await syncService.register(email: email.trimmingCharacters(in: .whitespacesAndNewlines), password: password)
         cloudUserUID = user.uid
         cloudUserEmail = user.email
-        if let json = try? AppDataValidator.serializeCompactJSON(appData) {
-            lastAppliedRemoteAppDataJSON = json
-            try await syncService.pushCloudData(uid: user.uid, key: StorageKeys.appData, jsonValue: json)
-            lastSyncDate = Date()
-        }
-        if !pedometer.historyPayload.days.isEmpty,
-           let pedometerJSON = try? PedometerHistoryPayload.serializeCompactJSON(pedometer.historyPayload) {
-            lastAppliedRemotePedometerJSON = pedometerJSON
-            try? await syncService.pushCloudData(uid: user.uid, key: StorageKeys.pedometerHistory, jsonValue: pedometerJSON)
-        }
+        syncCoordinator.handleAuthChange(uid: user.uid)
+        try await syncCoordinator.flushManualSync()
     }
 
     public func pushManualSync() async throws {
-        guard let uid = cloudUserUID else { return }
-        let json = try AppDataValidator.serializeCompactJSON(appData)
-        lastAppliedRemoteAppDataJSON = json
-        try await syncService.pushCloudData(uid: uid, key: StorageKeys.appData, jsonValue: json)
-        if !pedometer.historyPayload.days.isEmpty,
-           let pedometerJSON = try? PedometerHistoryPayload.serializeCompactJSON(pedometer.historyPayload) {
-            lastAppliedRemotePedometerJSON = pedometerJSON
-            try? await syncService.pushCloudData(uid: uid, key: StorageKeys.pedometerHistory, jsonValue: pedometerJSON)
-        }
-        lastSyncDate = Date()
+        try await syncCoordinator.flushManualSync()
     }
 
     public func signOut() throws {
         try syncService.signOut()
         cloudUserUID = nil
         cloudUserEmail = nil
+        syncCoordinator.handleAuthChange(uid: nil)
     }
 
     // MARK: - Workouts, Exercises, Bodyweight, Measurements, Goals
@@ -418,6 +445,9 @@ public final class DataStore {
         persistence.saveProgramExerciseOverrides([:])
         injuryProfile = .none
         persistence.saveInjuryProfile(.none)
+        if cloudUserUID == nil {
+            syncCoordinator.handleSignedOutLocalReset()
+        }
         commitLocalAppData { data in
             data = SeedData.createEmptyAppData()
         }
@@ -1856,19 +1886,10 @@ public final class DataStore {
     }
 
     private func pushPedometerHistoryToCloudIfSignedIn() {
-        guard let uid = cloudUserUID,
-              !pedometer.historyPayload.days.isEmpty,
-              let json = try? PedometerHistoryPayload.serializeCompactJSON(pedometer.historyPayload) else {
+        guard cloudUserUID != nil, !pedometer.historyPayload.days.isEmpty else {
             return
         }
-        lastAppliedRemotePedometerJSON = json
-        Task {
-            do {
-                try await syncService.pushCloudData(uid: uid, key: StorageKeys.pedometerHistory, jsonValue: json)
-            } catch {
-                diagnostics.record(source: "firestore.push.pedometer", message: error.localizedDescription)
-            }
-        }
+        syncCoordinator.markPedometerDirty()
     }
 
     public func resolvedBiometrics(asOf date: Date = Date()) -> BiometricProfileInput {
