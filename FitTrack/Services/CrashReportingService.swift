@@ -3,6 +3,7 @@
 import Foundation
 @preconcurrency import MetricKit
 import Observation
+import os
 
 @MainActor
 public protocol CrashReportingBackend: AnyObject {
@@ -88,23 +89,37 @@ public struct MetricKitSummary: Equatable, Sendable {
 
 private final class MetricKitSubscriber: NSObject, MXMetricManagerSubscriber, @unchecked Sendable {
     private let onDiagnostics: @MainActor @Sendable (MetricKitSummary) -> Void
-    private var isStarted = false
+    private let isStarted = OSAllocatedUnfairLock<Bool>(initialState: false)
 
     init(onDiagnostics: @escaping @MainActor @Sendable (MetricKitSummary) -> Void) {
         self.onDiagnostics = onDiagnostics
         super.init()
     }
 
+    deinit {
+        stop()
+    }
+
     func start() {
-        guard !isStarted else { return }
-        isStarted = true
-        MXMetricManager.shared.add(self)
+        let shouldAdd = isStarted.withLock { started -> Bool in
+            guard !started else { return false }
+            started = true
+            return true
+        }
+        if shouldAdd {
+            MXMetricManager.shared.add(self)
+        }
     }
 
     func stop() {
-        guard isStarted else { return }
-        isStarted = false
-        MXMetricManager.shared.remove(self)
+        let shouldRemove = isStarted.withLock { started -> Bool in
+            guard started else { return false }
+            started = false
+            return true
+        }
+        if shouldRemove {
+            MXMetricManager.shared.remove(self)
+        }
     }
 
     func didReceive(_ payloads: [MXDiagnosticPayload]) {
@@ -147,8 +162,12 @@ public final class CrashReportingService {
     private let backend: any CrashReportingBackend
     private let dedupCooldown: TimeInterval
     private let nowProvider: () -> Date
-    private var metricKitSubscriber: MetricKitSubscriber?
+    nonisolated(unsafe) private var metricKitSubscriber: MetricKitSubscriber?
     private var lastNonFatalAtByKey: [String: Date] = [:]
+
+    deinit {
+        metricKitSubscriber?.stop()
+    }
 
     public init(
         persistence: LocalPersistence,
@@ -216,8 +235,20 @@ public final class CrashReportingService {
         guard Self.shouldRecordNonFatal(source: entry.source) else { return }
         let dedupKey = "\(entry.source)|\(entry.message)"
         let now = nowProvider()
-        if let last = lastNonFatalAtByKey[dedupKey], now.timeIntervalSince(last) < dedupCooldown {
-            return
+        if let last = lastNonFatalAtByKey[dedupKey] {
+            let elapsed = now.timeIntervalSince(last)
+            if elapsed >= 0 && elapsed < dedupCooldown {
+                return
+            }
+        }
+        if lastNonFatalAtByKey.count >= 100 && lastNonFatalAtByKey[dedupKey] == nil {
+            lastNonFatalAtByKey = lastNonFatalAtByKey.filter { _, ts in
+                let age = now.timeIntervalSince(ts)
+                return age >= 0 && age < dedupCooldown
+            }
+            if lastNonFatalAtByKey.count >= 100 {
+                lastNonFatalAtByKey.removeAll()
+            }
         }
         lastNonFatalAtByKey[dedupKey] = now
 

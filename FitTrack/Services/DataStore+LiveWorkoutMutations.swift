@@ -76,6 +76,13 @@ extension DataStore {
                 syncLiveActivity(now: now)
             }
         } else {
+            if !completed && wasCompleted {
+                let effortKey = "\(exerciseLogId)::\(targetSet.id)"
+                if let idx = draft.countedHighEffortSetIDs.firstIndex(of: effortKey) {
+                    draft.countedHighEffortSetIDs.remove(at: idx)
+                    draft.highEffortEarlyCount = max(0, draft.highEffortEarlyCount - 1)
+                }
+            }
             activeDraft = draft
         }
     }
@@ -120,9 +127,14 @@ extension DataStore {
                    LiveWorkoutCoachEngine.isFirstHalfOfSession(draft: draft, exercises: appData.exercises) {
                     draft.highEffortEarlyCount += 1
                     draft.countedHighEffortSetIDs.append(effortKey)
+                } else if !isHighEffort, let idx = draft.countedHighEffortSetIDs.firstIndex(of: effortKey) {
+                    draft.countedHighEffortSetIDs.remove(at: idx)
+                    draft.highEffortEarlyCount = max(0, draft.highEffortEarlyCount - 1)
                 }
 
-                if let newRPE = nextSet.rpe, newRPE > 6.5, (prevSet.rpe ?? 0) <= 6.5 {
+                if let newRPE = nextSet.rpe, newRPE <= 6.5, (prevSet.rpe == nil || (prevSet.rpe ?? 0) > 6.5) {
+                    draft.easyPaceCount += 1
+                } else if let newRPE = nextSet.rpe, newRPE > 6.5, (prevSet.rpe ?? 0) <= 6.5 {
                     draft.easyPaceCount = 0
                 }
             }

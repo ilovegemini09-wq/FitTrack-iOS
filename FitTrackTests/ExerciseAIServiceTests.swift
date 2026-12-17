@@ -160,4 +160,23 @@ final class ExerciseAIServiceTests: XCTestCase {
         XCTAssertEqual(suggestion.primaryMuscle, .chest)
         XCTAssertEqual(suggestion.equipment, "Dumbbell")
     }
+
+    func testDefensiveParserCoercesMixedArraysAndSurroundingProse() throws {
+        let noisy = """
+        Here is the exercise JSON you requested:
+        {
+          "kind": "strength",
+          "muscleGroup": "Lats",
+          "secondaryMuscles": ["Biceps", 123, null, "Upper back"],
+          "equipment": "Cable",
+          "isUnilateral": false,
+          "instructions": ["Pull bar to chest.", null, 42, "Control the return."]
+        }
+        Hope that helps!
+        """
+        let suggestion = try ExerciseAIService.parseGeminiResponseJSON(noisy)
+        XCTAssertEqual(suggestion.primaryMuscle, .lats)
+        XCTAssertEqual(suggestion.secondaryMuscles, [.biceps, .upperBack])
+        XCTAssertEqual(suggestion.instructions, ["Pull bar to chest.", "Control the return."])
+    }
 }

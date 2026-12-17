@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 // MARK: - Muscle Groups (21 Anatomical + Cardio)
 
@@ -487,8 +488,14 @@ public enum AppDataValidator {
             ]
         }
 
-        guard let normalizedJSONData = try? JSONSerialization.data(withJSONObject: root, options: []),
-              let decoded = try? JSONDecoder().decode(AppData.self, from: normalizedJSONData) else {
+        let normalizedJSONData: Data
+        let decoded: AppData
+        do {
+            normalizedJSONData = try JSONSerialization.data(withJSONObject: root, options: [])
+            decoded = try JSONDecoder().decode(AppData.self, from: normalizedJSONData)
+        } catch {
+            Logger(subsystem: "com.minh.fittrack.native", category: "AppDataValidator")
+                .error("AppData validation decode failed: \(String(describing: error), privacy: .public)")
             return .failure(.invalidJSON)
         }
 

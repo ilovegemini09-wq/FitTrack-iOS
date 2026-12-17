@@ -253,4 +253,45 @@ final class PlanPersonalizationAndInjuryTests: XCTestCase {
             XCTAssertNotEqual(timeline.localizedTitle(locale: vi), timeline.localizedTitle(locale: en))
         }
     }
+
+    @MainActor
+    func testExplicitNoneInjuryDoesNotResurrectSurveyInjuryAndNewInjuryBlocksStaleOverrides() throws {
+        let tempDir = try makeTempDirectory()
+        defer { try? FileManager.default.removeItem(at: tempDir) }
+        let store = makeStore(tempDir: tempDir)
+
+        let surveyWithKnee = OnboardingSurveyInput(
+            primaryGoal: .muscleBuilding,
+            daysPerWeek: 3,
+            minutesPerSession: 45,
+            equipment: .fullGym,
+            injuryProfile: InjuryProfile.make(areas: [.knees], mode: .avoidAggravating)
+        )
+        let base = try XCTUnwrap(ProgramCatalog.program(id: "program-ul-hypertrophy-4d"))
+
+        // Explicit .none passed to adapt must NOT resurrect survey's knee injury
+        let healedAdapt = ProgramPersonalizer.adapt(base, for: surveyWithKnee, injuryProfile: .none)
+        XCTAssertEqual(healedAdapt.swappedExercisesCount, 0)
+
+        // Multi-injury bodyweight should not duplicate planks
+        let multiInjury = InjuryProfile.make(areas: [.shoulders, .wristsElbows], mode: .avoidAggravating)
+        let bwProgram = try XCTUnwrap(ProgramCatalog.program(id: "program-bodyweight-3d"))
+        let bwSurvey = OnboardingSurveyInput(daysPerWeek: 3, minutesPerSession: 45, equipment: .bodyweightOnly, injuryProfile: multiInjury)
+        let adaptedBW = ProgramPersonalizer.adapt(bwProgram, for: bwSurvey, injuryProfile: multiInjury)
+        for day in adaptedBW.program.days {
+            let ids = day.prescriptions.map(\.exerciseId)
+            XCTAssertEqual(Set(ids).count, ids.count, "Duplicate exercise inserted in \(day.id)")
+        }
+
+        // Adapted 3-day import + stale override blocked by new injury
+        let adapted3Day = ProgramPersonalizer.adapt(base, for: OnboardingSurveyInput(daysPerWeek: 3, minutesPerSession: 45), injuryProfile: .none).program
+        _ = store.importProgramToRoutines(adapted3Day)
+        store.pinActiveProgram(adapted3Day)
+        store.programExerciseOverrides[adapted3Day.id] = ["bench-press-barbell": "overhead-press"]
+
+        store.updateInjuryProfile(InjuryProfile.make(areas: [.shoulders], mode: .avoidAggravating))
+        let resolved = try XCTUnwrap(store.resolvedProgram(id: adapted3Day.id))
+        let allResolvedIDs = resolved.days.flatMap { $0.prescriptions.map(\.exerciseId) }
+        XCTAssertFalse(allResolvedIDs.contains("overhead-press"), "Stale override bypassed new shoulder injury")
+    }
 }

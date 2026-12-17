@@ -3,7 +3,6 @@ import Security
 
 public enum KeychainHelper: Sendable {
     private static let service = "com.minh.fittrack.native"
-    public static let geminiAPIKeyAccount = "gemini_api_key"
     public static let spotifyAccessTokenAccount = "spotify_access_token"
 
     @discardableResult
@@ -13,17 +12,27 @@ public enum KeychainHelper: Sendable {
             return delete(account: account)
         }
 
-        delete(account: account)
-
-        let query: [String: Any] = [
+        let lookup: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
             kSecAttrAccount as String: account,
+        ]
+        let attributes: [String: Any] = [
             kSecValueData as String: data,
             kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
         ]
-        let status = SecItemAdd(query as CFDictionary, nil)
-        return status == errSecSuccess
+        let updateStatus = SecItemUpdate(lookup as CFDictionary, attributes as CFDictionary)
+        if updateStatus == errSecSuccess {
+            return true
+        }
+        if updateStatus != errSecItemNotFound {
+            return false
+        }
+
+        var addQuery = lookup
+        addQuery[kSecValueData as String] = data
+        addQuery[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        return SecItemAdd(addQuery as CFDictionary, nil) == errSecSuccess
     }
 
     public static func read(account: String) -> String? {

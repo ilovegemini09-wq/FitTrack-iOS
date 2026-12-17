@@ -1,6 +1,7 @@
 @preconcurrency import CoreMotion
 import Foundation
 import Observation
+import os
 #if canImport(UIKit)
 import UIKit
 #endif
@@ -145,9 +146,16 @@ public struct PedometerHistoryPayload: Codable, Equatable, Sendable {
     }
 
     public static func parseJSON(_ raw: String) -> PedometerHistoryPayload? {
-        guard let data = raw.data(using: .utf8),
-              let decoded = try? JSONDecoder().decode(PedometerHistoryPayload.self, from: data),
-              decoded.schemaVersion >= 1 else {
+        guard let data = raw.data(using: .utf8) else { return nil }
+        let decoded: PedometerHistoryPayload
+        do {
+            decoded = try JSONDecoder().decode(PedometerHistoryPayload.self, from: data)
+        } catch {
+            Logger(subsystem: "com.minh.fittrack.native", category: "PedometerManager")
+                .error("Failed to decode PedometerHistoryPayload: \(error.localizedDescription, privacy: .public)")
+            return nil
+        }
+        guard decoded.schemaVersion >= 1 else {
             return nil
         }
         var sanitizedDays: [String: PedometerDailyRecord] = [:]
@@ -244,16 +252,25 @@ public actor LivePedometerClient: PedometerClientProtocol {
         records.reserveCapacity(windows.count)
 
         for window in windows {
-            let record = try await queryDay(
-                dateKey: window.dateKey,
-                start: window.start,
-                end: window.end,
-                nowMs: nowMs,
-                distanceSupported: distanceSupported,
-                floorSupported: floorSupported
-            )
-            if let record, record.hasAnyValue {
-                records.append(record)
+            try Task.checkCancellation()
+            do {
+                let record = try await queryDay(
+                    dateKey: window.dateKey,
+                    start: window.start,
+                    end: window.end,
+                    nowMs: nowMs,
+                    distanceSupported: distanceSupported,
+                    floorSupported: floorSupported
+                )
+                if let record, record.hasAnyValue {
+                    records.append(record)
+                }
+            } catch PedometerClientError.notAuthorized {
+                throw PedometerClientError.notAuthorized
+            } catch is CancellationError {
+                throw CancellationError()
+            } catch {
+                continue
             }
         }
         return records
@@ -500,11 +517,13 @@ public final class PedometerManager: Sendable {
     /// Returns `true` if new data was flushed and should be synced to Firestore.
     @discardableResult
     public func handleEnteredBackground() async -> Bool {
+        let flushed = hasUnsavedLiveDelta
+        if flushed {
+            persistence.savePedometerHistory(historyPayload)
+            hasUnsavedLiveDelta = false
+        }
         await client.stopLiveUpdates()
-        guard hasUnsavedLiveDelta else { return false }
-        persistence.savePedometerHistory(historyPayload)
-        hasUnsavedLiveDelta = false
-        return true
+        return flushed
     }
 
     // MARK: - Private Helpers

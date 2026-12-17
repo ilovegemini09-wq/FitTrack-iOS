@@ -120,16 +120,25 @@ public actor TrackBeatAnalysisService {
     private static let maxCacheEntries = 200
     private var cache: [String: TrackBeatProfile] = [:]
     private let session: URLSession
+    private let ownsSession: Bool
 
     public init(session: URLSession? = nil) {
         if let session {
             self.session = session
+            self.ownsSession = false
         } else {
             let config = URLSessionConfiguration.default
             config.timeoutIntervalForRequest = 6
             config.timeoutIntervalForResource = 10
             config.waitsForConnectivity = false
             self.session = URLSession(configuration: config)
+            self.ownsSession = true
+        }
+    }
+
+    deinit {
+        if ownsSession {
+            session.finishTasksAndInvalidate()
         }
     }
 

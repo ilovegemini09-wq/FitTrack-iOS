@@ -2,7 +2,7 @@ import Foundation
 import Observation
 import UIKit
 
-public struct AppReleaseInfo: Sendable, Equatable {
+public struct AppReleaseInfo: Codable, Sendable, Equatable {
     public let tagName: String
     public let displayVersion: String
     public let buildNumber: Int?
@@ -105,7 +105,8 @@ public enum AppVersionComparator: Sendable {
         interval: TimeInterval = 6 * 3600
     ) -> Bool {
         guard let lastChecked else { return false }
-        return now.timeIntervalSince(lastChecked) < interval
+        let elapsed = now.timeIntervalSince(lastChecked)
+        return elapsed >= 0 && elapsed < interval
     }
 
     public static func parseGitHubReleaseJSON(_ data: Data) throws -> AppReleaseInfo {
@@ -163,22 +164,35 @@ public final class UpdateCheckerService {
     public private(set) var statusMessage: String?
     public private(set) var lastCheckedDate: Date?
 
+    private static let lastReleaseCacheKey = "fittrack_last_release_info_v1"
+
     public let installedVersion: String
     public let installedBuild: String
+    private let defaults: UserDefaults
 
     public var installedDisplayVersion: String {
         L10n.format("v%@ · Build %@", installedVersion, installedBuild)
     }
 
-    public init(bundle: Bundle = .main) {
+    public init(bundle: Bundle = .main, defaults: UserDefaults = .standard) {
         let shortVer = bundle.infoDictionary?["CFBundleShortVersionString"] as? String ?? "2.2.0"
         let buildVer = bundle.infoDictionary?["CFBundleVersion"] as? String ?? "1"
         self.installedVersion = shortVer
         self.installedBuild = buildVer
+        self.defaults = defaults
 
-        let savedTs = UserDefaults.standard.double(forKey: Self.lastCheckTimestampKey)
+        let savedTs = defaults.double(forKey: Self.lastCheckTimestampKey)
         if savedTs > 0 {
             self.lastCheckedDate = Date(timeIntervalSince1970: savedTs)
+        }
+        if let data = defaults.data(forKey: Self.lastReleaseCacheKey),
+           let cached = try? JSONDecoder().decode(AppReleaseInfo.self, from: data) {
+            self.latestRelease = cached
+            self.isUpdateAvailable = AppVersionComparator.isNewer(
+                remoteTag: cached.tagName,
+                installedVersion: shortVer,
+                installedBuild: buildVer
+            )
         }
     }
 
@@ -220,6 +234,7 @@ public final class UpdateCheckerService {
         }
 
         var request = URLRequest(url: Self.releasesLatestEndpoint)
+        request.cachePolicy = force ? .reloadIgnoringLocalCacheData : .useProtocolCachePolicy
         request.timeoutInterval = 12
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
         request.setValue("FitTrack-iOS/\(installedVersion)", forHTTPHeaderField: "User-Agent")
@@ -252,6 +267,9 @@ public final class UpdateCheckerService {
             let release = try AppVersionComparator.parseGitHubReleaseJSON(data)
             recordCheckedNow()
             latestRelease = release
+            if let encoded = try? JSONEncoder().encode(release) {
+                defaults.set(encoded, forKey: Self.lastReleaseCacheKey)
+            }
 
             let newer = AppVersionComparator.isNewer(
                 remoteTag: release.tagName,
@@ -292,6 +310,6 @@ public final class UpdateCheckerService {
     private func recordCheckedNow() {
         let now = Date()
         lastCheckedDate = now
-        UserDefaults.standard.set(now.timeIntervalSince1970, forKey: Self.lastCheckTimestampKey)
+        defaults.set(now.timeIntervalSince1970, forKey: Self.lastCheckTimestampKey)
     }
 }

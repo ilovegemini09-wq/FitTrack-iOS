@@ -341,8 +341,18 @@ public final class DataStore {
     }
 
     public func applyRemoteUnitPreferences(_ remoteJSON: String) {
-        guard let data = remoteJSON.data(using: .utf8),
-              let decoded = try? JSONDecoder().decode(UnitPreferences.self, from: data) else {
+        guard let data = remoteJSON.data(using: .utf8) else {
+            diagnostics.record(source: "firestore.remote", message: "Remote UnitPreferences was not valid UTF-8.")
+            return
+        }
+        let decoded: UnitPreferences
+        do {
+            decoded = try JSONDecoder().decode(UnitPreferences.self, from: data)
+        } catch {
+            diagnostics.record(
+                source: "firestore.remote",
+                message: "Skipped invalid remote UnitPreferences: \(error.localizedDescription)"
+            )
             return
         }
         guard decoded != unitPreferences else { return }

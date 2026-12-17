@@ -401,4 +401,46 @@ final class LiveWorkoutCoachTests: XCTestCase {
             )
         }
     }
+
+    @MainActor
+    func testPostCompletionLowRPEIncrementsEasyPaceAndUncheckRollsBackHighEffort() throws {
+        let tempDir = try makeTempDirectory()
+        defer { try? FileManager.default.removeItem(at: tempDir) }
+        let store = makeStore(tempDir: tempDir)
+
+        store.activeDraft = ActiveWorkoutDraft(
+            title: "Upper",
+            exercises: [
+                WorkoutExerciseLog(
+                    id: "ex1",
+                    exerciseId: "bench-press-barbell",
+                    restSec: 90,
+                    sets: [
+                        WorkoutSet(id: "s1", weightKg: 80, reps: 8, setType: .normal, completed: false),
+                        WorkoutSet(id: "s2", weightKg: 80, reps: 8, setType: .normal, completed: false),
+                        WorkoutSet(id: "s3", weightKg: 80, reps: 8, setType: .normal, completed: false),
+                    ]
+                )
+            ],
+            estimatedMinutes: 45
+        )
+        XCTAssertEqual(LiveWorkoutCoachEngine.estimatedSessionMinutes(for: store.activeDraft!), 45)
+
+        // Complete s1 first, then set RPE 6 -> should increment easyPaceCount
+        store.setWorkoutSetCompleted(exerciseLogId: "ex1", setId: "s1", completed: true)
+        var s1 = store.activeDraft!.exercises[0].sets[0]
+        s1.rpe = 6.0
+        store.updateWorkoutSet(exerciseLogId: "ex1", setId: "s1", updatedSet: s1)
+        XCTAssertEqual(store.activeDraft?.easyPaceCount, 1)
+
+        // Mark s2 as failure and complete -> increments highEffortEarlyCount; unchecking rolls it back
+        var s2 = store.activeDraft!.exercises[0].sets[1]
+        s2.setType = .failure
+        store.updateWorkoutSet(exerciseLogId: "ex1", setId: "s2", updatedSet: s2)
+        store.setWorkoutSetCompleted(exerciseLogId: "ex1", setId: "s2", completed: true)
+        XCTAssertEqual(store.activeDraft?.highEffortEarlyCount, 1)
+
+        store.setWorkoutSetCompleted(exerciseLogId: "ex1", setId: "s2", completed: false)
+        XCTAssertEqual(store.activeDraft?.highEffortEarlyCount, 0)
+    }
 }

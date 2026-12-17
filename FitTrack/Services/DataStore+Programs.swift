@@ -83,11 +83,15 @@ extension DataStore {
         }
 
         let exMap = Dictionary(uniqueKeysWithValues: appData.exercises.map { ($0.id, $0) })
+        let contraindicatedIDs: Set<String> = (injuryProfile.isActive && injuryProfile.sensitivityMode == .avoidAggravating)
+            ? injuryProfile.activeAreas.reduce(into: Set<String>()) { $0.formUnion($1.contraindicatedExerciseIDs) }
+            : []
         var updatedProgram = baseResult.program
         updatedProgram.days = updatedProgram.days.map { day in
             var updatedDay = day
             updatedDay.prescriptions = day.prescriptions.enumerated().map { idx, rx in
                 guard let replacementID = overrides[rx.exerciseId],
+                      !contraindicatedIDs.contains(replacementID),
                       let replacementDef = exMap[replacementID] else {
                     return rx
                 }
@@ -132,9 +136,8 @@ extension DataStore {
                 activeProgramState = state
                 persistence.saveActiveProgramState(state)
             }
-            if let base = ProgramCatalog.program(id: state.programId),
-               isProgramImported(base),
-               let adapted = resolvedProgram(id: state.programId) {
+            if let adapted = resolvedProgram(id: state.programId),
+               (isProgramImported(adapted) || routines.contains(where: { $0.programId == state.programId })) {
                 _ = importProgramToRoutines(adapted)
             }
         }

@@ -82,7 +82,41 @@ public enum ExerciseAIService {
 
     public static let hedgeDelaySeconds: TimeInterval = 3.5
     public static let requestTimeoutSeconds: TimeInterval = 35
-    private static let cacheDefaultsKey = "fittrack_ai_exercise_cache_v2"
+    public static let overallSuggestDeadlineSeconds: TimeInterval = 25
+
+    private actor CacheStore {
+        private let key = "fittrack_ai_exercise_cache_v2"
+        private let maxEntries = 100
+
+        func clear() {
+            UserDefaults.standard.removeObject(forKey: key)
+        }
+
+        func get(_ cacheKey: String) -> ExerciseAISuggestion? {
+            guard let data = UserDefaults.standard.data(forKey: key),
+                  let cache = try? JSONDecoder().decode([String: ExerciseAISuggestion].self, from: data) else {
+                return nil
+            }
+            return cache[cacheKey]
+        }
+
+        func set(_ suggestion: ExerciseAISuggestion, for cacheKey: String) {
+            var cache: [String: ExerciseAISuggestion] = [:]
+            if let data = UserDefaults.standard.data(forKey: key),
+               let existing = try? JSONDecoder().decode([String: ExerciseAISuggestion].self, from: data) {
+                cache = existing
+            }
+            if cache.count >= maxEntries && cache[cacheKey] == nil {
+                cache.removeAll()
+            }
+            cache[cacheKey] = suggestion
+            if let encoded = try? JSONEncoder().encode(cache) {
+                UserDefaults.standard.set(encoded, forKey: key)
+            }
+        }
+    }
+
+    private static let cacheStore = CacheStore()
 
     private static let urlSession: URLSession = {
         let config = URLSessionConfiguration.default
@@ -97,31 +131,11 @@ public enum ExerciseAIService {
     }
 
     public static func clearCache() {
-        UserDefaults.standard.removeObject(forKey: cacheDefaultsKey)
+        Task { await cacheStore.clear() }
     }
 
     private static func cacheKey(for exerciseName: String, languageCode: String) -> String {
         "\(languageCode)|\(exerciseName.lowercased())"
-    }
-
-    private static func cachedSuggestion(for exerciseName: String, languageCode: String) -> ExerciseAISuggestion? {
-        guard let data = UserDefaults.standard.data(forKey: cacheDefaultsKey),
-              let cache = try? JSONDecoder().decode([String: ExerciseAISuggestion].self, from: data) else {
-            return nil
-        }
-        return cache[cacheKey(for: exerciseName, languageCode: languageCode)]
-    }
-
-    private static func saveCachedSuggestion(_ suggestion: ExerciseAISuggestion, for exerciseName: String, languageCode: String) {
-        var cache: [String: ExerciseAISuggestion] = [:]
-        if let data = UserDefaults.standard.data(forKey: cacheDefaultsKey),
-           let existing = try? JSONDecoder().decode([String: ExerciseAISuggestion].self, from: data) {
-            cache = existing
-        }
-        cache[cacheKey(for: exerciseName, languageCode: languageCode)] = suggestion
-        if let encoded = try? JSONEncoder().encode(cache) {
-            UserDefaults.standard.set(encoded, forKey: cacheDefaultsKey)
-        }
     }
 
     public static func friendlyErrorMessage(for error: Error) -> String {
@@ -190,16 +204,18 @@ public enum ExerciseAIService {
             return offlineAnalyze(exerciseName: L10n.string("Custom Exercise"), languageCode: languageCode)
         }
 
-        if let cached = cachedSuggestion(for: trimmed, languageCode: languageCode) {
+        let key = cacheKey(for: trimmed, languageCode: languageCode)
+        if let cached = await cacheStore.get(key) {
             return cached
         }
 
+        let startClock = ContinuousClock.now
         var lastError: Error?
 
         if let proxyURL = resolvedProxyURL() {
             do {
                 let suggestion = try await fetchFromProxy(exerciseName: trimmed, url: proxyURL, languageCode: languageCode)
-                saveCachedSuggestion(suggestion, for: trimmed, languageCode: languageCode)
+                await cacheStore.set(suggestion, for: key)
                 return suggestion
             } catch {
                 if isCancellationError(error) {
@@ -211,10 +227,13 @@ public enum ExerciseAIService {
             }
         }
 
-        if let apiKey = bundledAPIKey(), !Task.isCancelled {
+        let elapsed = ContinuousClock.now - startClock
+        if let apiKey = bundledAPIKey(),
+           !Task.isCancelled,
+           elapsed < .seconds(overallSuggestDeadlineSeconds) {
             do {
                 let suggestion = try await raceGeminiModels(exerciseName: trimmed, apiKey: apiKey, languageCode: languageCode)
-                saveCachedSuggestion(suggestion, for: trimmed, languageCode: languageCode)
+                await cacheStore.set(suggestion, for: key)
                 return suggestion
             } catch {
                 lastError = error
@@ -502,6 +521,12 @@ public enum ExerciseAIService {
             cleaned = stripped.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
         }
 
+        if let startBrace = cleaned.firstIndex(of: "{"),
+           let endBrace = cleaned.lastIndex(of: "}"),
+           startBrace <= endBrace {
+            cleaned = String(cleaned[startBrace...endBrace])
+        }
+
         guard let data = cleaned.data(using: .utf8),
               let dict = try? JSONSerialization.jsonObject(with: data, options: []) as? [String: Any] else {
             throw AIError.invalidJSONPayload
@@ -516,7 +541,7 @@ public enum ExerciseAIService {
         )?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "Other"
         let primary = normalizeMuscle(rawPrimary) ?? (kind == .cardio ? .cardio : .other)
 
-        let rawSecondary = dict["secondaryMuscles"] as? [String] ?? []
+        let rawSecondary = (dict["secondaryMuscles"] as? [Any])?.compactMap { $0 as? String } ?? []
         var seen = Set<MuscleGroup>()
         let secondary: [MuscleGroup] = rawSecondary.compactMap { item in
             guard let m = normalizeMuscle(item), m != primary, m != .cardio else { return nil }
@@ -528,7 +553,7 @@ public enum ExerciseAIService {
         let equipment = rawEquipment.isEmpty ? (kind == .reps ? "Bodyweight" : "Barbell") : rawEquipment
         let isUnilateral = (dict["isUnilateral"] as? Bool) ?? false
 
-        let rawInstructions = dict["instructions"] as? [String] ?? []
+        let rawInstructions = (dict["instructions"] as? [Any])?.compactMap { $0 as? String } ?? []
         let instructions = rawInstructions
             .map { stripLeadingStepPrefix($0) }
             .filter { !$0.isEmpty }

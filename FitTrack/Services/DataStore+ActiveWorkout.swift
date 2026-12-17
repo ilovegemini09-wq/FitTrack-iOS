@@ -15,7 +15,8 @@ extension DataStore {
         prescriptions: [ProgramExercisePrescription]? = nil,
         programId: String? = nil,
         programDayId: String? = nil,
-        routineId: String? = nil
+        routineId: String? = nil,
+        estimatedMinutes: Int? = nil
     ) {
         restTimer.clear()
         audioManager.configureAudioSession()
@@ -62,7 +63,8 @@ extension DataStore {
             exercises: logs,
             programId: programId,
             programDayId: programDayId,
-            routineId: routineId
+            routineId: routineId,
+            estimatedMinutes: estimatedMinutes
         )
     }
 
@@ -83,7 +85,8 @@ extension DataStore {
             exerciseIDs: day.exerciseIDs,
             prescriptions: day.prescriptions,
             programId: program.id,
-            programDayId: day.id
+            programDayId: day.id,
+            estimatedMinutes: day.estimatedMinutes
         )
     }
 

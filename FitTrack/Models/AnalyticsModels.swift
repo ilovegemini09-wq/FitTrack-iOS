@@ -6,6 +6,7 @@ public enum DateKey {
     private static let calendar: Calendar = {
         var cal = Calendar(identifier: .gregorian)
         cal.locale = Locale(identifier: "en_US_POSIX")
+        cal.timeZone = .autoupdatingCurrent
         return cal
     }()
 

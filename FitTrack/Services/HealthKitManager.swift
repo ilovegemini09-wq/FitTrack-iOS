@@ -377,11 +377,22 @@ public actor LiveHealthKitClient: HealthKitClientProtocol {
             .filter { $0.date >= cutoffKey && $0.durationSec > 0 }
             .prefix(20)
 
-        var workoutMetrics: [String: WorkoutHealthMetrics] = [:]
-        for session in recentWorkouts {
-            if let metrics = await queryWorkoutMetrics(store: store, session: session) {
-                workoutMetrics[session.id] = metrics
+        let workoutMetrics: [String: WorkoutHealthMetrics] = await withTaskGroup(
+            of: (String, WorkoutHealthMetrics?).self
+        ) { group in
+            for session in recentWorkouts {
+                group.addTask {
+                    let metrics = await self.queryWorkoutMetrics(store: store, session: session)
+                    return (session.id, metrics)
+                }
             }
+            var collected: [String: WorkoutHealthMetrics] = [:]
+            for await (id, metrics) in group {
+                if let metrics {
+                    collected[id] = metrics
+                }
+            }
+            return collected
         }
 
         var hasReadable = todaySnapshot.hasAnyValue || body.hasAnyValue || !workoutMetrics.isEmpty

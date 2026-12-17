@@ -1,6 +1,7 @@
 @preconcurrency import AVFoundation
 import Foundation
 import Observation
+import os
 import UIKit
 
 public enum SoundEffect: String, CaseIterable, Sendable {
@@ -19,6 +20,7 @@ public final class AudioManager {
     }
 
     private let persistence: LocalPersistence
+    private let logger = Logger(subsystem: "com.minh.fittrack.native", category: "AudioManager")
     private var players: [SoundEffect: AVAudioPlayer] = [:]
     private var sessionConfigured = false
     nonisolated(unsafe) private var observerTokens: [NSObjectProtocol] = []
@@ -99,10 +101,13 @@ public final class AudioManager {
             guard let url = Bundle.main.url(forResource: effect.rawValue, withExtension: "wav") else {
                 continue
             }
-            if let player = try? AVAudioPlayer(contentsOf: url) {
+            do {
+                let player = try AVAudioPlayer(contentsOf: url)
                 player.volume = 1.0
                 player.prepareToPlay()
                 players[effect] = player
+            } catch {
+                logger.error("Failed to preload sound \(effect.rawValue, privacy: .public): \(error.localizedDescription, privacy: .public)")
             }
         }
     }
@@ -117,12 +122,16 @@ public final class AudioManager {
                 configureAudioSession(force: true)
                 _ = player.play()
             }
-        } else if let url = Bundle.main.url(forResource: effect.rawValue, withExtension: "wav"),
-                  let player = try? AVAudioPlayer(contentsOf: url) {
-            players[effect] = player
-            if !player.play() {
-                configureAudioSession(force: true)
-                _ = player.play()
+        } else if let url = Bundle.main.url(forResource: effect.rawValue, withExtension: "wav") {
+            do {
+                let player = try AVAudioPlayer(contentsOf: url)
+                players[effect] = player
+                if !player.play() {
+                    configureAudioSession(force: true)
+                    _ = player.play()
+                }
+            } catch {
+                logger.error("Failed to play sound \(effect.rawValue, privacy: .public): \(error.localizedDescription, privacy: .public)")
             }
         }
     }

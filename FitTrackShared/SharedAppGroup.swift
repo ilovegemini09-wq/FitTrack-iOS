@@ -1,6 +1,8 @@
 import Foundation
+import os
 
 public enum SharedAppGroup: Sendable {
+    private static let logger = Logger(subsystem: "com.minh.fittrack.native", category: "SharedAppGroup")
     public static let canonicalIdentifier = "group.com.minh.fittrack.native"
     public static let snapshotFileName = "widget_snapshot_v1.json"
     public static let sharedDirectoryName = "FitTrackShared"
@@ -72,18 +74,27 @@ public enum SharedAppGroup: Sendable {
         let dirURL = fileURL.deletingLastPathComponent()
         let fm = FileManager.default
         if !fm.fileExists(atPath: dirURL.path) {
-            try? fm.createDirectory(at: dirURL, withIntermediateDirectories: true)
+            do {
+                try fm.createDirectory(at: dirURL, withIntermediateDirectories: true)
+            } catch {
+                logger.error("Failed to create widget snapshot directory: \(error.localizedDescription, privacy: .public)")
+            }
         }
 
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
-        guard let data = try? encoder.encode(snapshot) else {
+        let data: Data
+        do {
+            data = try encoder.encode(snapshot)
+        } catch {
+            logger.error("Failed to encode WidgetSnapshot: \(error.localizedDescription, privacy: .public)")
             return false
         }
         do {
             try data.write(to: fileURL, options: .atomic)
             return true
         } catch {
+            logger.error("Failed to write WidgetSnapshot: \(error.localizedDescription, privacy: .public)")
             return false
         }
     }
@@ -93,11 +104,19 @@ public enum SharedAppGroup: Sendable {
             return nil
         }
         let fileURL = snapshotFileURL(in: targetRoot)
-        guard let data = try? Data(contentsOf: fileURL) else {
+        let data: Data
+        do {
+            data = try Data(contentsOf: fileURL)
+        } catch {
             return nil
         }
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
-        return try? decoder.decode(WidgetSnapshot.self, from: data)
+        do {
+            return try decoder.decode(WidgetSnapshot.self, from: data)
+        } catch {
+            logger.error("Failed to decode WidgetSnapshot: \(error.localizedDescription, privacy: .public)")
+            return nil
+        }
     }
 }

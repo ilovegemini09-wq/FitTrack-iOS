@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import os
 @preconcurrency import UserNotifications
 
 public enum RestNotificationAction: Equatable, Sendable {
@@ -67,6 +68,7 @@ public final class RestTimerManager {
     public nonisolated static let actionDismissIdentifier = "fittrack.rest.action.dismiss"
     public nonisolated static let userInfoExerciseNameKey = "exerciseName"
     public nonisolated static let userInfoGenerationKey = "scheduleGeneration"
+    private nonisolated static let logger = Logger(subsystem: "com.minh.fittrack.native", category: "RestTimerManager")
 
     public private(set) var endDate: Date?
     public private(set) var totalSeconds: Int = 90
@@ -405,7 +407,12 @@ public final class RestTimerManager {
         case .authorized, .provisional, .ephemeral:
             authorized = true
         case .notDetermined:
-            authorized = (try? await center.requestAuthorization(options: [.alert, .sound, .badge])) ?? false
+            do {
+                authorized = try await center.requestAuthorization(options: [.alert, .sound, .badge])
+            } catch {
+                logger.error("Notification authorization request failed: \(error.localizedDescription, privacy: .public)")
+                authorized = false
+            }
         case .denied:
             authorized = false
         @unknown default:
@@ -437,6 +444,10 @@ public final class RestTimerManager {
             content: content,
             trigger: trigger
         )
-        try? await center.add(request)
+        do {
+            try await center.add(request)
+        } catch {
+            logger.error("Failed to schedule rest notification: \(error.localizedDescription, privacy: .public)")
+        }
     }
 }

@@ -340,8 +340,9 @@ public final class WorkoutMusicManager {
         isPlaying: true
     )
     private var activeBeatLookupKey: String?
-    private var beatLookupTask: Task<Void, Never>?
+    nonisolated(unsafe) private var beatLookupTask: Task<Void, Never>?
     nonisolated(unsafe) private var notificationTokens: [NSObjectProtocol] = []
+    nonisolated(unsafe) private var isGeneratingAppleMusicNotifications = false
 
     public init(
         persistence: LocalPersistence,
@@ -366,6 +367,11 @@ public final class WorkoutMusicManager {
     }
 
     deinit {
+        beatLookupTask?.cancel()
+        if isGeneratingAppleMusicNotifications {
+            isGeneratingAppleMusicNotifications = false
+            MPMusicPlayerController.systemMusicPlayer.endGeneratingPlaybackNotifications()
+        }
         let tokens = notificationTokens
         for token in tokens {
             NotificationCenter.default.removeObserver(token)
@@ -423,7 +429,8 @@ public final class WorkoutMusicManager {
         refreshState()
         spotify.reconnectSilentlyIfAuthorized()
 
-        if isAppleMusicAuthorized {
+        if isAppleMusicAuthorized && !isGeneratingAppleMusicNotifications {
+            isGeneratingAppleMusicNotifications = true
             MPMusicPlayerController.systemMusicPlayer.beginGeneratingPlaybackNotifications()
         }
 
@@ -453,7 +460,8 @@ public final class WorkoutMusicManager {
         }
         notificationTokens.removeAll()
 
-        if isAppleMusicAuthorized {
+        if isGeneratingAppleMusicNotifications {
+            isGeneratingAppleMusicNotifications = false
             MPMusicPlayerController.systemMusicPlayer.endGeneratingPlaybackNotifications()
         }
         beatLookupTask?.cancel()
@@ -462,7 +470,6 @@ public final class WorkoutMusicManager {
 
     public func refreshState() {
         authorizationStatus = MPMediaLibrary.authorizationStatus()
-        refreshVisibleShortcuts()
         refreshAudioSessionState()
         refreshAppleMusicState()
     }
@@ -474,9 +481,11 @@ public final class WorkoutMusicManager {
             }
         }
         authorizationStatus = status
-        if status == .authorized && isMonitoring {
+        if status == .authorized && isMonitoring && !isGeneratingAppleMusicNotifications {
+            isGeneratingAppleMusicNotifications = true
             MPMusicPlayerController.systemMusicPlayer.beginGeneratingPlaybackNotifications()
         }
+        refreshVisibleShortcuts()
         refreshState()
         return status
     }
@@ -630,8 +639,12 @@ public final class WorkoutMusicManager {
         }
 
         if cachedArtworkPersistentID != item.persistentID {
-            cachedArtworkPersistentID = item.persistentID
-            currentArtwork = item.artwork?.image(at: CGSize(width: 96, height: 96))
+            if let img = item.artwork?.image(at: CGSize(width: 96, height: 96)) {
+                cachedArtworkPersistentID = item.persistentID
+                currentArtwork = img
+            } else {
+                currentArtwork = nil
+            }
         }
     }
 

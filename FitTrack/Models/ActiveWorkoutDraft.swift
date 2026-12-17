@@ -10,6 +10,7 @@ public struct ActiveWorkoutDraft: Codable, Equatable, Sendable {
     public var programId: String?
     public var programDayId: String?
     public var routineId: String?
+    public var estimatedMinutes: Int?
 
     // Phase B mid-workout coaching telemetry (all backward-compatible / local-only)
     public var lastSetCompletedAt: Date?
@@ -31,6 +32,7 @@ public struct ActiveWorkoutDraft: Codable, Equatable, Sendable {
         programId: String? = nil,
         programDayId: String? = nil,
         routineId: String? = nil,
+        estimatedMinutes: Int? = nil,
         lastSetCompletedAt: Date? = nil,
         lastRestExpiredAt: Date? = nil,
         restOverrunCount: Int = 0,
@@ -49,6 +51,7 @@ public struct ActiveWorkoutDraft: Codable, Equatable, Sendable {
         self.programId = programId
         self.programDayId = programDayId
         self.routineId = routineId
+        self.estimatedMinutes = estimatedMinutes
         self.lastSetCompletedAt = lastSetCompletedAt
         self.lastRestExpiredAt = lastRestExpiredAt
         self.restOverrunCount = restOverrunCount
@@ -69,6 +72,7 @@ public struct ActiveWorkoutDraft: Codable, Equatable, Sendable {
         case programId
         case programDayId
         case routineId
+        case estimatedMinutes
         case lastSetCompletedAt
         case lastRestExpiredAt
         case restOverrunCount
@@ -90,6 +94,7 @@ public struct ActiveWorkoutDraft: Codable, Equatable, Sendable {
         self.programId = try container.decodeIfPresent(String.self, forKey: .programId)
         self.programDayId = try container.decodeIfPresent(String.self, forKey: .programDayId)
         self.routineId = try container.decodeIfPresent(String.self, forKey: .routineId)
+        self.estimatedMinutes = try container.decodeIfPresent(Int.self, forKey: .estimatedMinutes)
         self.lastSetCompletedAt = try container.decodeIfPresent(Date.self, forKey: .lastSetCompletedAt)
         self.lastRestExpiredAt = try container.decodeIfPresent(Date.self, forKey: .lastRestExpiredAt)
         self.restOverrunCount = try container.decodeIfPresent(Int.self, forKey: .restOverrunCount) ?? 0
@@ -164,7 +169,7 @@ public struct RoutineTemplate: Codable, Identifiable, Equatable, Hashable, Senda
            day.titleKey == title {
             return day.localizedTitle(locale: locale)
         }
-        return title
+        return L10n.string(title, locale: locale)
     }
 
     public func localizedSubtitle(locale: Locale = AppLocalization.currentLocale) -> String {
@@ -176,6 +181,6 @@ public struct RoutineTemplate: Codable, Identifiable, Equatable, Hashable, Senda
            day.focusKey == subtitle {
             return day.localizedFocus(locale: locale)
         }
-        return subtitle
+        return L10n.string(subtitle, locale: locale)
     }
 }

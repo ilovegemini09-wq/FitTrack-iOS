@@ -37,10 +37,19 @@ public protocol CloudSyncTransport: AnyObject {
 public final class FirebaseSyncService: CloudSyncTransport {
     public private(set) var isConfigured: Bool = false
 
-    private var authHandle: AuthStateDidChangeListenerHandle?
-    private var snapshotListeners: [String: ListenerRegistration] = [:]
+    nonisolated(unsafe) private var authHandle: AuthStateDidChangeListenerHandle?
+    nonisolated(unsafe) private var snapshotListeners: [String: ListenerRegistration] = [:]
 
     public init() {}
+
+    deinit {
+        if let authHandle {
+            Auth.auth().removeStateDidChangeListener(authHandle)
+        }
+        for (_, listener) in snapshotListeners {
+            listener.remove()
+        }
+    }
 
     public func configureIfAvailable() {
         if FirebaseApp.app() != nil {

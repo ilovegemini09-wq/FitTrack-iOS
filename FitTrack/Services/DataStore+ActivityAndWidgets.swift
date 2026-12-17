@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(UIKit)
+import UIKit
+#endif
 #if canImport(WidgetKit)
 import WidgetKit
 #endif
@@ -176,11 +179,34 @@ extension DataStore {
     }
 
     public func handleEnteredBackground() {
+        #if canImport(UIKit)
+        final class BackgroundTaskBox: @unchecked Sendable {
+            var id: UIBackgroundTaskIdentifier = .invalid
+        }
+        let box = BackgroundTaskBox()
+        box.id = UIApplication.shared.beginBackgroundTask(withName: "FitTrackBackgroundFlush") {
+            let idToEnd = box.id
+            box.id = .invalid
+            if idToEnd != .invalid {
+                UIApplication.shared.endBackgroundTask(idToEnd)
+            }
+        }
+        #endif
         Task { @MainActor [weak self] in
+            #if canImport(UIKit)
+            defer {
+                let idToEnd = box.id
+                box.id = .invalid
+                if idToEnd != .invalid {
+                    UIApplication.shared.endBackgroundTask(idToEnd)
+                }
+            }
+            #endif
             guard let self else { return }
             if await self.pedometer.handleEnteredBackground() {
                 self.pushPedometerHistoryToCloudIfSignedIn()
             }
+            self.syncCoordinator.flushIfNeeded(immediate: true)
         }
     }
 

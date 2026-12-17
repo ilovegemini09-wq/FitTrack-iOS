@@ -59,4 +59,33 @@ final class UpdateCheckerTests: XCTestCase {
             "https://github.com/ilovegemini09-wq/FitTrack-iOS/releases/download/v2.2.0-b42/FitTrack-unsigned.ipa"
         )
     }
+
+    func testClockRollbackDoesNotThrottleChecksAndCachedReleasePersistsAcrossRestart() throws {
+        let now = Date()
+        let future = now.addingTimeInterval(3600)
+        XCTAssertFalse(AppVersionComparator.shouldThrottleCheck(lastChecked: future, now: now))
+
+        let suite = "fittrack.update.test.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { UserDefaults.standard.removePersistentDomain(forName: suite) }
+
+        let release = AppReleaseInfo(
+            tagName: "v9.9.9-b999",
+            displayVersion: "9.9.9",
+            buildNumber: 999,
+            title: "FitTrack v9.9.9",
+            releaseNotes: "Notes",
+            ipaDownloadURL: URL(string: "https://example.com/app.ipa")!,
+            releasePageURL: URL(string: "https://example.com/release")!,
+            publishedAt: nil,
+            assetSizeBytes: 123
+        )
+        let encoded = try JSONEncoder().encode(release)
+        defaults.set(encoded, forKey: "fittrack_last_release_info_v1")
+        defaults.set(now.timeIntervalSince1970, forKey: "fittrack_last_update_check_ts")
+
+        let checker = UpdateCheckerService(defaults: defaults)
+        XCTAssertTrue(checker.isUpdateAvailable)
+        XCTAssertEqual(checker.latestRelease?.tagName, "v9.9.9-b999")
+    }
 }

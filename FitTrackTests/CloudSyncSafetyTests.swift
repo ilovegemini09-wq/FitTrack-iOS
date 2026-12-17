@@ -633,4 +633,38 @@ final class CloudSyncSafetyTests: XCTestCase {
         XCTAssertFalse(store.hasPendingCloudSync)
         XCTAssertEqual(transport.pushHistory.count, pushCountBeforeReset)
     }
+
+    func testPedometerCloudPayloadTrimsOldestDaysUnderMaxBytes() throws {
+        var days: [String: PedometerDailyRecord] = [:]
+        for i in 0..<4000 {
+            let day = DateKey.addDays(-i, to: "2026-12-16")
+            days[day] = PedometerDailyRecord(dateKey: day, steps: 5000 + Double(i), distanceKm: 4.2, floorsAscended: 8)
+        }
+        let payload = PedometerHistoryPayload(schemaVersion: 1, days: days)
+        let full = try PedometerHistoryPayload.serializeCompactJSON(payload)
+        XCTAssertGreaterThan(full.utf8.count, SyncCoordinator.pedometerMaxBytes)
+
+        let trimmedJSON = try SyncCoordinator.trimmedPedometerJSONForCloud(payload)
+        XCTAssertLessThanOrEqual(trimmedJSON.utf8.count, SyncCoordinator.pedometerMaxBytes)
+        let decoded = try XCTUnwrap(PedometerHistoryPayload.parseJSON(trimmedJSON))
+        XCTAssertNotNil(decoded.days["2026-12-16"])
+    }
+
+    @MainActor
+    func testAccountSwitchCancellationDoesNotRecordSyncError() async throws {
+        let (store, _, transport) = makeStore()
+        store.bootstrapCloudSync()
+        transport.simulateAuth(uid: "user-1", email: "1@test.com")
+        transport.holdAllPushes = true
+
+        store.saveWorkout(makeWorkout(id: "w-1", title: "Hold", date: "2026-12-16"))
+        await waitUntil { transport.heldPushCount == 1 }
+
+        try store.signOut()
+        transport.simulateAuth(uid: "user-2", email: "2@test.com")
+        transport.releaseAllHeldPushes()
+        try? await Task.sleep(for: .milliseconds(50))
+
+        XCTAssertFalse(store.diagnostics.entries.contains(where: { $0.source == "firestore.push" }))
+    }
 }

@@ -101,8 +101,8 @@ public enum ProgramPersonalizer: Sendable {
         injuryProfile: InjuryProfile? = nil
     ) -> AdaptedProgramResult {
         let effectiveInjury: InjuryProfile? = {
-            if let injuryProfile, injuryProfile.isActive {
-                return injuryProfile
+            if let injuryProfile {
+                return injuryProfile.isActive ? injuryProfile : nil
             }
             if let surveyInjury = survey?.injuryProfile, surveyInjury.isActive {
                 return surveyInjury
@@ -139,6 +139,34 @@ public enum ProgramPersonalizer: Sendable {
                 focusMuscles: focusMuscles,
                 exerciseByID: exerciseByID
             )
+        }
+
+        // 2.5 Equipment Compatibility Pass (ensures alternates match user's equipment)
+        if equipment != .fullGym && baseProgram.requiredEquipment != equipment {
+            adaptedDays = adaptedDays.map { day in
+                var updatedDay = day
+                var usedIDs = Set(day.prescriptions.map(\.exerciseId))
+                updatedDay.prescriptions = day.prescriptions.enumerated().map { idx, rx in
+                    guard let def = exerciseByID[rx.exerciseId],
+                          !isEquipmentAllowed(def, env: equipment) else {
+                        return rx
+                    }
+                    if let replacement = findEquipmentCompatibleReplacement(
+                        for: def,
+                        equipment: equipment,
+                        usedIDs: usedIDs
+                    ) {
+                        usedIDs.remove(rx.exerciseId)
+                        usedIDs.insert(replacement.id)
+                        var copy = rx
+                        copy.exerciseId = replacement.id
+                        copy.id = "\(day.id)-\(replacement.id)-\(idx)"
+                        return copy
+                    }
+                    return rx
+                }
+                return updatedDay
+            }
         }
 
         // 3. Injury Safety Pass
@@ -190,7 +218,16 @@ public enum ProgramPersonalizer: Sendable {
                             dayModified = true
                             return copy
                         }
-                        return rx
+                        var copy = rx
+                        let def = exerciseByID[rx.exerciseId]
+                        if def?.kind != .cardio {
+                            copy.sets = max(2, rx.sets - 1)
+                        }
+                        copy.targetRPE = min(rx.targetRPE ?? 7.5, 7.5)
+                        copy.noteKey = "Gentle load: control tempo & stay pain-free"
+                        gentleCount += 1
+                        dayModified = true
+                        return copy
 
                     case .gentleLoad:
                         var copy = rx
@@ -611,15 +648,35 @@ public enum ProgramPersonalizer: Sendable {
             }) {
                 return sameMuscle
             }
-        }
-
-        // 3. Last resort: allow duplicate from safeReplacementCandidates if all unique options exhausted
-        for candID in preferredList where !contraindicatedIDs.contains(candID) {
-            if let def = exerciseByID[candID], isEquipmentAllowed(def, env: equipment) {
-                return def
+            if let sameKind = SeedData.defaultExercises.first(where: { def in
+                !usedIDs.contains(def.id)
+                    && !contraindicatedIDs.contains(def.id)
+                    && isEquipmentAllowed(def, env: equipment)
+                    && def.kind == orig.kind
+            }) {
+                return sameKind
             }
         }
 
         return nil
+    }
+
+    private static func findEquipmentCompatibleReplacement(
+        for original: ExerciseDefinition,
+        equipment: TrainingEnvironment,
+        usedIDs: Set<String>
+    ) -> ExerciseDefinition? {
+        if let sameMuscle = SeedData.defaultExercises.first(where: { def in
+            !usedIDs.contains(def.id)
+                && isEquipmentAllowed(def, env: equipment)
+                && def.muscleGroup == original.muscleGroup
+        }) {
+            return sameMuscle
+        }
+        return SeedData.defaultExercises.first(where: { def in
+            !usedIDs.contains(def.id)
+                && isEquipmentAllowed(def, env: equipment)
+                && def.kind == original.kind
+        })
     }
 }

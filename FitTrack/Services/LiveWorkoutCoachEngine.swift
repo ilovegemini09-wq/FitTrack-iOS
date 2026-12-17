@@ -157,6 +157,9 @@ public enum LiveWorkoutCoachEngine: Sendable {
     public static let easyPaceTriggerCount: Int = 3
 
     public static func estimatedSessionMinutes(for draft: ActiveWorkoutDraft) -> Int {
+        if let est = draft.estimatedMinutes, est > 0 {
+            return est
+        }
         if let pid = draft.programId,
            let did = draft.programDayId,
            let (_, day) = ProgramCatalog.day(programId: pid, dayId: did) {

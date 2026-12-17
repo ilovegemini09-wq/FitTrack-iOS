@@ -63,6 +63,7 @@ private final class NetworkReachabilityWatcher: @unchecked Sendable {
 public final class SyncCoordinator {
     nonisolated public static let payloadWarningBytes = 700_000
     nonisolated public static let payloadMaxBytes = 1_000_000
+    nonisolated public static let pedometerMaxBytes = 250_000
 
     public private(set) var status: CloudSyncStatus
     public private(set) var persistedState: PersistedSyncState
@@ -92,9 +93,9 @@ public final class SyncCoordinator {
     private var unitPrefsGeneration: UInt64 = 0
     private var pedometerGeneration: UInt64 = 0
 
-    private var pendingDebounceTask: Task<Void, Never>?
-    private var pendingRetryTask: Task<Void, Never>?
-    private var activeFlushTask: Task<Void, Error>?
+    nonisolated(unsafe) private var pendingDebounceTask: Task<Void, Never>?
+    nonisolated(unsafe) private var pendingRetryTask: Task<Void, Never>?
+    nonisolated(unsafe) private var activeFlushTask: Task<Void, Error>?
     private var retryAttempt: Int = 0
     private var hasWarnedPayloadSize: Bool = false
 
@@ -132,7 +133,11 @@ public final class SyncCoordinator {
         }
     }
 
-    public func refreshConfigurationStatus() {
+    deinit {
+        pendingDebounceTask?.cancel()
+        pendingRetryTask?.cancel()
+        activeFlushTask?.cancel()
+    }
         if !transport.isConfigured {
             status = .disabled
         } else if currentUID == nil {
@@ -178,8 +183,10 @@ public final class SyncCoordinator {
         persistence.saveSyncState(persistedState)
 
         if hasPendingChanges {
-            status = .pendingOffline
-            flushIfNeeded(immediate: true)
+            if activeFlushTask == nil {
+                status = .pendingOffline
+                flushIfNeeded(immediate: true)
+            }
         } else {
             status = .synced(persistedState.lastSuccessfulSyncDate)
         }
@@ -407,13 +414,50 @@ public final class SyncCoordinator {
         }
     }
 
+    public static func trimmedPedometerJSONForCloud(
+        _ payload: PedometerHistoryPayload,
+        maxBytes: Int = pedometerMaxBytes
+    ) throws -> String {
+        let initial = try PedometerHistoryPayload.serializeCompactJSON(payload)
+        if initial.utf8.count <= maxBytes {
+            return initial
+        }
+        var trimmed = payload
+        let sortedOldest = payload.days.keys.sorted()
+        for oldestKey in sortedOldest {
+            trimmed.days.removeValue(forKey: oldestKey)
+            let candidate = try PedometerHistoryPayload.serializeCompactJSON(trimmed)
+            if candidate.utf8.count <= maxBytes {
+                return candidate
+            }
+        }
+        return try PedometerHistoryPayload.serializeCompactJSON(trimmed)
+    }
+
     private func startBackgroundFlush() {
-        guard activeFlushTask == nil else { return }
+        guard activeFlushTask == nil, let uid = currentUID, transport.isConfigured else { return }
+        guard hasPendingChanges else {
+            status = .synced(persistedState.lastSuccessfulSyncDate)
+            return
+        }
+
+        let task = Task<Void, Error> { @MainActor [weak self] in
+            guard let self else { return }
+            try await self.performFlushPass(uid: uid)
+        }
+        activeFlushTask = task
+
         Task { @MainActor [weak self] in
             guard let self else { return }
             do {
-                try await self.runSingleFlightFlush()
+                try await task.value
+                if self.activeFlushTask == task {
+                    self.activeFlushTask = nil
+                }
             } catch {
+                if self.activeFlushTask == task {
+                    self.activeFlushTask = nil
+                }
                 self.handleBackgroundFlushFailure(error)
             }
         }
@@ -496,8 +540,17 @@ public final class SyncCoordinator {
             if persistedState.hasPendingUnitPrefsSync {
                 let gen = unitPrefsGeneration
                 let prefs = readUnitPreferences()
-                if let encoded = try? JSONEncoder().encode(prefs),
-                   let json = String(data: encoded, encoding: .utf8) {
+                let encoded: Data
+                do {
+                    encoded = try JSONEncoder().encode(prefs)
+                } catch {
+                    diagnostics.record(
+                        source: "firestore.encode",
+                        message: "Failed to encode UnitPreferences: \(error.localizedDescription)"
+                    )
+                    throw error
+                }
+                if let json = String(data: encoded, encoding: .utf8) {
                     status = .syncing
                     let pushTs = Self.currentEpochMs()
                     try await transport.pushCloudData(
@@ -518,8 +571,17 @@ public final class SyncCoordinator {
             if persistedState.hasPendingPedometerSync {
                 let gen = pedometerGeneration
                 let payload = readPedometerPayload()
-                if !payload.days.isEmpty,
-                   let json = try? PedometerHistoryPayload.serializeCompactJSON(payload) {
+                if !payload.days.isEmpty {
+                    let json: String
+                    do {
+                        json = try Self.trimmedPedometerJSONForCloud(payload)
+                    } catch {
+                        diagnostics.record(
+                            source: "firestore.encode",
+                            message: "Failed to encode PedometerHistoryPayload: \(error.localizedDescription)"
+                        )
+                        throw error
+                    }
                     status = .syncing
                     let pushTs = Self.currentEpochMs()
                     lastPushedPedometerJSON = json
@@ -546,6 +608,7 @@ public final class SyncCoordinator {
     }
 
     private func handleBackgroundFlushFailure(_ error: Error) {
+        if error is CancellationError || Task.isCancelled { return }
         guard currentUID != nil else { return }
 
         if case CloudSyncError.payloadTooLarge = error {

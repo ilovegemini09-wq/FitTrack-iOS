@@ -70,6 +70,7 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
     public static func currentLocalDateKey(now: Date = Date()) -> String {
         var cal = Calendar(identifier: .gregorian)
         cal.locale = Locale(identifier: "en_US_POSIX")
+        cal.timeZone = .autoupdatingCurrent
         let comps = cal.dateComponents([.year, .month, .day], from: now)
         let y = comps.year ?? 2026
         let m = comps.month ?? 1

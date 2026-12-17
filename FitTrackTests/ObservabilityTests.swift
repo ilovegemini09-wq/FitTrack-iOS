@@ -186,4 +186,18 @@ final class ObservabilityTests: XCTestCase {
         XCTAssertEqual(backend.nonFatals[0].domain, "FitTrack.TestNonFatal")
         XCTAssertEqual(backend.nonFatals[0].code, 9001)
     }
+
+    @MainActor
+    func testNonFatalDedupHandlesClockRollback() {
+        var currentNow = Date(timeIntervalSince1970: 1_765_000_500)
+        let (service, diagnostics, backend, _) = makeService(dedupCooldown: 300, nowProvider: { currentNow })
+
+        diagnostics.record(source: "firestore.push", message: "First failure")
+        XCTAssertEqual(backend.nonFatals.count, 1)
+
+        // Clock moves backward by 100s -> negative elapsed must NOT suppress forever
+        currentNow = currentNow.addingTimeInterval(-100)
+        diagnostics.record(source: "firestore.push", message: "First failure")
+        XCTAssertEqual(backend.nonFatals.count, 2)
+    }
 }
