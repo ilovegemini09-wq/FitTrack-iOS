@@ -138,6 +138,8 @@ public final class SyncCoordinator {
         pendingRetryTask?.cancel()
         activeFlushTask?.cancel()
     }
+
+    public func refreshConfigurationStatus() {
         if !transport.isConfigured {
             status = .disabled
         } else if currentUID == nil {
