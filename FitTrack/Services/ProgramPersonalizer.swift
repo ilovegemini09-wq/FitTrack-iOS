@@ -211,8 +211,15 @@ public enum ProgramPersonalizer: Sendable {
                                     copy.repRange = "15 min"
                                     copy.sets = 1
                                 }
-                            } else if copy.restSec == 0 {
-                                copy.restSec = 60
+                            } else {
+                                if copy.targetDurationMin != nil {
+                                    copy.targetDurationMin = nil
+                                    copy.sets = max(3, copy.sets)
+                                    copy.repRange = "10–15"
+                                }
+                                if copy.restSec == 0 {
+                                    copy.restSec = 60
+                                }
                             }
                             swappedCount += 1
                             dayModified = true
@@ -656,6 +663,23 @@ public enum ProgramPersonalizer: Sendable {
             }) {
                 return sameKind
             }
+        }
+
+        // 3. Final unique safe fallback: prefer low-impact core/abs, then any safe equipment-allowed exercise
+        if let safeCore = SeedData.defaultExercises.first(where: { def in
+            !usedIDs.contains(def.id)
+                && !contraindicatedIDs.contains(def.id)
+                && isEquipmentAllowed(def, env: equipment)
+                && def.muscleGroup == .abs
+        }) {
+            return safeCore
+        }
+        if let anySafe = SeedData.defaultExercises.first(where: { def in
+            !usedIDs.contains(def.id)
+                && !contraindicatedIDs.contains(def.id)
+                && isEquipmentAllowed(def, env: equipment)
+        }) {
+            return anySafe
         }
 
         return nil
