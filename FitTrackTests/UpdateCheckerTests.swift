@@ -60,6 +60,7 @@ final class UpdateCheckerTests: XCTestCase {
         )
     }
 
+    @MainActor
     func testClockRollbackDoesNotThrottleChecksAndCachedReleasePersistsAcrossRestart() throws {
         let now = Date()
         let future = now.addingTimeInterval(3600)
