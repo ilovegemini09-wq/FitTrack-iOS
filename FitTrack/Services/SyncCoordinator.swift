@@ -416,7 +416,7 @@ public final class SyncCoordinator {
         }
     }
 
-    public static func trimmedPedometerJSONForCloud(
+    public nonisolated static func trimmedPedometerJSONForCloud(
         _ payload: PedometerHistoryPayload,
         maxBytes: Int = pedometerMaxBytes
     ) throws -> String {
@@ -424,16 +424,37 @@ public final class SyncCoordinator {
         if initial.utf8.count <= maxBytes {
             return initial
         }
-        var trimmed = payload
         let sortedOldest = payload.days.keys.sorted()
-        for oldestKey in sortedOldest {
-            trimmed.days.removeValue(forKey: oldestKey)
-            let candidate = try PedometerHistoryPayload.serializeCompactJSON(trimmed)
+        var low = 1
+        var high = sortedOldest.count
+        var bestJSON: String?
+
+        while low <= high {
+            let dropCount = low + (high - low) / 2
+            var keptDays: [String: PedometerDailyRecord] = [:]
+            keptDays.reserveCapacity(sortedOldest.count - dropCount)
+            for key in sortedOldest[dropCount...] {
+                if let record = payload.days[key] {
+                    keptDays[key] = record
+                }
+            }
+            var candidatePayload = payload
+            candidatePayload.days = keptDays
+            let candidate = try PedometerHistoryPayload.serializeCompactJSON(candidatePayload)
             if candidate.utf8.count <= maxBytes {
-                return candidate
+                bestJSON = candidate
+                high = dropCount - 1
+            } else {
+                low = dropCount + 1
             }
         }
-        return try PedometerHistoryPayload.serializeCompactJSON(trimmed)
+
+        if let bestJSON {
+            return bestJSON
+        }
+        var emptyPayload = payload
+        emptyPayload.days = [:]
+        return try PedometerHistoryPayload.serializeCompactJSON(emptyPayload)
     }
 
     private func startBackgroundFlush() {
