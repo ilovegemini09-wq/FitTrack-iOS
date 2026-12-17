@@ -269,13 +269,13 @@ final class PlanPersonalizationAndInjuryTests: XCTestCase {
         )
         let base = try XCTUnwrap(ProgramCatalog.program(id: "program-ul-hypertrophy-4d"))
 
-        // Explicit .none passed to adapt must NOT resurrect survey's knee injury
-        let healedAdapt = ProgramPersonalizer.adapt(base, for: surveyWithKnee, injuryProfile: .none)
+        // Explicit InjuryProfile.none passed to adapt must NOT resurrect survey's knee injury
+        let healedAdapt = ProgramPersonalizer.adapt(base, for: surveyWithKnee, injuryProfile: InjuryProfile.none)
         XCTAssertEqual(healedAdapt.swappedExercisesCount, 0)
 
         // Multi-injury bodyweight should not duplicate planks
         let multiInjury = InjuryProfile.make(areas: [.shoulders, .wristsElbows], mode: .avoidAggravating)
-        let bwProgram = try XCTUnwrap(ProgramCatalog.program(id: "program-bodyweight-3d"))
+        let bwProgram = try XCTUnwrap(ProgramCatalog.program(id: "program-bodyweight-calisthenics-3d"))
         let bwSurvey = OnboardingSurveyInput(daysPerWeek: 3, minutesPerSession: 45, equipment: .bodyweightOnly, injuryProfile: multiInjury)
         let adaptedBW = ProgramPersonalizer.adapt(bwProgram, for: bwSurvey, injuryProfile: multiInjury)
         for day in adaptedBW.program.days {
@@ -284,7 +284,7 @@ final class PlanPersonalizationAndInjuryTests: XCTestCase {
         }
 
         // Adapted 3-day import + stale override blocked by new injury
-        let adapted3Day = ProgramPersonalizer.adapt(base, for: OnboardingSurveyInput(daysPerWeek: 3, minutesPerSession: 45), injuryProfile: .none).program
+        let adapted3Day = ProgramPersonalizer.adapt(base, for: OnboardingSurveyInput(daysPerWeek: 3, minutesPerSession: 45), injuryProfile: InjuryProfile.none).program
         _ = store.importProgramToRoutines(adapted3Day)
         store.pinActiveProgram(adapted3Day)
         store.programExerciseOverrides[adapted3Day.id] = ["bench-press-barbell": "overhead-press"]
