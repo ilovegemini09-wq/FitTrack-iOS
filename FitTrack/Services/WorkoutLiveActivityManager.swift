@@ -232,7 +232,8 @@ public final class WorkoutLiveActivityManager {
             pendingDesiredPayload = nil
             let resultID = await Self.upsertActivity(
                 startedAt: payload.startedAt,
-                state: payload.state
+                state: payload.state,
+                onDiagnostic: onDiagnostic
             )
             activeActivityID = resultID
             if resultID == nil {
@@ -252,7 +253,8 @@ public final class WorkoutLiveActivityManager {
 
     private nonisolated static func upsertActivity(
         startedAt: Date,
-        state: WorkoutActivityAttributes.ContentState
+        state: WorkoutActivityAttributes.ContentState,
+        onDiagnostic: (@MainActor @Sendable (DiagnosticSeverity, String, String, String, Int) -> Void)?
     ) async -> String? {
         let existing = Activity<WorkoutActivityAttributes>.activities
         let content = ActivityContent(state: state, staleDate: state.restEndDate)
@@ -277,7 +279,11 @@ public final class WorkoutLiveActivityManager {
             let created = try Activity.request(attributes: attributes, content: content, pushType: nil)
             return created.id
         } catch {
-            onDiagnostic?(.error, "liveactivity.error", "Live Activity request failed: \(error.localizedDescription)", #fileID, #line)
+            let message = "Live Activity request failed: \(error.localizedDescription)"
+            let lineNumber = #line
+            await MainActor.run {
+                onDiagnostic?(.error, "liveactivity.error", message, #fileID, lineNumber)
+            }
             return nil
         }
     }
