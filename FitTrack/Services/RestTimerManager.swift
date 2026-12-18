@@ -373,6 +373,7 @@ public final class RestTimerManager {
         let userInfoExercise = exerciseName ?? ""
 
         notificationScheduleTask?.cancel()
+        let diagnosticCallback = onDiagnostic
         notificationScheduleTask = Task {
             await Self.scheduleLocalNotification(
                 identifier: identifier,
@@ -380,7 +381,8 @@ public final class RestTimerManager {
                 bodyText: bodyText,
                 exerciseName: userInfoExercise,
                 targetEnd: targetEnd,
-                generation: generation
+                generation: generation,
+                onDiagnostic: diagnosticCallback
             )
         }
     }
@@ -395,7 +397,8 @@ public final class RestTimerManager {
         bodyText: String,
         exerciseName: String,
         targetEnd: Date,
-        generation: UInt64
+        generation: UInt64,
+        onDiagnostic: (@MainActor @Sendable (DiagnosticSeverity, String, String, String, Int) -> Void)?
     ) async {
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: [identifier])
@@ -411,8 +414,12 @@ public final class RestTimerManager {
             do {
                 authorized = try await center.requestAuthorization(options: [.alert, .sound, .badge])
             } catch {
+                let message = "Notification authorization failed: \(error.localizedDescription)"
                 logger.error("Notification authorization request failed: \(error.localizedDescription, privacy: .public)")
-                onDiagnostic?(.error, "notifications.error", "Notification authorization failed: \(error.localizedDescription)", #fileID, #line)
+                let lineNumber = #line
+                await MainActor.run {
+                    onDiagnostic?(.error, "notifications.error", message, #fileID, lineNumber)
+                }
                 authorized = false
             }
         case .denied:
@@ -449,8 +456,12 @@ public final class RestTimerManager {
         do {
             try await center.add(request)
         } catch {
+            let message = "Failed to schedule rest notification: \(error.localizedDescription)"
             logger.error("Failed to schedule rest notification: \(error.localizedDescription, privacy: .public)")
-            onDiagnostic?(.error, "notifications.error", "Failed to schedule rest notification: \(error.localizedDescription)", #fileID, #line)
+            let lineNumber = #line
+            await MainActor.run {
+                onDiagnostic?(.error, "notifications.error", message, #fileID, lineNumber)
+            }
         }
     }
 }
