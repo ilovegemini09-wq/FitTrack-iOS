@@ -17,6 +17,16 @@
       "category": "health",
       "versions": [
         {
+          "version": "2.2.81",
+          "buildVersion": "81",
+          "date": "2026-12-18T06:58:51Z",
+          "downloadURL": "https://github.com/ilovegemini09-wq/FitTrack-iOS/releases/download/v2.2.81-b81/FitTrack-unsigned.ipa",
+          "size": 10609453,
+          "sha256": "9b11216d3b12a81f9b09d8ec1ccc3c69304eca818d684f61b6118050b931e5da",
+          "minOSVersion": "17.0",
+          "localizedDescription": "FitTrack v2.2.81 (Build 81)"
+        },
+        {
           "version": "2.2.80",
           "buildVersion": "80",
           "date": "2026-12-17T02:39:51Z",
@@ -105,24 +115,14 @@
           "sha256": "434f09f8a4361899992e0965a8653e2228fa5e482551ecb6602bb7b90b781e52",
           "minOSVersion": "17.0",
           "localizedDescription": "FitTrack v2.2.72 (Build 72)"
-        },
-        {
-          "version": "2.2.61",
-          "buildVersion": "61",
-          "date": "2026-12-14T03:25:20Z",
-          "downloadURL": "https://github.com/ilovegemini09-wq/FitTrack-iOS/releases/download/v2.2.61-b61/FitTrack-unsigned.ipa",
-          "size": 9872968,
-          "sha256": "4cffcffed6afe189f96f6b8d34b4099ab63e0c44e81b02b70ce1931267a96c14",
-          "minOSVersion": "17.0",
-          "localizedDescription": "FitTrack v2.2.61 (Build 61)"
         }
       ],
-      "version": "2.2.80",
-      "buildVersion": "80",
-      "versionDate": "2026-12-17T02:39:51Z",
-      "downloadURL": "https://github.com/ilovegemini09-wq/FitTrack-iOS/releases/download/v2.2.80-b80/FitTrack-unsigned.ipa",
-      "size": 10557214,
-      "sha256": "46dcbaf75f2ad53a407b643d057b33d4178d6de01961f9a1cac237e0802153c4",
+      "version": "2.2.81",
+      "buildVersion": "81",
+      "versionDate": "2026-12-18T06:58:51Z",
+      "downloadURL": "https://github.com/ilovegemini09-wq/FitTrack-iOS/releases/download/v2.2.81-b81/FitTrack-unsigned.ipa",
+      "size": 10609453,
+      "sha256": "9b11216d3b12a81f9b09d8ec1ccc3c69304eca818d684f61b6118050b931e5da",
       "minOSVersion": "17.0"
     }
   ]
