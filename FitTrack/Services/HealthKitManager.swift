@@ -731,6 +731,8 @@ public final class HealthKitManager: Sendable {
         self.client = client
     }
 
+    public var onDiagnostic: (@MainActor @Sendable (DiagnosticSeverity, String, String, String, Int) -> Void)?
+
     public func refreshIfAuthorized(workouts: [WorkoutSession], now: Date = Date()) async {
         let available = await client.isHealthDataAvailable()
         isHealthDataAvailable = available
@@ -772,8 +774,10 @@ public final class HealthKitManager: Sendable {
             try await client.requestReadAuthorization()
         } catch {
             if Self.isEntitlementError(error) {
+                onDiagnostic?(.warning, "healthkit.warning", "HealthKit missing entitlement: \(error.localizedDescription)", #fileID, #line)
                 return .missingEntitlement
             }
+            onDiagnostic?(.error, "healthkit.error", "HealthKit authorization failed: \(error.localizedDescription)", #fileID, #line)
             return .failed(error.localizedDescription)
         }
 

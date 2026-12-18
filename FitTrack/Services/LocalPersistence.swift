@@ -24,6 +24,7 @@ public enum StorageKeys {
     public static let onboardingSurvey = "fittrack_onboarding_survey_v1"
     public static let syncState = "fittrack_sync_state_v1"
     public static let crashReportingEnabled = "fittrack_crash_reporting_enabled"
+    public static let diagnosticsLog = "fittrack_diagnostics_log_v1"
 }
 
 public struct PersistedSyncState: Codable, Equatable, Sendable {
@@ -142,6 +143,10 @@ public final class LocalPersistence: Sendable {
 
     private func fileURL(for key: String) -> URL {
         baseDirectory.appendingPathComponent("\(key).json", isDirectory: false)
+    }
+
+    public var diagnosticsLogURL: URL {
+        fileURL(for: StorageKeys.diagnosticsLog)
     }
 
     private func backupURL(for key: String) -> URL {

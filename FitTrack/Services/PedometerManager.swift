@@ -369,6 +369,7 @@ public actor LivePedometerClient: PedometerClientProtocol {
 @Observable
 public final class PedometerManager: Sendable {
     public private(set) var isStepCountingAvailable: Bool = false
+    public var onDiagnostic: (@MainActor @Sendable (DiagnosticSeverity, String, String, String, Int) -> Void)?
     public private(set) var isDistanceAvailable: Bool = false
     public private(set) var isFloorCountingAvailable: Bool = false
     public private(set) var authorizationStatus: PedometerAuthStatus = .notDetermined
@@ -489,6 +490,9 @@ public final class PedometerManager: Sendable {
             if authorizationStatus == .denied || authorizationStatus == .restricted {
                 return (.needsSettingsPermission, false)
             }
+            if !(error is CancellationError) {
+                onDiagnostic?(.error, "pedometer.error", "Pedometer refresh failed: \(error.localizedDescription)", #fileID, #line)
+            }
             return (.failed(error.localizedDescription), false)
         }
     }
@@ -563,6 +567,9 @@ public final class PedometerManager: Sendable {
             authorizationStatus = await client.authorizationStatus()
             return false
         } catch {
+            if !(error is CancellationError) {
+                onDiagnostic?(.error, "pedometer.error", "Pedometer sync failed: \(error.localizedDescription)", #fileID, #line)
+            }
             return false
         }
     }

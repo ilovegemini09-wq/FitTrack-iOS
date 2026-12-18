@@ -307,6 +307,29 @@ public struct SettingsTabView: View {
                 // SECTION 6: ABOUT
                 Section("About") {
                     Button {
+                        showDiagnostics = true
+                    } label: {
+                        HStack {
+                            Label("Report a Bug & Error Logs", systemImage: "ladybug.fill")
+                                .foregroundStyle(.primary)
+                            Spacer()
+                            if store.diagnostics.totalErrorCount > 0 {
+                                Text("\(store.diagnostics.totalErrorCount)")
+                                    .font(.caption.weight(.semibold))
+                                    .monospacedDigit()
+                                    .foregroundStyle(.white)
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 2)
+                                    .background(AppTheme.coralOrange)
+                                    .clipShape(Capsule())
+                            }
+                            Image(systemName: "chevron.right")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(.tertiary)
+                        }
+                    }
+
+                    Button {
                         versionTapCount += 1
                         if versionTapCount >= 5 {
                             versionTapCount = 0

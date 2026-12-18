@@ -200,4 +200,137 @@ final class ObservabilityTests: XCTestCase {
         diagnostics.record(source: "firestore.push", message: "First failure")
         XCTAssertEqual(backend.nonFatals.count, 2)
     }
+
+    @MainActor
+    func testDiagnosticsLogPersistsAcrossInstancesAndSurvivesRestart() {
+        let dir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("fittrack-diag-\(UUID().uuidString)", isDirectory: true)
+        addTeardownBlock {
+            try? FileManager.default.removeItem(at: dir)
+        }
+        let logURL = dir.appendingPathComponent("diag.json")
+
+        let session1 = DiagnosticsLog(storageURL: logURL, maxEntries: 50, sessionID: "SESS1111")
+        session1.record(source: "persistence.error", message: "Disk write failed")
+        session1.record(source: "app.lifecycle", message: "Launched")
+        session1.flushToDisk()
+
+        let session2 = DiagnosticsLog(storageURL: logURL, maxEntries: 50, sessionID: "SESS2222")
+        XCTAssertEqual(session2.entries.count, 2)
+        XCTAssertEqual(session2.entries[0].source, "app.lifecycle")
+        XCTAssertEqual(session2.entries[0].sessionID, "SESS1111")
+        XCTAssertEqual(session2.entries[1].severity, .error)
+        XCTAssertEqual(session2.totalErrorCount, 1)
+        XCTAssertEqual(session2.currentSessionErrorCount, 0)
+
+        session2.clear()
+        XCTAssertTrue(session2.entries.isEmpty)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: logURL.path))
+    }
+
+    @MainActor
+    func testDiagnosticsLogIgnoresCorruptLogFileGracefully() throws {
+        let dir = FileManager.default.temporaryDirectory
+            .appendingPathComponent("fittrack-diag-corrupt-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        addTeardownBlock {
+            try? FileManager.default.removeItem(at: dir)
+        }
+        let logURL = dir.appendingPathComponent("diag.json")
+        try Data("not valid json {{{".utf8).write(to: logURL)
+
+        let log = DiagnosticsLog(storageURL: logURL, sessionID: "SESS3333")
+        XCTAssertTrue(log.entries.isEmpty)
+
+        log.record(source: "audio.error", message: "Audio session failed")
+        let reloaded = DiagnosticsLog(storageURL: logURL, sessionID: "SESS4444")
+        XCTAssertEqual(reloaded.entries.count, 1)
+        XCTAssertEqual(reloaded.entries[0].source, "audio.error")
+    }
+
+    func testDiagnosticSanitizerRedactsEmailsTokensAndAPIKeys() {
+        let raw = "User john.doe@example.com failed with Bearer abc.def.ghi and AIzaSyDummyKeyValue123456789012 and sk-test1234567890abcdef and api_key=mySecret123"
+        let clean = DiagnosticSanitizer.sanitize(raw)
+
+        XCTAssertFalse(clean.contains("john.doe@example.com"))
+        XCTAssertFalse(clean.contains("abc.def.ghi"))
+        XCTAssertFalse(clean.contains("AIzaSyDummyKeyValue123456789012"))
+        XCTAssertFalse(clean.contains("sk-test1234567890abcdef"))
+        XCTAssertFalse(clean.contains("mySecret123"))
+        XCTAssertTrue(clean.contains("[redacted-email]"))
+        XCTAssertTrue(clean.contains("[redacted-token]"))
+        XCTAssertTrue(clean.contains("[redacted-key]"))
+    }
+
+    @MainActor
+    func testBugReportGeneratorRendersStructuredMarkdownAndWritesFile() throws {
+        let entry = DiagnosticEntry(
+            sessionID: "OLD12345",
+            severity: .error,
+            source: "firestore.push",
+            message: "Permission denied for user@example.com",
+            file: "SyncCoordinator.swift",
+            line: 642
+        )
+        let snapshot = BugReportSnapshot(
+            appVersion: "2.2.50",
+            buildNumber: "50",
+            bundleID: "com.minh.fittrack.native",
+            deviceModel: "iPhone16,1",
+            osVersion: "Version 26.0",
+            appLanguage: "en",
+            systemLocale: "en_US",
+            currentSessionID: "CUR99999",
+            supportID: "FT-CUR9-UID1",
+            isFirebaseConfigured: true,
+            syncStatusLabel: "error: offline",
+            hasPendingSync: true,
+            crashReportingStatus: "Crashlytics + MetricKit",
+            storageHealth: LocalStorageHealthSummary(
+                primaryAppDataBytes: 2048,
+                hasAppDataBackup: true,
+                appDataBackupModifiedAt: Date(),
+                quarantinedFileCount: 0
+            ),
+            workoutCount: 15,
+            exerciseCount: 112,
+            bodyweightCount: 4,
+            hasActiveDraft: false,
+            userNote: "Sync failed after workout",
+            entries: [entry]
+        )
+
+        let markdown = BugReportGenerator.renderMarkdown(from: snapshot)
+        XCTAssertTrue(markdown.contains("# FitTrack Bug Report"))
+        XCTAssertTrue(markdown.contains("FT-CUR9-UID1"))
+        XCTAssertTrue(markdown.contains("Sync failed after workout"))
+        XCTAssertTrue(markdown.contains("## Errors & Warnings (1)"))
+        XCTAssertTrue(markdown.contains("[prev:OLD12345]"))
+        XCTAssertTrue(markdown.contains("(SyncCoordinator.swift:642)"))
+        XCTAssertTrue(markdown.contains("[redacted-email]"))
+        XCTAssertFalse(markdown.contains("user@example.com"))
+
+        let fileURL = try BugReportGenerator.writeTemporaryReportFile(from: snapshot)
+        addTeardownBlock {
+            try? FileManager.default.removeItem(at: fileURL)
+        }
+        XCTAssertTrue(FileManager.default.fileExists(atPath: fileURL.path))
+        let diskText = try String(contentsOf: fileURL, encoding: .utf8)
+        XCTAssertEqual(diskText, markdown)
+    }
+
+    @MainActor
+    func testServiceDiagnosticCallbacksForwardErrorsToDiagnosticsLog() {
+        let diag = DiagnosticsLog()
+        let updateChecker = UpdateCheckerService()
+        updateChecker.onDiagnostic = { severity, source, message, file, line in
+            diag.record(source: source, message: message, severity: severity, file: file, line: line)
+        }
+        updateChecker.onDiagnostic?(.warning, "update.error", "Simulated offline", "UpdateCheckerService.swift", 287)
+
+        XCTAssertEqual(diag.entries.count, 1)
+        XCTAssertEqual(diag.entries[0].source, "update.error")
+        XCTAssertEqual(diag.entries[0].severity, .warning)
+        XCTAssertEqual(diag.entries[0].locationLabel, "UpdateCheckerService.swift:287")
+    }
 }

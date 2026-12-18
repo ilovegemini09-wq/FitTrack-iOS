@@ -165,6 +165,12 @@ private struct FitTrackRootView: View {
                     showSettings = true
                 }
             }
+            Button("Copy Bug Report") {
+                UIPasteboard.general.string = store.buildBugReportText(
+                    userNote: "Persistence notice: \(notice.title)"
+                )
+                store.dismissPersistenceNotice()
+            }
             Button("OK", role: .cancel) {
                 store.dismissPersistenceNotice()
             }

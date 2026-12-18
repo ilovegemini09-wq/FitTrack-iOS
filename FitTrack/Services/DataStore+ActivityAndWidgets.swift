@@ -179,6 +179,7 @@ extension DataStore {
     }
 
     public func handleEnteredBackground() {
+        diagnostics.flushToDisk()
         #if canImport(UIKit)
         final class BackgroundTaskBox: @unchecked Sendable {
             var id: UIBackgroundTaskIdentifier = .invalid

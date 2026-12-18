@@ -76,6 +76,7 @@ public final class RestTimerManager {
     public private(set) var foregroundAlertCount: Int = 0
     public var onStateChanged: (@MainActor () -> Void)?
     public var canExtendFromNotification: (@MainActor () -> Bool)?
+    public var onDiagnostic: (@MainActor @Sendable (DiagnosticSeverity, String, String, String, Int) -> Void)?
 
     private let audioManager: AudioManager
     private var notificationDelegate: RestNotificationDelegate?
@@ -411,6 +412,7 @@ public final class RestTimerManager {
                 authorized = try await center.requestAuthorization(options: [.alert, .sound, .badge])
             } catch {
                 logger.error("Notification authorization request failed: \(error.localizedDescription, privacy: .public)")
+                onDiagnostic?(.error, "notifications.error", "Notification authorization failed: \(error.localizedDescription)", #fileID, #line)
                 authorized = false
             }
         case .denied:
@@ -448,6 +450,7 @@ public final class RestTimerManager {
             try await center.add(request)
         } catch {
             logger.error("Failed to schedule rest notification: \(error.localizedDescription, privacy: .public)")
+            onDiagnostic?(.error, "notifications.error", "Failed to schedule rest notification: \(error.localizedDescription)", #fileID, #line)
         }
     }
 }

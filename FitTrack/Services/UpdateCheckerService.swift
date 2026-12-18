@@ -169,6 +169,7 @@ public final class UpdateCheckerService {
     public let installedVersion: String
     public let installedBuild: String
     private let defaults: UserDefaults
+    public var onDiagnostic: (@MainActor @Sendable (DiagnosticSeverity, String, String, String, Int) -> Void)?
 
     public var installedDisplayVersion: String {
         L10n.format("v%@ · Build %@", installedVersion, installedBuild)
@@ -284,6 +285,7 @@ public final class UpdateCheckerService {
                     : L10n.format("You're up to date (%@).", installedDisplayVersion)
             }
         } catch {
+            onDiagnostic?(.warning, "update.error", "Update check failed: \(error.localizedDescription)", #fileID, #line)
             if force {
                 statusMessage = L10n.string("Offline or unable to reach GitHub. Try again later.")
             }

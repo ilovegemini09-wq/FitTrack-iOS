@@ -18,6 +18,7 @@ public final class AudioManager {
             persistence.saveUISoundEnabled(uiSoundEnabled)
         }
     }
+    public var onDiagnostic: (@MainActor @Sendable (DiagnosticSeverity, String, String, String, Int) -> Void)?
 
     private let persistence: LocalPersistence
     private let logger = Logger(subsystem: "com.minh.fittrack.native", category: "AudioManager")
@@ -93,6 +94,7 @@ public final class AudioManager {
             sessionConfigured = true
         } catch {
             sessionConfigured = false
+            onDiagnostic?(.error, "audio.error", "Audio session configuration failed: \(error.localizedDescription)", #fileID, #line)
         }
     }
 
@@ -108,6 +110,7 @@ public final class AudioManager {
                 players[effect] = player
             } catch {
                 logger.error("Failed to preload sound \(effect.rawValue, privacy: .public): \(error.localizedDescription, privacy: .public)")
+                onDiagnostic?(.error, "audio.error", "Failed to preload sound \(effect.rawValue): \(error.localizedDescription)", #fileID, #line)
             }
         }
     }
@@ -132,6 +135,7 @@ public final class AudioManager {
                 }
             } catch {
                 logger.error("Failed to play sound \(effect.rawValue, privacy: .public): \(error.localizedDescription, privacy: .public)")
+                onDiagnostic?(.error, "audio.error", "Failed to play sound \(effect.rawValue): \(error.localizedDescription)", #fileID, #line)
             }
         }
     }

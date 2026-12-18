@@ -157,6 +157,7 @@ public enum WorkoutLiveActivityStateBuilder: Sendable {
 @MainActor
 public final class WorkoutLiveActivityManager {
     public private(set) var activeActivityID: String?
+    public var onDiagnostic: (@MainActor @Sendable (DiagnosticSeverity, String, String, String, Int) -> Void)?
 
     private var lastSyncedState: WorkoutActivityAttributes.ContentState?
     private var lastSyncedStartedAt: Date?
@@ -276,6 +277,7 @@ public final class WorkoutLiveActivityManager {
             let created = try Activity.request(attributes: attributes, content: content, pushType: nil)
             return created.id
         } catch {
+            onDiagnostic?(.error, "liveactivity.error", "Live Activity request failed: \(error.localizedDescription)", #fileID, #line)
             return nil
         }
     }

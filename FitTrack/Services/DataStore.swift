@@ -90,7 +90,7 @@ public final class DataStore {
             audioManager: audio,
             restTimer: RestTimerManager(audioManager: audio),
             liveActivityManager: WorkoutLiveActivityManager(),
-            diagnostics: DiagnosticsLog()
+            diagnostics: DiagnosticsLog(storageURL: persistence.diagnosticsLogURL)
         )
     }
 
@@ -244,6 +244,26 @@ public final class DataStore {
             hasPendingSync: self.syncCoordinator.hasPendingChanges,
             languageCode: self.effectiveLanguageCode
         )
+
+        let diag = self.diagnostics
+        let forwardDiagnostic: @MainActor @Sendable (DiagnosticSeverity, String, String, String, Int) -> Void = { severity, source, message, file, line in
+            diag.record(source: source, message: message, severity: severity, file: file, line: line)
+        }
+        self.audioManager.onDiagnostic = forwardDiagnostic
+        self.restTimer.onDiagnostic = forwardDiagnostic
+        self.updateChecker.onDiagnostic = forwardDiagnostic
+        self.healthKit.onDiagnostic = forwardDiagnostic
+        self.pedometer.onDiagnostic = forwardDiagnostic
+        self.spotify.onDiagnostic = forwardDiagnostic
+        self.liveActivityManager.onDiagnostic = forwardDiagnostic
+
+        if !Self.isRunningUnitTests {
+            diag.record(
+                source: "app.lifecycle",
+                message: "Launched \(self.updateChecker.installedDisplayVersion)",
+                severity: .info
+            )
+        }
 
         self.syncLiveActivity()
         self.publishWidgetSnapshot()
@@ -459,6 +479,51 @@ public final class DataStore {
         cloudUserEmail = nil
         syncCoordinator.handleAuthChange(uid: nil)
         crashReporting.setUserID(nil)
+    }
+
+    public var supportID: String {
+        BugReportGenerator.makeSupportID(uid: cloudUserUID, sessionID: diagnostics.sessionID)
+    }
+
+    public func makeBugReportSnapshot(userNote: String? = nil) -> BugReportSnapshot {
+        let bundle = Bundle.main
+        let version = bundle.infoDictionary?["CFBundleShortVersionString"] as? String ?? updateChecker.installedVersion
+        let build = bundle.infoDictionary?["CFBundleVersion"] as? String ?? updateChecker.installedBuild
+        let bundleID = bundle.bundleIdentifier ?? "com.minh.fittrack.native"
+        return BugReportSnapshot(
+            appVersion: version,
+            buildNumber: build,
+            bundleID: bundleID,
+            appLanguage: effectiveLanguageCode,
+            currentSessionID: diagnostics.sessionID,
+            supportID: supportID,
+            isFirebaseConfigured: isFirebaseConfigured,
+            syncStatusLabel: syncStatusLabelForReport(syncStatus),
+            hasPendingSync: hasPendingCloudSync,
+            crashReportingStatus: crashReporting.statusText(locale: resolvedLocale),
+            storageHealth: storageHealthSummary,
+            workoutCount: appData.workouts.count,
+            exerciseCount: appData.exercises.count,
+            bodyweightCount: appData.bodyweight.count,
+            hasActiveDraft: activeDraft != nil,
+            userNote: userNote,
+            entries: diagnostics.entries
+        )
+    }
+
+    public func buildBugReportText(userNote: String? = nil) -> String {
+        BugReportGenerator.renderMarkdown(from: makeBugReportSnapshot(userNote: userNote))
+    }
+
+    private func syncStatusLabelForReport(_ status: CloudSyncStatus) -> String {
+        switch status {
+        case .disabled: return "disabled"
+        case .signedOut: return "signed_out"
+        case .synced: return "synced"
+        case .syncing: return "syncing"
+        case .pendingOffline: return "pending_offline"
+        case .error(let msg): return "error: \(msg)"
+        }
     }
 
 

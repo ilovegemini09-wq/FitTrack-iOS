@@ -221,6 +221,7 @@ public final class SpotifyRemoteManager {
     public private(set) var artistName: String?
     public private(set) var artwork: UIImage?
     public private(set) var lastError: String?
+    public var onDiagnostic: (@MainActor @Sendable (DiagnosticSeverity, String, String, String, Int) -> Void)?
     public private(set) var hasSavedToken: Bool
     public private(set) var playbackTimeline: PlaybackTimelineSnapshot = .idle()
     public private(set) var recommendedItems: [SpotifyContentItemSnapshot] = []
@@ -516,6 +517,9 @@ public final class SpotifyRemoteManager {
         shouldReauthorizeOnNextTap = true
         clearSavedToken()
         lastError = message
+        if let message, !message.isEmpty {
+            onDiagnostic?(.warning, "spotify.warning", "Spotify connection failed: \(message)", #fileID, #line)
+        }
     }
 
     fileprivate func handleDidDisconnect(message: String?) {
@@ -527,6 +531,7 @@ public final class SpotifyRemoteManager {
         freezeTimeline()
         if let message, !message.isEmpty {
             lastError = message
+            onDiagnostic?(.warning, "spotify.warning", "Spotify disconnected: \(message)", #fileID, #line)
         }
     }
 
