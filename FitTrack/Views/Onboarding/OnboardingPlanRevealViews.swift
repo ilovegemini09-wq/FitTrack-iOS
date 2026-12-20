@@ -538,8 +538,9 @@ struct OnboardingPlanRevealView: View {
 
                         Spacer()
 
-                        Text("~\(day.estimatedMinutes)m · \(L10n.format("%lld ex", locale: store.resolvedLocale, day.prescriptions.count))")
+                        Text("~\(day.estimatedMinutes)m · \(L10n.format("%lld lifts", locale: store.resolvedLocale, day.mainPrescriptions.count))")
                             .font(.caption2.weight(.bold))
+                            .monospacedDigit()
                             .foregroundStyle(.secondary)
                             .padding(.horizontal, 8)
                             .padding(.vertical, 4)

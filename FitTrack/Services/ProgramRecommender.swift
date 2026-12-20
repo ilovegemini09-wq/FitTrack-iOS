@@ -298,6 +298,16 @@ public enum ProgramRecommender: Sendable {
         }()
 
         let durationScore: Int = {
+            if input.minutesPerSession >= 75 {
+                if program.minutesPerSession >= 55 {
+                    reasons.append(.sessionLengthMatch(minutes: input.minutesPerSession))
+                    return 18
+                }
+                if program.minutesPerSession >= 50 {
+                    return 12
+                }
+                return 6
+            }
             let delta = abs(program.minutesPerSession - input.minutesPerSession)
             if delta <= 5 {
                 reasons.append(.sessionLengthMatch(minutes: program.minutesPerSession))

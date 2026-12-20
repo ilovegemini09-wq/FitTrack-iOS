@@ -31,27 +31,47 @@ extension DataStore {
         var strengthRank = 0
 
         var hintsByExerciseID: [String: String] = [:]
+        var phasesByLogID: [String: WorkoutPhase] = [:]
+        var holdSecByLogID: [String: Int] = [:]
+
         let logs: [WorkoutExerciseLog] = exerciseIDs.enumerated().compactMap { idx, exID in
             guard let def = exMap[exID] else { return nil }
-            let isMainLift = (def.kind == .strength && strengthRank < 2)
-            if def.kind == .strength {
-                strengthRank += 1
-            }
             let prescription = (prescriptions?.indices.contains(idx) == true && prescriptions?[idx].exerciseId == exID)
                 ? prescriptions?[idx]
                 : prescriptionByID[exID]
-            let baseRest = prescription?.restSec ?? (def.kind == .cardio ? 0 : 90)
-            let restSec = coachAdjustment?.adjustedRestSec(baseRestSec: baseRest, kind: def.kind) ?? baseRest
+            let resolvedPhase: WorkoutPhase = prescription?.phase
+                ?? (def.resolvedRole == .warmup ? .warmup : (def.resolvedRole == .stretch ? .cooldown : .main))
+            let isMobility = resolvedPhase != .main || def.isMobilityOrWarmup
+
+            let isMainLift = (!isMobility && def.kind == .strength && strengthRank < 2)
+            if !isMobility && def.kind == .strength {
+                strengthRank += 1
+            }
+
+            let baseRest = isMobility ? 0 : (prescription?.restSec ?? (def.kind == .cardio ? 0 : 90))
+            let restSec = isMobility ? 0 : (coachAdjustment?.adjustedRestSec(baseRestSec: baseRest, kind: def.kind) ?? baseRest)
             let note = prescription?.workoutLogNote(locale: resolvedLocale)
             let isTreadmill = CardioMetricsEngine.defaultsToOffBodyTreadmill(for: def)
             let logId = "we_\(nowMs)_\(idx)"
+
+            if resolvedPhase != .main {
+                phasesByLogID[logId] = resolvedPhase
+            } else if def.resolvedRole == .warmup {
+                phasesByLogID[logId] = .warmup
+            } else if def.resolvedRole == .stretch {
+                phasesByLogID[logId] = .cooldown
+            }
+            if let holdSec = prescription?.targetHoldSec, holdSec > 0 {
+                holdSecByLogID[logId] = holdSec
+            }
+
             let recommendation = buildPreFilledSetsWithHint(
                 for: def,
                 prescription: prescription,
-                coachAdjustment: coachAdjustment,
+                coachAdjustment: isMobility ? nil : coachAdjustment,
                 isMainLift: isMainLift
             )
-            if let hint = recommendation.hintText, !hint.isEmpty {
+            if !isMobility, let hint = recommendation.hintText, !hint.isEmpty {
                 hintsByExerciseID[logId] = hint
             }
             return WorkoutExerciseLog(
@@ -63,7 +83,8 @@ extension DataStore {
                 countTowardDailySteps: isTreadmill ? true : nil
             )
         }
-        let initialCollapsed = logs.count > 1 ? logs.dropFirst().map(\.id) : []
+        let mainLogIDs = logs.filter { (phasesByLogID[$0.id] ?? .main) == .main }.map(\.id)
+        let initialCollapsed = mainLogIDs.count > 1 ? Array(mainLogIDs.dropFirst()) : []
         activeDraft = ActiveWorkoutDraft(
             title: title,
             startedAt: Date(),
@@ -73,7 +94,9 @@ extension DataStore {
             routineId: routineId,
             estimatedMinutes: estimatedMinutes,
             collapsedExerciseIDs: initialCollapsed,
-            recommendationHintsByExerciseID: hintsByExerciseID
+            recommendationHintsByExerciseID: hintsByExerciseID,
+            exercisePhasesByLogID: phasesByLogID,
+            targetHoldSecByLogID: holdSecByLogID
         )
     }
 
@@ -199,6 +222,63 @@ extension DataStore {
                 draft.collapsedExerciseIDs.removeAll { $0 == nextId }
             }
         }
+    }
+
+    // MARK: - Mobility / Warm-Up / Cool-Down Actions
+
+    public func toggleMobilityExerciseCompleted(logId: String, now: Date = Date()) {
+        guard var draft = activeDraft,
+              let idx = draft.exercises.firstIndex(where: { $0.id == logId }) else {
+            return
+        }
+        let allDone = !draft.exercises[idx].sets.isEmpty && draft.exercises[idx].sets.allSatisfy(\.completed)
+        let targetState = !allDone
+        for si in draft.exercises[idx].sets.indices {
+            draft.exercises[idx].sets[si].completed = targetState
+            if draft.exercises[idx].sets[si].setType == nil {
+                draft.exercises[idx].sets[si].setType = .warmup
+            }
+        }
+        activeDraft = draft
+        if targetState {
+            audioManager.impactLight()
+            audioManager.play(.setComplete)
+        }
+        syncLiveActivity(now: now)
+    }
+
+    public func skipMobilityExercise(logId: String) {
+        updateActiveDraft { draft in
+            draft.exercises.removeAll { $0.id == logId }
+            draft.collapsedExerciseIDs.removeAll { $0 == logId }
+            draft.exercisePhasesByLogID.removeValue(forKey: logId)
+            draft.targetHoldSecByLogID.removeValue(forKey: logId)
+            draft.recommendationHintsByExerciseID.removeValue(forKey: logId)
+        }
+        audioManager.impactLight()
+    }
+
+    public func skipWorkoutPhase(_ phase: WorkoutPhase) {
+        guard phase != .main else { return }
+        updateActiveDraft { draft in
+            let removedIDs = Set(
+                draft.exercises
+                    .filter { log in
+                        let logPhase = draft.exercisePhasesByLogID[log.id] ?? .main
+                        return logPhase == phase && !log.sets.allSatisfy(\.completed)
+                    }
+                    .map(\.id)
+            )
+            guard !removedIDs.isEmpty else { return }
+            draft.exercises.removeAll { removedIDs.contains($0.id) }
+            draft.collapsedExerciseIDs.removeAll { removedIDs.contains($0) }
+            for id in removedIDs {
+                draft.exercisePhasesByLogID.removeValue(forKey: id)
+                draft.targetHoldSecByLogID.removeValue(forKey: id)
+                draft.recommendationHintsByExerciseID.removeValue(forKey: id)
+            }
+        }
+        audioManager.impactLight()
     }
 
     public func updateActiveDraft(_ mutate: (inout ActiveWorkoutDraft) -> Void) {

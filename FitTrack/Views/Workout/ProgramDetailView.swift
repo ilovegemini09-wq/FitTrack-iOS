@@ -38,6 +38,7 @@ public struct ProgramDetailView: View {
     @State private var detailExercise: ExerciseDefinition?
     @State private var importFeedback = false
     @State private var showInjurySheet = false
+    @State private var showTuneSessionSheet = false
     @Namespace private var ctaNamespace
 
     private var resolvedProgram: WorkoutProgram {
@@ -115,6 +116,14 @@ public struct ProgramDetailView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         Button {
+                            showTuneSessionSheet = true
+                        } label: {
+                            Label(
+                                L10n.string("Tune Session", locale: store.resolvedLocale),
+                                systemImage: "slider.horizontal.3"
+                            )
+                        }
+                        Button {
                             showInjurySheet = true
                         } label: {
                             Label(
@@ -161,6 +170,17 @@ public struct ProgramDetailView: View {
             InjuryRecoverySheet()
                 .environment(store)
                 .environment(\.locale, store.resolvedLocale)
+        }
+        .sheet(isPresented: $showTuneSessionSheet) {
+            let currentSurvey = (store.activeProgramState?.programId == program.id ? store.activeProgramState?.appliedSurvey : nil)
+                ?? store.lastOnboardingSurvey
+            TuneProgramSessionSheet(
+                program: activeProgram,
+                initialMinutes: currentSurvey?.minutesPerSession ?? activeProgram.minutesPerSession,
+                initialIncludeMobility: currentSurvey?.includeWarmupAndCooldown ?? (selectedDay?.hasMobilityPhases ?? true)
+            )
+            .environment(store)
+            .environment(\.locale, store.resolvedLocale)
         }
         .onAppear {
             if isPinned,
@@ -227,6 +247,20 @@ public struct ProgramDetailView: View {
                     metaPill(icon: "clock", text: L10n.format("~%lld min", activeProgram.minutesPerSession))
                     metaPill(icon: "chart.bar.fill", text: activeProgram.level.localizedTitle())
                     metaPill(icon: "arrow.triangle.2.circlepath", text: L10n.format("%lld wks", activeProgram.durationWeeks))
+                    if !isAdaptedPreview {
+                        Button {
+                            showTuneSessionSheet = true
+                        } label: {
+                            Label(L10n.string("Tune Session", locale: store.resolvedLocale), systemImage: "slider.horizontal.3")
+                                .font(.caption2.weight(.semibold))
+                                .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 6)
+                                .background(AppTheme.electricBlue.opacity(0.12))
+                                .clipShape(Capsule())
+                        }
+                        .buttonStyle(.plain)
+                    }
                 }
             }
 
@@ -296,10 +330,13 @@ public struct ProgramDetailView: View {
     private func dayDetailCard(_ day: ProgramDay, in activeProgram: WorkoutProgram) -> some View {
         let isCompleted = isPinned && (store.activeProgramState?.completedDayIDs.contains(day.id) ?? false)
         let coachAdjustment = store.resolvedCoachAdjustment(programId: activeProgram.id, programDayId: day.id)
-        let adjustedTotalSets = day.prescriptions.enumerated().reduce(0) { sum, entry in
+        let warmupList = day.warmupPrescriptions
+        let mainList = day.mainPrescriptions
+        let cooldownList = day.cooldownPrescriptions
+        let adjustedTotalSets = mainList.enumerated().reduce(0) { sum, entry in
             let def = exerciseMap[entry.element.exerciseId]
             let kind = def?.kind ?? .strength
-            let isMainLift = isMainLiftPrescription(at: entry.offset, in: day.prescriptions)
+            let isMainLift = isMainLiftPrescription(at: entry.offset, in: mainList)
             let sets = coachAdjustment?.adjustedSetCount(baseSets: entry.element.sets, kind: kind, isMainLift: isMainLift) ?? entry.element.sets
             return sum + sets
         }
@@ -309,7 +346,7 @@ public struct ProgramDetailView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 6) {
                         Text(day.localizedTitle())
-                            .font(.system(size: 17, weight: .bold))
+                            .font(.headline.weight(.bold))
                         if isCompleted {
                             Image(systemName: "checkmark.circle.fill")
                                 .font(.subheadline)
@@ -325,6 +362,8 @@ public struct ProgramDetailView: View {
 
                 Text("\(L10n.format("%lld sets", adjustedTotalSets)) · \(L10n.format("~%lld min", day.estimatedMinutes))")
                     .font(.caption2.weight(.semibold))
+                    .monospacedDigit()
+                    .contentTransition(.numericText())
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 9)
                     .padding(.vertical, 5)
@@ -334,86 +373,184 @@ public struct ProgramDetailView: View {
 
             Divider()
 
-            VStack(spacing: 0) {
-                ForEach(Array(day.prescriptions.enumerated()), id: \.element.id) { idx, prescription in
-                    let def = exerciseMap[prescription.exerciseId]
-                    let kind = def?.kind ?? .strength
-                    let isMainLift = isMainLiftPrescription(at: idx, in: day.prescriptions)
-                    let adjustedPrescription: ProgramExercisePrescription = {
-                        guard let coachAdjustment else { return prescription }
-                        var copy = prescription
-                        copy.sets = coachAdjustment.adjustedSetCount(baseSets: prescription.sets, kind: kind, isMainLift: isMainLift)
-                        copy.restSec = coachAdjustment.adjustedRestSec(baseRestSec: prescription.restSec, kind: kind)
-                        return copy
-                    }()
-                    Button {
-                        if let def {
-                            detailExercise = def
+            if day.hasMobilityPhases {
+                VStack(alignment: .leading, spacing: 14) {
+                    if !warmupList.isEmpty {
+                        phaseSectionBlock(
+                            phase: .warmup,
+                            prescriptions: warmupList,
+                            countText: "\(L10n.format("%lld drills", locale: store.resolvedLocale, warmupList.count)) · ~\(MobilityPrescriptionBuilder.estimatePhaseMinutes(prescriptions: warmupList, exerciseByID: exerciseMap))m",
+                            coachAdjustment: nil,
+                            numbered: false,
+                            accentColor: WorkoutPhase.warmup.accentColor
+                        )
+                    }
+
+                    if !mainList.isEmpty {
+                        phaseSectionBlock(
+                            phase: .main,
+                            prescriptions: mainList,
+                            countText: "\(L10n.format("%lld lifts", locale: store.resolvedLocale, mainList.count)) · \(L10n.format("%lld sets", locale: store.resolvedLocale, adjustedTotalSets))",
+                            coachAdjustment: coachAdjustment,
+                            numbered: true,
+                            accentColor: activeProgram.goal.accentColor
+                        )
+                    }
+
+                    if !cooldownList.isEmpty {
+                        phaseSectionBlock(
+                            phase: .cooldown,
+                            prescriptions: cooldownList,
+                            countText: "\(L10n.format("%lld stretches", locale: store.resolvedLocale, cooldownList.count)) · ~\(MobilityPrescriptionBuilder.estimatePhaseMinutes(prescriptions: cooldownList, exerciseByID: exerciseMap))m",
+                            coachAdjustment: nil,
+                            numbered: false,
+                            accentColor: WorkoutPhase.cooldown.accentColor
+                        )
+                    }
+                }
+            } else {
+                prescriptionRowsBlock(
+                    prescriptions: mainList,
+                    coachAdjustment: coachAdjustment,
+                    numbered: true,
+                    phase: .main,
+                    accentColor: activeProgram.goal.accentColor
+                )
+            }
+        }
+        .fitTrackCard(padding: 16)
+    }
+
+    private func phaseSectionBlock(
+        phase: WorkoutPhase,
+        prescriptions: [ProgramExercisePrescription],
+        countText: String,
+        coachAdjustment: CoachAdjustmentProfile?,
+        numbered: Bool,
+        accentColor: Color
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                Image(systemName: phase.iconName)
+                    .font(.caption2.weight(.bold))
+                    .foregroundStyle(accentColor)
+                Text(phase.localizedTitle(locale: store.resolvedLocale))
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(accentColor)
+                Spacer()
+                Text(countText)
+                    .font(.caption2.weight(.semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+            }
+            prescriptionRowsBlock(
+                prescriptions: prescriptions,
+                coachAdjustment: coachAdjustment,
+                numbered: numbered,
+                phase: phase,
+                accentColor: accentColor
+            )
+        }
+    }
+
+    private func prescriptionRowsBlock(
+        prescriptions: [ProgramExercisePrescription],
+        coachAdjustment: CoachAdjustmentProfile?,
+        numbered: Bool,
+        phase: WorkoutPhase,
+        accentColor: Color
+    ) -> some View {
+        VStack(spacing: 0) {
+            ForEach(Array(prescriptions.enumerated()), id: \.element.id) { idx, prescription in
+                let def = exerciseMap[prescription.exerciseId]
+                let kind = def?.kind ?? .strength
+                let isMainLift = numbered && isMainLiftPrescription(at: idx, in: prescriptions)
+                let adjustedPrescription: ProgramExercisePrescription = {
+                    guard let coachAdjustment, phase == .main else { return prescription }
+                    var copy = prescription
+                    copy.sets = coachAdjustment.adjustedSetCount(baseSets: prescription.sets, kind: kind, isMainLift: isMainLift)
+                    copy.restSec = coachAdjustment.adjustedRestSec(baseRestSec: prescription.restSec, kind: kind)
+                    return copy
+                }()
+                Button {
+                    if let def {
+                        detailExercise = def
+                    }
+                } label: {
+                    HStack(spacing: 12) {
+                        Group {
+                            if numbered {
+                                Text("\(idx + 1)")
+                                    .nativeNumeric(.caption, weight: .semibold)
+                            } else {
+                                Image(systemName: phase.iconName)
+                                    .font(.caption2.weight(.bold))
+                            }
                         }
-                    } label: {
-                        HStack(spacing: 12) {
-                            Text("\(idx + 1)")
-                                .nativeNumeric(.caption, weight: .semibold)
-                                .foregroundStyle(program.goal.accentColor)
-                                .frame(width: 26, height: 26)
-                                .background(program.goal.accentColor.opacity(0.12))
-                                .clipShape(Circle())
+                        .foregroundStyle(accentColor)
+                        .frame(width: 26, height: 26)
+                        .background(accentColor.opacity(0.12))
+                        .clipShape(Circle())
 
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(def.map { ExerciseLocalization.localizedName(for: $0) } ?? prescription.exerciseId)
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(.primary)
-                                    .lineLimit(1)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(def.map { ExerciseLocalization.localizedName(for: $0) } ?? prescription.exerciseId)
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(.primary)
+                                .lineLimit(1)
 
-                                HStack(spacing: 6) {
-                                    if let def {
-                                        Text("\(def.muscleGroup.localizedName) · \(ExerciseLocalization.localizedEquipment(def.equipment))")
-                                            .font(.caption2)
-                                            .foregroundStyle(.secondary)
-                                    }
-                                    if let note = prescription.localizedNote() {
-                                        Text("· \(note)")
-                                            .font(.caption2.weight(.medium))
-                                            .foregroundStyle(program.goal.accentColor)
-                                            .lineLimit(1)
-                                    }
+                            HStack(spacing: 6) {
+                                if let def {
+                                    Text("\(def.muscleGroup.localizedName) · \(ExerciseLocalization.localizedEquipment(def.equipment))")
+                                        .font(.caption2)
+                                        .foregroundStyle(.secondary)
+                                }
+                                if let note = prescription.localizedNote() {
+                                    Text("· \(note)")
+                                        .font(.caption2.weight(.medium))
+                                        .foregroundStyle(accentColor)
+                                        .lineLimit(1)
                                 }
                             }
+                        }
 
-                            Spacer()
+                        Spacer()
 
-                            VStack(alignment: .trailing, spacing: 2) {
-                                Text(adjustedPrescription.formattedSummary())
-                                    .roundedNumeric(size: 12, weight: .bold)
-                                    .foregroundStyle(.primary)
+                        VStack(alignment: .trailing, spacing: 2) {
+                            Text(adjustedPrescription.formattedSummary())
+                                .font(.caption.weight(.bold))
+                                .monospacedDigit()
+                                .foregroundStyle(.primary)
+                            if phase == .main {
                                 Text(adjustedPrescription.formattedRest())
                                     .font(.caption2.weight(.medium))
                                     .foregroundStyle(.secondary)
                             }
-
-                            Image(systemName: "info.circle")
-                                .font(.caption)
-                                .foregroundStyle(.tertiary)
                         }
-                        .padding(.vertical, 10)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
 
-                    if idx < day.prescriptions.count - 1 {
-                        Divider().padding(.leading, 38)
+                        Image(systemName: "info.circle")
+                            .font(.caption)
+                            .foregroundStyle(.tertiary)
                     }
+                    .padding(.vertical, 10)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+
+                if idx < prescriptions.count - 1 {
+                    Divider().padding(.leading, 38)
                 }
             }
         }
-        .fitTrackCard(padding: 16)
     }
 
     private func isMainLiftPrescription(at index: Int, in prescriptions: [ProgramExercisePrescription]) -> Bool {
         var strengthCount = 0
         for i in 0..<min(index + 1, prescriptions.count) {
             let rx = prescriptions[i]
-            let kind = exerciseMap[rx.exerciseId]?.kind ?? .strength
+            guard rx.resolvedPhase == .main else { continue }
+            let def = exerciseMap[rx.exerciseId]
+            if def?.isMobilityOrWarmup == true { continue }
+            let kind = def?.kind ?? .strength
             if kind == .strength {
                 if i == index {
                     return strengthCount < 2

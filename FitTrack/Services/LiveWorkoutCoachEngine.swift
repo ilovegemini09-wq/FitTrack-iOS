@@ -216,6 +216,7 @@ public enum LiveWorkoutCoachEngine: Sendable {
     ) -> LiveCoachPrompt? {
         guard !draft.exercises.isEmpty else { return nil }
 
+        let defMap = Dictionary(uniqueKeysWithValues: exercises.map { ($0.id, $0) })
         let kindMap = Dictionary(uniqueKeysWithValues: exercises.map { ($0.id, $0.kind) })
         var uncompletedWorkingSets = 0
         var hasRemainingWeightedStrengthSets = false
@@ -224,6 +225,10 @@ public enum LiveWorkoutCoachEngine: Sendable {
         var incompleteExerciseCount = 0
 
         for ex in draft.exercises {
+            let logPhase = draft.exercisePhasesByLogID[ex.id] ?? .main
+            if logPhase != .main || (defMap[ex.exerciseId]?.isMobilityOrWarmup == true) {
+                continue
+            }
             let kind = kindMap[ex.exerciseId] ?? .strength
             let hasUncompleted = ex.sets.contains(where: { !$0.completed })
             if hasUncompleted {
@@ -255,10 +260,13 @@ public enum LiveWorkoutCoachEngine: Sendable {
 
         guard uncompletedWorkingSets > 0 else { return nil }
 
-        let hasDroppableTrailingAccessory = draft.exercises.count > 1
-            && !(draft.exercises.last?.sets.contains(where: \.completed) ?? true)
-        let keptAfterTrim = trimKeptExercises(from: draft.exercises)
-        let canTrimToCurrentPlusOne = draft.exercises.count > keptAfterTrim.count
+        let mainExercises = draft.exercises.filter {
+            (draft.exercisePhasesByLogID[$0.id] ?? .main) == .main && !(defMap[$0.exerciseId]?.isMobilityOrWarmup ?? false)
+        }
+        let hasDroppableTrailingAccessory = mainExercises.count > 1
+            && !(mainExercises.last?.sets.contains(where: \.completed) ?? true)
+        let keptAfterTrim = trimKeptExercises(from: mainExercises)
+        let canTrimToCurrentPlusOne = mainExercises.count > keptAfterTrim.count
         let dismissed = Set(draft.dismissedCoachPromptIDs)
 
         // Priority 1: Frequent Long Rest Overruns

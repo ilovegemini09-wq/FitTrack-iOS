@@ -223,4 +223,34 @@ extension DataStore {
         programCoachState = next
         persistence.saveProgramCoachState(next)
     }
+
+    public func updateActiveProgramPreferences(
+        programId: String,
+        minutesPerSession: Int,
+        includeWarmupAndCooldown: Bool
+    ) {
+        let clampedMinutes = max(30, min(120, minutesPerSession))
+        var nextSurvey = (activeProgramState?.programId == programId ? activeProgramState?.appliedSurvey : nil)
+            ?? lastOnboardingSurvey
+            ?? .default
+        nextSurvey.minutesPerSession = clampedMinutes
+        nextSurvey.includeWarmupAndCooldown = includeWarmupAndCooldown
+        nextSurvey.injuryProfile = injuryProfile
+
+        lastOnboardingSurvey = nextSurvey
+        persistence.saveOnboardingSurvey(nextSurvey)
+
+        if var state = activeProgramState, state.programId == programId {
+            state.appliedSurvey = nextSurvey
+            activeProgramState = state
+            persistence.saveActiveProgramState(state)
+        }
+
+        if let adapted = resolvedProgram(id: programId),
+           routines.contains(where: { $0.programId == programId }) {
+            _ = importProgramToRoutines(adapted)
+        }
+
+        publishWidgetSnapshot()
+    }
 }

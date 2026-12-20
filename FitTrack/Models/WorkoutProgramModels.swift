@@ -49,6 +49,44 @@ public enum ProgramLevel: String, Codable, CaseIterable, Identifiable, Hashable,
     }
 }
 
+public enum WorkoutPhase: String, Codable, CaseIterable, Identifiable, Hashable, Sendable {
+    case warmup
+    case main
+    case cooldown
+
+    public var id: String { rawValue }
+
+    public func localizedTitle(locale: Locale = AppLocalization.currentLocale) -> String {
+        switch self {
+        case .warmup: return L10n.string("Warm-Up", locale: locale)
+        case .main: return L10n.string("Main Workout", locale: locale)
+        case .cooldown: return L10n.string("Cool-Down & Stretch", locale: locale)
+        }
+    }
+
+    public var iconName: String {
+        switch self {
+        case .warmup: return "flame.fill"
+        case .main: return "dumbbell.fill"
+        case .cooldown: return "wind"
+        }
+    }
+
+    public var accentColor: Color {
+        switch self {
+        case .warmup: return Color(hex: 0xF59E0B)
+        case .main: return AppTheme.electricBlue
+        case .cooldown: return AppTheme.tealCyan
+        }
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        let raw = try container.decode(String.self)
+        self = WorkoutPhase(rawValue: raw) ?? .main
+    }
+}
+
 public struct ProgramExercisePrescription: Codable, Identifiable, Equatable, Hashable, Sendable {
     public var id: String
     public var exerciseId: String
@@ -58,6 +96,8 @@ public struct ProgramExercisePrescription: Codable, Identifiable, Equatable, Has
     public var targetRPE: Double?
     public var targetDurationMin: Int?
     public var noteKey: String?
+    public var phase: WorkoutPhase?
+    public var targetHoldSec: Int?
 
     public init(
         id: String? = nil,
@@ -67,7 +107,9 @@ public struct ProgramExercisePrescription: Codable, Identifiable, Equatable, Has
         restSec: Int,
         targetRPE: Double? = nil,
         targetDurationMin: Int? = nil,
-        noteKey: String? = nil
+        noteKey: String? = nil,
+        phase: WorkoutPhase? = nil,
+        targetHoldSec: Int? = nil
     ) {
         self.id = id ?? "\(exerciseId)-\(sets)-\(repRange)"
         self.exerciseId = exerciseId
@@ -77,7 +119,41 @@ public struct ProgramExercisePrescription: Codable, Identifiable, Equatable, Has
         self.targetRPE = targetRPE
         self.targetDurationMin = targetDurationMin
         self.noteKey = noteKey
+        self.phase = phase
+        self.targetHoldSec = targetHoldSec
     }
+
+    private enum CodingKeys: String, CodingKey {
+        case id
+        case exerciseId
+        case sets
+        case repRange
+        case restSec
+        case targetRPE
+        case targetDurationMin
+        case noteKey
+        case phase
+        case targetHoldSec
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let exerciseId = try c.decode(String.self, forKey: .exerciseId)
+        let sets = try c.decode(Int.self, forKey: .sets)
+        let repRange = try c.decode(String.self, forKey: .repRange)
+        self.id = try c.decodeIfPresent(String.self, forKey: .id) ?? "\(exerciseId)-\(sets)-\(repRange)"
+        self.exerciseId = exerciseId
+        self.sets = sets
+        self.repRange = repRange
+        self.restSec = try c.decode(Int.self, forKey: .restSec)
+        self.targetRPE = try c.decodeIfPresent(Double.self, forKey: .targetRPE)
+        self.targetDurationMin = try c.decodeIfPresent(Int.self, forKey: .targetDurationMin)
+        self.noteKey = try c.decodeIfPresent(String.self, forKey: .noteKey)
+        self.phase = try c.decodeIfPresent(WorkoutPhase.self, forKey: .phase)
+        self.targetHoldSec = try c.decodeIfPresent(Int.self, forKey: .targetHoldSec)
+    }
+
+    public var resolvedPhase: WorkoutPhase { phase ?? .main }
 
     public var defaultRepsValue: Int {
         let digits = repRange.prefix(while: { $0.isNumber })
@@ -98,7 +174,7 @@ public struct ProgramExercisePrescription: Codable, Identifiable, Equatable, Has
     public func formattedSummary(locale: Locale = AppLocalization.currentLocale) -> String {
         let repDisplay = localizedRepRange(locale: locale)
         var base = "\(sets) × \(repDisplay)"
-        if let targetRPE {
+        if let targetRPE, resolvedPhase == .main {
             base += " · RPE \(UnitConverter.formatNumber(targetRPE))"
         }
         return base
@@ -151,6 +227,26 @@ public struct ProgramDay: Codable, Identifiable, Equatable, Hashable, Sendable {
 
     public var totalSets: Int {
         prescriptions.reduce(0) { $0 + $1.sets }
+    }
+
+    public var warmupPrescriptions: [ProgramExercisePrescription] {
+        prescriptions.filter { $0.resolvedPhase == .warmup }
+    }
+
+    public var mainPrescriptions: [ProgramExercisePrescription] {
+        prescriptions.filter { $0.resolvedPhase == .main }
+    }
+
+    public var cooldownPrescriptions: [ProgramExercisePrescription] {
+        prescriptions.filter { $0.resolvedPhase == .cooldown }
+    }
+
+    public var mainTotalSets: Int {
+        mainPrescriptions.reduce(0) { $0 + $1.sets }
+    }
+
+    public var hasMobilityPhases: Bool {
+        !warmupPrescriptions.isEmpty || !cooldownPrescriptions.isEmpty
     }
 
     public func localizedTitle(locale: Locale = AppLocalization.currentLocale) -> String {

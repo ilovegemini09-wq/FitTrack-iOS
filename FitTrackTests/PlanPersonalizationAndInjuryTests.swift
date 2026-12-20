@@ -35,8 +35,11 @@ final class PlanPersonalizationAndInjuryTests: XCTestCase {
         XCTAssertEqual(result.recommendedWeeklyWorkouts, 4)
         XCTAssertEqual(result.topProgram.minutesPerSession, 60)
         for day in result.topProgram.days {
-            XCTAssertEqual(day.estimatedMinutes, 60)
-            XCTAssertGreaterThanOrEqual(day.prescriptions.count, 5)
+            XCTAssertEqual(day.mainPrescriptions.count, 5, "60-min day should have 5 main lifts")
+            XCTAssertFalse(day.warmupPrescriptions.isEmpty, "Personalized day should include warm-up drills")
+            XCTAssertFalse(day.cooldownPrescriptions.isEmpty, "Personalized day should include cool-down stretches")
+            XCTAssertGreaterThanOrEqual(day.estimatedMinutes, 45)
+            XCTAssertLessThanOrEqual(day.estimatedMinutes, 70)
         }
         XCTAssertEqual(result.topProgram.scheduleBadgeKey, "4 days/wk")
     }
@@ -293,5 +296,96 @@ final class PlanPersonalizationAndInjuryTests: XCTestCase {
         let resolved = try XCTUnwrap(store.resolvedProgram(id: adapted3Day.id))
         let allResolvedIDs = resolved.days.flatMap { $0.prescriptions.map(\.exerciseId) }
         XCTAssertFalse(allResolvedIDs.contains("overhead-press"), "Stale override bypassed new shoulder injury")
+    }
+
+    func testFiveDurationTiersScaleMonotonicallyAndRespectMobilityToggle() throws {
+        let base = try XCTUnwrap(ProgramCatalog.program(id: "program-ul-hypertrophy-4d"))
+        var prevMainCount = 0
+        var prevEstimated = 0
+
+        for minutes in [30, 45, 60, 90, 120] {
+            let survey = OnboardingSurveyInput(
+                primaryGoal: .muscleBuilding,
+                experienceLevel: .intermediate,
+                daysPerWeek: 4,
+                minutesPerSession: minutes,
+                equipment: .fullGym,
+                includeWarmupAndCooldown: true
+            )
+            let adapted = ProgramPersonalizer.adapt(base, for: survey, injuryProfile: .none).program
+            let day = try XCTUnwrap(adapted.days.first)
+            XCTAssertEqual(adapted.minutesPerSession, minutes)
+            XCTAssertGreaterThanOrEqual(day.mainPrescriptions.count, prevMainCount, "Main lifts should not shrink at \(minutes)m")
+            XCTAssertGreaterThanOrEqual(day.estimatedMinutes, prevEstimated, "Estimated time should grow with \(minutes)m tier")
+            XCTAssertFalse(day.warmupPrescriptions.isEmpty)
+            XCTAssertFalse(day.cooldownPrescriptions.isEmpty)
+            if minutes == 60 {
+                XCTAssertEqual(day.mainPrescriptions.count, 5)
+            }
+            if minutes == 90 {
+                XCTAssertGreaterThanOrEqual(day.mainPrescriptions.count, 7)
+            }
+            if minutes == 120 {
+                XCTAssertGreaterThanOrEqual(day.mainPrescriptions.count, 9)
+            }
+            prevMainCount = day.mainPrescriptions.count
+            prevEstimated = day.estimatedMinutes
+        }
+
+        // Toggle OFF mobility -> main prescriptions only
+        let noMobilitySurvey = OnboardingSurveyInput(
+            primaryGoal: .muscleBuilding,
+            experienceLevel: .intermediate,
+            daysPerWeek: 4,
+            minutesPerSession: 60,
+            equipment: .fullGym,
+            includeWarmupAndCooldown: false
+        )
+        let adaptedNoMob = ProgramPersonalizer.adapt(base, for: noMobilitySurvey, injuryProfile: .none).program
+        for day in adaptedNoMob.days {
+            XCTAssertTrue(day.warmupPrescriptions.isEmpty)
+            XCTAssertTrue(day.cooldownPrescriptions.isEmpty)
+            XCTAssertFalse(day.hasMobilityPhases)
+        }
+    }
+
+    @MainActor
+    func testUpdateActiveProgramPreferencesAndMobilityWorkflow() throws {
+        let tempDir = try makeTempDirectory()
+        defer { try? FileManager.default.removeItem(at: tempDir) }
+        let store = makeStore(tempDir: tempDir)
+
+        let base = try XCTUnwrap(ProgramCatalog.program(id: "program-ul-hypertrophy-4d"))
+        let initialSurvey = OnboardingSurveyInput(
+            primaryGoal: .muscleBuilding,
+            experienceLevel: .intermediate,
+            daysPerWeek: 4,
+            minutesPerSession: 60,
+            equipment: .fullGym,
+            includeWarmupAndCooldown: true
+        )
+        store.pinActiveProgram(base, appliedSurvey: initialSurvey)
+        let adapted60 = try XCTUnwrap(store.resolvedProgram(id: base.id))
+        _ = store.importProgramToRoutines(adapted60)
+
+        store.updateActiveProgramPreferences(
+            programId: base.id,
+            minutesPerSession: 90,
+            includeWarmupAndCooldown: true
+        )
+        let adapted90 = try XCTUnwrap(store.resolvedProgram(id: base.id))
+        XCTAssertEqual(adapted90.minutesPerSession, 90)
+        XCTAssertGreaterThanOrEqual(adapted90.days[0].mainPrescriptions.count, 7)
+
+        // Starting the day tags warmup/cooldown phases and supports skip/toggle
+        store.startProgramDay(adapted90.days[0], program: adapted90)
+        let draft = try XCTUnwrap(store.activeDraft)
+        let warmupLog = try XCTUnwrap(draft.exercises.first { draft.exercisePhasesByLogID[$0.id] == .warmup })
+        store.toggleMobilityExerciseCompleted(logId: warmupLog.id)
+        XCTAssertTrue(try XCTUnwrap(store.activeDraft?.exercises.first(where: { $0.id == warmupLog.id })).sets.allSatisfy(\.completed))
+
+        store.skipWorkoutPhase(.cooldown)
+        let afterSkip = try XCTUnwrap(store.activeDraft)
+        XCTAssertTrue(afterSkip.exercises.allSatisfy { afterSkip.exercisePhasesByLogID[$0.id] != .cooldown })
     }
 }

@@ -115,6 +115,8 @@ public struct ActiveWorkoutView: View {
                         }
                         .frame(maxWidth: .infinity)
                         .fitTrackCard(padding: 24)
+                    } else if draft.exercises.contains(where: { (draft.exercisePhasesByLogID[$0.id] ?? .main) != .main }) {
+                        phaseGroupedExerciseSections(draft: draft)
                     } else if layout.workoutExerciseColumns == 2 {
                         let cols = Array(repeating: GridItem(.flexible(), spacing: 14), count: 2)
                         LazyVGrid(columns: cols, alignment: .leading, spacing: 14) {
@@ -1740,5 +1742,102 @@ public struct ActiveWorkoutView: View {
                 }
             }
         )
+    }
+
+    @ViewBuilder
+    private func phaseGroupedExerciseSections(draft: ActiveWorkoutDraft) -> some View {
+        let warmupLogs = draft.exercises.filter { (draft.exercisePhasesByLogID[$0.id] ?? .main) == .warmup }
+        let mainLogs = draft.exercises.filter { (draft.exercisePhasesByLogID[$0.id] ?? .main) == .main }
+        let cooldownLogs = draft.exercises.filter { (draft.exercisePhasesByLogID[$0.id] ?? .main) == .cooldown }
+
+        if !warmupLogs.isEmpty {
+            let hasIncomplete = warmupLogs.contains { !$0.sets.allSatisfy(\.completed) }
+            WorkoutPhaseSectionHeader(
+                phase: .warmup,
+                countText: L10n.format("%lld drills", locale: store.resolvedLocale, warmupLogs.count),
+                skipTitle: hasIncomplete ? L10n.string("Skip Warm-Up", locale: store.resolvedLocale) : nil,
+                onSkip: hasIncomplete ? {
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.82)) {
+                        store.skipWorkoutPhase(.warmup)
+                    }
+                } : nil
+            )
+            ForEach(warmupLogs) { exLog in
+                MobilityChecklistCardView(
+                    exLog: exLog,
+                    exercise: exerciseMap[exLog.exerciseId],
+                    phase: .warmup,
+                    targetHoldSec: draft.targetHoldSecByLogID[exLog.id],
+                    onInspect: {
+                        if let def = exerciseMap[exLog.exerciseId] {
+                            detailExercise = def
+                        }
+                    },
+                    onToggleComplete: {
+                        store.toggleMobilityExerciseCompleted(logId: exLog.id)
+                    },
+                    onSkip: {
+                        withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
+                            store.skipMobilityExercise(logId: exLog.id)
+                        }
+                    }
+                )
+            }
+        }
+
+        if !mainLogs.isEmpty {
+            WorkoutPhaseSectionHeader(
+                phase: .main,
+                countText: L10n.format("%lld lifts", locale: store.resolvedLocale, mainLogs.count)
+            )
+            if layout.workoutExerciseColumns == 2 {
+                let cols = Array(repeating: GridItem(.flexible(), spacing: 14), count: 2)
+                LazyVGrid(columns: cols, alignment: .leading, spacing: 14) {
+                    ForEach(mainLogs) { exLog in
+                        exerciseCard(exLog: exLog)
+                            .frame(maxWidth: .infinity, alignment: .topLeading)
+                    }
+                }
+            } else {
+                ForEach(mainLogs) { exLog in
+                    exerciseCard(exLog: exLog)
+                }
+            }
+        }
+
+        if !cooldownLogs.isEmpty {
+            let hasIncomplete = cooldownLogs.contains { !$0.sets.allSatisfy(\.completed) }
+            WorkoutPhaseSectionHeader(
+                phase: .cooldown,
+                countText: L10n.format("%lld stretches", locale: store.resolvedLocale, cooldownLogs.count),
+                skipTitle: hasIncomplete ? L10n.string("Skip Cool-Down", locale: store.resolvedLocale) : nil,
+                onSkip: hasIncomplete ? {
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.82)) {
+                        store.skipWorkoutPhase(.cooldown)
+                    }
+                } : nil
+            )
+            ForEach(cooldownLogs) { exLog in
+                MobilityChecklistCardView(
+                    exLog: exLog,
+                    exercise: exerciseMap[exLog.exerciseId],
+                    phase: .cooldown,
+                    targetHoldSec: draft.targetHoldSecByLogID[exLog.id],
+                    onInspect: {
+                        if let def = exerciseMap[exLog.exerciseId] {
+                            detailExercise = def
+                        }
+                    },
+                    onToggleComplete: {
+                        store.toggleMobilityExerciseCompleted(logId: exLog.id)
+                    },
+                    onSkip: {
+                        withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
+                            store.skipMobilityExercise(logId: exLog.id)
+                        }
+                    }
+                )
+            }
+        }
     }
 }

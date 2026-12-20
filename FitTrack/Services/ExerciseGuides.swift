@@ -1004,6 +1004,131 @@ public enum ExerciseGuides {
             "Snap your feet back outside your hands into an athletic squat stance.",
             "Explode upward into a controlled vertical jump (or stand tall) with soft knees on landing.",
         ],
+        "arm-circles": [
+            "Stand tall with feet hip-width apart and extend both arms straight out to your sides at shoulder height.",
+            "Draw smooth, controlled small-to-medium circles forward, gradually opening your range without shrugging your traps.",
+            "Reverse direction for the same reps or duration, finishing with a few slow shoulder rolls down and back.",
+        ],
+        "band-pull-apart": [
+            "Hold a light resistance band in front of your chest with arms straight and palms facing down, hands shoulder-width apart.",
+            "Squeeze your shoulder blades together and pull the band apart until it lightly touches your sternum.",
+            "Control the return back to center without letting your shoulders round forward or your lower back arch.",
+        ],
+        "band-shoulder-dislocates": [
+            "Grip a light resistance band or broomstick wide in front of your thighs with straight elbows and relaxed neck.",
+            "Keep your ribs down as you slowly lift the band overhead and behind your head only as far as feels pain-free.",
+            "Reverse smoothly back to the front, narrowing the grip slightly over time only as mobility improves.",
+        ],
+        "wall-slides": [
+            "Stand with your heels slightly away from a wall, pressing your lower back, upper back, and head gently against it.",
+            "Raise your elbows and wrists against the wall into a goalpost (W) shape without flaring your ribcage.",
+            "Slowly slide your arms upward into a Y shape, pause briefly, and lower back down with full shoulder-blade control.",
+        ],
+        "scapular-push-up": [
+            "Set up in a high plank with wrists stacked under shoulders, elbows locked straight, and glutes and core braced.",
+            "Let your chest sink slightly toward the floor by gliding your shoulder blades together without bending your elbows.",
+            "Push the floor away to spread your shoulder blades apart and dome your upper back slightly, then repeat smoothly.",
+        ],
+        "cat-cow": [
+            "Start on all fours with hands under shoulders and knees under hips in a neutral spine.",
+            "Inhale as you gently drop your belly, lift your tailbone, and open your chest forward (Cow).",
+            "Exhale as you tuck your pelvis, round your upper back toward the ceiling, and relax your neck (Cat).",
+        ],
+        "thoracic-open-book": [
+            "Lie on your side with hips and knees bent at 90 degrees and both arms stacked straight out in front of you.",
+            "Keeping your top knee pressed down on the floor or a foam roller, open your top arm across your body toward the opposite side.",
+            "Follow your moving hand with your eyes, exhale into a gentle mid-back rotation, then return slowly and repeat both sides.",
+        ],
+        "worlds-greatest-stretch": [
+            "Step into a long forward lunge and place both hands inside your front foot while keeping your back leg straight and glute active.",
+            "Drop your inside elbow lightly toward your front ankle to deepen the hip opener.",
+            "Rotate your chest open toward your front knee, reaching your inside arm skyward, then switch sides smoothly.",
+        ],
+        "leg-swings": [
+            "Stand tall beside a wall or rack for balance and shift weight firmly onto one slightly soft standing leg.",
+            "Keep your core braced and swing your free leg forward and backward in a smooth, controlled pendulum arc.",
+            "Switch to side-to-side swings across your body if desired, then repeat evenly on the opposite leg.",
+        ],
+        "ninety-ninety-hip-switches": [
+            "Sit tall with both knees bent at 90 degrees—one shin in front of you and the other out to the side.",
+            "Keep your chest proud (use fingertips behind you for support if needed) and slowly lift both knees to rotate to the opposite 90/90 position.",
+            "Move deliberately through both hips without forcing end-range pinching, pausing for a beat on each side.",
+        ],
+        "bodyweight-squat-to-stand": [
+            "Stand slightly wider than hip-width, hinge down, and grab underneath your toes or ankles with straight arms.",
+            "Pull your hips down between your knees into a deep squat while lifting your chest tall and keeping heels flat.",
+            "Keep hold of your toes as you gently extend your hips upward for a light hamstring stretch, then flow back into the squat.",
+        ],
+        "inchworm-walkout": [
+            "Stand tall, hinge at the hips with soft knees, and place your palms flat on the floor in front of your feet.",
+            "Walk your hands forward step by step until you reach a strong, level high-plank position with core braced.",
+            "Pause for a second, then walk your hands back toward your feet (or walk feet to hands) and stand tall.",
+        ],
+        "glute-bridge-activation": [
+            "Lie on your back with knees bent, feet planted hip-width apart, and arms relaxed at your sides.",
+            "Drive through your heels and squeeze your glutes to lift your hips until knees, hips, and shoulders form a straight line.",
+            "Pause 2 seconds at the top without arching your lower back, then lower smoothly and repeat.",
+        ],
+        "doorway-chest-stretch": [
+            "Stand in a doorway and place your forearms or palms on the frame with elbows at shoulder height.",
+            "Step one foot gently forward and lean your chest through until you feel a comfortable stretch across your pecs.",
+            "Keep your core braced and shoulders away from your ears while breathing slowly for the full hold.",
+        ],
+        "cross-body-shoulder-stretch": [
+            "Bring one straight arm horizontally across your chest at shoulder height.",
+            "Use your opposite forearm just above or below the elbow joint to draw the arm gently closer to your body.",
+            "Keep the stretched shoulder relaxed downward and breathe steadily before switching sides.",
+        ],
+        "overhead-tricep-stretch": [
+            "Raise one arm overhead, bend your elbow, and let your hand drop gently between your shoulder blades.",
+            "Place your opposite hand on the raised elbow and apply light downward pressure while keeping your ribs tucked.",
+            "Stay tall through your torso without straining your neck, hold steadily, then switch arms.",
+        ],
+        "bicep-wall-stretch": [
+            "Stand beside a wall and place your palm flat behind you at shoulder height with fingers pointing back or slightly down.",
+            "Keep your elbow straight and slowly rotate your chest away from the wall until you feel a mild stretch along the bicep and front shoulder.",
+            "Hold comfortably without pinching the front of the shoulder, then repeat on the opposite side.",
+        ],
+        "childs-pose-lat-stretch": [
+            "Kneel on a mat with big toes touching and knees comfortably wide, then sit your hips back toward your heels.",
+            "Walk both hands far forward across the floor and gently melt your chest toward the mat.",
+            "Breathe deeply into your ribcage and lats—optionally walk both hands slightly left and right to stretch each side.",
+        ],
+        "thread-the-needle": [
+            "Start on all fours with hands under shoulders and knees under hips.",
+            "Slide one arm palm-up underneath your torso along the floor until your shoulder and temple rest lightly on the mat.",
+            "Relax your neck and breathe slowly into the stretch across your upper back and rear shoulder, then switch sides.",
+        ],
+        "kneeling-hip-flexor-stretch": [
+            "Set up in a half-kneeling stance with your back knee cushioned on a mat and front foot flat under your knee.",
+            "Tuck your tailbone under (posterior pelvic tilt) and squeeze your back glute to lock in the hip flexor stretch.",
+            "Shift slightly forward without overarching your lower back, hold steadily, then switch legs.",
+        ],
+        "standing-quad-stretch": [
+            "Stand tall near a wall or rack for balance and pull one heel gently toward your glute by holding the front of your ankle.",
+            "Keep both knees close together and tuck your pelvis slightly to target the front of the thigh cleanly.",
+            "Hold steadily with relaxed shoulders and switch to the other leg.",
+        ],
+        "seated-hamstring-stretch": [
+            "Sit tall on the floor with legs extended straight in front of you and toes gently pulled toward your shins.",
+            "Hinge forward from your hips with a flat back until you feel a comfortable stretch along the back of your thighs.",
+            "Avoid aggressively rounding your lower back; relax your shoulders and breathe slowly throughout the hold.",
+        ],
+        "supine-figure-four-stretch": [
+            "Lie on your back with knees bent, then cross one ankle over the opposite thigh just above the knee.",
+            "Reach behind the uncrossed thigh and gently pull both legs toward your chest while keeping your tailbone heavy on the mat.",
+            "Breathe calmly to release tension in the glutes and outer hip, then switch sides evenly.",
+        ],
+        "standing-calf-wall-stretch": [
+            "Face a wall with both hands planted at chest height and step one leg straight back with your heel pressed firmly into the floor.",
+            "Bend your front knee slightly and lean gently toward the wall until you feel a smooth stretch through the back calf.",
+            "Hold without bouncing, then switch legs.",
+        ],
+        "cobra-abs-stretch": [
+            "Lie face down on a mat with legs extended behind you and palms planted beneath your shoulders.",
+            "Press gently through your hands to lift your chest upward while keeping your hips resting softly on the floor.",
+            "Relax your glutes slightly, keep your shoulders away from your ears, and breathe deeply into your abdomen.",
+        ],
     ]
 
     // MARK: - Vietnamese Pattern Fallback (17 Movement Patterns)
@@ -1895,6 +2020,131 @@ public enum ExerciseGuides {
             "Gồng chặt cơ lõi giữ hông ngang bằng — có thể hạ ngực chạm sàn chống đẩy để tăng thử thách.",
             "Thu bật hai chân về ngay ngoài hai tay vào tư thế squat chuẩn bị.",
             "Bật nhảy thẳng lên có kiểm soát (hoặc đứng thẳng dậy) và tiếp đất êm với gối hơi chùng.",
+        ],
+        "arm-circles": [
+            "Đứng thẳng hai chân rộng bằng hông, dang thẳng hai tay sang ngang ngang vai.",
+            "Xoay hai tay thành vòng tròn nhỏ đến vừa về phía trước một cách êm ái, không nhún vai lên tai.",
+            "Đổi chiều xoay ngược lại với số lần hoặc thời gian tương đương, kết thúc bằng vài vòng xoay vai ra sau.",
+        ],
+        "band-pull-apart": [
+            "Cầm dây kháng lực nhẹ trước ngực, hai tay duỗi thẳng rộng bằng vai và lòng bàn tay hướng xuống.",
+            "Ép chặt hai bả vai vào nhau để kéo giãn dây sang hai bên cho tới khi dây chạm nhẹ giữa ngực.",
+            "Kiểm soát khi đưa tay về vị trí ban đầu, tránh khom vai về trước hoặc ưỡn lưng dưới.",
+        ],
+        "band-shoulder-dislocates": [
+            "Cầm dây kháng lực nhẹ thật rộng phía trước đùi, giữ khuỷu tay thẳng và thả lỏng cổ.",
+            "Giữ chặt cơ lõi và từ từ đưa dây qua đầu ra sau trong biên độ thoải mái, không đau khớp vai.",
+            "Đưa dây mượt mà trở lại phía trước; chỉ thu hẹp tay dần khi độ linh hoạt vai cải thiện.",
+        ],
+        "wall-slides": [
+            "Đứng gót chân cách tường một chút, áp nhẹ lưng dưới, lưng trên và đầu sát vào tường.",
+            "Nâng khuỷu tay và cổ tay áp tường thành hình chữ W mà không ưỡn khung sườn.",
+            "Từ từ trượt tay thẳng lên thành chữ Y, dừng nhẹ 1 giây rồi hạ xuống có kiểm soát.",
+        ],
+        "scapular-push-up": [
+            "Vào tư thế plank cao, cổ tay ngay dưới vai, khuỷu tay giữ thẳng hoàn toàn và gồng chặt mông, bụng.",
+            "Hạ nhẹ ngực xuống gần sàn bằng cách khép hai bả vai lại với nhau mà không gập khuỷu tay.",
+            "Đẩy mạnh mặt sàn để tách hai bả vai ra và hơi gù nhẹ lưng trên, lặp lại đều nhịp.",
+        ],
+        "cat-cow": [
+            "Chống hai tay dưới vai và hai gối dưới hông ở tư thế cột sống trung tính.",
+            "Hít vào, võng nhẹ lưng dưới, mở ngực hướng về trước và nâng nhẹ cằm (tư thế Bò).",
+            "Thở ra, cuộn xương chậu, cong tròn lưng trên hướng lên trần và thả lỏng cổ (tư thế Mèo).",
+        ],
+        "thoracic-open-book": [
+            "Nằm nghiêng với hông và gối gập 90 độ, hai tay chồng lên nhau duỗi thẳng trước ngực.",
+            "Giữ đầu gối trên ép xuống sàn hoặc con lăn, từ từ mở tay trên qua thân sang phía đối diện.",
+            "Đưa mắt nhìn theo bàn tay, thở ra giãn nhẹ lưng giữa rồi trở về chậm và đổi bên.",
+        ],
+        "worlds-greatest-stretch": [
+            "Bước dài chân trước vào tư thế lunge, đặt hai tay sát bên trong bàn chân trước và duỗi thẳng chân sau.",
+            "Hạ nhẹ khuỷu tay bên trong xuống gần mắt cá chân trước để mở sâu khớp hông.",
+            "Xoay ngực mở về phía gối trước và vươn tay lên cao, sau đó đổi bên mượt mà.",
+        ],
+        "leg-swings": [
+            "Đứng cạnh tường hoặc khung tạ để giữ thăng bằng, dồn trọng tâm vững lên chân trụ hơi chùng gối.",
+            "Gồng nhẹ bụng và đá lăng chân còn lại tới trước - ra sau theo nhịp con lắc có kiểm soát.",
+            "Có thể đá lăng ngang sang hai bên để mở khớp hông rồi đổi đều sang chân còn lại.",
+        ],
+        "ninety-ninety-hip-switches": [
+            "Ngồi thẳng lưng với hai gối gập 90 độ — một cẳng chân phía trước và chân kia mở ngang sang bên.",
+            "Giữ ngực mở (có thể chống nhẹ ngón tay sau lưng nếu cần), từ từ đảo hai đầu gối chuyển sang bên 90/90 đối diện.",
+            "Di chuyển có kiểm soát quanh khớp hông, không ép đau và dừng nhẹ 1 giây ở mỗi bên.",
+        ],
+        "bodyweight-squat-to-stand": [
+            "Đứng rộng hơn hông một chút, gập người xuống nắm lấy mũi chân hoặc cổ chân với hai tay thẳng.",
+            "Hạ hông xuống sâu giữa hai gối thành tư thế squat đồng thời nâng ngực thẳng và giữ gót chân bám sàn.",
+            "Vẫn giữ tay ở mũi chân, đẩy hông lên cao để kéo giãn nhẹ đùi sau rồi lặp lại mượt mà.",
+        ],
+        "inchworm-walkout": [
+            "Đứng thẳng, gập hông với gối hơi chùng rồi đặt hai lòng bàn tay phẳng xuống sàn trước mũi chân.",
+            "Dùng tay bò dần về phía trước tới khi vào tư thế plank cao thẳng người và siết chắc cơ lõi.",
+            "Dừng 1 giây rồi bò tay lùi về phía chân và đứng thẳng dậy.",
+        ],
+        "glute-bridge-activation": [
+            "Nằm ngửa trên thảm, gập gối với bàn chân đặt rộng bằng hông và hai tay thả lỏng dọc thân.",
+            "Đạp mạnh gót chân và siết cơ mông nâng hông lên cho tới khi gối - hông - vai tạo thành đường thẳng.",
+            "Giữ 2 giây trên đỉnh mà không võng lưng dưới, sau đó hạ xuống chậm và lặp lại.",
+        ],
+        "doorway-chest-stretch": [
+            "Đứng giữa khung cửa, đặt hai cẳng tay hoặc bàn tay lên khung với khuỷu tay ngang vai.",
+            "Bước nhẹ một chân lên trước và ngả ngực tới cho tới khi cảm nhận lực căng dễ chịu ở cơ ngực.",
+            "Gồng nhẹ cơ lõi, hạ vai tránh rụt cổ và hít thở chậm đều trong suốt thời gian giữ.",
+        ],
+        "cross-body-shoulder-stretch": [
+            "Đưa một tay thẳng ngang qua trước ngực ở độ cao ngang vai.",
+            "Dùng cẳng tay còn lại đỡ phía trên hoặc dưới khuỷu tay rồi kéo nhẹ tay sát vào ngực.",
+            "Giữ vai bên đang giãn thả lỏng xuống dưới, thở đều rồi đổi bên.",
+        ],
+        "overhead-tricep-stretch": [
+            "Giơ một tay qua đầu, gập khuỷu tay sao cho bàn tay thả xuống giữa hai bả vai.",
+            "Dùng tay còn lại đặt lên khuỷu tay và ấn nhẹ xuống trong khi giữ khung sườn thu gọn.",
+            "Giữ lưng thẳng, cổ thoải mái trong suốt thời gian giữ rồi đổi tay.",
+        ],
+        "bicep-wall-stretch": [
+            "Đứng sát bên tường, đặt lòng bàn tay phẳng ra sau ngang vai với các ngón tay hướng ra sau hoặc chếch xuống.",
+            "Giữ khuỷu tay thẳng và từ từ xoay ngực ra xa tường cho tới khi giãn nhẹ tay trước và mặt trước vai.",
+            "Duy trì ở mức căng dễ chịu không nhói khớp vai trước rồi đổi bên.",
+        ],
+        "childs-pose-lat-stretch": [
+            "Quỳ trên thảm, hai ngón chân cái chạm nhau và mở rộng hai gối thoải mái, ngồi lùi hông về gót chân.",
+            "Vươn hai tay thật dài về phía trước trên sàn và từ từ thả ngực hạ thấp xuống thảm.",
+            "Hít thở sâu vào khung sườn và cơ xô — có thể dịch hai tay sang trái và phải để giãn kỹ từng bên.",
+        ],
+        "thread-the-needle": [
+            "Bắt đầu ở tư thế chống hai tay hai gối dưới vai và hông.",
+            "Luồn một tay ngửa lòng bàn tay xuống dưới thân người cho tới khi vai và thái dương tựa nhẹ lên thảm.",
+            "Thả lỏng cổ, hít thở sâu cảm nhận lưng trên và vai sau được kéo giãn rồi đổi bên.",
+        ],
+        "kneeling-hip-flexor-stretch": [
+            "Quỳ một gối lên thảm (có thể lót đệm), chân trước đặt vuông góc với sàn ngay dưới gối.",
+            "Cuộn nhẹ xương chậu ra sau và siết mông chân quỳ để khóa đúng nhóm cơ gập hông.",
+            "Đẩy nhẹ hông về trước mà không ưỡn lưng dưới, giữ đều rồi đổi chân.",
+        ],
+        "standing-quad-stretch": [
+            "Đứng thẳng gần tường hoặc khung tạ để giữ thăng bằng, nắm cổ chân kéo nhẹ gót chân về phía mông.",
+            "Giữ hai gối gần sát nhau và cuộn nhẹ xương chậu để giãn sâu cơ đùi trước.",
+            "Thả lỏng vai, giữ đều nhịp thở rồi đổi sang chân còn lại.",
+        ],
+        "seated-hamstring-stretch": [
+            "Ngồi thẳng lưng trên sàn với hai chân duỗi thẳng phía trước, mũi chân hơi hướng về phía ống đồng.",
+            "Gập người từ khớp hông giữ lưng thẳng cho tới khi cảm nhận lực giãn vừa phải dọc đùi sau.",
+            "Tránh cong gù lưng dưới quá mức; thả lỏng vai và thở chậm đều.",
+        ],
+        "supine-figure-four-stretch": [
+            "Nằm ngửa gập gối, bắt chéo một mắt cá chân lên đùi chân kia ngay phía trên đầu gối.",
+            "Luồn tay nắm phía sau đùi chân trụ và kéo nhẹ hai chân về phía ngực trong khi giữ xương cụt bám thảm.",
+            "Hít thở sâu giúp giải phóng căng cứng cơ mông và hông ngoài rồi đổi bên đều nhau.",
+        ],
+        "standing-calf-wall-stretch": [
+            "Đứng đối diện tường, chống hai tay ngang ngực và bước thẳng một chân ra sau với gót chân ép chặt xuống sàn.",
+            "Gập nhẹ gối trước và ngả người tới tường cho tới khi cảm nhận cơ bắp chân sau căng đều.",
+            "Giữ nguyên tư thế không nhún giật rồi đổi chân.",
+        ],
+        "cobra-abs-stretch": [
+            "Nằm sấp trên thảm, hai chân duỗi thẳng ra sau và hai lòng bàn tay đặt ngay dưới vai.",
+            "Nhấn nhẹ tay nâng ngực lên cao trong khi vẫn giữ hông áp êm trên sàn.",
+            "Thả lỏng nhẹ cơ mông, hạ vai xa tai và hít thở sâu để kéo giãn toàn bộ vùng bụng.",
         ],
     ]
 }

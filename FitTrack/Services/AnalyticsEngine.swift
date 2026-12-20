@@ -156,6 +156,9 @@ public enum AnalyticsEngine {
         window: StatsTimeframe.ResolvedWindow
     ) -> [ExerciseProgressPoint] {
         let exDef = exercises.first(where: { $0.id == exerciseId })
+        if exDef?.isMobilityOrWarmup == true {
+            return []
+        }
         let isUnilateral = exDef?.isUnilateral ?? false
         let volumeMultiplier = isUnilateral ? 2.0 : 1.0
 
@@ -256,6 +259,9 @@ public enum AnalyticsEngine {
         for w in chronological {
             for log in w.exercises {
                 let def = exMap[log.exerciseId]
+                if def?.isMobilityOrWarmup == true {
+                    continue
+                }
                 let exName = def.map { ExerciseLocalization.localizedName(for: $0) } ?? log.exerciseId
                 let kind = def?.kind ?? .strength
 
@@ -405,7 +411,11 @@ public enum AnalyticsEngine {
 
         for w in workouts {
             for log in w.exercises {
-                let kind = exMap[log.exerciseId]?.kind ?? .strength
+                let def = exMap[log.exerciseId]
+                if def?.isMobilityOrWarmup == true {
+                    continue
+                }
+                let kind = def?.kind ?? .strength
                 switch kind {
                 case .cardio:
                     for s in log.sets where s.completed {
@@ -487,10 +497,13 @@ public enum AnalyticsEngine {
         for w in filtered {
             for log in w.exercises {
                 let def = exMap[log.exerciseId]
+                if def?.isMobilityOrWarmup == true {
+                    continue
+                }
                 let group = def?.muscleGroup ?? .chest
                 let isUnilateral = def?.isUnilateral ?? false
                 var entry = counts[group] ?? (0, 0)
-                for s in log.sets where s.completed {
+                for s in log.sets where s.completed && s.setType != .warmup {
                     entry.sets += 1
                     entry.volumeKg += computeSetVolume(s, isUnilateral: isUnilateral)
                     totalSets += 1

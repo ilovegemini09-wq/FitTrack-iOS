@@ -82,6 +82,21 @@ public enum SetRecommendationEngine: Sendable {
         locale: Locale = AppLocalization.currentLocale
     ) -> RecommendationResult {
         let nowMs = Int(Date().timeIntervalSince1970 * 1000)
+        if exercise.isMobilityOrWarmup || (prescription?.resolvedPhase ?? .main) != .main {
+            let count = max(1, prescription?.sets ?? 1)
+            let reps = prescription?.defaultRepsValue ?? (prescription?.targetHoldSec != nil ? 1 : 10)
+            let sets = (0..<count).map { idx in
+                WorkoutSet(
+                    id: "set_\(nowMs)_\(idx)_\(UUID().uuidString.prefix(8))",
+                    weightKg: 0,
+                    reps: reps,
+                    durationSec: prescription?.targetHoldSec,
+                    setType: .warmup,
+                    completed: false
+                )
+            }
+            return RecommendationResult(sets: sets, hintText: nil)
+        }
         let recent = recentExerciseSessions(workouts: workouts, exerciseId: exercise.id, limit: 3)
 
         if let prev = recent.first, !prev.isEmpty {

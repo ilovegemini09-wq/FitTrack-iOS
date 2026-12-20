@@ -100,6 +100,13 @@ final class LocalizationTests: XCTestCase {
         XCTAssertTrue(ExerciseLocalization.matchesSearch(stairClimber, query: "leo cau thang"))
         XCTAssertTrue(ExerciseLocalization.matchesSearch(kickback, query: "da mong"))
         XCTAssertTrue(ExerciseLocalization.matchesSearch(abduction, query: "banh dui"))
+
+        let catCow = SeedData.defaultExercises.first { $0.id == "cat-cow" }!
+        let chestStretch = SeedData.defaultExercises.first { $0.id == "doorway-chest-stretch" }!
+        XCTAssertEqual(catCow.resolvedRole, .warmup)
+        XCTAssertEqual(chestStretch.resolvedRole, .stretch)
+        XCTAssertTrue(ExerciseLocalization.matchesSearch(catCow, query: "khoi dong"))
+        XCTAssertTrue(ExerciseLocalization.matchesSearch(chestStretch, query: "gian co"))
     }
 
     func testVietnameseSlugGeneration() {
@@ -108,7 +115,7 @@ final class LocalizationTests: XCTestCase {
     }
 
     func testAllBuiltInExercisesHaveVietnameseGuides() {
-        XCTAssertEqual(SeedData.defaultExercises.count, 112)
+        XCTAssertEqual(SeedData.defaultExercises.count, 137)
         for ex in SeedData.defaultExercises {
             XCTAssertNotNil(ExerciseGuides.curatedGuides[ex.id], "Curated EN guide missing for \(ex.id)")
             XCTAssertNotNil(ExerciseGuides.curatedGuidesVI[ex.id], "Curated VI guide missing for \(ex.id)")

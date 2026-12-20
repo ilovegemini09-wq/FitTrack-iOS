@@ -478,7 +478,7 @@ final class OnboardingAndRecommenderTests: XCTestCase {
         XCTAssertEqual(vm.step, .trainingProfile)
         vm.selectExperienceTier(.experienced)
         vm.scheduleOption = .fourDays
-        vm.durationOption = .standard
+        vm.durationOption = .oneHour
         vm.equipment = .fullGym
 
         vm.goNext()
@@ -640,7 +640,16 @@ final class OnboardingAndRecommenderTests: XCTestCase {
         }
         for dur in OnboardingDurationOption.allCases {
             XCTAssertNotEqual(dur.localizedTitle(locale: en), dur.localizedTitle(locale: vi))
+            XCTAssertNotEqual(dur.shortPillLabel(locale: en), dur.shortPillLabel(locale: vi))
+            XCTAssertNotEqual(dur.localizedSummary(includeMobility: true, locale: en), dur.localizedSummary(includeMobility: true, locale: vi))
+            XCTAssertNotEqual(dur.localizedSummary(includeMobility: false, locale: en), dur.localizedSummary(includeMobility: false, locale: vi))
         }
+        XCTAssertEqual(OnboardingDurationOption.from(minutes: 30), .quick)
+        XCTAssertEqual(OnboardingDurationOption.from(minutes: 40), .focused)
+        XCTAssertEqual(OnboardingDurationOption.from(minutes: 50), .focused)
+        XCTAssertEqual(OnboardingDurationOption.from(minutes: 60), .oneHour)
+        XCTAssertEqual(OnboardingDurationOption.from(minutes: 90), .fullVolume)
+        XCTAssertEqual(OnboardingDurationOption.from(minutes: 120), .extended)
         for gender in BiologicalSexOption.allCases {
             XCTAssertNotEqual(
                 OnboardingPresentationHelper.genderOptionTitle(for: gender, locale: en),

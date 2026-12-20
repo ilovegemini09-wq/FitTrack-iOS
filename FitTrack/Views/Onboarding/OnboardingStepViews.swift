@@ -342,18 +342,52 @@ struct OnboardingTrainingProfileStepView: View {
                 sectionTitle("Session Length")
                     .padding(.top, 4)
 
-                HStack(spacing: 8) {
+                HStack(spacing: 6) {
                     ForEach(OnboardingDurationOption.allCases) { option in
                         pillChoiceButton(
-                            title: option.localizedTitle(locale: store.resolvedLocale),
+                            title: option.shortPillLabel(locale: store.resolvedLocale),
                             isSelected: viewModel.durationOption == option,
                             accent: AppTheme.electricBlue
                         ) {
-                            UISelectionFeedbackGenerator().selectionChanged()
                             viewModel.durationOption = option
                         }
                     }
                 }
+                .sensoryFeedback(.selection, trigger: viewModel.durationOption)
+
+                Text("\(viewModel.durationOption.localizedTitle(locale: store.resolvedLocale)) · \(viewModel.durationOption.localizedSummary(includeMobility: viewModel.includeWarmupAndCooldown, locale: store.resolvedLocale))")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .contentTransition(.numericText())
+
+                Toggle(isOn: $viewModel.includeWarmupAndCooldown) {
+                    HStack(spacing: 12) {
+                        Image(systemName: "figure.flexibility")
+                            .font(.callout.weight(.semibold))
+                            .foregroundStyle(AppTheme.tealCyan)
+                            .frame(width: 34, height: 34)
+                            .background(AppTheme.tealCyan.opacity(0.14))
+                            .clipShape(Circle())
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(L10n.string("Include Warm-Up & Cool-Down", locale: store.resolvedLocale))
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(.primary)
+                            Text(L10n.string("Adds muscle-matched dynamic drills at the start and stretches at the end", locale: store.resolvedLocale))
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                .tint(AppTheme.tealCyan)
+                .padding(14)
+                .background(AppTheme.cardBackground(for: colorScheme))
+                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        .stroke(AppTheme.cardBorder(for: colorScheme), lineWidth: 1)
+                )
+                .sensoryFeedback(.selection, trigger: viewModel.includeWarmupAndCooldown)
             }
 
             // Equipment Access

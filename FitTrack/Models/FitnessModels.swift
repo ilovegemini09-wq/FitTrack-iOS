@@ -161,6 +161,28 @@ public enum SetType: String, Codable, CaseIterable, Identifiable, Hashable, Send
 
 // MARK: - Core Domain Models (100% JSON Compatible with fitness.ts)
 
+public enum ExerciseRole: String, Codable, CaseIterable, Identifiable, Hashable, Sendable {
+    case standard
+    case warmup
+    case stretch
+
+    public var id: String { rawValue }
+
+    public func localizedTitle(locale: Locale = AppLocalization.currentLocale) -> String {
+        switch self {
+        case .standard: return L10n.string("Standard", locale: locale)
+        case .warmup: return L10n.string("Warm-Up", locale: locale)
+        case .stretch: return L10n.string("Stretching", locale: locale)
+        }
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        let raw = try container.decode(String.self)
+        self = ExerciseRole(rawValue: raw) ?? .standard
+    }
+}
+
 public struct ExerciseDefinition: Codable, Identifiable, Equatable, Hashable, Sendable {
     public var id: String
     public var name: String
@@ -172,6 +194,7 @@ public struct ExerciseDefinition: Codable, Identifiable, Equatable, Hashable, Se
     public var isUnilateral: Bool?
     public var youtubeUrl: String?
     public var instructions: [String]?
+    public var role: ExerciseRole?
 
     public init(
         id: String,
@@ -183,7 +206,8 @@ public struct ExerciseDefinition: Codable, Identifiable, Equatable, Hashable, Se
         isCustom: Bool? = nil,
         isUnilateral: Bool? = nil,
         youtubeUrl: String? = nil,
-        instructions: [String]? = nil
+        instructions: [String]? = nil,
+        role: ExerciseRole? = nil
     ) {
         self.id = id
         self.name = name
@@ -195,7 +219,12 @@ public struct ExerciseDefinition: Codable, Identifiable, Equatable, Hashable, Se
         self.isUnilateral = isUnilateral
         self.youtubeUrl = youtubeUrl
         self.instructions = instructions
+        self.role = role
     }
+
+    public var resolvedRole: ExerciseRole { role ?? .standard }
+
+    public var isMobilityOrWarmup: Bool { resolvedRole != .standard }
 }
 
 public enum CardioGait: String, Codable, CaseIterable, Identifiable, Hashable, Sendable {

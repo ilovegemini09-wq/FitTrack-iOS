@@ -103,4 +103,39 @@ final class AnalyticsEngineTests: XCTestCase {
         XCTAssertEqual(series.count, 3)
         XCTAssertEqual(series[2].movingAvg7d, 79.0, accuracy: 0.01)
     }
+
+    func testMobilityExercisesExcludedFromMuscleSplitAndPRs() {
+        let bench = ExerciseDefinition(id: "bench", name: "Bench", muscleGroup: .chest, equipment: "Barbell", kind: .strength)
+        let chestStretch = ExerciseDefinition(id: "doorway-chest-stretch", name: "Doorway Chest Stretch", muscleGroup: .chest, equipment: "Bodyweight", kind: .reps, role: .stretch)
+
+        let session = WorkoutSession(
+            id: "w_mob",
+            title: "Upper",
+            date: "2026-12-10",
+            startedAt: "2026-12-10T10:00:00Z",
+            durationSec: 3600,
+            exercises: [
+                WorkoutExerciseLog(
+                    id: "l1",
+                    exerciseId: "bench",
+                    sets: [WorkoutSet(id: "s1", weightKg: 80, reps: 8, completed: true)]
+                ),
+                WorkoutExerciseLog(
+                    id: "l2",
+                    exerciseId: "doorway-chest-stretch",
+                    sets: [
+                        WorkoutSet(id: "s2", weightKg: 0, reps: 1, durationSec: 45, setType: .warmup, completed: true),
+                        WorkoutSet(id: "s3", weightKg: 0, reps: 1, durationSec: 45, completed: true),
+                    ]
+                ),
+            ]
+        )
+
+        let split = AnalyticsEngine.computeMuscleGroupSplit([session], exercises: [bench, chestStretch], window: StatsTimeframe.standard(.all).resolve())
+        XCTAssertEqual(split.count, 1)
+        XCTAssertEqual(split[0].sets, 1, "Mobility/stretch sets must not inflate working-set muscle split counts.")
+
+        let prs = AnalyticsEngine.computePRTimeline([session, session], exercises: [bench, chestStretch], window: StatsTimeframe.standard(.all).resolve())
+        XCTAssertTrue(prs.allSatisfy { $0.exerciseId != "doorway-chest-stretch" })
+    }
 }

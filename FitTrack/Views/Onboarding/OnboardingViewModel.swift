@@ -119,18 +119,57 @@ public enum OnboardingScheduleOption: Int, CaseIterable, Identifiable, Hashable,
 }
 
 public enum OnboardingDurationOption: Int, CaseIterable, Identifiable, Hashable, Sendable {
-    case short = 40
-    case standard = 50
-    case extended = 60
+    case quick = 30
+    case focused = 45
+    case oneHour = 60
+    case fullVolume = 90
+    case extended = 120
 
     public var id: Int { rawValue }
     public var minutesPerSession: Int { rawValue }
 
+    public static func from(minutes: Int) -> OnboardingDurationOption {
+        switch minutes {
+        case ...35: return .quick
+        case 36...52: return .focused
+        case 53...74: return .oneHour
+        case 75...104: return .fullVolume
+        default: return .extended
+        }
+    }
+
     public func localizedTitle(locale: Locale = AppLocalization.currentLocale) -> String {
         switch self {
-        case .short: return L10n.string("~40 min", locale: locale)
-        case .standard: return L10n.string("~50 min", locale: locale)
-        case .extended: return L10n.string("60+ min", locale: locale)
+        case .quick: return L10n.string("30 min", locale: locale)
+        case .focused: return L10n.string("45 min", locale: locale)
+        case .oneHour: return L10n.string("60 min", locale: locale)
+        case .fullVolume: return L10n.string("90 min", locale: locale)
+        case .extended: return L10n.string("120 min", locale: locale)
+        }
+    }
+
+    public func shortPillLabel(locale: Locale = AppLocalization.currentLocale) -> String {
+        switch self {
+        case .quick: return L10n.string("30m", locale: locale)
+        case .focused: return L10n.string("45m", locale: locale)
+        case .oneHour: return L10n.string("60m", locale: locale)
+        case .fullVolume: return L10n.string("90m", locale: locale)
+        case .extended: return L10n.string("120m", locale: locale)
+        }
+    }
+
+    public func localizedSummary(includeMobility: Bool, locale: Locale = AppLocalization.currentLocale) -> String {
+        switch (self, includeMobility) {
+        case (.quick, true): return L10n.string("3–4 lifts + quick mobility", locale: locale)
+        case (.focused, true): return L10n.string("4 lifts + warm-up & stretch", locale: locale)
+        case (.oneHour, true): return L10n.string("5 lifts + warm-up & stretch", locale: locale)
+        case (.fullVolume, true): return L10n.string("7–8 lifts + full mobility", locale: locale)
+        case (.extended, true): return L10n.string("8–10 lifts + extended mobility", locale: locale)
+        case (.quick, false): return L10n.string("3–4 main lifts only", locale: locale)
+        case (.focused, false): return L10n.string("4 main lifts only", locale: locale)
+        case (.oneHour, false): return L10n.string("5 main lifts only", locale: locale)
+        case (.fullVolume, false): return L10n.string("7–8 main lifts only", locale: locale)
+        case (.extended, false): return L10n.string("8–10 main lifts only", locale: locale)
         }
     }
 }
@@ -301,7 +340,8 @@ public final class OnboardingViewModel {
 
     public var experienceTier: OnboardingExperienceTier = .beginner
     public var scheduleOption: OnboardingScheduleOption = .fourDays
-    public var durationOption: OnboardingDurationOption = .standard
+    public var durationOption: OnboardingDurationOption = .oneHour
+    public var includeWarmupAndCooldown: Bool = true
     public var equipment: TrainingEnvironment = .fullGym
 
     public var selectedInjuryAreas: Set<InjuryArea> = []
@@ -358,13 +398,8 @@ public final class OnboardingViewModel {
             } else {
                 scheduleOption = .fivePlusDays
             }
-            if previous.minutesPerSession <= 44 {
-                durationOption = .short
-            } else if previous.minutesPerSession <= 55 {
-                durationOption = .standard
-            } else {
-                durationOption = .extended
-            }
+            durationOption = OnboardingDurationOption.from(minutes: previous.minutesPerSession)
+            includeWarmupAndCooldown = previous.includeWarmupAndCooldown
             let activeInjury = store.injuryProfile.isActive ? store.injuryProfile : previous.injuryProfile
             selectedInjuryAreas = Set(activeInjury.activeAreas)
             selectedInjuryConditions = Set(activeInjury.selectedConditions)
@@ -623,7 +658,8 @@ public final class OnboardingViewModel {
             currentWeightKg: skippedBiometrics ? nil : currentWeightKg,
             targetWeightKg: skippedBiometrics ? nil : targetWeightKg,
             activityLevel: activityLevel,
-            injuryProfile: injuryProfile
+            injuryProfile: injuryProfile,
+            includeWarmupAndCooldown: includeWarmupAndCooldown
         )
     }
 

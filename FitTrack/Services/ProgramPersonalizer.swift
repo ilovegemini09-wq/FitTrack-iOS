@@ -112,9 +112,10 @@ public enum ProgramPersonalizer: Sendable {
 
         let equipment = survey?.equipment ?? baseProgram.requiredEquipment
         let targetDays = max(2, min(6, survey?.daysPerWeek ?? baseProgram.daysPerWeek))
-        let targetMinutes = max(30, min(90, survey?.minutesPerSession ?? baseProgram.minutesPerSession))
+        let targetMinutes = max(30, min(120, survey?.minutesPerSession ?? baseProgram.minutesPerSession))
         let focusMuscles = survey?.effectiveFocusMuscles ?? []
         let experienceLevel = survey?.experienceLevel ?? baseProgram.level
+        let includeMobility = survey?.includeWarmupAndCooldown ?? false
 
         let exerciseByID = Dictionary(uniqueKeysWithValues: SeedData.defaultExercises.map { ($0.id, $0) })
 
@@ -257,6 +258,30 @@ public enum ProgramPersonalizer: Sendable {
             }
         }
 
+        // 4. Muscle-Matched & Injury-Safe Warm-Up / Cool-Down Phases + Honest Time Estimate
+        adaptedDays = adaptedDays.map { day in
+            var updatedDay = day
+            let mainOnly = updatedDay.prescriptions.filter { $0.resolvedPhase == .main }
+            if includeMobility {
+                let mobility = MobilityPrescriptionBuilder.buildMobilityPhases(
+                    for: mainOnly,
+                    dayId: updatedDay.id,
+                    targetMinutes: targetMinutes,
+                    equipment: equipment,
+                    injuryProfile: effectiveInjury,
+                    exerciseByID: exerciseByID
+                )
+                updatedDay.prescriptions = mobility.warmup + mainOnly + mobility.cooldown
+            } else {
+                updatedDay.prescriptions = mainOnly
+            }
+            updatedDay.estimatedMinutes = MobilityPrescriptionBuilder.estimateDayMinutes(
+                prescriptions: updatedDay.prescriptions,
+                exerciseByID: exerciseByID
+            )
+            return updatedDay
+        }
+
         var adaptedProgram = baseProgram
         adaptedProgram.days = adaptedDays
         adaptedProgram.daysPerWeek = targetDays
@@ -293,7 +318,8 @@ public enum ProgramPersonalizer: Sendable {
         case .muscleBuilding: 6.0
         }
         let weeklyActiveKcal = Int(((Double(weeklyWorkouts * minutesPerSession) * goalMultiplier * weightFactor) / 10.0).rounded() * 10.0)
-        let strengthGainPct = min(28, 12 + weeklyWorkouts * 2 + (minutesPerSession >= 55 ? 2 : 0))
+        let durationBonus = minutesPerSession >= 90 ? 4 : (minutesPerSession >= 55 ? 2 : 0)
+        let strengthGainPct = min(32, 12 + weeklyWorkouts * 2 + durationBonus)
 
         if let current = survey.currentWeightKg,
            let target = survey.targetWeightKg,
@@ -477,7 +503,7 @@ public enum ProgramPersonalizer: Sendable {
 
         // 1) Add up to 2 exercises matching user focusMuscles
         if !focusMuscles.isEmpty {
-            for def in SeedData.defaultExercises where isEquipmentAllowed(def, env: equipment) {
+            for def in SeedData.defaultExercises where !def.isMobilityOrWarmup && isEquipmentAllowed(def, env: equipment) {
                 if focusMuscles.contains(def.muscleGroup) && !used.contains(def.id) {
                     used.insert(def.id)
                     chosen.append(
@@ -497,7 +523,7 @@ public enum ProgramPersonalizer: Sendable {
 
         // 2) Fill up to 5 exercises from goal pool
         for id in preferredPool where chosen.count < 5 {
-            guard !used.contains(id), let def = exerciseByID[id], isEquipmentAllowed(def, env: equipment) else { continue }
+            guard !used.contains(id), let def = exerciseByID[id], !def.isMobilityOrWarmup, isEquipmentAllowed(def, env: equipment) else { continue }
             used.insert(id)
             chosen.append(
                 ProgramExercisePrescription(
@@ -513,7 +539,7 @@ public enum ProgramPersonalizer: Sendable {
 
         // 3) Fallback from any equipment-allowed exercise if still < 4
         if chosen.count < 4 {
-            for def in SeedData.defaultExercises where isEquipmentAllowed(def, env: equipment) && !used.contains(def.id) {
+            for def in SeedData.defaultExercises where !def.isMobilityOrWarmup && isEquipmentAllowed(def, env: equipment) && !used.contains(def.id) {
                 used.insert(def.id)
                 chosen.append(
                     ProgramExercisePrescription(
@@ -561,62 +587,126 @@ public enum ProgramPersonalizer: Sendable {
             }
         }
 
-        if targetMinutes <= 42 {
-            if copy.prescriptions.count > 5 {
-                copy.prescriptions = Array(copy.prescriptions.prefix(5))
-            }
-            copy.prescriptions = copy.prescriptions.map { rx in
+        if targetMinutes <= 35 {
+            // 30 min (Quick Express): 3 focused main lifts, tight rests (<= 60s isolations, <= 90s compound)
+            copy.prescriptions = selectBalancedMainPrescriptions(
+                from: copy.prescriptions,
+                maxCount: 3,
+                focusMuscles: focusMuscles,
+                exerciseByID: exerciseByID
+            )
+            copy.prescriptions = copy.prescriptions.enumerated().map { idx, rx in
                 var p = rx
-                if p.restSec > 90 {
-                    p.restSec = 90
+                let kind = exerciseByID[rx.exerciseId]?.kind ?? .strength
+                if kind == .cardio {
+                    p.targetDurationMin = min(p.targetDurationMin ?? 10, 10)
+                    p.repRange = "\(p.targetDurationMin ?? 10) min"
+                    p.restSec = 0
+                } else {
+                    p.sets = min(3, max(2, p.sets))
+                    let maxRest = idx == 0 ? 90 : 60
+                    if p.restSec > maxRest { p.restSec = maxRest }
                 }
                 return p
             }
-        } else if targetMinutes >= 58 {
-            // Boost first 2 non-cardio lifts to 4 sets
+        } else if targetMinutes <= 52 {
+            // 45 min (Focused): 4 main lifts, rest capped at 90s
+            copy.prescriptions = selectBalancedMainPrescriptions(
+                from: copy.prescriptions,
+                maxCount: 4,
+                focusMuscles: focusMuscles,
+                exerciseByID: exerciseByID
+            )
+            copy.prescriptions = copy.prescriptions.map { rx in
+                var p = rx
+                let kind = exerciseByID[rx.exerciseId]?.kind ?? .strength
+                if kind == .cardio {
+                    p.targetDurationMin = min(p.targetDurationMin ?? 12, 12)
+                    p.repRange = "\(p.targetDurationMin ?? 12) min"
+                    p.restSec = 0
+                } else {
+                    p.sets = min(3, max(2, p.sets))
+                    if p.restSec > 90 { p.restSec = 90 }
+                }
+                return p
+            }
+        } else if targetMinutes <= 74 {
+            // 60 min (1-Hour Fit): 5 main lifts (~15–16 working sets), finishes inside ~55–61 min with mobility
+            copy.prescriptions = selectBalancedMainPrescriptions(
+                from: copy.prescriptions,
+                maxCount: 5,
+                focusMuscles: focusMuscles,
+                exerciseByID: exerciseByID
+            )
+            copy.prescriptions = copy.prescriptions.map { rx in
+                var p = rx
+                let kind = exerciseByID[rx.exerciseId]?.kind ?? .strength
+                if kind == .cardio {
+                    p.targetDurationMin = min(p.targetDurationMin ?? 15, 15)
+                    p.repRange = "\(p.targetDurationMin ?? 15) min"
+                    p.restSec = 0
+                } else {
+                    p.sets = min(3, max(2, p.sets))
+                    if p.restSec > 150 { p.restSec = 150 }
+                }
+                return p
+            }
+        } else if targetMinutes <= 104 {
+            // 90 min (Full Volume): 7–8 main lifts, top 2 non-cardio lifts boosted to 4 sets
+            if experienceLevel != .beginner {
+                var boosted = 0
+                copy.prescriptions = copy.prescriptions.map { rx in
+                    var p = rx
+                    let kind = exerciseByID[rx.exerciseId]?.kind ?? .strength
+                    if kind != .cardio && boosted < 2 {
+                        p.sets = max(p.sets, 4)
+                        boosted += 1
+                    }
+                    return p
+                }
+            }
+            appendComplementaryMainLifts(
+                to: &copy.prescriptions,
+                targetCount: 7,
+                equipment: equipment,
+                focusMuscles: focusMuscles,
+                experienceLevel: experienceLevel,
+                exerciseByID: exerciseByID
+            )
+        } else {
+            // 120 min (Extended / Athlete): 8–10 main lifts, top 3 non-cardio lifts boosted to 4 sets + optional Zone 2 finisher
+            let boostTarget = experienceLevel == .beginner ? 2 : 3
             var boosted = 0
             copy.prescriptions = copy.prescriptions.map { rx in
                 var p = rx
                 let kind = exerciseByID[rx.exerciseId]?.kind ?? .strength
-                if kind != .cardio && boosted < 2 {
+                if kind != .cardio && boosted < boostTarget {
                     p.sets = max(p.sets, 4)
                     boosted += 1
                 }
                 return p
             }
-
-            // Ensure at least 7 exercises by adding a complementary focus/core finisher if < 7
-            if copy.prescriptions.count < 7 {
-                let usedIDs = Set(copy.prescriptions.map(\.exerciseId))
-                let finisherPool: [String] = [
-                    "lateral-raise", "face-pull", "plank", "dead-bug",
-                    "hammer-curl-dumbbell", "tricep-pushdown", "seated-calf-raise", "push-up",
-                ]
-                var candidateDef: ExerciseDefinition?
-                if !focusMuscles.isEmpty {
-                    candidateDef = SeedData.defaultExercises.first { def in
-                        !usedIDs.contains(def.id)
-                            && isEquipmentAllowed(def, env: equipment)
-                            && focusMuscles.contains(def.muscleGroup)
-                    }
-                }
-                if candidateDef == nil {
-                    for id in finisherPool where !usedIDs.contains(id) {
-                        if let def = exerciseByID[id], isEquipmentAllowed(def, env: equipment) {
-                            candidateDef = def
-                            break
-                        }
-                    }
-                }
-                if let def = candidateDef {
+            appendComplementaryMainLifts(
+                to: &copy.prescriptions,
+                targetCount: 9,
+                equipment: equipment,
+                focusMuscles: focusMuscles,
+                experienceLevel: experienceLevel,
+                exerciseByID: exerciseByID
+            )
+            let hasCardio = copy.prescriptions.contains { exerciseByID[$0.exerciseId]?.kind == .cardio }
+            if !hasCardio {
+                let cardioPool = ["incline-treadmill-walk", "zone2-cycling", "outdoor-running"]
+                if let cardioDef = cardioPool.compactMap({ exerciseByID[$0] }).first(where: { isEquipmentAllowed($0, env: equipment) }) {
                     copy.prescriptions.append(
                         ProgramExercisePrescription(
-                            exerciseId: def.id,
-                            sets: def.kind == .cardio ? 1 : 3,
-                            repRange: def.kind == .cardio ? "12 min" : "12–15",
-                            restSec: def.kind == .cardio ? 0 : 60,
-                            targetRPE: experienceLevel == .beginner ? 7.5 : 8.5,
-                            targetDurationMin: def.kind == .cardio ? 12 : nil
+                            exerciseId: cardioDef.id,
+                            sets: 1,
+                            repRange: "15 min",
+                            restSec: 0,
+                            targetRPE: nil,
+                            targetDurationMin: 15,
+                            noteKey: "Zone 2 aerobic pace"
                         )
                     )
                 }
@@ -624,6 +714,92 @@ public enum ProgramPersonalizer: Sendable {
         }
 
         return copy
+    }
+
+    private static func selectBalancedMainPrescriptions(
+        from prescriptions: [ProgramExercisePrescription],
+        maxCount: Int,
+        focusMuscles: Set<MuscleGroup>,
+        exerciseByID: [String: ExerciseDefinition]
+    ) -> [ProgramExercisePrescription] {
+        guard prescriptions.count > maxCount else { return prescriptions }
+        let anchorCount = min(maxCount, min(3, max(2, maxCount - 2)))
+        var kept = Array(prescriptions.prefix(anchorCount))
+        var keptIDs = Set(kept.map(\.exerciseId))
+        var coveredMuscles = Set(kept.compactMap { exerciseByID[$0.exerciseId]?.muscleGroup })
+
+        let remaining = Array(prescriptions.dropFirst(anchorCount))
+        let sortedRemaining = remaining.enumerated().sorted { lhs, rhs in
+            let lMuscle = exerciseByID[lhs.element.exerciseId]?.muscleGroup
+            let rMuscle = exerciseByID[rhs.element.exerciseId]?.muscleGroup
+            let lFocus = lMuscle.map { focusMuscles.contains($0) } ?? false
+            let rFocus = rMuscle.map { focusMuscles.contains($0) } ?? false
+            if lFocus != rFocus { return lFocus && !rFocus }
+            let lNew = lMuscle.map { !coveredMuscles.contains($0) } ?? false
+            let rNew = rMuscle.map { !coveredMuscles.contains($0) } ?? false
+            if lNew != rNew { return lNew && !rNew }
+            return lhs.offset < rhs.offset
+        }.map(\.element)
+
+        for rx in sortedRemaining where kept.count < maxCount {
+            if !keptIDs.contains(rx.exerciseId) {
+                kept.append(rx)
+                keptIDs.insert(rx.exerciseId)
+                if let m = exerciseByID[rx.exerciseId]?.muscleGroup {
+                    coveredMuscles.insert(m)
+                }
+            }
+        }
+        // Preserve original relative order from the base day
+        let selectedIDs = Set(kept.map(\.id))
+        return prescriptions.filter { selectedIDs.contains($0.id) }
+    }
+
+    private static func appendComplementaryMainLifts(
+        to prescriptions: inout [ProgramExercisePrescription],
+        targetCount: Int,
+        equipment: TrainingEnvironment,
+        focusMuscles: Set<MuscleGroup>,
+        experienceLevel: ProgramLevel,
+        exerciseByID: [String: ExerciseDefinition]
+    ) {
+        let finisherPool: [String] = [
+            "lateral-raise", "face-pull", "plank", "dead-bug",
+            "hammer-curl-dumbbell", "tricep-pushdown", "seated-calf-raise",
+            "push-up", "side-plank", "rear-delt-fly-dumbbell",
+        ]
+        var usedIDs = Set(prescriptions.map(\.exerciseId))
+        while prescriptions.count < targetCount {
+            var candidateDef: ExerciseDefinition?
+            if !focusMuscles.isEmpty {
+                candidateDef = SeedData.defaultExercises.first { def in
+                    !def.isMobilityOrWarmup
+                        && !usedIDs.contains(def.id)
+                        && isEquipmentAllowed(def, env: equipment)
+                        && focusMuscles.contains(def.muscleGroup)
+                }
+            }
+            if candidateDef == nil {
+                for id in finisherPool where !usedIDs.contains(id) {
+                    if let def = exerciseByID[id], !def.isMobilityOrWarmup, isEquipmentAllowed(def, env: equipment) {
+                        candidateDef = def
+                        break
+                    }
+                }
+            }
+            guard let def = candidateDef else { break }
+            usedIDs.insert(def.id)
+            prescriptions.append(
+                ProgramExercisePrescription(
+                    exerciseId: def.id,
+                    sets: def.kind == .cardio ? 1 : 3,
+                    repRange: def.kind == .cardio ? "12 min" : "12–15",
+                    restSec: def.kind == .cardio ? 0 : 60,
+                    targetRPE: experienceLevel == .beginner ? 7.5 : 8.5,
+                    targetDurationMin: def.kind == .cardio ? 12 : nil
+                )
+            )
+        }
     }
 
     private static func findSafeReplacement(
@@ -648,7 +824,8 @@ public enum ProgramPersonalizer: Sendable {
         // 2. Fallback: any SeedData exercise of same muscleGroup or kind that is safe + equipment-allowed
         if let orig = originalDef {
             if let sameMuscle = SeedData.defaultExercises.first(where: { def in
-                !usedIDs.contains(def.id)
+                !def.isMobilityOrWarmup
+                    && !usedIDs.contains(def.id)
                     && !contraindicatedIDs.contains(def.id)
                     && isEquipmentAllowed(def, env: equipment)
                     && def.muscleGroup == orig.muscleGroup
@@ -656,7 +833,8 @@ public enum ProgramPersonalizer: Sendable {
                 return sameMuscle
             }
             if let sameKind = SeedData.defaultExercises.first(where: { def in
-                !usedIDs.contains(def.id)
+                !def.isMobilityOrWarmup
+                    && !usedIDs.contains(def.id)
                     && !contraindicatedIDs.contains(def.id)
                     && isEquipmentAllowed(def, env: equipment)
                     && def.kind == orig.kind
@@ -667,7 +845,8 @@ public enum ProgramPersonalizer: Sendable {
 
         // 3. Final unique safe fallback: prefer low-impact core/abs, then any safe equipment-allowed exercise
         if let safeCore = SeedData.defaultExercises.first(where: { def in
-            !usedIDs.contains(def.id)
+            !def.isMobilityOrWarmup
+                && !usedIDs.contains(def.id)
                 && !contraindicatedIDs.contains(def.id)
                 && isEquipmentAllowed(def, env: equipment)
                 && def.muscleGroup == .abs
@@ -675,7 +854,8 @@ public enum ProgramPersonalizer: Sendable {
             return safeCore
         }
         if let anySafe = SeedData.defaultExercises.first(where: { def in
-            !usedIDs.contains(def.id)
+            !def.isMobilityOrWarmup
+                && !usedIDs.contains(def.id)
                 && !contraindicatedIDs.contains(def.id)
                 && isEquipmentAllowed(def, env: equipment)
         }) {
@@ -691,14 +871,16 @@ public enum ProgramPersonalizer: Sendable {
         usedIDs: Set<String>
     ) -> ExerciseDefinition? {
         if let sameMuscle = SeedData.defaultExercises.first(where: { def in
-            !usedIDs.contains(def.id)
+            !def.isMobilityOrWarmup
+                && !usedIDs.contains(def.id)
                 && isEquipmentAllowed(def, env: equipment)
                 && def.muscleGroup == original.muscleGroup
         }) {
             return sameMuscle
         }
         return SeedData.defaultExercises.first(where: { def in
-            !usedIDs.contains(def.id)
+            !def.isMobilityOrWarmup
+                && !usedIDs.contains(def.id)
                 && isEquipmentAllowed(def, env: equipment)
                 && def.kind == original.kind
         })

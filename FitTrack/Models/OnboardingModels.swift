@@ -134,6 +134,7 @@ public struct OnboardingSurveyInput: Codable, Equatable, Hashable, Sendable {
     public var targetWeightKg: Double?
     public var activityLevel: ActivityLevel
     public var injuryProfile: InjuryProfile
+    public var includeWarmupAndCooldown: Bool
 
     public static let `default` = OnboardingSurveyInput()
 
@@ -154,7 +155,8 @@ public struct OnboardingSurveyInput: Codable, Equatable, Hashable, Sendable {
         currentWeightKg: Double? = nil,
         targetWeightKg: Double? = nil,
         activityLevel: ActivityLevel = .moderatelyActive,
-        injuryProfile: InjuryProfile = .none
+        injuryProfile: InjuryProfile = .none,
+        includeWarmupAndCooldown: Bool = true
     ) {
         self.language = language
         self.units = units
@@ -173,6 +175,7 @@ public struct OnboardingSurveyInput: Codable, Equatable, Hashable, Sendable {
         self.targetWeightKg = targetWeightKg
         self.activityLevel = activityLevel
         self.injuryProfile = injuryProfile
+        self.includeWarmupAndCooldown = includeWarmupAndCooldown
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -193,6 +196,7 @@ public struct OnboardingSurveyInput: Codable, Equatable, Hashable, Sendable {
         case targetWeightKg
         case activityLevel
         case injuryProfile
+        case includeWarmupAndCooldown
     }
 
     public init(from decoder: Decoder) throws {
@@ -214,7 +218,8 @@ public struct OnboardingSurveyInput: Codable, Equatable, Hashable, Sendable {
             currentWeightKg: try c.decodeIfPresent(Double.self, forKey: .currentWeightKg),
             targetWeightKg: try c.decodeIfPresent(Double.self, forKey: .targetWeightKg),
             activityLevel: try c.decodeIfPresent(ActivityLevel.self, forKey: .activityLevel) ?? .moderatelyActive,
-            injuryProfile: try c.decodeIfPresent(InjuryProfile.self, forKey: .injuryProfile) ?? .none
+            injuryProfile: try c.decodeIfPresent(InjuryProfile.self, forKey: .injuryProfile) ?? .none,
+            includeWarmupAndCooldown: try c.decodeIfPresent(Bool.self, forKey: .includeWarmupAndCooldown) ?? true
         )
     }
 

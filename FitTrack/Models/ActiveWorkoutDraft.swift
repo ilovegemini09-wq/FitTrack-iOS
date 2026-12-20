@@ -27,6 +27,10 @@ public struct ActiveWorkoutDraft: Codable, Equatable, Sendable {
     public var manuallyEditedSetIDs: [String]
     public var recommendationHintsByExerciseID: [String: String]
 
+    // Warm-up & Cool-down phase metadata (backward-compatible / local-only)
+    public var exercisePhasesByLogID: [String: WorkoutPhase]
+    public var targetHoldSecByLogID: [String: Int]
+
     public init(
         title: String,
         startedAt: Date = Date(),
@@ -48,7 +52,9 @@ public struct ActiveWorkoutDraft: Codable, Equatable, Sendable {
         countedHighEffortSetIDs: [String] = [],
         collapsedExerciseIDs: [String] = [],
         manuallyEditedSetIDs: [String] = [],
-        recommendationHintsByExerciseID: [String: String] = [:]
+        recommendationHintsByExerciseID: [String: String] = [:],
+        exercisePhasesByLogID: [String: WorkoutPhase] = [:],
+        targetHoldSecByLogID: [String: Int] = [:]
     ) {
         self.title = title
         self.startedAt = startedAt
@@ -71,6 +77,8 @@ public struct ActiveWorkoutDraft: Codable, Equatable, Sendable {
         self.collapsedExerciseIDs = collapsedExerciseIDs
         self.manuallyEditedSetIDs = manuallyEditedSetIDs
         self.recommendationHintsByExerciseID = recommendationHintsByExerciseID
+        self.exercisePhasesByLogID = exercisePhasesByLogID
+        self.targetHoldSecByLogID = targetHoldSecByLogID
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -95,6 +103,8 @@ public struct ActiveWorkoutDraft: Codable, Equatable, Sendable {
         case collapsedExerciseIDs
         case manuallyEditedSetIDs
         case recommendationHintsByExerciseID
+        case exercisePhasesByLogID
+        case targetHoldSecByLogID
     }
 
     public init(from decoder: Decoder) throws {
@@ -120,6 +130,8 @@ public struct ActiveWorkoutDraft: Codable, Equatable, Sendable {
         self.collapsedExerciseIDs = try container.decodeIfPresent([String].self, forKey: .collapsedExerciseIDs) ?? []
         self.manuallyEditedSetIDs = try container.decodeIfPresent([String].self, forKey: .manuallyEditedSetIDs) ?? []
         self.recommendationHintsByExerciseID = try container.decodeIfPresent([String: String].self, forKey: .recommendationHintsByExerciseID) ?? [:]
+        self.exercisePhasesByLogID = try container.decodeIfPresent([String: WorkoutPhase].self, forKey: .exercisePhasesByLogID) ?? [:]
+        self.targetHoldSecByLogID = try container.decodeIfPresent([String: Int].self, forKey: .targetHoldSecByLogID) ?? [:]
     }
 }
 

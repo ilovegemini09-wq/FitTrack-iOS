@@ -7,6 +7,7 @@ public struct ExercisePickerSheet: View {
 
     @State private var searchText = ""
     @State private var selectedFilter: MuscleGroup?
+    @State private var selectedRoleFilter: ExerciseRole?
     @State private var showCreateCustom = false
     @State private var inspectingExercise: ExerciseDefinition?
     @Namespace private var pickerDetailNamespace
@@ -32,7 +33,11 @@ public struct ExercisePickerSheet: View {
 
     private var filteredExercises: [ExerciseDefinition] {
         store.appData.exercises.filter { ex in
-            if let selectedFilter, ex.muscleGroup != selectedFilter { return false }
+            if let selectedRoleFilter {
+                guard ex.resolvedRole == selectedRoleFilter else { return false }
+            } else if let selectedFilter, ex.muscleGroup != selectedFilter {
+                return false
+            }
             return ExerciseLocalization.matchesSearch(ex, query: searchText)
         }
     }
@@ -42,11 +47,21 @@ public struct ExercisePickerSheet: View {
             VStack(spacing: 0) {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
-                        filterPill(title: L10n.string("All"), isSelected: selectedFilter == nil) {
+                        filterPill(title: L10n.string("All"), isSelected: selectedFilter == nil && selectedRoleFilter == nil) {
                             selectedFilter = nil
+                            selectedRoleFilter = nil
+                        }
+                        filterPill(title: L10n.string("Warm-Up"), isSelected: selectedRoleFilter == .warmup) {
+                            selectedFilter = nil
+                            selectedRoleFilter = .warmup
+                        }
+                        filterPill(title: L10n.string("Stretching"), isSelected: selectedRoleFilter == .stretch) {
+                            selectedFilter = nil
+                            selectedRoleFilter = .stretch
                         }
                         ForEach(MuscleGroup.allFilterGroups) { group in
-                            filterPill(title: group.localizedName, isSelected: selectedFilter == group) {
+                            filterPill(title: group.localizedName, isSelected: selectedRoleFilter == nil && selectedFilter == group) {
+                                selectedRoleFilter = nil
                                 selectedFilter = group
                             }
                         }

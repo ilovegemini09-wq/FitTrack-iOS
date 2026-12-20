@@ -129,6 +129,35 @@ public enum SeedData {
         ExerciseDefinition(id: "elliptical", name: "Elliptical", muscleGroup: .cardio, secondaryMuscles: [.quadriceps, .glutes, .hamstrings], equipment: "Elliptical", kind: .cardio),
         ExerciseDefinition(id: "jump-rope", name: "Jump Rope", muscleGroup: .cardio, secondaryMuscles: [.calves, .fullBody, .middleDelts], equipment: "Jump Rope", kind: .reps),
         ExerciseDefinition(id: "burpees", name: "Burpees", muscleGroup: .cardio, secondaryMuscles: [.fullBody, .quadriceps, .chest], equipment: "Bodyweight", kind: .reps),
+
+        // MARK: WARM-UP & DYNAMIC MOBILITY
+        ExerciseDefinition(id: "arm-circles", name: "Arm Circles & Shoulder Rolls", muscleGroup: .frontDelts, secondaryMuscles: [.middleDelts, .rearDelts], equipment: "Bodyweight", kind: .reps, role: .warmup),
+        ExerciseDefinition(id: "band-pull-apart", name: "Band Pull-Apart", muscleGroup: .rearDelts, secondaryMuscles: [.upperBack], equipment: "Resistance Band", kind: .reps, role: .warmup),
+        ExerciseDefinition(id: "band-shoulder-dislocates", name: "Band Shoulder Dislocates", muscleGroup: .frontDelts, secondaryMuscles: [.chest, .upperBack], equipment: "Resistance Band", kind: .reps, role: .warmup),
+        ExerciseDefinition(id: "wall-slides", name: "Scapular Wall Slides", muscleGroup: .upperBack, secondaryMuscles: [.frontDelts, .rearDelts], equipment: "Bodyweight", kind: .reps, role: .warmup),
+        ExerciseDefinition(id: "scapular-push-up", name: "Scapular Push-Up", muscleGroup: .chest, secondaryMuscles: [.upperBack, .abs], equipment: "Bodyweight", kind: .reps, role: .warmup),
+        ExerciseDefinition(id: "cat-cow", name: "Cat-Cow Spine Mobility", muscleGroup: .lowerBack, secondaryMuscles: [.upperBack, .abs], equipment: "Bodyweight", kind: .reps, role: .warmup),
+        ExerciseDefinition(id: "thoracic-open-book", name: "Thoracic Open-Book Rotation", muscleGroup: .upperBack, secondaryMuscles: [.chest, .lowerBack], equipment: "Bodyweight", kind: .reps, isUnilateral: true, role: .warmup),
+        ExerciseDefinition(id: "worlds-greatest-stretch", name: "World's Greatest Stretch", muscleGroup: .fullBody, secondaryMuscles: [.glutes, .hamstrings, .upperBack], equipment: "Bodyweight", kind: .reps, isUnilateral: true, role: .warmup),
+        ExerciseDefinition(id: "leg-swings", name: "Dynamic Leg Swings", muscleGroup: .hamstrings, secondaryMuscles: [.glutes, .quadriceps], equipment: "Bodyweight", kind: .reps, isUnilateral: true, role: .warmup),
+        ExerciseDefinition(id: "ninety-ninety-hip-switches", name: "90/90 Hip Switches", muscleGroup: .glutes, secondaryMuscles: [.abductors, .adductors], equipment: "Bodyweight", kind: .reps, role: .warmup),
+        ExerciseDefinition(id: "bodyweight-squat-to-stand", name: "Squat to Stand Mobility", muscleGroup: .quadriceps, secondaryMuscles: [.hamstrings, .glutes], equipment: "Bodyweight", kind: .reps, role: .warmup),
+        ExerciseDefinition(id: "inchworm-walkout", name: "Inchworm Walkout", muscleGroup: .fullBody, secondaryMuscles: [.hamstrings, .abs, .frontDelts], equipment: "Bodyweight", kind: .reps, role: .warmup),
+        ExerciseDefinition(id: "glute-bridge-activation", name: "Glute Bridge Activation", muscleGroup: .glutes, secondaryMuscles: [.hamstrings, .abs], equipment: "Bodyweight", kind: .reps, role: .warmup),
+
+        // MARK: COOL-DOWN & STATIC STRETCHING
+        ExerciseDefinition(id: "doorway-chest-stretch", name: "Doorway Chest Stretch", muscleGroup: .chest, secondaryMuscles: [.frontDelts], equipment: "Bodyweight", kind: .reps, role: .stretch),
+        ExerciseDefinition(id: "cross-body-shoulder-stretch", name: "Cross-Body Shoulder Stretch", muscleGroup: .rearDelts, secondaryMuscles: [.middleDelts], equipment: "Bodyweight", kind: .reps, isUnilateral: true, role: .stretch),
+        ExerciseDefinition(id: "overhead-tricep-stretch", name: "Overhead Tricep Stretch", muscleGroup: .triceps, secondaryMuscles: [.lats], equipment: "Bodyweight", kind: .reps, isUnilateral: true, role: .stretch),
+        ExerciseDefinition(id: "bicep-wall-stretch", name: "Standing Bicep Wall Stretch", muscleGroup: .biceps, secondaryMuscles: [.forearms, .chest], equipment: "Bodyweight", kind: .reps, isUnilateral: true, role: .stretch),
+        ExerciseDefinition(id: "childs-pose-lat-stretch", name: "Child's Pose Lat Stretch", muscleGroup: .lats, secondaryMuscles: [.lowerBack, .upperBack], equipment: "Bodyweight", kind: .reps, role: .stretch),
+        ExerciseDefinition(id: "thread-the-needle", name: "Thread the Needle Stretch", muscleGroup: .upperBack, secondaryMuscles: [.rearDelts, .lats], equipment: "Bodyweight", kind: .reps, isUnilateral: true, role: .stretch),
+        ExerciseDefinition(id: "kneeling-hip-flexor-stretch", name: "Kneeling Hip Flexor Stretch", muscleGroup: .quadriceps, secondaryMuscles: [.glutes], equipment: "Bodyweight", kind: .reps, isUnilateral: true, role: .stretch),
+        ExerciseDefinition(id: "standing-quad-stretch", name: "Standing Quad Stretch", muscleGroup: .quadriceps, equipment: "Bodyweight", kind: .reps, isUnilateral: true, role: .stretch),
+        ExerciseDefinition(id: "seated-hamstring-stretch", name: "Seated Hamstring Stretch", muscleGroup: .hamstrings, secondaryMuscles: [.calves, .lowerBack], equipment: "Bodyweight", kind: .reps, role: .stretch),
+        ExerciseDefinition(id: "supine-figure-four-stretch", name: "Supine Figure-4 Glute Stretch", muscleGroup: .glutes, secondaryMuscles: [.abductors, .lowerBack], equipment: "Bodyweight", kind: .reps, isUnilateral: true, role: .stretch),
+        ExerciseDefinition(id: "standing-calf-wall-stretch", name: "Standing Calf Wall Stretch", muscleGroup: .calves, equipment: "Bodyweight", kind: .reps, isUnilateral: true, role: .stretch),
+        ExerciseDefinition(id: "cobra-abs-stretch", name: "Cobra Abdominal Stretch", muscleGroup: .abs, secondaryMuscles: [.lowerBack], equipment: "Bodyweight", kind: .reps, role: .stretch),
     ]
 
     public static let defaultExerciseIDs: Set<String> = Set(defaultExercises.map(\.id))

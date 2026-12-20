@@ -92,40 +92,47 @@ public enum InjuryArea: String, Codable, CaseIterable, Identifiable, Hashable, S
                 "walking-lunge-dumbbell", "reverse-lunge-dumbbell", "step-up-dumbbell",
                 "hack-squat-machine", "jump-rope", "burpees", "jumping-jack",
                 "stair-climber", "outdoor-running",
+                "kneeling-hip-flexor-stretch", "standing-quad-stretch", "bodyweight-squat-to-stand",
             ]
         case .lowerBack:
             return [
                 "deadlift-barbell", "sumo-deadlift-barbell", "back-squat-barbell",
                 "high-bar-squat-barbell", "barbell-row", "t-bar-row",
                 "kettlebell-swing", "sit-up", "back-extension-weighted", "romanian-deadlift",
+                "inchworm-walkout", "cobra-abs-stretch",
             ]
         case .shoulders:
             return [
                 "overhead-press", "overhead-press-dumbbell", "military-press-barbell",
                 "seated-shoulder-press-dumbbell", "arnold-press", "dip-bodyweight",
                 "dip-weighted", "pullover-dumbbell", "incline-bench-press-barbell",
+                "band-shoulder-dislocates", "overhead-tricep-stretch", "bicep-wall-stretch",
             ]
         case .wristsElbows:
             return [
                 "push-up", "preacher-curl", "skull-crusher-barbell", "french-press",
                 "overhead-tricep-extension-cable", "bicep-curl-barbell", "ez-bar-curl",
                 "close-grip-bench-press",
+                "scapular-push-up", "inchworm-walkout", "bicep-wall-stretch",
             ]
         case .hipsGroin:
             return [
                 "sumo-deadlift-barbell", "hack-squat-machine", "hip-adduction-machine",
                 "hanging-leg-raise", "bulgarian-split-squat", "walking-lunge-dumbbell",
+                "ninety-ninety-hip-switches", "worlds-greatest-stretch", "bodyweight-squat-to-stand",
             ]
         case .anklesFeet:
             return [
                 "outdoor-running", "jump-rope", "jumping-jack", "burpees",
                 "standing-calf-raise", "walking-lunge-dumbbell", "step-up-dumbbell",
                 "stair-climber",
+                "bodyweight-squat-to-stand", "standing-calf-wall-stretch",
             ]
         case .neckTraps:
             return [
                 "shrugs-dumbbell", "overhead-press", "military-press-barbell",
                 "sit-up", "back-squat-barbell",
+                "band-shoulder-dislocates", "overhead-tricep-stretch",
             ]
         }
     }

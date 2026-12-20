@@ -258,8 +258,17 @@ extension DataStore {
             summaryText = L10n.format("Trimmed %lld remaining sets", locale: resolvedLocale, affectedCount)
 
         case .dropLastAccessory:
-            if draft.exercises.count > 1,
-               let dropIdx = draft.exercises.lastIndex(where: { !$0.sets.contains(where: \.completed) }) {
+            let defMap = Dictionary(uniqueKeysWithValues: appData.exercises.map { ($0.id, $0) })
+            let mainCount = draft.exercises.filter {
+                (draft.exercisePhasesByLogID[$0.id] ?? .main) == .main
+                    && !(defMap[$0.exerciseId]?.isMobilityOrWarmup ?? false)
+            }.count
+            if mainCount > 1,
+               let dropIdx = draft.exercises.lastIndex(where: { log in
+                   (draft.exercisePhasesByLogID[log.id] ?? .main) == .main
+                       && !(defMap[log.exerciseId]?.isMobilityOrWarmup ?? false)
+                       && !log.sets.contains(where: \.completed)
+               }) {
                 draft.exercises.remove(at: dropIdx)
                 affectedCount = 1
                 draft.midWorkoutAdjustmentKind = .easedOff

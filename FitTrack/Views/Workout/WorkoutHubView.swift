@@ -382,10 +382,11 @@ public struct WorkoutHubView: View {
         let isShowingUpNext = displayedDay.id == nextDay.id
         let coachAdjustment = store.resolvedCoachAdjustment(programId: program.id, programDayId: displayedDay.id)
         let accent = program.goal.accentColor
-        let adjustedTotalSets = displayedDay.prescriptions.enumerated().reduce(0) { sum, entry in
+        let mainPrescriptions = displayedDay.mainPrescriptions
+        let adjustedTotalSets = mainPrescriptions.enumerated().reduce(0) { sum, entry in
             let def = exerciseMap[entry.element.exerciseId] ?? SeedData.defaultExercises.first { $0.id == entry.element.exerciseId }
             let kind = def?.kind ?? .strength
-            let isMainLift = isMainLiftPrescription(at: entry.offset, in: displayedDay.prescriptions)
+            let isMainLift = isMainLiftPrescription(at: entry.offset, in: mainPrescriptions)
             let count = coachAdjustment?.adjustedSetCount(baseSets: entry.element.sets, kind: kind, isMainLift: isMainLift) ?? entry.element.sets
             return sum + count
         }
@@ -763,7 +764,9 @@ public struct WorkoutHubView: View {
         var strengthCount = 0
         for i in 0..<min(index + 1, prescriptions.count) {
             let rx = prescriptions[i]
+            guard rx.resolvedPhase == .main else { continue }
             let def = exerciseMap[rx.exerciseId] ?? SeedData.defaultExercises.first { $0.id == rx.exerciseId }
+            if def?.isMobilityOrWarmup == true { continue }
             let kind = def?.kind ?? .strength
             if kind == .strength {
                 if i == index {
