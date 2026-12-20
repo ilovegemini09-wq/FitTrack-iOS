@@ -1065,11 +1065,11 @@ public struct ActiveWorkoutView: View {
 
         if allDone {
             let bestText = bestSetSummary(for: exLog.sets, kind: kind)
-            return "\(baseMeta) · \(L10n.format("Best: %@", bestText, locale: store.resolvedLocale))"
+            return "\(baseMeta) · \(L10n.format("Best: %@", locale: store.resolvedLocale, bestText))"
         }
         if let targetSet = exLog.sets.first(where: { !$0.completed && $0.setType != .warmup }) ?? exLog.sets.first(where: { !$0.completed }) {
             let targetText = formatCompactSetSummary(targetSet, kind: kind)
-            return "\(baseMeta) · \(L10n.format("Suggested: %@", targetText, locale: store.resolvedLocale))"
+            return "\(baseMeta) · \(L10n.format("Suggested: %@", locale: store.resolvedLocale, targetText))"
         }
         return baseMeta
     }
@@ -1102,7 +1102,7 @@ public struct ActiveWorkoutView: View {
             let dur = DurationInputFormatter.formatAdaptive(s.durationSec ?? 0)
             return (s.distanceKm ?? 0) > 0 ? "\(dist) · \(dur)" : dur
         case .reps:
-            return L10n.format("%lld reps", s.reps, locale: store.resolvedLocale)
+            return L10n.format("%lld reps", locale: store.resolvedLocale, s.reps)
         case .strength:
             let w = UnitConverter.formatWeightValue(s.weightKg, unit: wUnit)
             return "\(w) \(wUnit.rawValue) × \(s.reps)"

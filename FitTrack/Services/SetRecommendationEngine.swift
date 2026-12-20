@@ -281,7 +281,7 @@ public enum SetRecommendationEngine: Sendable {
                     }
                 }
                 let hint: String? = displayDeltaLabel.map {
-                    L10n.format("+%@ %@ from last session", $0, unitPreferences.weight.rawValue, locale: locale)
+                    L10n.format("+%@ %@ from last session", locale: locale, $0, unitPreferences.weight.rawValue)
                 }
                 return RecommendationResult(sets: nextSets, hintText: hint)
             }
@@ -448,9 +448,9 @@ public enum SetRecommendationEngine: Sendable {
         let workingNumber = max(1, sets[...completedIndex].filter { $0.setType != .warmup }.count)
         let hint: String
         if let rpe = anchor.rpe {
-            hint = L10n.format("Adapted from Set %lld (RPE %@)", workingNumber, UnitConverter.formatNumber(rpe), locale: locale)
+            hint = L10n.format("Adapted from Set %lld (RPE %@)", locale: locale, workingNumber, UnitConverter.formatNumber(rpe))
         } else {
-            hint = L10n.format("Adapted from Set %lld", workingNumber, locale: locale)
+            hint = L10n.format("Adapted from Set %lld", locale: locale, workingNumber)
         }
         return RecommendationResult(sets: nextSets, hintText: hint)
     }
