@@ -30,7 +30,7 @@ final class ContentUpdateTests: XCTestCase {
         let suite = "com.minh.fittrack.contenttests.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suite)!
         addTeardownBlock {
-            defaults.removePersistentDomain(forName: suite)
+            UserDefaults(suiteName: suite)?.removePersistentDomain(forName: suite)
         }
         return defaults
     }
