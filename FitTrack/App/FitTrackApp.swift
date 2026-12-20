@@ -142,7 +142,12 @@ private struct FitTrackRootView: View {
                 .environment(store)
                 .environment(\.locale, store.resolvedLocale)
         }
-        .sheet(isPresented: $store.contentUpdater.shouldPresentPrompt) {
+        .sheet(
+            isPresented: Binding(
+                get: { store.contentUpdater.shouldPresentPrompt },
+                set: { store.contentUpdater.shouldPresentPrompt = $0 }
+            )
+        ) {
             if let manifest = store.contentUpdater.availableManifest {
                 UpdatePromptSheet(
                     mode: .contentOTA(

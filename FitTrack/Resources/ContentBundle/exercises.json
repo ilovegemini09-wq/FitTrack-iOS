@@ -1181,7 +1181,8 @@
     "secondaryMuscles": [
       "Middle delts",
       "Rear delts"
-    ]
+    ],
+    "role": "warmup"
   },
   {
     "id": "band-pull-apart",
@@ -1191,7 +1192,8 @@
     "kind": "reps",
     "secondaryMuscles": [
       "Upper back"
-    ]
+    ],
+    "role": "warmup"
   },
   {
     "id": "band-shoulder-dislocates",
@@ -1202,7 +1204,8 @@
     "secondaryMuscles": [
       "Chest",
       "Upper back"
-    ]
+    ],
+    "role": "warmup"
   },
   {
     "id": "wall-slides",
@@ -1213,7 +1216,8 @@
     "secondaryMuscles": [
       "Front delts",
       "Rear delts"
-    ]
+    ],
+    "role": "warmup"
   },
   {
     "id": "scapular-push-up",
@@ -1224,7 +1228,8 @@
     "secondaryMuscles": [
       "Upper back",
       "Abs"
-    ]
+    ],
+    "role": "warmup"
   },
   {
     "id": "cat-cow",
@@ -1235,7 +1240,8 @@
     "secondaryMuscles": [
       "Upper back",
       "Abs"
-    ]
+    ],
+    "role": "warmup"
   },
   {
     "id": "thoracic-open-book",
@@ -1247,7 +1253,8 @@
       "Chest",
       "Lower back"
     ],
-    "isUnilateral": true
+    "isUnilateral": true,
+    "role": "warmup"
   },
   {
     "id": "worlds-greatest-stretch",
@@ -1260,7 +1267,8 @@
       "Hamstrings",
       "Upper back"
     ],
-    "isUnilateral": true
+    "isUnilateral": true,
+    "role": "warmup"
   },
   {
     "id": "leg-swings",
@@ -1272,7 +1280,8 @@
       "Glutes",
       "Quadriceps"
     ],
-    "isUnilateral": true
+    "isUnilateral": true,
+    "role": "warmup"
   },
   {
     "id": "ninety-ninety-hip-switches",
@@ -1283,7 +1292,8 @@
     "secondaryMuscles": [
       "Abductors",
       "Adductors"
-    ]
+    ],
+    "role": "warmup"
   },
   {
     "id": "bodyweight-squat-to-stand",
@@ -1294,7 +1304,8 @@
     "secondaryMuscles": [
       "Hamstrings",
       "Glutes"
-    ]
+    ],
+    "role": "warmup"
   },
   {
     "id": "inchworm-walkout",
@@ -1306,7 +1317,8 @@
       "Hamstrings",
       "Abs",
       "Front delts"
-    ]
+    ],
+    "role": "warmup"
   },
   {
     "id": "glute-bridge-activation",
@@ -1317,7 +1329,8 @@
     "secondaryMuscles": [
       "Hamstrings",
       "Abs"
-    ]
+    ],
+    "role": "warmup"
   },
   {
     "id": "doorway-chest-stretch",
@@ -1327,7 +1340,8 @@
     "kind": "reps",
     "secondaryMuscles": [
       "Front delts"
-    ]
+    ],
+    "role": "stretch"
   },
   {
     "id": "cross-body-shoulder-stretch",
@@ -1338,7 +1352,8 @@
     "secondaryMuscles": [
       "Middle delts"
     ],
-    "isUnilateral": true
+    "isUnilateral": true,
+    "role": "stretch"
   },
   {
     "id": "overhead-tricep-stretch",
@@ -1349,7 +1364,8 @@
     "secondaryMuscles": [
       "Lats"
     ],
-    "isUnilateral": true
+    "isUnilateral": true,
+    "role": "stretch"
   },
   {
     "id": "bicep-wall-stretch",
@@ -1361,7 +1377,8 @@
       "Forearms",
       "Chest"
     ],
-    "isUnilateral": true
+    "isUnilateral": true,
+    "role": "stretch"
   },
   {
     "id": "childs-pose-lat-stretch",
@@ -1372,7 +1389,8 @@
     "secondaryMuscles": [
       "Lower back",
       "Upper back"
-    ]
+    ],
+    "role": "stretch"
   },
   {
     "id": "thread-the-needle",
@@ -1384,7 +1402,8 @@
       "Rear delts",
       "Lats"
     ],
-    "isUnilateral": true
+    "isUnilateral": true,
+    "role": "stretch"
   },
   {
     "id": "kneeling-hip-flexor-stretch",
@@ -1395,7 +1414,8 @@
     "secondaryMuscles": [
       "Glutes"
     ],
-    "isUnilateral": true
+    "isUnilateral": true,
+    "role": "stretch"
   },
   {
     "id": "standing-quad-stretch",
@@ -1403,7 +1423,8 @@
     "muscleGroup": "Quadriceps",
     "equipment": "Bodyweight",
     "kind": "reps",
-    "isUnilateral": true
+    "isUnilateral": true,
+    "role": "stretch"
   },
   {
     "id": "seated-hamstring-stretch",
@@ -1414,7 +1435,8 @@
     "secondaryMuscles": [
       "Calves",
       "Lower back"
-    ]
+    ],
+    "role": "stretch"
   },
   {
     "id": "supine-figure-four-stretch",
@@ -1426,7 +1448,8 @@
       "Abductors",
       "Lower back"
     ],
-    "isUnilateral": true
+    "isUnilateral": true,
+    "role": "stretch"
   },
   {
     "id": "standing-calf-wall-stretch",
@@ -1434,7 +1457,8 @@
     "muscleGroup": "Calves",
     "equipment": "Bodyweight",
     "kind": "reps",
-    "isUnilateral": true
+    "isUnilateral": true,
+    "role": "stretch"
   },
   {
     "id": "cobra-abs-stretch",
@@ -1444,6 +1468,7 @@
     "kind": "reps",
     "secondaryMuscles": [
       "Lower back"
-    ]
+    ],
+    "role": "stretch"
   }
 ]

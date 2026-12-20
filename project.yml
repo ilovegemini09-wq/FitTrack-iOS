@@ -35,6 +35,7 @@ targets:
           - "Resources/Info.plist"
           - "Resources/FitTrack.entitlements"
           - "Resources/ContentBundle"
+          - "Resources/ContentBundle/**"
       - path: FitTrack/Resources/ContentBundle
         type: folder
         buildPhase: resources
