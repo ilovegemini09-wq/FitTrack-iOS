@@ -363,6 +363,7 @@ public struct FastNumericField: UIViewRepresentable {
     public var textStyle: UIFont.TextStyle
     public var weight: UIFont.Weight
     public var restoreIfEmpty: Bool
+    public var isSuggestedValue: Bool
     public var keyboardConfig: KeyboardBarConfig
     public var registry: SetRowResponderRegistry
     public var onFocusChange: (Bool) -> Void
@@ -381,6 +382,7 @@ public struct FastNumericField: UIViewRepresentable {
         textStyle: UIFont.TextStyle = .callout,
         weight: UIFont.Weight = .semibold,
         restoreIfEmpty: Bool = true,
+        isSuggestedValue: Bool = false,
         keyboardConfig: KeyboardBarConfig,
         registry: SetRowResponderRegistry,
         onFocusChange: @escaping (Bool) -> Void,
@@ -398,6 +400,7 @@ public struct FastNumericField: UIViewRepresentable {
         self.textStyle = textStyle
         self.weight = weight
         self.restoreIfEmpty = restoreIfEmpty
+        self.isSuggestedValue = isSuggestedValue
         self.keyboardConfig = keyboardConfig
         self.registry = registry
         self.onFocusChange = onFocusChange
@@ -431,7 +434,7 @@ public struct FastNumericField: UIViewRepresentable {
         let font = Self.scaledMonospacedFont(textStyle: textStyle, weight: weight)
         textField.font = font
         textField.adjustsFontForContentSizeCategory = true
-        textField.textColor = .label
+        textField.textColor = (isSuggestedValue && !textField.isFirstResponder) ? .secondaryLabel : .label
         textField.tintColor = UIColor(AppTheme.electricBlue)
         textField.textAlignment = textAlignment
         textField.attributedPlaceholder = NSAttributedString(
@@ -551,6 +554,7 @@ public struct FastNumericField: UIViewRepresentable {
         public func textFieldDidBeginEditing(_ textField: UITextField) {
             awaitingFirstKeystroke = true
             preEditText = textField.text ?? ""
+            textField.textColor = .label
             if parent.mode == .durationMMSS {
                 let sec = parent.durationSeconds ?? 0
                 preEditDurationSec = sec
@@ -694,6 +698,7 @@ public struct FastNumericField: UIViewRepresentable {
             }
             isUpdatingFromUIKit = false
             awaitingFirstKeystroke = false
+            textField.textColor = parent.isSuggestedValue ? .secondaryLabel : .label
             parent.onFocusChange(false)
         }
 

@@ -22,6 +22,11 @@ public struct ActiveWorkoutDraft: Codable, Equatable, Sendable {
     public var midWorkoutAdjustmentKind: MidWorkoutCoachAdjustmentKind?
     public var countedHighEffortSetIDs: [String]
 
+    // Smart Focus Mode & adaptive recommendation state (backward-compatible / local-only)
+    public var collapsedExerciseIDs: [String]
+    public var manuallyEditedSetIDs: [String]
+    public var recommendationHintsByExerciseID: [String: String]
+
     public init(
         title: String,
         startedAt: Date = Date(),
@@ -40,7 +45,10 @@ public struct ActiveWorkoutDraft: Codable, Equatable, Sendable {
         easyPaceCount: Int = 0,
         dismissedCoachPromptIDs: [String] = [],
         midWorkoutAdjustmentKind: MidWorkoutCoachAdjustmentKind? = nil,
-        countedHighEffortSetIDs: [String] = []
+        countedHighEffortSetIDs: [String] = [],
+        collapsedExerciseIDs: [String] = [],
+        manuallyEditedSetIDs: [String] = [],
+        recommendationHintsByExerciseID: [String: String] = [:]
     ) {
         self.title = title
         self.startedAt = startedAt
@@ -60,6 +68,9 @@ public struct ActiveWorkoutDraft: Codable, Equatable, Sendable {
         self.dismissedCoachPromptIDs = dismissedCoachPromptIDs
         self.midWorkoutAdjustmentKind = midWorkoutAdjustmentKind
         self.countedHighEffortSetIDs = countedHighEffortSetIDs
+        self.collapsedExerciseIDs = collapsedExerciseIDs
+        self.manuallyEditedSetIDs = manuallyEditedSetIDs
+        self.recommendationHintsByExerciseID = recommendationHintsByExerciseID
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -81,6 +92,9 @@ public struct ActiveWorkoutDraft: Codable, Equatable, Sendable {
         case dismissedCoachPromptIDs
         case midWorkoutAdjustmentKind
         case countedHighEffortSetIDs
+        case collapsedExerciseIDs
+        case manuallyEditedSetIDs
+        case recommendationHintsByExerciseID
     }
 
     public init(from decoder: Decoder) throws {
@@ -103,6 +117,9 @@ public struct ActiveWorkoutDraft: Codable, Equatable, Sendable {
         self.dismissedCoachPromptIDs = try container.decodeIfPresent([String].self, forKey: .dismissedCoachPromptIDs) ?? []
         self.midWorkoutAdjustmentKind = try container.decodeIfPresent(MidWorkoutCoachAdjustmentKind.self, forKey: .midWorkoutAdjustmentKind)
         self.countedHighEffortSetIDs = try container.decodeIfPresent([String].self, forKey: .countedHighEffortSetIDs) ?? []
+        self.collapsedExerciseIDs = try container.decodeIfPresent([String].self, forKey: .collapsedExerciseIDs) ?? []
+        self.manuallyEditedSetIDs = try container.decodeIfPresent([String].self, forKey: .manuallyEditedSetIDs) ?? []
+        self.recommendationHintsByExerciseID = try container.decodeIfPresent([String: String].self, forKey: .recommendationHintsByExerciseID) ?? [:]
     }
 }
 

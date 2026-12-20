@@ -296,4 +296,5 @@ workflows:
             - key: spm-xcode26-{{ checksum "project.yml" }}
             - paths: .build/SourcePackages
 
-      - deploy-to-bitrise-io@2: {}
+      - deploy-to-bitrise-io@2:
+          is_skippable: true

@@ -30,6 +30,7 @@ extension DataStore {
         let coachAdjustment = resolvedCoachAdjustment(programId: programId, programDayId: programDayId)
         var strengthRank = 0
 
+        var hintsByExerciseID: [String: String] = [:]
         let logs: [WorkoutExerciseLog] = exerciseIDs.enumerated().compactMap { idx, exID in
             guard let def = exMap[exID] else { return nil }
             let isMainLift = (def.kind == .strength && strengthRank < 2)
@@ -43,20 +44,26 @@ extension DataStore {
             let restSec = coachAdjustment?.adjustedRestSec(baseRestSec: baseRest, kind: def.kind) ?? baseRest
             let note = prescription?.workoutLogNote(locale: resolvedLocale)
             let isTreadmill = CardioMetricsEngine.defaultsToOffBodyTreadmill(for: def)
+            let logId = "we_\(nowMs)_\(idx)"
+            let recommendation = buildPreFilledSetsWithHint(
+                for: def,
+                prescription: prescription,
+                coachAdjustment: coachAdjustment,
+                isMainLift: isMainLift
+            )
+            if let hint = recommendation.hintText, !hint.isEmpty {
+                hintsByExerciseID[logId] = hint
+            }
             return WorkoutExerciseLog(
-                id: "we_\(nowMs)_\(idx)",
+                id: logId,
                 exerciseId: def.id,
                 note: note,
                 restSec: restSec,
-                sets: buildPreFilledSets(
-                    for: def,
-                    prescription: prescription,
-                    coachAdjustment: coachAdjustment,
-                    isMainLift: isMainLift
-                ),
+                sets: recommendation.sets,
                 countTowardDailySteps: isTreadmill ? true : nil
             )
         }
+        let initialCollapsed = logs.count > 1 ? logs.dropFirst().map(\.id) : []
         activeDraft = ActiveWorkoutDraft(
             title: title,
             startedAt: Date(),
@@ -64,7 +71,9 @@ extension DataStore {
             programId: programId,
             programDayId: programDayId,
             routineId: routineId,
-            estimatedMinutes: estimatedMinutes
+            estimatedMinutes: estimatedMinutes,
+            collapsedExerciseIDs: initialCollapsed,
+            recommendationHintsByExerciseID: hintsByExerciseID
         )
     }
 
@@ -113,97 +122,81 @@ extension DataStore {
         }
     }
 
+    public func buildPreFilledSetsWithHint(
+        for exercise: ExerciseDefinition,
+        prescription: ProgramExercisePrescription? = nil,
+        coachAdjustment: CoachAdjustmentProfile? = nil,
+        isMainLift: Bool = false
+    ) -> SetRecommendationEngine.RecommendationResult {
+        SetRecommendationEngine.recommendInitialSets(
+            for: exercise,
+            workouts: appData.workouts,
+            prescription: prescription,
+            coachAdjustment: coachAdjustment,
+            isMainLift: isMainLift,
+            unitPreferences: unitPreferences,
+            locale: resolvedLocale
+        )
+    }
+
     public func buildPreFilledSets(
         for exercise: ExerciseDefinition,
         prescription: ProgramExercisePrescription? = nil,
         coachAdjustment: CoachAdjustmentProfile? = nil,
         isMainLift: Bool = false
     ) -> [WorkoutSet] {
-        let prev = AnalyticsEngine.getLastExerciseSets(workouts: appData.workouts, exerciseId: exercise.id)
-        let nowMs = Int(Date().timeIntervalSince1970 * 1000)
-        if !prev.isEmpty {
-            var copied = prev.enumerated().map { idx, s in
-                let adjustedWeight = coachAdjustment?.adjustedWeightKg(
-                    baseWeightKg: s.weightKg,
-                    kind: exercise.kind,
-                    setType: s.setType
-                ) ?? s.weightKg
-                let adjustedReps = coachAdjustment?.adjustedReps(
-                    baseReps: s.reps,
-                    kind: exercise.kind,
-                    setType: s.setType
-                ) ?? s.reps
-                return WorkoutSet(
-                    id: "set_\(nowMs)_\(idx)_\(UUID().uuidString.prefix(4))",
-                    weightKg: adjustedWeight,
-                    reps: adjustedReps,
-                    distanceKm: s.distanceKm,
-                    durationSec: s.durationSec,
-                    setType: s.setType,
-                    completed: false,
-                    inclinePercent: exercise.kind == .cardio ? s.inclinePercent : nil
-                )
+        buildPreFilledSetsWithHint(
+            for: exercise,
+            prescription: prescription,
+            coachAdjustment: coachAdjustment,
+            isMainLift: isMainLift
+        ).sets
+    }
+
+    public func toggleExerciseCollapsed(exerciseLogId: String) {
+        updateActiveDraft { draft in
+            if let idx = draft.collapsedExerciseIDs.firstIndex(of: exerciseLogId) {
+                draft.collapsedExerciseIDs.remove(at: idx)
+            } else {
+                draft.collapsedExerciseIDs.append(exerciseLogId)
             }
-            if (prescription != nil || coachAdjustment != nil), exercise.kind != .cardio {
-                let baseCount = max(1, prescription?.sets ?? prev.count)
-                let targetCount = coachAdjustment?.adjustedSetCount(
-                    baseSets: baseCount,
-                    kind: exercise.kind,
-                    isMainLift: isMainLift
-                ) ?? baseCount
-                if copied.count > targetCount {
-                    copied = Array(copied.prefix(targetCount))
-                } else if copied.count < targetCount, let templateSet = copied.last {
-                    for idx in copied.count..<targetCount {
-                        copied.append(
-                            WorkoutSet(
-                                id: "set_\(nowMs)_\(idx)_\(UUID().uuidString.prefix(4))",
-                                weightKg: templateSet.weightKg,
-                                reps: templateSet.reps,
-                                distanceKm: templateSet.distanceKm,
-                                durationSec: templateSet.durationSec,
-                                setType: templateSet.setType,
-                                completed: false
-                            )
-                        )
-                    }
+        }
+    }
+
+    public func setExerciseCollapsed(exerciseLogId: String, collapsed: Bool) {
+        updateActiveDraft { draft in
+            if collapsed {
+                if !draft.collapsedExerciseIDs.contains(exerciseLogId) {
+                    draft.collapsedExerciseIDs.append(exerciseLogId)
                 }
+            } else {
+                draft.collapsedExerciseIDs.removeAll { $0 == exerciseLogId }
             }
-            return copied
+        }
+    }
+
+    public func autoAdvanceAfterExerciseFinished(exerciseLogId: String) {
+        guard let current = activeDraft,
+              let currentIdx = current.exercises.firstIndex(where: { $0.id == exerciseLogId }) else {
+            return
+        }
+        let targetEx = current.exercises[currentIdx]
+        guard !targetEx.sets.isEmpty, targetEx.sets.allSatisfy(\.completed) else {
+            return
         }
 
-        let baseCount = max(1, prescription?.sets ?? 1)
-        let targetCount = coachAdjustment?.adjustedSetCount(
-            baseSets: baseCount,
-            kind: exercise.kind,
-            isMainLift: isMainLift
-        ) ?? baseCount
-        switch exercise.kind {
-        case .cardio:
-            let duration = (prescription?.targetDurationMin ?? (exercise.id == "incline-treadmill-walk" ? 30 : 28)) * 60
-            let defaultDist = (prescription?.targetDurationMin != nil || exercise.id == "incline-treadmill-walk") ? 0.0 : 5.0
-            let defaultIncline: Double? = exercise.id == "incline-treadmill-walk" ? 10.0 : nil
-            return [WorkoutSet(
-                id: "set_\(nowMs)_0_\(UUID().uuidString.prefix(8))",
-                weightKg: 0,
-                reps: 1,
-                distanceKm: defaultDist,
-                durationSec: duration,
-                completed: false,
-                inclinePercent: defaultIncline
-            )]
-        case .reps:
-            let baseReps = prescription?.defaultRepsValue ?? 10
-            let targetReps = coachAdjustment?.adjustedReps(baseReps: baseReps, kind: .reps) ?? baseReps
-            return (0..<targetCount).map { idx in
-                WorkoutSet(id: "set_\(nowMs)_\(idx)_\(UUID().uuidString.prefix(8))", weightKg: 0, reps: targetReps, completed: false)
+        updateActiveDraft { draft in
+            if !draft.collapsedExerciseIDs.contains(exerciseLogId) {
+                draft.collapsedExerciseIDs.append(exerciseLogId)
             }
-        case .strength:
-            let baseReps = prescription?.defaultRepsValue ?? 10
-            let targetReps = coachAdjustment?.adjustedReps(baseReps: baseReps, kind: .strength) ?? baseReps
-            let targetWeight = coachAdjustment?.adjustedWeightKg(baseWeightKg: 20, kind: .strength) ?? 20
-            return (0..<targetCount).map { idx in
-                WorkoutSet(id: "set_\(nowMs)_\(idx)_\(UUID().uuidString.prefix(8))", weightKg: targetWeight, reps: targetReps, completed: false)
+
+            let orderedAfter = Array(draft.exercises.indices.dropFirst(currentIdx + 1)) + Array(draft.exercises.indices.prefix(currentIdx))
+            if let nextIdx = orderedAfter.first(where: { idx in
+                let ex = draft.exercises[idx]
+                return !ex.sets.isEmpty && ex.sets.contains(where: { !$0.completed })
+            }) {
+                let nextId = draft.exercises[nextIdx].id
+                draft.collapsedExerciseIDs.removeAll { $0 == nextId }
             }
         }
     }
@@ -246,10 +239,18 @@ extension DataStore {
             draft.exercises[idx].restSec = newExercise.kind == .cardio ? 0 : (oldLog.restSec == 0 ? 90 : (oldLog.restSec ?? 90))
             draft.exercises[idx].cardioGait = nil
             draft.exercises[idx].countTowardDailySteps = CardioMetricsEngine.defaultsToOffBodyTreadmill(for: newExercise) ? true : nil
+            draft.collapsedExerciseIDs.removeAll { $0 == exerciseLogId }
+
+            let recommendation = buildPreFilledSetsWithHint(for: newExercise)
+            if let hint = recommendation.hintText, !hint.isEmpty {
+                draft.recommendationHintsByExerciseID[exerciseLogId] = hint
+            } else {
+                draft.recommendationHintsByExerciseID.removeValue(forKey: exerciseLogId)
+            }
 
             if preserveLoggedSets && oldKind == newExercise.kind {
                 let completedSets = oldLog.sets.filter(\.completed)
-                let preFilled = buildPreFilledSets(for: newExercise)
+                let preFilled = recommendation.sets
                 if !completedSets.isEmpty {
                     let remainingUncompletedCount = max(0, oldLog.sets.count - completedSets.count)
                     var nextSets = completedSets

@@ -61,6 +61,24 @@ extension DataStore {
                 draft.lastRestExpiredAt = nil
             }
 
+            let historicalSets = AnalyticsEngine.getLastExerciseSets(
+                workouts: appData.workouts,
+                exerciseId: draft.exercises[ei].exerciseId
+            )
+            let adapted = SetRecommendationEngine.adaptRemainingSets(
+                in: draft.exercises[ei].sets,
+                afterCompletedIndex: si,
+                kind: kind,
+                historicalSets: historicalSets,
+                manuallyEditedSetIDs: Set(draft.manuallyEditedSetIDs),
+                unitPreferences: unitPreferences,
+                locale: resolvedLocale
+            )
+            draft.exercises[ei].sets = adapted.sets
+            if let hint = adapted.hintText {
+                draft.recommendationHintsByExerciseID[exerciseLogId] = hint
+            }
+
             let updatedLog = draft.exercises[ei]
             activeDraft = draft
 
@@ -117,8 +135,36 @@ extension DataStore {
         }
         draft.exercises[ei].sets[si] = nextSet
 
+        let valueChanged = abs(nextSet.weightKg - prevSet.weightKg) > 0.001
+            || nextSet.reps != prevSet.reps
+            || nextSet.distanceKm != prevSet.distanceKm
+            || nextSet.durationSec != prevSet.durationSec
+            || nextSet.inclinePercent != prevSet.inclinePercent
+        if !nextSet.completed && valueChanged && !draft.manuallyEditedSetIDs.contains(setId) {
+            draft.manuallyEditedSetIDs.append(setId)
+        }
+
         if nextSet.completed {
             let kind = def?.kind ?? .strength
+            if nextSet.rpe != prevSet.rpe {
+                let historicalSets = AnalyticsEngine.getLastExerciseSets(
+                    workouts: appData.workouts,
+                    exerciseId: draft.exercises[ei].exerciseId
+                )
+                let adapted = SetRecommendationEngine.adaptRemainingSets(
+                    in: draft.exercises[ei].sets,
+                    afterCompletedIndex: si,
+                    kind: kind,
+                    historicalSets: historicalSets,
+                    manuallyEditedSetIDs: Set(draft.manuallyEditedSetIDs),
+                    unitPreferences: unitPreferences,
+                    locale: resolvedLocale
+                )
+                draft.exercises[ei].sets = adapted.sets
+                if let hint = adapted.hintText {
+                    draft.recommendationHintsByExerciseID[exerciseLogId] = hint
+                }
+            }
             if LiveWorkoutCoachEngine.isWorkingSet(nextSet, kind: kind) {
                 let isHighEffort = (nextSet.setType == .failure) || ((nextSet.rpe ?? 0) >= 9.5)
                 let effortKey = "\(exerciseLogId)::\(nextSet.id)"

@@ -58,6 +58,7 @@ public struct SetRowView: View {
     public let supportsTreadmillMetrics: Bool
     public let estimatedCaloriesPlaceholder: Double?
     public let isLivePR: Bool
+    public let isRecommended: Bool
     public let unitPreferences: UnitPreferences
     public let onUpdate: (WorkoutSet) -> Void
     public let onToggleComplete: (Bool) -> Void
@@ -107,6 +108,7 @@ public struct SetRowView: View {
         supportsTreadmillMetrics: Bool = false,
         estimatedCaloriesPlaceholder: Double? = nil,
         isLivePR: Bool = false,
+        isRecommended: Bool = false,
         unitPreferences: UnitPreferences,
         onUpdate: @escaping (WorkoutSet) -> Void,
         onToggleComplete: @escaping (Bool) -> Void,
@@ -127,6 +129,7 @@ public struct SetRowView: View {
         self.supportsTreadmillMetrics = supportsTreadmillMetrics
         self.estimatedCaloriesPlaceholder = estimatedCaloriesPlaceholder
         self.isLivePR = isLivePR
+        self.isRecommended = isRecommended
         self.unitPreferences = unitPreferences
         self.onUpdate = onUpdate
         self.onToggleComplete = onToggleComplete
@@ -707,6 +710,7 @@ public struct SetRowView: View {
     @ViewBuilder
     private var inputsSection: some View {
         let inputHeight: CGFloat = isWide ? 40 : 38
+        let showSuggestedStyle = showCompletionButton && !set.completed && isRecommended
 
         if showInlineUnits {
             if kind == .cardio {
@@ -719,6 +723,7 @@ public struct SetRowView: View {
                         textAlignment: .right,
                         textStyle: .callout,
                         weight: .semibold,
+                        isSuggestedValue: showSuggestedStyle,
                         keyboardConfig: keyboardConfig(for: .distance),
                         registry: responderRegistry,
                         onFocusChange: { updateFocus(.distance, isFocused: $0) },
@@ -777,6 +782,7 @@ public struct SetRowView: View {
                         textAlignment: .center,
                         textStyle: .footnote,
                         weight: .bold,
+                        isSuggestedValue: showSuggestedStyle,
                         keyboardConfig: keyboardConfig(for: .duration),
                         registry: responderRegistry,
                         onFocusChange: { updateFocus(.duration, isFocused: $0) },
@@ -805,6 +811,7 @@ public struct SetRowView: View {
                             textAlignment: .right,
                             textStyle: .callout,
                             weight: .semibold,
+                            isSuggestedValue: showSuggestedStyle,
                             keyboardConfig: keyboardConfig(for: .weight),
                             registry: responderRegistry,
                             onFocusChange: { updateFocus(.weight, isFocused: $0) },
@@ -853,6 +860,7 @@ public struct SetRowView: View {
                         textAlignment: .right,
                         textStyle: .callout,
                         weight: .semibold,
+                        isSuggestedValue: showSuggestedStyle,
                         keyboardConfig: keyboardConfig(for: .reps),
                         registry: responderRegistry,
                         onFocusChange: { updateFocus(.reps, isFocused: $0) },
@@ -898,6 +906,7 @@ public struct SetRowView: View {
                 textAlignment: .center,
                 textStyle: .callout,
                 weight: .semibold,
+                isSuggestedValue: showSuggestedStyle,
                 keyboardConfig: keyboardConfig(for: .distance),
                 registry: responderRegistry,
                 onFocusChange: { updateFocus(.distance, isFocused: $0) },
@@ -943,6 +952,7 @@ public struct SetRowView: View {
                 textAlignment: .center,
                 textStyle: .footnote,
                 weight: .bold,
+                isSuggestedValue: showSuggestedStyle,
                 keyboardConfig: keyboardConfig(for: .duration),
                 registry: responderRegistry,
                 onFocusChange: { updateFocus(.duration, isFocused: $0) },
@@ -971,6 +981,7 @@ public struct SetRowView: View {
                     textAlignment: .center,
                     textStyle: .callout,
                     weight: .semibold,
+                    isSuggestedValue: showSuggestedStyle,
                     keyboardConfig: keyboardConfig(for: .weight),
                     registry: responderRegistry,
                     onFocusChange: { updateFocus(.weight, isFocused: $0) },
@@ -1010,6 +1021,7 @@ public struct SetRowView: View {
                 textAlignment: .center,
                 textStyle: .callout,
                 weight: .semibold,
+                isSuggestedValue: showSuggestedStyle,
                 keyboardConfig: keyboardConfig(for: .reps),
                 registry: responderRegistry,
                 onFocusChange: { updateFocus(.reps, isFocused: $0) },

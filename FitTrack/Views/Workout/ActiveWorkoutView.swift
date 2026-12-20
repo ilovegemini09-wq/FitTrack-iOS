@@ -198,18 +198,25 @@ public struct ActiveWorkoutView: View {
                     .fontWeight(.semibold)
                 }
             }
+            .sensoryFeedback(.selection, trigger: store.activeDraft?.collapsedExerciseIDs)
             .sheet(isPresented: $showExercisePicker) {
                 ExercisePickerSheet { selectedEx in
+                    let logId = "we_\(Int(Date().timeIntervalSince1970 * 1000))_\(UUID().uuidString.prefix(4))"
+                    let recommendation = store.buildPreFilledSetsWithHint(for: selectedEx)
                     store.updateActiveDraft { d in
                         d.exercises.append(
                             WorkoutExerciseLog(
-                                id: "we_\(Int(Date().timeIntervalSince1970 * 1000))_\(UUID().uuidString.prefix(4))",
+                                id: logId,
                                 exerciseId: selectedEx.id,
                                 restSec: selectedEx.kind == .cardio ? 0 : 90,
-                                sets: store.buildPreFilledSets(for: selectedEx),
+                                sets: recommendation.sets,
                                 countTowardDailySteps: CardioMetricsEngine.defaultsToOffBodyTreadmill(for: selectedEx) ? true : nil
                             )
                         )
+                        if let hint = recommendation.hintText, !hint.isEmpty {
+                            d.recommendationHintsByExerciseID[logId] = hint
+                        }
+                        d.collapsedExerciseIDs.removeAll { $0 == logId }
                     }
                     saveWarning = nil
                 }
@@ -556,7 +563,9 @@ public struct ActiveWorkoutView: View {
 
                         musicBarToggleButton
 
-                        workoutOptionsMenu
+                        reorderExercisesButton
+
+                        injuryReportButton
 
                         finishWorkoutButton(onFinish: onFinish)
                     }
@@ -573,14 +582,16 @@ public struct ActiveWorkoutView: View {
                     .font(.title3.bold())
                     .frame(maxWidth: .infinity, alignment: .leading)
 
-                    HStack(spacing: 10) {
+                    HStack(spacing: 8) {
                         timerToggleButton
 
                         musicBarToggleButton
 
-                        workoutOptionsMenu
+                        reorderExercisesButton
 
-                        Spacer(minLength: 8)
+                        injuryReportButton
+
+                        Spacer(minLength: 6)
 
                         finishWorkoutButton(onFinish: onFinish)
                     }
@@ -698,35 +709,48 @@ public struct ActiveWorkoutView: View {
         }
     }
 
-    private var workoutOptionsMenu: some View {
-        Menu {
-            if let draft = store.activeDraft, draft.exercises.count > 1 {
-                Button {
-                    showReorderSheet = true
-                } label: {
-                    Label("Reorder Exercises", systemImage: "arrow.up.arrow.down")
-                }
-            }
-
-            Button {
-                showInjurySheet = true
-            } label: {
-                Label(
-                    store.injuryProfile.isActive
-                        ? L10n.string("Update Injury & Recovery", locale: store.resolvedLocale)
-                        : L10n.string("Report Injury / Joint Pain", locale: store.resolvedLocale),
-                    systemImage: "bandage.fill"
-                )
-            }
+    private var reorderExercisesButton: some View {
+        let canReorder = (store.activeDraft?.exercises.count ?? 0) > 1
+        return Button {
+            store.audioManager.impactLight()
+            showReorderSheet = true
         } label: {
-            Image(systemName: "ellipsis.circle")
-                .font(.system(size: 16, weight: .semibold))
+            Image(systemName: "arrow.up.arrow.down")
+                .font(.callout.weight(.semibold))
                 .foregroundStyle(.primary)
-                .frame(width: 34, height: 34)
+                .frame(width: 38, height: 38)
                 .background(AppTheme.secondarySurface(for: colorScheme))
                 .clipShape(Circle())
         }
-        .accessibilityLabel(L10n.string("Workout options", locale: store.resolvedLocale))
+        .buttonStyle(.liquidGlassIcon)
+        .opacity(canReorder ? 1.0 : 0.38)
+        .disabled(!canReorder)
+        .accessibilityLabel(L10n.string("Reorder Exercises", locale: store.resolvedLocale))
+    }
+
+    private var injuryReportButton: some View {
+        let isActive = store.injuryProfile.isActive
+        return Button {
+            store.audioManager.impactLight()
+            showInjurySheet = true
+        } label: {
+            Image(systemName: "bandage.fill")
+                .font(.callout.weight(.semibold))
+                .foregroundStyle(isActive ? Color(hex: 0xF59E0B) : .primary)
+                .frame(width: 38, height: 38)
+                .background(
+                    isActive
+                        ? Color(hex: 0xF59E0B).opacity(colorScheme == .dark ? 0.22 : 0.14)
+                        : AppTheme.secondarySurface(for: colorScheme)
+                )
+                .clipShape(Circle())
+        }
+        .buttonStyle(.liquidGlassIcon)
+        .accessibilityLabel(
+            isActive
+                ? L10n.string("Update Injury & Recovery", locale: store.resolvedLocale)
+                : L10n.string("Report Injury / Joint Pain", locale: store.resolvedLocale)
+        )
     }
 
     private var timerToggleButton: some View {
@@ -811,26 +835,31 @@ public struct ActiveWorkoutView: View {
         let showNote = openNoteIDs.contains(exLog.id) || !(exLog.note?.isEmpty ?? true)
         let isWide = layout.usesWideSetRow
         let groups = SetGrouping.buildGroups(from: exLog.sets)
+        let isCollapsed = store.activeDraft?.collapsedExerciseIDs.contains(exLog.id) ?? false
+        let completedCount = exLog.sets.filter(\.completed).count
+        let allDone = !exLog.sets.isEmpty && completedCount == exLog.sets.count
+        let recHint = store.activeDraft?.recommendationHintsByExerciseID[exLog.id]
 
         VStack(alignment: .leading, spacing: layout.isCompactHeight ? 10 : 12) {
             // Exercise Header
-            HStack(alignment: .center, spacing: 10) {
+            HStack(alignment: .center, spacing: 6) {
                 Button {
                     if let def { detailExercise = def }
                 } label: {
                     HStack(spacing: 10) {
-                        Image(systemName: kind == .cardio ? "figure.run" : "dumbbell.fill")
+                        Image(systemName: allDone ? "checkmark" : (kind == .cardio ? "figure.run" : "dumbbell.fill"))
                             .font(.system(size: 16, weight: .semibold))
-                            .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
+                            .foregroundStyle(allDone ? Color.white : AppTheme.adaptiveBlue(for: colorScheme))
+                            .contentTransition(.symbolEffect(.replace))
                             .frame(width: 40, height: 40)
-                            .background(AppTheme.electricBlue.opacity(0.12))
+                            .background(allDone ? AppTheme.tealCyan : AppTheme.electricBlue.opacity(0.12))
                             .clipShape(Circle())
 
                         VStack(alignment: .leading, spacing: 2) {
                             HStack(spacing: 6) {
                                 Text(def.map { ExerciseLocalization.localizedName(for: $0) } ?? exLog.exerciseId)
                                     .font(.headline)
-                                    .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
+                                    .foregroundStyle(allDone ? AppTheme.tealCyan : AppTheme.adaptiveBlue(for: colorScheme))
                                     .lineLimit(1)
                                 if def?.isUnilateral == true {
                                     Text("×2 vol")
@@ -842,9 +871,9 @@ public struct ActiveWorkoutView: View {
                                         .clipShape(Capsule())
                                 }
                             }
-                            Text("\(def?.muscleGroup.localizedName ?? L10n.string("Strength")) · \(ExerciseLocalization.localizedEquipment(def?.equipment ?? "Gym"))")
+                            Text(collapsedSubtitle(def: def, exLog: exLog, kind: kind, allDone: allDone, isCollapsed: isCollapsed))
                                 .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(allDone && isCollapsed ? AppTheme.tealCyan : .secondary)
                                 .lineLimit(1)
                         }
                     }
@@ -853,127 +882,231 @@ public struct ActiveWorkoutView: View {
                 .buttonStyle(.plain)
                 .matchedZoomSourceIfAvailable(id: exLog.exerciseId, in: exerciseDetailNamespace)
 
-                if layout.isWide {
+                if layout.isWide && !isCollapsed {
                     restPillButton(exLog: exLog)
                     notePillButton(exLog: exLog)
                 }
+
+                Button {
+                    withAnimation(.spring(response: 0.32, dampingFraction: 0.84)) {
+                        store.toggleExerciseCollapsed(exerciseLogId: exLog.id)
+                    }
+                } label: {
+                    Image(systemName: "chevron.down")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .rotationEffect(.degrees(isCollapsed ? 0 : 180))
+                        .frame(width: 36, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(
+                    isCollapsed
+                        ? L10n.string("Expand exercise", locale: store.resolvedLocale)
+                        : L10n.string("Minimize exercise", locale: store.resolvedLocale)
+                )
 
                 exerciseCardMenu(exLog: exLog)
             }
 
             if !exLog.sets.isEmpty {
-                exerciseProgressStrip(sets: exLog.sets)
-            }
-
-            if !layout.isWide {
-                HStack(spacing: 8) {
-                    restPillButton(exLog: exLog)
-                    notePillButton(exLog: exLog)
-                }
-            }
-
-            if showNote {
-                TextField(
-                    "Add form cue or note...",
-                    text: Binding(
-                        get: { exLog.note ?? "" },
-                        set: { newNote in
-                            store.updateActiveDraft { d in
-                                if let i = d.exercises.firstIndex(where: { $0.id == exLog.id }) {
-                                    d.exercises[i].note = newNote
-                                }
-                            }
+                if isCollapsed {
+                    Button {
+                        withAnimation(.spring(response: 0.32, dampingFraction: 0.84)) {
+                            store.toggleExerciseCollapsed(exerciseLogId: exLog.id)
                         }
-                    )
-                )
-                .font(.caption)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 9)
-                .background(AppTheme.secondarySurface(for: colorScheme))
-                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-            }
-
-            // Column Header
-            HStack(spacing: isWide ? SetRowMetrics.wideSpacing : SetRowMetrics.compactSpacing) {
-                Text("Set")
-                    .frame(width: isWide ? SetRowMetrics.wideBadgeWidth : SetRowMetrics.compactBadgeWidth)
-                Text("Previous")
-                    .frame(
-                        minWidth: isWide ? SetRowMetrics.widePreviousMinWidth : SetRowMetrics.compactPreviousWidth,
-                        maxWidth: isWide ? .infinity : SetRowMetrics.compactPreviousWidth,
-                        alignment: isWide ? .center : .leading
-                    )
-                if kind != .reps {
-                    Text(kind == .cardio ? "Dist (\(dUnit.rawValue))" : "Weight (\(wUnit.rawValue))")
-                        .frame(maxWidth: isWide ? SetRowMetrics.wideWeightOrDistanceWidth : .infinity)
-                        .frame(width: isWide ? SetRowMetrics.wideWeightOrDistanceWidth : nil)
+                    } label: {
+                        exerciseProgressStrip(sets: exLog.sets)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(L10n.string("Expand exercise", locale: store.resolvedLocale))
+                } else {
+                    exerciseProgressStrip(sets: exLog.sets)
                 }
-                Text(kind == .cardio ? "Time" : "Reps")
-                    .frame(
-                        maxWidth: kind == .reps
-                            ? (isWide ? SetRowMetrics.wideRepsOnlyWidth : .infinity)
-                            : (isWide ? SetRowMetrics.wideRepsOrDurationWidth : (kind == .cardio ? SetRowMetrics.compactDurationWidth : SetRowMetrics.compactRepsWidth))
-                    )
-                    .frame(
-                        width: isWide
-                            ? (kind == .reps ? SetRowMetrics.wideRepsOnlyWidth : SetRowMetrics.wideRepsOrDurationWidth)
-                            : (kind == .reps ? nil : (kind == .cardio ? SetRowMetrics.compactDurationWidth : SetRowMetrics.compactRepsWidth))
-                    )
-                if isWide {
-                    Text("RPE")
-                        .frame(width: SetRowMetrics.wideRPEWidth)
+            }
+
+            if !isCollapsed {
+                if let recHint, !recHint.isEmpty, !allDone {
+                    HStack(spacing: 5) {
+                        Image(systemName: "sparkles")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
+                        Text(recHint)
+                            .font(.caption2.weight(.medium))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                    .transition(.opacity)
                 }
-                Text("Done")
-                    .frame(width: isWide ? SetRowMetrics.wideCompleteSize : SetRowMetrics.compactCompleteSize)
-            }
-            .font(.caption.weight(.medium))
-            .foregroundStyle(.secondary)
-            .padding(.horizontal, isWide ? SetRowMetrics.wideHorizontalPadding : SetRowMetrics.compactHorizontalPadding)
 
-            // Grouped Set Rows
-            ForEach(groups) { group in
-                setGroupContainer(
-                    group: group,
-                    exLog: exLog,
-                    def: def,
-                    kind: kind,
-                    prevSets: prevSets,
-                    isWide: isWide
-                )
-            }
-
-            Button {
-                store.updateActiveDraft { d in
-                    if let ei = d.exercises.firstIndex(where: { $0.id == exLog.id }) {
-                        let last = d.exercises[ei].sets.last
-                        let newSet = WorkoutSet(
-                            id: "set_\(Int(Date().timeIntervalSince1970 * 1000))_\(UUID().uuidString.prefix(4))",
-                            weightKg: last?.weightKg ?? (kind == .strength ? 20 : 0),
-                            reps: last?.reps ?? 10,
-                            distanceKm: last?.distanceKm,
-                            durationSec: last?.durationSec,
-                            completed: false,
-                            inclinePercent: kind == .cardio ? last?.inclinePercent : nil
-                        )
-                        d.exercises[ei].sets.append(newSet)
+                if !layout.isWide {
+                    HStack(spacing: 8) {
+                        restPillButton(exLog: exLog)
+                        notePillButton(exLog: exLog)
                     }
                 }
-            } label: {
-                Label("Add Set", systemImage: "plus")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 38)
-                    .background(AppTheme.secondarySurface(for: colorScheme))
-                    .clipShape(Capsule())
-            }
-            .buttonStyle(.liquidGlassPill)
 
-            if let def, CardioMetricsEngine.supportsTreadmillMetrics(for: def) {
-                treadmillEstimationFooter(exLog: exLog, def: def)
+                if showNote {
+                    TextField(
+                        "Add form cue or note...",
+                        text: Binding(
+                            get: { exLog.note ?? "" },
+                            set: { newNote in
+                                store.updateActiveDraft { d in
+                                    if let i = d.exercises.firstIndex(where: { $0.id == exLog.id }) {
+                                        d.exercises[i].note = newNote
+                                    }
+                                }
+                            }
+                        )
+                    )
+                    .font(.caption)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 9)
+                    .background(AppTheme.secondarySurface(for: colorScheme))
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                }
+
+                // Column Header
+                HStack(spacing: isWide ? SetRowMetrics.wideSpacing : SetRowMetrics.compactSpacing) {
+                    Text("Set")
+                        .frame(width: isWide ? SetRowMetrics.wideBadgeWidth : SetRowMetrics.compactBadgeWidth)
+                    Text("Previous")
+                        .frame(
+                            minWidth: isWide ? SetRowMetrics.widePreviousMinWidth : SetRowMetrics.compactPreviousWidth,
+                            maxWidth: isWide ? .infinity : SetRowMetrics.compactPreviousWidth,
+                            alignment: isWide ? .center : .leading
+                        )
+                    if kind != .reps {
+                        Text(kind == .cardio ? "Dist (\(dUnit.rawValue))" : "Weight (\(wUnit.rawValue))")
+                            .frame(maxWidth: isWide ? SetRowMetrics.wideWeightOrDistanceWidth : .infinity)
+                            .frame(width: isWide ? SetRowMetrics.wideWeightOrDistanceWidth : nil)
+                    }
+                    Text(kind == .cardio ? "Time" : "Reps")
+                        .frame(
+                            maxWidth: kind == .reps
+                                ? (isWide ? SetRowMetrics.wideRepsOnlyWidth : .infinity)
+                                : (isWide ? SetRowMetrics.wideRepsOrDurationWidth : (kind == .cardio ? SetRowMetrics.compactDurationWidth : SetRowMetrics.compactRepsWidth))
+                        )
+                        .frame(
+                            width: isWide
+                                ? (kind == .reps ? SetRowMetrics.wideRepsOnlyWidth : SetRowMetrics.wideRepsOrDurationWidth)
+                                : (kind == .reps ? nil : (kind == .cardio ? SetRowMetrics.compactDurationWidth : SetRowMetrics.compactRepsWidth))
+                        )
+                    if isWide {
+                        Text("RPE")
+                            .frame(width: SetRowMetrics.wideRPEWidth)
+                    }
+                    Text("Done")
+                        .frame(width: isWide ? SetRowMetrics.wideCompleteSize : SetRowMetrics.compactCompleteSize)
+                }
+                .font(.caption.weight(.medium))
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, isWide ? SetRowMetrics.wideHorizontalPadding : SetRowMetrics.compactHorizontalPadding)
+
+                // Grouped Set Rows
+                ForEach(groups) { group in
+                    setGroupContainer(
+                        group: group,
+                        exLog: exLog,
+                        def: def,
+                        kind: kind,
+                        prevSets: prevSets,
+                        isWide: isWide
+                    )
+                }
+
+                Button {
+                    store.updateActiveDraft { d in
+                        if let ei = d.exercises.firstIndex(where: { $0.id == exLog.id }) {
+                            let last = d.exercises[ei].sets.last
+                            let newSet = WorkoutSet(
+                                id: "set_\(Int(Date().timeIntervalSince1970 * 1000))_\(UUID().uuidString.prefix(4))",
+                                weightKg: last?.weightKg ?? (kind == .strength ? 20 : 0),
+                                reps: last?.reps ?? 10,
+                                distanceKm: last?.distanceKm,
+                                durationSec: last?.durationSec,
+                                completed: false,
+                                inclinePercent: kind == .cardio ? last?.inclinePercent : nil
+                            )
+                            d.exercises[ei].sets.append(newSet)
+                        }
+                    }
+                } label: {
+                    Label("Add Set", systemImage: "plus")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 38)
+                        .background(AppTheme.secondarySurface(for: colorScheme))
+                        .clipShape(Capsule())
+                }
+                .buttonStyle(.liquidGlassPill)
+
+                if let def, CardioMetricsEngine.supportsTreadmillMetrics(for: def) {
+                    treadmillEstimationFooter(exLog: exLog, def: def)
+                }
             }
         }
-        .fitTrackCard(padding: 16)
+        .fitTrackCard(padding: isCollapsed ? 14 : 16)
+        .animation(.spring(response: 0.32, dampingFraction: 0.84), value: isCollapsed)
+    }
+
+    private func collapsedSubtitle(
+        def: ExerciseDefinition?,
+        exLog: WorkoutExerciseLog,
+        kind: ExerciseKind,
+        allDone: Bool,
+        isCollapsed: Bool
+    ) -> String {
+        let baseMeta = "\(def?.muscleGroup.localizedName ?? L10n.string("Strength")) · \(ExerciseLocalization.localizedEquipment(def?.equipment ?? "Gym"))"
+        guard isCollapsed else { return baseMeta }
+
+        if allDone {
+            let bestText = bestSetSummary(for: exLog.sets, kind: kind)
+            return "\(baseMeta) · \(L10n.format("Best: %@", bestText, locale: store.resolvedLocale))"
+        }
+        if let targetSet = exLog.sets.first(where: { !$0.completed && $0.setType != .warmup }) ?? exLog.sets.first(where: { !$0.completed }) {
+            let targetText = formatCompactSetSummary(targetSet, kind: kind)
+            return "\(baseMeta) · \(L10n.format("Suggested: %@", targetText, locale: store.resolvedLocale))"
+        }
+        return baseMeta
+    }
+
+    private func bestSetSummary(for sets: [WorkoutSet], kind: ExerciseKind) -> String {
+        let working = sets.filter { $0.completed && $0.setType != .warmup }
+        let pool = working.isEmpty ? sets.filter(\.completed) : working
+        guard let first = pool.first else { return "—" }
+
+        switch kind {
+        case .cardio:
+            let best = pool.max { ($0.distanceKm ?? 0) < ($1.distanceKm ?? 0) } ?? first
+            return formatCompactSetSummary(best, kind: kind)
+        case .reps:
+            let best = pool.max { $0.reps < $1.reps } ?? first
+            return formatCompactSetSummary(best, kind: kind)
+        case .strength:
+            let best = pool.max {
+                AnalyticsEngine.estimate1RM(weightKg: $0.weightKg, reps: $0.reps)
+                    < AnalyticsEngine.estimate1RM(weightKg: $1.weightKg, reps: $1.reps)
+            } ?? first
+            return formatCompactSetSummary(best, kind: kind)
+        }
+    }
+
+    private func formatCompactSetSummary(_ s: WorkoutSet, kind: ExerciseKind) -> String {
+        switch kind {
+        case .cardio:
+            let dist = UnitConverter.formatDistanceWithUnit(s.distanceKm ?? 0, unit: dUnit)
+            let dur = DurationInputFormatter.formatAdaptive(s.durationSec ?? 0)
+            return (s.distanceKm ?? 0) > 0 ? "\(dist) · \(dur)" : dur
+        case .reps:
+            return L10n.format("%lld reps", s.reps, locale: store.resolvedLocale)
+        case .strength:
+            let w = UnitConverter.formatWeightValue(s.weightKg, unit: wUnit)
+            return "\(w) \(wUnit.rawValue) × \(s.reps)"
+        }
     }
 
     @ViewBuilder
@@ -1031,7 +1164,7 @@ public struct ActiveWorkoutView: View {
             Image(systemName: "ellipsis.circle")
                 .font(.body.weight(.semibold))
                 .foregroundStyle(.secondary)
-                .frame(width: 44, height: 44)
+                .frame(width: 36, height: 44)
                 .contentShape(Circle())
         }
         .accessibilityLabel(L10n.string("Exercise options"))
@@ -1556,6 +1689,7 @@ public struct ActiveWorkoutView: View {
             kind: kind,
             baseline: prBaselines[exLog.exerciseId]
         )
+        let isRecommended = !(store.activeDraft?.manuallyEditedSetIDs.contains(set.id) ?? false)
         return SetRowView(
             set: set,
             index: idx,
@@ -1568,6 +1702,7 @@ public struct ActiveWorkoutView: View {
             supportsTreadmillMetrics: isTreadmill,
             estimatedCaloriesPlaceholder: estCal,
             isLivePR: isPR,
+            isRecommended: isRecommended,
             unitPreferences: store.unitPreferences,
             onUpdate: { updatedSet in
                 store.updateWorkoutSet(
@@ -1583,6 +1718,19 @@ public struct ActiveWorkoutView: View {
                     completed: completed
                 )
                 saveWarning = nil
+                if completed,
+                   let draft = store.activeDraft,
+                   draft.exercises.count > 1,
+                   let updatedEx = draft.exercises.first(where: { $0.id == exLog.id }),
+                   !updatedEx.sets.isEmpty,
+                   updatedEx.sets.allSatisfy(\.completed) {
+                    Task { @MainActor in
+                        try? await Task.sleep(for: .milliseconds(650))
+                        withAnimation(.spring(response: 0.34, dampingFraction: 0.84)) {
+                            store.autoAdvanceAfterExerciseFinished(exerciseLogId: exLog.id)
+                        }
+                    }
+                }
             },
             onDelete: {
                 store.updateActiveDraft { d in
