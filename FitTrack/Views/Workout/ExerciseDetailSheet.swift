@@ -7,6 +7,8 @@ public struct ExerciseDetailSheet: View {
     @Environment(\.colorScheme) private var colorScheme
 
     public let exercise: ExerciseDefinition
+    public let primaryActionTitle: String?
+    public let onPrimaryAction: (() -> Void)?
 
     private enum DetailTab: String, CaseIterable, Identifiable {
         case summary = "Summary"
@@ -37,8 +39,14 @@ public struct ExerciseDetailSheet: View {
     private var wUnit: WeightUnit { store.unitPreferences.weight }
     private var dUnit: DistanceUnit { store.unitPreferences.distance }
 
-    public init(exercise: ExerciseDefinition) {
+    public init(
+        exercise: ExerciseDefinition,
+        primaryActionTitle: String? = nil,
+        onPrimaryAction: (() -> Void)? = nil
+    ) {
         self.exercise = exercise
+        self.primaryActionTitle = primaryActionTitle
+        self.onPrimaryAction = onPrimaryAction
         _youtubeInput = State(initialValue: exercise.youtubeUrl ?? "")
     }
 
@@ -84,7 +92,19 @@ public struct ExerciseDetailSheet: View {
                 }
                 .padding(16)
             }
-            .nativeTopScrollEdgeEffect()
+            .modifier(
+                ExerciseDetailScrollEdgeModifier(hasPrimaryCTA: primaryActionTitle != nil && onPrimaryAction != nil)
+            )
+            .modifier(
+                ExerciseDetailPrimaryCTAModifier(
+                    title: primaryActionTitle,
+                    onAction: {
+                        onPrimaryAction?()
+                        dismiss()
+                    },
+                    isEnabled: onPrimaryAction != nil
+                )
+            )
             .background(AppTheme.canvasBackground(for: colorScheme).ignoresSafeArea())
             .navigationTitle(ExerciseLocalization.localizedName(for: liveExercise))
             .navigationBarTitleDisplayMode(.inline)
@@ -332,6 +352,64 @@ public struct ExerciseDetailSheet: View {
             return L10n.format("%lld reps", s.reps)
         case .strength:
             return "\(UnitConverter.formatWeightWithUnit(s.weightKg, unit: wUnit)) × \(s.reps)"
+        }
+    }
+}
+
+private struct ExerciseDetailScrollEdgeModifier: ViewModifier {
+    let hasPrimaryCTA: Bool
+
+    func body(content: Content) -> some View {
+        if hasPrimaryCTA {
+            content.softTopAndBottomScrollEdgeEffect()
+        } else {
+            content.nativeTopScrollEdgeEffect()
+        }
+    }
+}
+
+private struct ExerciseDetailPrimaryCTAModifier: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
+    let title: String?
+    let onAction: () -> Void
+    let isEnabled: Bool
+
+    func body(content: Content) -> some View {
+        if let title, isEnabled {
+            if #available(iOS 26.0, *) {
+                content.safeAreaBar(edge: .bottom, spacing: 0) {
+                    Button(action: onAction) {
+                        Text(L10n.string(title))
+                            .font(.headline)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.glassProminent)
+                    .controlSize(.large)
+                    .tint(AppTheme.electricBlue)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 8)
+                }
+            } else {
+                content.safeAreaInset(edge: .bottom, spacing: 0) {
+                    VStack(spacing: 0) {
+                        Divider()
+                        Button(action: onAction) {
+                            Text(L10n.string(title))
+                                .font(.headline)
+                                .foregroundStyle(.white)
+                                .frame(maxWidth: .infinity)
+                                .frame(height: 48)
+                                .background(AppTheme.electricBlue)
+                                .clipShape(Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        .padding(16)
+                    }
+                    .background(.ultraThinMaterial)
+                }
+            }
+        } else {
+            content
         }
     }
 }

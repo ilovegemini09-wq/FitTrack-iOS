@@ -1,0 +1,156 @@
+import XCTest
+@testable import FitTrack
+
+final class DurationInputAndLivePRTests: XCTestCase {
+    func testDurationDigitShiftFormattingAndParsing() {
+        XCTAssertEqual(DurationInputFormatter.formatDisplay(digits: ""), "00:00")
+        XCTAssertEqual(DurationInputFormatter.seconds(fromDigits: ""), 0)
+
+        XCTAssertEqual(DurationInputFormatter.formatDisplay(digits: "5"), "00:05")
+        XCTAssertEqual(DurationInputFormatter.seconds(fromDigits: "5"), 5)
+
+        XCTAssertEqual(DurationInputFormatter.formatDisplay(digits: "45"), "00:45")
+        XCTAssertEqual(DurationInputFormatter.seconds(fromDigits: "45"), 45)
+
+        // 00:90 normalizes to 90 seconds -> 01:30
+        XCTAssertEqual(DurationInputFormatter.formatDisplay(digits: "90"), "00:90")
+        XCTAssertEqual(DurationInputFormatter.seconds(fromDigits: "90"), 90)
+        XCTAssertEqual(DurationInputFormatter.formatAdaptive(DurationInputFormatter.seconds(fromDigits: "90")), "01:30")
+
+        XCTAssertEqual(DurationInputFormatter.formatDisplay(digits: "130"), "01:30")
+        XCTAssertEqual(DurationInputFormatter.seconds(fromDigits: "130"), 90)
+
+        XCTAssertEqual(DurationInputFormatter.formatDisplay(digits: "3000"), "30:00")
+        XCTAssertEqual(DurationInputFormatter.seconds(fromDigits: "3000"), 1800)
+
+        XCTAssertEqual(DurationInputFormatter.formatDisplay(digits: "3045"), "30:45")
+        XCTAssertEqual(DurationInputFormatter.seconds(fromDigits: "3045"), 1845)
+
+        // 5 and 6 digits render H:MM:SS and HH:MM:SS
+        XCTAssertEqual(DurationInputFormatter.formatDisplay(digits: "11500"), "1:15:00")
+        XCTAssertEqual(DurationInputFormatter.seconds(fromDigits: "11500"), 4500)
+
+        XCTAssertEqual(DurationInputFormatter.formatDisplay(digits: "101530"), "10:15:30")
+        XCTAssertEqual(DurationInputFormatter.seconds(fromDigits: "101530"), 36930)
+
+        // Non-digit characters are ignored safely
+        XCTAssertEqual(DurationInputFormatter.seconds(fromDigits: "3a0:4b5"), 1845)
+        // Clamp to domain bounds max
+        XCTAssertEqual(DurationInputFormatter.seconds(fromDigits: "999999"), min(DomainBounds.maxDurationSec, 99 * 3600 + 99 * 60 + 99))
+    }
+
+    func testDurationAppendDigitDoubleZeroAndBackspace() {
+        var digits = ""
+        digits = DurationInputFormatter.appendDigit("0", to: digits)
+        XCTAssertEqual(digits, "")
+
+        digits = DurationInputFormatter.appendDigit("3", to: digits)
+        XCTAssertEqual(digits, "3")
+        digits = DurationInputFormatter.appendDigit("0", to: digits)
+        XCTAssertEqual(digits, "30")
+
+        // :00 quick append turns 30 -> 3000 (30:00)
+        digits = DurationInputFormatter.appendDoubleZero(to: digits)
+        XCTAssertEqual(digits, "3000")
+        XCTAssertEqual(DurationInputFormatter.formatDisplay(digits: digits), "30:00")
+
+        // :00 on empty stays empty
+        XCTAssertEqual(DurationInputFormatter.appendDoubleZero(to: ""), "")
+
+        // Cap at 6 digits
+        XCTAssertEqual(DurationInputFormatter.appendDoubleZero(to: "12345"), "123450")
+        XCTAssertEqual(DurationInputFormatter.appendDoubleZero(to: "123456"), "123456")
+        XCTAssertEqual(DurationInputFormatter.appendDigit("9", to: "123456"), "123456")
+
+        // Backspace shifts right cleanly
+        XCTAssertEqual(DurationInputFormatter.backspace(from: "3000"), "300")
+        XCTAssertEqual(DurationInputFormatter.backspace(from: "3"), "")
+        XCTAssertEqual(DurationInputFormatter.backspace(from: ""), "")
+    }
+
+    func testDurationSecondsRoundTripAndAdjust() {
+        for seconds in [0, 5, 45, 90, 1800, 1845, 3600, 4530] {
+            let digits = DurationInputFormatter.digits(fromSeconds: seconds)
+            XCTAssertEqual(DurationInputFormatter.seconds(fromDigits: digits), seconds)
+        }
+
+        XCTAssertEqual(DurationInputFormatter.adjustSeconds(10, deltaSeconds: -60), 0)
+        XCTAssertEqual(DurationInputFormatter.adjustSeconds(1800, deltaSeconds: 300), 2100)
+        XCTAssertEqual(DurationInputFormatter.adjustSeconds(DomainBounds.maxDurationSec - 10, deltaSeconds: 60), DomainBounds.maxDurationSec)
+
+        XCTAssertEqual(DurationInputFormatter.formatAdaptive(0), "00:00")
+        XCTAssertEqual(DurationInputFormatter.formatAdaptive(125), "02:05")
+        XCTAssertEqual(DurationInputFormatter.formatAdaptive(3600), "1:00:00")
+        XCTAssertEqual(DurationInputFormatter.formatAdaptive(4530), "1:15:30")
+    }
+
+    func testLivePRBaselineAndDetection() {
+        let strengthEx = ExerciseDefinition(id: "bench", name: "Bench Press", muscleGroup: .chest, kind: .strength, equipment: "Barbell")
+        let repsEx = ExerciseDefinition(id: "pullup", name: "Pull Up", muscleGroup: .lats, kind: .reps, equipment: "Bodyweight")
+        let cardioEx = ExerciseDefinition(id: "walk", name: "Incline Walk", muscleGroup: .cardio, kind: .cardio, equipment: "Treadmill")
+        let exercises = [strengthEx, repsEx, cardioEx]
+
+        // No historical workouts -> never flags a false PR
+        let emptyBaselines = AnalyticsEngine.computeExercisePRBaselines(workouts: [], exercises: exercises)
+        let firstSet = WorkoutSet(id: "s0", weightKg: 100, reps: 5, completed: true)
+        XCTAssertFalse(AnalyticsEngine.isLivePRSet(firstSet, kind: .strength, baseline: emptyBaselines["bench"]))
+
+        // Historical workout with warmup (heavier than working!) and normal working sets
+        let history = [
+            WorkoutSession(
+                id: "w1",
+                date: "2026-12-01",
+                title: "Push",
+                durationMinutes: 45,
+                exercises: [
+                    WorkoutExerciseLog(
+                        id: "e1",
+                        exerciseId: "bench",
+                        sets: [
+                            WorkoutSet(id: "hw", weightKg: 120, reps: 5, completed: true, setType: .warmup),
+                            WorkoutSet(id: "hn", weightKg: 80, reps: 5, completed: true, setType: .normal),
+                        ]
+                    ),
+                    WorkoutExerciseLog(
+                        id: "e2",
+                        exerciseId: "pullup",
+                        sets: [
+                            WorkoutSet(id: "pw", weightKg: 0, reps: 20, completed: true, setType: .warmup),
+                            WorkoutSet(id: "pn", weightKg: 0, reps: 10, completed: true, setType: .normal),
+                        ]
+                    ),
+                    WorkoutExerciseLog(
+                        id: "e3",
+                        exerciseId: "walk",
+                        sets: [
+                            WorkoutSet(id: "cw", weightKg: 0, reps: 0, distanceKm: 3.0, durationSec: 1800, completed: true),
+                        ]
+                    ),
+                ]
+            ),
+        ]
+
+        let baselines = AnalyticsEngine.computeExercisePRBaselines(workouts: history, exercises: exercises)
+
+        // Strength baseline ignores warmup (120x5) and uses 80x5 (e1RM ~ 93.33)
+        let equalSet = WorkoutSet(id: "s1", weightKg: 80, reps: 5, completed: true)
+        XCTAssertFalse(AnalyticsEngine.isLivePRSet(equalSet, kind: .strength, baseline: baselines["bench"]))
+
+        let incompletePR = WorkoutSet(id: "s2", weightKg: 90, reps: 5, completed: false)
+        XCTAssertFalse(AnalyticsEngine.isLivePRSet(incompletePR, kind: .strength, baseline: baselines["bench"]))
+
+        let warmupPR = WorkoutSet(id: "s3", weightKg: 95, reps: 5, completed: true, setType: .warmup)
+        XCTAssertFalse(AnalyticsEngine.isLivePRSet(warmupPR, kind: .strength, baseline: baselines["bench"]))
+
+        let realStrengthPR = WorkoutSet(id: "s4", weightKg: 85, reps: 5, completed: true, setType: .normal)
+        XCTAssertTrue(AnalyticsEngine.isLivePRSet(realStrengthPR, kind: .strength, baseline: baselines["bench"]))
+
+        // Reps baseline ignores warmup (20) and uses 10
+        XCTAssertFalse(AnalyticsEngine.isLivePRSet(WorkoutSet(id: "r1", weightKg: 0, reps: 10, completed: true), kind: .reps, baseline: baselines["pullup"]))
+        XCTAssertTrue(AnalyticsEngine.isLivePRSet(WorkoutSet(id: "r2", weightKg: 0, reps: 11, completed: true), kind: .reps, baseline: baselines["pullup"]))
+
+        // Cardio distance baseline
+        XCTAssertFalse(AnalyticsEngine.isLivePRSet(WorkoutSet(id: "c1", weightKg: 0, reps: 0, distanceKm: 3.0, durationSec: 1500, completed: true), kind: .cardio, baseline: baselines["walk"]))
+        XCTAssertTrue(AnalyticsEngine.isLivePRSet(WorkoutSet(id: "c2", weightKg: 0, reps: 0, distanceKm: 3.5, durationSec: 2100, completed: true), kind: .cardio, baseline: baselines["walk"]))
+    }
+}

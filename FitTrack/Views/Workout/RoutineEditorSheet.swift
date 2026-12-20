@@ -3,9 +3,12 @@ import SwiftUI
 public struct RoutineEditorSheet: View {
     @Environment(DataStore.self) private var store
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
 
     @State private var routine: RoutineTemplate
     @State private var searchText = ""
+    @State private var inspectingExercise: ExerciseDefinition?
+    @Namespace private var routineDetailNamespace
 
     private let isNew: Bool
     private let canDelete: Bool
@@ -42,28 +45,49 @@ public struct RoutineEditorSheet: View {
                     TextField("Search exercises...", text: $searchText)
                     ForEach(filteredExercises) { ex in
                         let selected = routine.ids.contains(ex.id)
-                        Button {
-                            if selected {
-                                routine.ids.removeAll { $0 == ex.id }
-                            } else {
-                                routine.ids.append(ex.id)
-                            }
-                        } label: {
-                            HStack {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(ExerciseLocalization.localizedName(for: ex))
-                                        .foregroundStyle(.primary)
-                                        .font(.subheadline.weight(.semibold))
-                                    Text("\(ex.muscleGroup.localizedName) · \(ExerciseLocalization.localizedEquipment(ex.equipment))")
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
+                        HStack(spacing: 4) {
+                            Button {
+                                toggleSelection(ex)
+                            } label: {
+                                HStack(spacing: 10) {
+                                    Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                                        .font(.body)
+                                        .foregroundStyle(selected ? AppTheme.electricBlue : .secondary)
+                                        .contentTransition(.symbolEffect(.replace))
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(ExerciseLocalization.localizedName(for: ex))
+                                            .foregroundStyle(.primary)
+                                            .font(.subheadline.weight(.semibold))
+                                            .lineLimit(2)
+                                        Text("\(ex.muscleGroup.localizedName) · \(ExerciseLocalization.localizedEquipment(ex.equipment))")
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                            .lineLimit(1)
+                                    }
+                                    .frame(maxWidth: .infinity, alignment: .leading)
                                 }
-                                Spacer()
-                                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                                    .foregroundStyle(selected ? AppTheme.electricBlue : .secondary)
+                                .padding(.vertical, 2)
+                                .contentShape(Rectangle())
                             }
+                            .buttonStyle(.plain)
+
+                            Button {
+                                inspectingExercise = ex
+                            } label: {
+                                Image(systemName: "info.circle")
+                                    .font(.body.weight(.medium))
+                                    .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme).opacity(0.85))
+                                    .frame(width: 30, height: 30)
+                                    .background(AppTheme.electricBlue.opacity(colorScheme == .dark ? 0.14 : 0.08))
+                                    .clipShape(Circle())
+                                    .frame(width: 44, height: 44)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.borderless)
+                            .matchedZoomSourceIfAvailable(id: ex.id, in: routineDetailNamespace)
+                            .accessibilityLabel(L10n.format("Info for %@", ExerciseLocalization.localizedName(for: ex)))
                         }
-                        .buttonStyle(.plain)
+                        .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 8))
                     }
                 }
 
@@ -104,6 +128,26 @@ public struct RoutineEditorSheet: View {
                     .fontWeight(.semibold)
                 }
             }
+            .sensoryFeedback(.selection, trigger: inspectingExercise?.id)
+            .sheet(item: $inspectingExercise) { ex in
+                let isSelected = routine.ids.contains(ex.id)
+                ExerciseDetailSheet(
+                    exercise: ex,
+                    primaryActionTitle: isSelected ? "Remove from Routine" : "Add to Routine",
+                    onPrimaryAction: {
+                        toggleSelection(ex)
+                    }
+                )
+                .zoomSheetTransitionIfAvailable(sourceID: ex.id, in: routineDetailNamespace)
+            }
+        }
+    }
+
+    private func toggleSelection(_ ex: ExerciseDefinition) {
+        if routine.ids.contains(ex.id) {
+            routine.ids.removeAll { $0 == ex.id }
+        } else {
+            routine.ids.append(ex.id)
         }
     }
 }

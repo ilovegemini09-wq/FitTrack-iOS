@@ -8,8 +8,11 @@ public struct ExercisePickerSheet: View {
     @State private var searchText = ""
     @State private var selectedFilter: MuscleGroup?
     @State private var showCreateCustom = false
+    @State private var inspectingExercise: ExerciseDefinition?
+    @Namespace private var pickerDetailNamespace
 
     public let title: String
+    public let selectionActionTitle: String
     public let onSelect: (ExerciseDefinition) -> Void
 
     private var wUnit: WeightUnit { store.unitPreferences.weight }
@@ -18,9 +21,11 @@ public struct ExercisePickerSheet: View {
     public init(
         title: String = "Add Exercise",
         initialFilter: MuscleGroup? = nil,
+        selectionActionTitle: String? = nil,
         onSelect: @escaping (ExerciseDefinition) -> Void
     ) {
         self.title = title
+        self.selectionActionTitle = selectionActionTitle ?? (title == "Replace Exercise" ? "Replace Exercise" : "Add Exercise")
         _selectedFilter = State(initialValue: initialFilter)
         self.onSelect = onSelect
     }
@@ -61,19 +66,20 @@ public struct ExercisePickerSheet: View {
                 } else {
                     List(filteredExercises) { ex in
                         let prev = AnalyticsEngine.getLastExerciseSets(workouts: store.appData.workouts, exerciseId: ex.id)
-                        Button {
-                            onSelect(ex)
-                            dismiss()
-                        } label: {
-                            HStack {
-                                VStack(alignment: .leading, spacing: 2) {
+                        HStack(spacing: 4) {
+                            Button {
+                                onSelect(ex)
+                                dismiss()
+                            } label: {
+                                VStack(alignment: .leading, spacing: 3) {
                                     HStack(spacing: 6) {
                                         Text(ExerciseLocalization.localizedName(for: ex))
                                             .font(.subheadline.weight(.semibold))
                                             .foregroundStyle(.primary)
+                                            .lineLimit(2)
                                         if ex.isUnilateral == true {
                                             Text("×2 vol")
-                                                .font(.system(size: 10, weight: .bold))
+                                                .font(.caption2.weight(.bold))
                                                 .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
                                                 .padding(.horizontal, 6)
                                                 .padding(.vertical, 2)
@@ -81,16 +87,43 @@ public struct ExercisePickerSheet: View {
                                                 .clipShape(Capsule())
                                         }
                                     }
-                                    Text("\(ex.muscleGroup.localizedName) · \(ExerciseLocalization.localizedEquipment(ex.equipment))")
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
+                                    HStack(spacing: 5) {
+                                        Text("\(ex.muscleGroup.localizedName) · \(ExerciseLocalization.localizedEquipment(ex.equipment))")
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                            .lineLimit(1)
+                                        Text("·")
+                                            .font(.caption)
+                                            .foregroundStyle(.tertiary)
+                                        Text(lastTag(for: ex, prev: prev))
+                                            .nativeNumeric(.caption, weight: .semibold)
+                                            .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
+                                            .lineLimit(1)
+                                    }
                                 }
-                                Spacer()
-                                Text(lastTag(for: ex, prev: prev))
-                                    .roundedNumeric(size: 12, weight: .semibold)
-                                    .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.vertical, 2)
+                                .contentShape(Rectangle())
                             }
+                            .buttonStyle(.plain)
+
+                            Button {
+                                inspectingExercise = ex
+                            } label: {
+                                Image(systemName: "info.circle")
+                                    .font(.body.weight(.medium))
+                                    .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme).opacity(0.85))
+                                    .frame(width: 30, height: 30)
+                                    .background(AppTheme.electricBlue.opacity(colorScheme == .dark ? 0.14 : 0.08))
+                                    .clipShape(Circle())
+                                    .frame(width: 44, height: 44)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.borderless)
+                            .matchedZoomSourceIfAvailable(id: ex.id, in: pickerDetailNamespace)
+                            .accessibilityLabel(L10n.format("Info for %@", ExerciseLocalization.localizedName(for: ex)))
                         }
+                        .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 8))
                     }
                     .listStyle(.plain)
                     .softTopAndBottomScrollEdgeEffect()
@@ -108,6 +141,18 @@ public struct ExercisePickerSheet: View {
                 ToolbarItem(placement: .cancellationAction) {
                     ModalCloseButton("Close") { dismiss() }
                 }
+            }
+            .sensoryFeedback(.selection, trigger: inspectingExercise?.id)
+            .sheet(item: $inspectingExercise) { ex in
+                ExerciseDetailSheet(
+                    exercise: ex,
+                    primaryActionTitle: selectionActionTitle,
+                    onPrimaryAction: {
+                        onSelect(ex)
+                        dismiss()
+                    }
+                )
+                .zoomSheetTransitionIfAvailable(sourceID: ex.id, in: pickerDetailNamespace)
             }
             .sheet(isPresented: $showCreateCustom) {
                 CustomExerciseSheet { created in

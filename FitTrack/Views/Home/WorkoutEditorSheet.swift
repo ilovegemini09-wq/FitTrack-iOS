@@ -138,7 +138,8 @@ public struct WorkoutEditorSheet: View {
                     let currentDef = exerciseMap[draft.exercises.first(where: { $0.id == target.id })?.exerciseId ?? ""]
                     ExercisePickerSheet(
                         title: "Replace Exercise",
-                        initialFilter: currentDef?.muscleGroup
+                        initialFilter: currentDef?.muscleGroup,
+                        selectionActionTitle: "Replace Exercise"
                     ) { def in
                         swapExercise(exLogID: target.id, to: def)
                     }

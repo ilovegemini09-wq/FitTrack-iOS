@@ -376,6 +376,97 @@ public enum AnalyticsEngine {
         return filtered.sorted { $0.date > $1.date }
     }
 
+    // MARK: - Live Mid-Workout PR Baselines
+
+    public struct ExercisePRBaseline: Equatable, Sendable {
+        public let bestEstimated1RM: Double?
+        public let bestReps: Int?
+        public let bestDistanceKm: Double?
+
+        public init(
+            bestEstimated1RM: Double? = nil,
+            bestReps: Int? = nil,
+            bestDistanceKm: Double? = nil
+        ) {
+            self.bestEstimated1RM = bestEstimated1RM
+            self.bestReps = bestReps
+            self.bestDistanceKm = bestDistanceKm
+        }
+    }
+
+    public static func computeExercisePRBaselines(
+        workouts: [WorkoutSession],
+        exercises: [ExerciseDefinition]
+    ) -> [String: ExercisePRBaseline] {
+        let exMap = Dictionary(uniqueKeysWithValues: exercises.map { ($0.id, $0) })
+        var best1RMByEx: [String: Double] = [:]
+        var bestRepsByEx: [String: Int] = [:]
+        var bestDistByEx: [String: Double] = [:]
+
+        for w in workouts {
+            for log in w.exercises {
+                let kind = exMap[log.exerciseId]?.kind ?? .strength
+                switch kind {
+                case .cardio:
+                    for s in log.sets where s.completed {
+                        if let d = s.distanceKm, d > 0 {
+                            bestDistByEx[log.exerciseId] = max(bestDistByEx[log.exerciseId] ?? 0, d)
+                        }
+                    }
+                case .reps:
+                    for s in log.sets where s.completed && s.setType != .warmup {
+                        if s.reps > 0 {
+                            bestRepsByEx[log.exerciseId] = max(bestRepsByEx[log.exerciseId] ?? 0, s.reps)
+                        }
+                    }
+                case .strength:
+                    for s in log.sets where s.completed && s.setType != .warmup {
+                        let e1rm = estimate1RM(weightKg: s.weightKg, reps: s.reps)
+                        if e1rm > 0 {
+                            best1RMByEx[log.exerciseId] = max(best1RMByEx[log.exerciseId] ?? 0, e1rm)
+                        }
+                    }
+                }
+            }
+        }
+
+        let allIDs = Set(best1RMByEx.keys).union(bestRepsByEx.keys).union(bestDistByEx.keys)
+        var result: [String: ExercisePRBaseline] = [:]
+        for id in allIDs {
+            result[id] = ExercisePRBaseline(
+                bestEstimated1RM: best1RMByEx[id],
+                bestReps: bestRepsByEx[id],
+                bestDistanceKm: bestDistByEx[id]
+            )
+        }
+        return result
+    }
+
+    public static func isLivePRSet(
+        _ set: WorkoutSet,
+        kind: ExerciseKind,
+        baseline: ExercisePRBaseline?
+    ) -> Bool {
+        guard set.completed, let baseline else { return false }
+        switch kind {
+        case .cardio:
+            guard let prev = baseline.bestDistanceKm, prev > 0, let dist = set.distanceKm else {
+                return false
+            }
+            return dist > prev
+        case .reps:
+            guard set.setType != .warmup, let prev = baseline.bestReps, prev > 0 else {
+                return false
+            }
+            return set.reps > prev
+        case .strength:
+            guard set.setType != .warmup, let prev = baseline.bestEstimated1RM, prev > 0 else {
+                return false
+            }
+            return estimate1RM(weightKg: set.weightKg, reps: set.reps) > prev + 0.4
+        }
+    }
+
     public static func computeMuscleGroupSplit(
         _ workouts: [WorkoutSession],
         exercises: [ExerciseDefinition],

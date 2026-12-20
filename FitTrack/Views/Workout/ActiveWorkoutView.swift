@@ -41,6 +41,13 @@ public struct ActiveWorkoutView: View {
         Dictionary(uniqueKeysWithValues: store.appData.exercises.map { ($0.id, $0) })
     }
 
+    private var prBaselines: [String: AnalyticsEngine.ExercisePRBaseline] {
+        AnalyticsEngine.computeExercisePRBaselines(
+            workouts: store.appData.workouts,
+            exercises: store.appData.exercises
+        )
+    }
+
     private var wUnit: WeightUnit { store.unitPreferences.weight }
     private var dUnit: DistanceUnit { store.unitPreferences.distance }
 
@@ -213,7 +220,8 @@ public struct ActiveWorkoutView: View {
                 let currentDef = exerciseMap[targetLog.exerciseId]
                 ExercisePickerSheet(
                     title: "Replace Exercise",
-                    initialFilter: currentDef?.muscleGroup
+                    initialFilter: currentDef?.muscleGroup,
+                    selectionActionTitle: "Replace Exercise"
                 ) { selectedEx in
                     guard selectedEx.id != targetLog.exerciseId else { return }
                     pendingReplaceLog = targetLog
@@ -853,6 +861,10 @@ public struct ActiveWorkoutView: View {
                 exerciseCardMenu(exLog: exLog)
             }
 
+            if !exLog.sets.isEmpty {
+                exerciseProgressStrip(sets: exLog.sets)
+            }
+
             if !layout.isWide {
                 HStack(spacing: 8) {
                     restPillButton(exLog: exLog)
@@ -1479,6 +1491,42 @@ public struct ActiveWorkoutView: View {
         }
     }
 
+    private func exerciseProgressStrip(sets: [WorkoutSet]) -> some View {
+        let completedCount = sets.filter(\.completed).count
+        let totalCount = max(1, sets.count)
+        let progress = Double(completedCount) / Double(totalCount)
+        let allDone = completedCount == sets.count && !sets.isEmpty
+        let barColor = allDone ? AppTheme.tealCyan : AppTheme.adaptiveBlue(for: colorScheme)
+
+        return HStack(spacing: 8) {
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule()
+                        .fill(AppTheme.secondarySurface(for: colorScheme))
+                    Capsule()
+                        .fill(barColor)
+                        .frame(width: max(0, geo.size.width * progress))
+                }
+            }
+            .frame(height: 3.5)
+
+            HStack(spacing: 3) {
+                if allDone {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(AppTheme.tealCyan)
+                        .transition(.scale.combined(with: .opacity))
+                }
+                Text("\(completedCount)/\(sets.count)")
+                    .nativeNumeric(.caption2, weight: .semibold)
+                    .foregroundStyle(allDone ? AppTheme.tealCyan : Color.secondary)
+            }
+            .fixedSize()
+        }
+        .animation(.spring(response: 0.35, dampingFraction: 0.82), value: completedCount)
+        .animation(.spring(response: 0.35, dampingFraction: 0.82), value: sets.count)
+    }
+
     private func makeSetRow(
         item: SetDisplayItem,
         exLog: WorkoutExerciseLog,
@@ -1503,6 +1551,11 @@ public struct ActiveWorkoutView: View {
                 explicitGait: exLog.cardioGait,
                 biometrics: store.resolvedBiometrics()
             )
+        let isPR = AnalyticsEngine.isLivePRSet(
+            set,
+            kind: kind,
+            baseline: prBaselines[exLog.exerciseId]
+        )
         return SetRowView(
             set: set,
             index: idx,
@@ -1514,6 +1567,7 @@ public struct ActiveWorkoutView: View {
             isWide: isWide,
             supportsTreadmillMetrics: isTreadmill,
             estimatedCaloriesPlaceholder: estCal,
+            isLivePR: isPR,
             unitPreferences: store.unitPreferences,
             onUpdate: { updatedSet in
                 store.updateWorkoutSet(
