@@ -359,6 +359,7 @@ public struct ExerciseDetailSheet: View {
 private struct ExerciseDetailScrollEdgeModifier: ViewModifier {
     let hasPrimaryCTA: Bool
 
+    @ViewBuilder
     func body(content: Content) -> some View {
         if hasPrimaryCTA {
             content.softTopAndBottomScrollEdgeEffect()
@@ -374,6 +375,7 @@ private struct ExerciseDetailPrimaryCTAModifier: ViewModifier {
     let onAction: () -> Void
     let isEnabled: Bool
 
+    @ViewBuilder
     func body(content: Content) -> some View {
         if let title, isEnabled {
             if #available(iOS 26.0, *) {

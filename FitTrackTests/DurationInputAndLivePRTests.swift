@@ -85,9 +85,9 @@ final class DurationInputAndLivePRTests: XCTestCase {
     }
 
     func testLivePRBaselineAndDetection() {
-        let strengthEx = ExerciseDefinition(id: "bench", name: "Bench Press", muscleGroup: .chest, kind: .strength, equipment: "Barbell")
-        let repsEx = ExerciseDefinition(id: "pullup", name: "Pull Up", muscleGroup: .lats, kind: .reps, equipment: "Bodyweight")
-        let cardioEx = ExerciseDefinition(id: "walk", name: "Incline Walk", muscleGroup: .cardio, kind: .cardio, equipment: "Treadmill")
+        let strengthEx = ExerciseDefinition(id: "bench", name: "Bench Press", muscleGroup: .chest, equipment: "Barbell", kind: .strength)
+        let repsEx = ExerciseDefinition(id: "pullup", name: "Pull Up", muscleGroup: .lats, equipment: "Bodyweight", kind: .reps)
+        let cardioEx = ExerciseDefinition(id: "walk", name: "Incline Walk", muscleGroup: .cardio, equipment: "Treadmill", kind: .cardio)
         let exercises = [strengthEx, repsEx, cardioEx]
 
         // No historical workouts -> never flags a false PR
@@ -99,24 +99,25 @@ final class DurationInputAndLivePRTests: XCTestCase {
         let history = [
             WorkoutSession(
                 id: "w1",
-                date: "2026-12-01",
                 title: "Push",
-                durationMinutes: 45,
+                date: "2026-12-01",
+                startedAt: "2026-12-01T10:00:00Z",
+                durationSec: 2700,
                 exercises: [
                     WorkoutExerciseLog(
                         id: "e1",
                         exerciseId: "bench",
                         sets: [
-                            WorkoutSet(id: "hw", weightKg: 120, reps: 5, completed: true, setType: .warmup),
-                            WorkoutSet(id: "hn", weightKg: 80, reps: 5, completed: true, setType: .normal),
+                            WorkoutSet(id: "hw", weightKg: 120, reps: 5, setType: .warmup, completed: true),
+                            WorkoutSet(id: "hn", weightKg: 80, reps: 5, setType: .normal, completed: true),
                         ]
                     ),
                     WorkoutExerciseLog(
                         id: "e2",
                         exerciseId: "pullup",
                         sets: [
-                            WorkoutSet(id: "pw", weightKg: 0, reps: 20, completed: true, setType: .warmup),
-                            WorkoutSet(id: "pn", weightKg: 0, reps: 10, completed: true, setType: .normal),
+                            WorkoutSet(id: "pw", weightKg: 0, reps: 20, setType: .warmup, completed: true),
+                            WorkoutSet(id: "pn", weightKg: 0, reps: 10, setType: .normal, completed: true),
                         ]
                     ),
                     WorkoutExerciseLog(
@@ -139,10 +140,10 @@ final class DurationInputAndLivePRTests: XCTestCase {
         let incompletePR = WorkoutSet(id: "s2", weightKg: 90, reps: 5, completed: false)
         XCTAssertFalse(AnalyticsEngine.isLivePRSet(incompletePR, kind: .strength, baseline: baselines["bench"]))
 
-        let warmupPR = WorkoutSet(id: "s3", weightKg: 95, reps: 5, completed: true, setType: .warmup)
+        let warmupPR = WorkoutSet(id: "s3", weightKg: 95, reps: 5, setType: .warmup, completed: true)
         XCTAssertFalse(AnalyticsEngine.isLivePRSet(warmupPR, kind: .strength, baseline: baselines["bench"]))
 
-        let realStrengthPR = WorkoutSet(id: "s4", weightKg: 85, reps: 5, completed: true, setType: .normal)
+        let realStrengthPR = WorkoutSet(id: "s4", weightKg: 85, reps: 5, setType: .normal, completed: true)
         XCTAssertTrue(AnalyticsEngine.isLivePRSet(realStrengthPR, kind: .strength, baseline: baselines["bench"]))
 
         // Reps baseline ignores warmup (20) and uses 10
