@@ -374,19 +374,19 @@ public enum MobilityPrescriptionBuilder: Sendable {
             let def = exerciseByID[rx.exerciseId]
             switch rx.resolvedPhase {
             case .warmup:
-                let hold = max(30, rx.targetHoldSec ?? 40)
-                totalSec += max(1, rx.sets) * hold + 30
+                let hold = max(40, rx.targetHoldSec ?? 45)
+                totalSec += max(1, rx.sets) * hold + 45
             case .cooldown:
-                let hold = max(30, rx.targetHoldSec ?? 45)
-                totalSec += max(1, rx.sets) * hold + 25
+                let hold = max(45, rx.targetHoldSec ?? 45)
+                totalSec += max(1, rx.sets) * hold + 40
             case .main:
                 if def?.kind == .cardio {
-                    totalSec += max(5, rx.targetDurationMin ?? 15) * 60 + 60
+                    totalSec += max(5, rx.targetDurationMin ?? 15) * 60 + 90
                 } else {
                     let sets = max(1, rx.sets)
-                    let workPerSet = 40
+                    let workPerSet = 50
                     let restBetweenSets = max(0, sets - 1) * rx.restSec
-                    let transitionSec = 90
+                    let transitionSec = 150
                     totalSec += sets * workPerSet + restBetweenSets + transitionSec
                 }
             }
