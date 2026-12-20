@@ -215,10 +215,11 @@ final class WorkoutKeyboardAccessoryView: UIInputView {
         }
         cfg.cornerStyle = .capsule
         cfg.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 11, bottom: 6, trailing: 11)
+        let chipBase = UIFontDescriptor.preferredFontDescriptor(withTextStyle: .footnote).pointSize
+        let chipFont = UIFont.monospacedDigitSystemFont(ofSize: min(15, max(12, chipBase)), weight: .semibold)
         cfg.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
             var outgoing = incoming
-            let base = UIFontDescriptor.preferredFontDescriptor(withTextStyle: .footnote).pointSize
-            outgoing.font = UIFont.monospacedDigitSystemFont(ofSize: min(15, max(12, base)), weight: .semibold)
+            outgoing.font = chipFont
             return outgoing
         }
         cfg.title = chip.title
@@ -246,10 +247,11 @@ final class WorkoutKeyboardAccessoryView: UIInputView {
         cfg.image = UIImage(systemName: "arrow.right", withConfiguration: UIImage.SymbolConfiguration(pointSize: 11, weight: .bold))
         cfg.imagePlacement = .trailing
         cfg.imagePadding = 4
+        let nextBase = UIFontDescriptor.preferredFontDescriptor(withTextStyle: .footnote).pointSize
+        let nextFont = UIFont.systemFont(ofSize: min(15, max(12, nextBase)), weight: .semibold)
         cfg.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
             var outgoing = incoming
-            let base = UIFontDescriptor.preferredFontDescriptor(withTextStyle: .footnote).pointSize
-            outgoing.font = UIFont.systemFont(ofSize: min(15, max(12, base)), weight: .semibold)
+            outgoing.font = nextFont
             return outgoing
         }
         cfg.title = L10n.string("Next")
@@ -282,10 +284,11 @@ final class WorkoutKeyboardAccessoryView: UIInputView {
             cfg.imagePlacement = .leading
             cfg.imagePadding = 4
         }
+        let primaryBase = UIFontDescriptor.preferredFontDescriptor(withTextStyle: .footnote).pointSize
+        let primaryFont = UIFont.systemFont(ofSize: min(15, max(12, primaryBase)), weight: .bold)
         cfg.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
             var outgoing = incoming
-            let base = UIFontDescriptor.preferredFontDescriptor(withTextStyle: .footnote).pointSize
-            outgoing.font = UIFont.systemFont(ofSize: min(15, max(12, base)), weight: .bold)
+            outgoing.font = primaryFont
             return outgoing
         }
         cfg.title = isLog ? L10n.string("Log") : L10n.string("Done")
@@ -302,11 +305,11 @@ final class WorkoutKeyboardAccessoryView: UIInputView {
     }
 }
 
-final class FitTrackNumericTextField: UITextField {
+public final class FitTrackNumericTextField: UITextField {
     var pinCaretToEnd = false
     let accessoryBar = WorkoutKeyboardAccessoryView()
 
-    override init(frame: CGRect) {
+    public override init(frame: CGRect) {
         super.init(frame: frame)
         inputAccessoryView = accessoryBar
         borderStyle = .none
@@ -323,15 +326,20 @@ final class FitTrackNumericTextField: UITextField {
         fatalError("init(coder:) has not been implemented")
     }
 
-    override func closestPosition(to point: CGPoint) -> UITextPosition? {
+    public override func closestPosition(to point: CGPoint) -> UITextPosition? {
         if pinCaretToEnd {
             return endOfDocument
         }
         return super.closestPosition(to: point)
     }
 
-    override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
-        if pinCaretToEnd && (action == #selector(cut(_:)) || action == #selector(paste(_:)) || action == #selector(select(_:)) || action == #selector(selectAll(_:))) {
+    public override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
+        if pinCaretToEnd && (
+            action == #selector(UIResponderStandardEditActions.cut(_:))
+                || action == #selector(UIResponderStandardEditActions.paste(_:))
+                || action == #selector(UIResponderStandardEditActions.select(_:))
+                || action == #selector(UIResponderStandardEditActions.selectAll(_:))
+        ) {
             return false
         }
         return super.canPerformAction(action, withSender: sender)
@@ -471,7 +479,10 @@ public struct FastNumericField: UIViewRepresentable {
     }
 
     private static func scaledMonospacedFont(textStyle: UIFont.TextStyle, weight: UIFont.Weight) -> UIFont {
-        let basePointSize = UIFontDescriptor.preferredFontDescriptor(withTextStyle: textStyle).pointSize
+        let basePointSize = UIFontDescriptor.preferredFontDescriptor(
+            withTextStyle: textStyle,
+            compatibleWith: UITraitCollection(preferredContentSizeCategory: .large)
+        ).pointSize
         let mono = UIFont.monospacedDigitSystemFont(ofSize: basePointSize, weight: weight)
         return UIFontMetrics(forTextStyle: textStyle).scaledFont(for: mono)
     }

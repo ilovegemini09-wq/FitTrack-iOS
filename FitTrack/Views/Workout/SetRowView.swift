@@ -1132,7 +1132,7 @@ public struct SetRowView: View {
             }
         }
         .buttonStyle(.liquidGlassIcon)
-        .sensoryFeedback(.success, trigger: isLivePR && set.completed)
+        .sensoryFeedback(.success, trigger: isLivePR && set.completed) { _, isNowPR in isNowPR }
         .accessibilityLabel(set.completed ? L10n.string("Mark set incomplete") : L10n.string("Mark set complete"))
     }
 
