@@ -9,10 +9,16 @@ public enum ExerciseGuides {
             return custom
         }
         if languageCode == "vi" {
+            if let otaVI = ContentBundleStore.shared.guides?.vi[exercise.id], !otaVI.isEmpty {
+                return otaVI
+            }
             if let curatedVI = curatedGuidesVI[exercise.id] {
                 return curatedVI
             }
             return patternFallbackInstructionsVI(for: exercise)
+        }
+        if let otaEN = ContentBundleStore.shared.guides?.en[exercise.id], !otaEN.isEmpty {
+            return otaEN
         }
         if let curated = curatedGuides[exercise.id] {
             return curated

@@ -1,7 +1,11 @@
 import Foundation
 
 public enum ProgramCatalog: Sendable {
-    public static let allPrograms: [WorkoutProgram] = [
+    public static var allPrograms: [WorkoutProgram] {
+        ContentBundleStore.shared.programs ?? compiledAllPrograms
+    }
+
+    public static let compiledAllPrograms: [WorkoutProgram] = [
         // MARK: - 1. Upper / Lower Hypertrophy (4d)
         WorkoutProgram(
             id: "program-ul-hypertrophy-4d",

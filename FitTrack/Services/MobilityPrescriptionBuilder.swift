@@ -2,7 +2,7 @@ import Foundation
 
 // MARK: - Muscle-Matched, Equipment-Aware & Injury-Safe Mobility Builder
 
-public enum DayMobilityProfile: String, CaseIterable, Sendable {
+public enum DayMobilityProfile: String, CaseIterable, Codable, Sendable {
     case upperPush
     case upperPull
     case upperMixed
@@ -13,7 +13,7 @@ public enum DayMobilityProfile: String, CaseIterable, Sendable {
 }
 
 public enum MobilityPrescriptionBuilder: Sendable {
-    public struct MobilitySpec: Sendable {
+    public struct MobilitySpec: Codable, Equatable, Sendable {
         public let exerciseId: String
         public let repRange: String
         public let targetHoldSec: Int?
@@ -262,8 +262,10 @@ public enum MobilityPrescriptionBuilder: Sendable {
             setsPerDrill = 2
         }
 
-        let warmupCandidates = (warmupPools[profile] ?? []) + universalSafeWarmupFallbacks
-        let cooldownCandidates = (cooldownPools[profile] ?? []) + universalSafeCooldownFallbacks
+        let activeWarmupPools = ContentBundleStore.shared.mobilityPools?.resolvedWarmupPools()
+        let activeCooldownPools = ContentBundleStore.shared.mobilityPools?.resolvedCooldownPools()
+        let warmupCandidates = (activeWarmupPools?[profile] ?? warmupPools[profile] ?? []) + universalSafeWarmupFallbacks
+        let cooldownCandidates = (activeCooldownPools?[profile] ?? cooldownPools[profile] ?? []) + universalSafeCooldownFallbacks
 
         var usedIDs = Set(mainPrescriptions.map(\.exerciseId))
 

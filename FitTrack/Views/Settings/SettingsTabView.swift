@@ -221,6 +221,55 @@ public struct SettingsTabView: View {
                         Label("Installed", systemImage: "app.badge")
                     }
 
+                    LabeledContent {
+                        Text(store.contentUpdater.activeDisplayLabel)
+                            .font(.body)
+                            .monospacedDigit()
+                            .foregroundStyle(.secondary)
+                    } label: {
+                        Label("Content Bundle", systemImage: "shippingbox.fill")
+                    }
+
+                    if store.contentUpdater.isUpdateAvailable, let manifest = store.contentUpdater.availableManifest {
+                        VStack(alignment: .leading, spacing: 6) {
+                            HStack {
+                                Text(L10n.format("Content v%lld", manifest.contentVersion))
+                                    .font(.headline)
+                                    .monospacedDigit()
+                                    .foregroundStyle(AppTheme.electricBlue)
+                                Spacer()
+                                Text("Quick Update")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(.white)
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 3)
+                                    .background(AppTheme.electricBlue)
+                                    .clipShape(Capsule())
+                            }
+
+                            let notes = manifest.localizedReleaseNotes(locale: store.resolvedLocale)
+                            if !notes.isEmpty {
+                                Text(notes)
+                                    .font(.footnote)
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(4)
+                            }
+                        }
+                        .padding(.vertical, 2)
+
+                        Button {
+                            store.contentUpdater.startBackgroundUpdate()
+                        } label: {
+                            Label(
+                                store.contentUpdater.isDownloadingOrApplying
+                                    ? L10n.string("Updating Content…")
+                                    : L10n.string("Update Content Now"),
+                                systemImage: "arrow.down.circle.fill"
+                            )
+                        }
+                        .disabled(store.contentUpdater.isDownloadingOrApplying)
+                    }
+
                     if store.updateChecker.isUpdateAvailable, let release = store.updateChecker.latestRelease {
                         VStack(alignment: .leading, spacing: 6) {
                             HStack {
@@ -251,26 +300,43 @@ public struct SettingsTabView: View {
 
                     Button {
                         Task {
-                            await store.updateChecker.checkForUpdates(force: true)
+                            async let bin: Void = store.updateChecker.checkForUpdates(force: true)
+                            async let ota: Void = store.contentUpdater.checkForUpdates(force: true)
+                            _ = await (bin, ota)
                         }
                     } label: {
+                        let checking = store.updateChecker.isChecking || store.contentUpdater.isChecking
                         HStack {
                             Label(
-                                store.updateChecker.isChecking ? L10n.string("Checking...") : L10n.string("Check for Updates"),
+                                checking ? L10n.string("Checking...") : L10n.string("Check for Updates"),
                                 systemImage: "arrow.clockwise"
                             )
-                            if store.updateChecker.isChecking {
+                            if checking {
                                 Spacer()
                                 ProgressView()
                             }
                         }
                     }
-                    .disabled(store.updateChecker.isChecking)
+                    .disabled(store.updateChecker.isChecking || store.contentUpdater.isChecking)
 
                     if let status = store.updateChecker.statusMessage {
                         Text(status)
                             .font(.caption)
                             .foregroundStyle(.secondary)
+                    }
+
+                    if let otaStatus = store.contentUpdater.statusMessage {
+                        Text(otaStatus)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    if store.contentUpdater.activeContentSource == .ota {
+                        Button(role: .destructive) {
+                            store.contentUpdater.resetToBuiltIn()
+                        } label: {
+                            Label("Reset Content to Built-In", systemImage: "arrow.counterclockwise")
+                        }
                     }
 
                     Button {

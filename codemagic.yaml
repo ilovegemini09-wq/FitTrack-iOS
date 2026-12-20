@@ -18,6 +18,9 @@ workflows:
           include: true
         - pattern: master
           include: true
+      changeset:
+        excludes:
+          - FitTrack/Resources/ContentBundle/**
       cancel_previous_builds: true
     scripts:
       - name: Verify Xcode version

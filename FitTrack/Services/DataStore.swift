@@ -67,6 +67,8 @@ public final class DataStore {
     public let liveActivityManager: WorkoutLiveActivityManager
     public let diagnostics: DiagnosticsLog
     public let updateChecker: UpdateCheckerService
+    public let contentUpdater: ContentUpdateService
+    public var contentRevision: Int = 0
     public let healthKit: HealthKitManager
     public let pedometer: PedometerManager
     public let spotify: SpotifyRemoteManager
@@ -102,6 +104,7 @@ public final class DataStore {
         liveActivityManager: WorkoutLiveActivityManager? = nil,
         diagnostics: DiagnosticsLog,
         updateChecker: UpdateCheckerService? = nil,
+        contentUpdater: ContentUpdateService? = nil,
         healthKit: HealthKitManager? = nil,
         pedometer: PedometerManager? = nil,
         spotify: SpotifyRemoteManager? = nil,
@@ -119,6 +122,7 @@ public final class DataStore {
         self.liveActivityManager = liveActivityManager ?? WorkoutLiveActivityManager()
         self.diagnostics = diagnostics
         self.updateChecker = updateChecker ?? UpdateCheckerService()
+        self.contentUpdater = contentUpdater ?? ContentUpdateService()
         self.healthKit = healthKit ?? HealthKitManager()
         self.pedometer = pedometer ?? PedometerManager(persistence: persistence)
         let spotifyManager = spotify ?? SpotifyRemoteManager()
@@ -252,6 +256,17 @@ public final class DataStore {
         self.audioManager.onDiagnostic = forwardDiagnostic
         self.restTimer.onDiagnostic = forwardDiagnostic
         self.updateChecker.onDiagnostic = forwardDiagnostic
+        self.contentUpdater.onDiagnostic = forwardDiagnostic
+        self.contentUpdater.onContentApplied = { [weak self] in
+            guard let self else { return }
+            let deletedIDs = self.persistence.loadDeletedDefaultExerciseIDs()
+            let merged = SeedData.mergingMissingDefaultExercises(into: self.appData.exercises, excludedIDs: deletedIDs)
+            if merged.addedCount > 0 {
+                self.appData.exercises = merged.exercises
+                self.persistence.saveAppData(self.appData)
+            }
+            self.contentRevision += 1
+        }
         self.healthKit.onDiagnostic = forwardDiagnostic
         self.pedometer.onDiagnostic = forwardDiagnostic
         self.spotify.onDiagnostic = forwardDiagnostic

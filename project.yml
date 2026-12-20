@@ -34,6 +34,10 @@ targets:
         excludes:
           - "Resources/Info.plist"
           - "Resources/FitTrack.entitlements"
+          - "Resources/ContentBundle"
+      - path: FitTrack/Resources/ContentBundle
+        type: folder
+        buildPhase: resources
       - path: FitTrackShared
     entitlements:
       path: FitTrack/Resources/FitTrack.entitlements

@@ -1,0 +1,2004 @@
+[
+  {
+    "id": "program-ul-hypertrophy-4d",
+    "titleKey": "Upper / Lower Hypertrophy",
+    "subtitleKey": "Balanced 4-day strength & hypertrophy split",
+    "overviewKey": "Hits every major muscle group twice weekly with heavy compounds first and stretch-mediated hypertrophy accessories after—ideal for sustainable muscle growth.",
+    "goal": "Muscle Building",
+    "level": "Intermediate",
+    "daysPerWeek": 4,
+    "scheduleBadgeKey": "4 days/wk",
+    "durationWeeks": 8,
+    "minutesPerSession": 55,
+    "audienceTagKey": "Men & Women",
+    "iconName": "figure.strengthtraining.traditional",
+    "days": [
+      {
+        "id": "ul-day-1",
+        "dayNumber": 1,
+        "titleKey": "Upper A · Strength & Chest",
+        "focusKey": "Horizontal press, chest-supported pull, arms",
+        "estimatedMinutes": 55,
+        "prescriptions": [
+          {
+            "id": "bench-press-barbell-3-6–8",
+            "exerciseId": "bench-press-barbell",
+            "sets": 3,
+            "repRange": "6–8",
+            "restSec": 180,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "chest-supported-row-3-8–10",
+            "exerciseId": "chest-supported-row",
+            "sets": 3,
+            "repRange": "8–10",
+            "restSec": 120,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "incline-db-press-3-8–12",
+            "exerciseId": "incline-db-press",
+            "sets": 3,
+            "repRange": "8–12",
+            "restSec": 120,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "lat-pulldown-3-10–12",
+            "exerciseId": "lat-pulldown",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 90,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "lateral-raise-cable-3-12–15",
+            "exerciseId": "lateral-raise-cable",
+            "sets": 3,
+            "repRange": "12–15",
+            "restSec": 60,
+            "targetRPE": 9.0
+          },
+          {
+            "id": "tricep-pushdown-3-10–12",
+            "exerciseId": "tricep-pushdown",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 60,
+            "targetRPE": 9.0
+          },
+          {
+            "id": "preacher-curl-3-10–12",
+            "exerciseId": "preacher-curl",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 60,
+            "targetRPE": 9.0
+          }
+        ]
+      },
+      {
+        "id": "ul-day-2",
+        "dayNumber": 2,
+        "titleKey": "Lower A · Quads & Strength",
+        "focusKey": "Squat pattern, RDL hinge, calves & abs",
+        "estimatedMinutes": 55,
+        "prescriptions": [
+          {
+            "id": "back-squat-barbell-3-5–8",
+            "exerciseId": "back-squat-barbell",
+            "sets": 3,
+            "repRange": "5–8",
+            "restSec": 180,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "romanian-deadlift-3-8–10",
+            "exerciseId": "romanian-deadlift",
+            "sets": 3,
+            "repRange": "8–10",
+            "restSec": 120,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "leg-press-3-10–12",
+            "exerciseId": "leg-press",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 120,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "seated-leg-curl-3-10–12",
+            "exerciseId": "seated-leg-curl",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 90,
+            "targetRPE": 9.0
+          },
+          {
+            "id": "standing-calf-raise-3-12–15",
+            "exerciseId": "standing-calf-raise",
+            "sets": 3,
+            "repRange": "12–15",
+            "restSec": 60,
+            "targetRPE": 9.0
+          },
+          {
+            "id": "hanging-leg-raise-3-10–15",
+            "exerciseId": "hanging-leg-raise",
+            "sets": 3,
+            "repRange": "10–15",
+            "restSec": 60,
+            "targetRPE": 8.0
+          }
+        ]
+      },
+      {
+        "id": "ul-day-3",
+        "dayNumber": 3,
+        "titleKey": "Upper B · Vertical & Arms",
+        "focusKey": "Overhead press, pull-ups, pec & rear delt isolation",
+        "estimatedMinutes": 55,
+        "prescriptions": [
+          {
+            "id": "overhead-press-dumbbell-3-8–10",
+            "exerciseId": "overhead-press-dumbbell",
+            "sets": 3,
+            "repRange": "8–10",
+            "restSec": 120,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "pull-up-bodyweight-3-6–10",
+            "exerciseId": "pull-up-bodyweight",
+            "sets": 3,
+            "repRange": "6–10",
+            "restSec": 120,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "pec-deck-3-12–15",
+            "exerciseId": "pec-deck",
+            "sets": 3,
+            "repRange": "12–15",
+            "restSec": 60,
+            "targetRPE": 9.0
+          },
+          {
+            "id": "seated-row-cable-3-10–12",
+            "exerciseId": "seated-row-cable",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 90,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "reverse-pec-deck-3-12–15",
+            "exerciseId": "reverse-pec-deck",
+            "sets": 3,
+            "repRange": "12–15",
+            "restSec": 60,
+            "targetRPE": 9.0
+          },
+          {
+            "id": "overhead-tricep-extension-cable-3-10–12",
+            "exerciseId": "overhead-tricep-extension-cable",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 60,
+            "targetRPE": 9.0
+          },
+          {
+            "id": "incline-curl-dumbbell-3-10–12",
+            "exerciseId": "incline-curl-dumbbell",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 60,
+            "targetRPE": 9.0
+          }
+        ]
+      },
+      {
+        "id": "ul-day-4",
+        "dayNumber": 4,
+        "titleKey": "Lower B · Glutes & Unilateral",
+        "focusKey": "Hip thrust, hack squat, lunges & seated calves",
+        "estimatedMinutes": 55,
+        "prescriptions": [
+          {
+            "id": "hip-thrust-barbell-3-8–10",
+            "exerciseId": "hip-thrust-barbell",
+            "sets": 3,
+            "repRange": "8–10",
+            "restSec": 120,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "hack-squat-machine-3-8–12",
+            "exerciseId": "hack-squat-machine",
+            "sets": 3,
+            "repRange": "8–12",
+            "restSec": 120,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "walking-lunge-dumbbell-3-10–12",
+            "exerciseId": "walking-lunge-dumbbell",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 90,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "leg-extension-3-12–15",
+            "exerciseId": "leg-extension",
+            "sets": 3,
+            "repRange": "12–15",
+            "restSec": 60,
+            "targetRPE": 9.0
+          },
+          {
+            "id": "seated-calf-raise-3-12–15",
+            "exerciseId": "seated-calf-raise",
+            "sets": 3,
+            "repRange": "12–15",
+            "restSec": 60,
+            "targetRPE": 9.0
+          },
+          {
+            "id": "cable-crunch-3-12–15",
+            "exerciseId": "cable-crunch",
+            "sets": 3,
+            "repRange": "12–15",
+            "restSec": 60,
+            "targetRPE": 8.5
+          }
+        ]
+      }
+    ],
+    "requiredEquipment": "full_gym",
+    "supportedDayCounts": [
+      4
+    ],
+    "targetFocusAreas": [
+      "full_body",
+      "upper_body",
+      "lower_glutes"
+    ],
+    "targetMuscles": [
+      "Chest",
+      "Lats",
+      "Upper back",
+      "Front delts",
+      "Middle delts",
+      "Biceps",
+      "Triceps",
+      "Quadriceps",
+      "Hamstrings",
+      "Glutes",
+      "Calves",
+      "Abs"
+    ]
+  },
+  {
+    "id": "program-ppl-3d6d",
+    "titleKey": "Push / Pull / Legs",
+    "subtitleKey": "Repeatable 3-day or 6-day hypertrophy rotation",
+    "overviewKey": "Groups synergistic pushing, pulling, and lower-body muscles so joints recover smoothly. Run 3 days/week for busy schedules or 6 days/week for maximum hypertrophy.",
+    "goal": "Muscle Building",
+    "level": "Intermediate",
+    "daysPerWeek": 3,
+    "scheduleBadgeKey": "3 or 6 days/wk",
+    "durationWeeks": 8,
+    "minutesPerSession": 60,
+    "audienceTagKey": "Men & Women",
+    "iconName": "dumbbell.fill",
+    "days": [
+      {
+        "id": "ppl-day-1",
+        "dayNumber": 1,
+        "titleKey": "Push · Chest, Delts & Triceps",
+        "focusKey": "Incline press, flyes, lateral delts & triceps",
+        "estimatedMinutes": 60,
+        "prescriptions": [
+          {
+            "id": "incline-db-press-3-8–10",
+            "exerciseId": "incline-db-press",
+            "sets": 3,
+            "repRange": "8–10",
+            "restSec": 120,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "chest-press-machine-3-8–12",
+            "exerciseId": "chest-press-machine",
+            "sets": 3,
+            "repRange": "8–12",
+            "restSec": 120,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "pec-deck-3-12–15",
+            "exerciseId": "pec-deck",
+            "sets": 3,
+            "repRange": "12–15",
+            "restSec": 60,
+            "targetRPE": 9.0
+          },
+          {
+            "id": "seated-shoulder-press-dumbbell-3-8–12",
+            "exerciseId": "seated-shoulder-press-dumbbell",
+            "sets": 3,
+            "repRange": "8–12",
+            "restSec": 90,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "lateral-raise-4-12–15",
+            "exerciseId": "lateral-raise",
+            "sets": 4,
+            "repRange": "12–15",
+            "restSec": 60,
+            "targetRPE": 9.0
+          },
+          {
+            "id": "close-grip-bench-press-3-8–10",
+            "exerciseId": "close-grip-bench-press",
+            "sets": 3,
+            "repRange": "8–10",
+            "restSec": 90,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "overhead-tricep-extension-cable-3-10–12",
+            "exerciseId": "overhead-tricep-extension-cable",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 60,
+            "targetRPE": 9.0
+          }
+        ]
+      },
+      {
+        "id": "ppl-day-2",
+        "dayNumber": 2,
+        "titleKey": "Pull · Back, Rear Delts & Biceps",
+        "focusKey": "Lat width, mid-back thickness, traps & curls",
+        "estimatedMinutes": 60,
+        "prescriptions": [
+          {
+            "id": "lat-pulldown-3-8–12",
+            "exerciseId": "lat-pulldown",
+            "sets": 3,
+            "repRange": "8–12",
+            "restSec": 120,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "t-bar-row-3-8–10",
+            "exerciseId": "t-bar-row",
+            "sets": 3,
+            "repRange": "8–10",
+            "restSec": 120,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "chest-supported-row-3-10–12",
+            "exerciseId": "chest-supported-row",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 90,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "straight-arm-pulldown-3-12–15",
+            "exerciseId": "straight-arm-pulldown",
+            "sets": 3,
+            "repRange": "12–15",
+            "restSec": 60,
+            "targetRPE": 9.0
+          },
+          {
+            "id": "face-pull-3-12–15",
+            "exerciseId": "face-pull",
+            "sets": 3,
+            "repRange": "12–15",
+            "restSec": 60,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "shrugs-dumbbell-3-12–15",
+            "exerciseId": "shrugs-dumbbell",
+            "sets": 3,
+            "repRange": "12–15",
+            "restSec": 60,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "preacher-curl-3-10–12",
+            "exerciseId": "preacher-curl",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 60,
+            "targetRPE": 9.0
+          },
+          {
+            "id": "hammer-curl-cable-3-10–12",
+            "exerciseId": "hammer-curl-cable",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 60,
+            "targetRPE": 9.0
+          }
+        ]
+      },
+      {
+        "id": "ppl-day-3",
+        "dayNumber": 3,
+        "titleKey": "Legs · Quads, Hams & Calves",
+        "focusKey": "Hack squat, RDL, split squats & calves",
+        "estimatedMinutes": 60,
+        "prescriptions": [
+          {
+            "id": "hack-squat-machine-3-8–10",
+            "exerciseId": "hack-squat-machine",
+            "sets": 3,
+            "repRange": "8–10",
+            "restSec": 180,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "romanian-deadlift-3-8–10",
+            "exerciseId": "romanian-deadlift",
+            "sets": 3,
+            "repRange": "8–10",
+            "restSec": 120,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "bulgarian-split-squat-3-8–12",
+            "exerciseId": "bulgarian-split-squat",
+            "sets": 3,
+            "repRange": "8–12",
+            "restSec": 90,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "leg-extension-3-12–15",
+            "exerciseId": "leg-extension",
+            "sets": 3,
+            "repRange": "12–15",
+            "restSec": 60,
+            "targetRPE": 9.0
+          },
+          {
+            "id": "seated-leg-curl-3-10–12",
+            "exerciseId": "seated-leg-curl",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 60,
+            "targetRPE": 9.0
+          },
+          {
+            "id": "standing-calf-raise-4-12–15",
+            "exerciseId": "standing-calf-raise",
+            "sets": 4,
+            "repRange": "12–15",
+            "restSec": 60,
+            "targetRPE": 9.0
+          },
+          {
+            "id": "cable-crunch-3-12–15",
+            "exerciseId": "cable-crunch",
+            "sets": 3,
+            "repRange": "12–15",
+            "restSec": 60,
+            "targetRPE": 8.5
+          }
+        ]
+      }
+    ],
+    "requiredEquipment": "full_gym",
+    "supportedDayCounts": [
+      3,
+      6
+    ],
+    "targetFocusAreas": [
+      "upper_body",
+      "arms_shoulders",
+      "full_body"
+    ],
+    "targetMuscles": [
+      "Chest",
+      "Front delts",
+      "Middle delts",
+      "Rear delts",
+      "Lats",
+      "Upper back",
+      "Biceps",
+      "Triceps",
+      "Quadriceps",
+      "Hamstrings",
+      "Calves"
+    ]
+  },
+  {
+    "id": "program-full-body-foundations-3d",
+    "titleKey": "Full Body Foundations",
+    "subtitleKey": "3-day full-body strength & muscle builder",
+    "overviewKey": "Trains all fundamental movement patterns 3 days per week with clean progression—perfect for beginners, busy lifters, or returning after a break.",
+    "goal": "Muscle Building",
+    "level": "Beginner",
+    "daysPerWeek": 3,
+    "scheduleBadgeKey": "3 days/wk",
+    "durationWeeks": 8,
+    "minutesPerSession": 50,
+    "audienceTagKey": "Men & Women",
+    "iconName": "figure.core.training",
+    "days": [
+      {
+        "id": "fb-day-1",
+        "dayNumber": 1,
+        "titleKey": "Full Body A · Squat & Press",
+        "focusKey": "Squat, bench press, seated row & core",
+        "estimatedMinutes": 50,
+        "prescriptions": [
+          {
+            "id": "back-squat-barbell-3-6–8",
+            "exerciseId": "back-squat-barbell",
+            "sets": 3,
+            "repRange": "6–8",
+            "restSec": 180,
+            "targetRPE": 7.5
+          },
+          {
+            "id": "bench-press-barbell-3-6–8",
+            "exerciseId": "bench-press-barbell",
+            "sets": 3,
+            "repRange": "6–8",
+            "restSec": 120,
+            "targetRPE": 7.5
+          },
+          {
+            "id": "seated-row-cable-3-10–12",
+            "exerciseId": "seated-row-cable",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 90,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "romanian-deadlift-dumbbell-3-10–12",
+            "exerciseId": "romanian-deadlift-dumbbell",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 90,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "lateral-raise-3-12–15",
+            "exerciseId": "lateral-raise",
+            "sets": 3,
+            "repRange": "12–15",
+            "restSec": 60,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "plank-3-45s",
+            "exerciseId": "plank",
+            "sets": 3,
+            "repRange": "45s",
+            "restSec": 60,
+            "targetRPE": 8.0
+          }
+        ]
+      },
+      {
+        "id": "fb-day-2",
+        "dayNumber": 2,
+        "titleKey": "Full Body B · Hinge & Vertical",
+        "focusKey": "Deadlift, overhead press, pulldown & arms",
+        "estimatedMinutes": 50,
+        "prescriptions": [
+          {
+            "id": "deadlift-barbell-3-5–6",
+            "exerciseId": "deadlift-barbell",
+            "sets": 3,
+            "repRange": "5–6",
+            "restSec": 180,
+            "targetRPE": 7.5
+          },
+          {
+            "id": "overhead-press-3-6–8",
+            "exerciseId": "overhead-press",
+            "sets": 3,
+            "repRange": "6–8",
+            "restSec": 120,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "lat-pulldown-3-8–12",
+            "exerciseId": "lat-pulldown",
+            "sets": 3,
+            "repRange": "8–12",
+            "restSec": 90,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "goblet-squat-3-10–12",
+            "exerciseId": "goblet-squat",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 90,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "hammer-curl-dumbbell-2-10–12",
+            "exerciseId": "hammer-curl-dumbbell",
+            "sets": 2,
+            "repRange": "10–12",
+            "restSec": 60,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "tricep-pushdown-2-10–12",
+            "exerciseId": "tricep-pushdown",
+            "sets": 2,
+            "repRange": "10–12",
+            "restSec": 60,
+            "targetRPE": 8.5
+          }
+        ]
+      },
+      {
+        "id": "fb-day-3",
+        "dayNumber": 3,
+        "titleKey": "Full Body C · Hypertrophy Balance",
+        "focusKey": "Leg press, incline press, hip thrust & posture",
+        "estimatedMinutes": 50,
+        "prescriptions": [
+          {
+            "id": "leg-press-3-10–12",
+            "exerciseId": "leg-press",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 120,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "incline-db-press-3-8–12",
+            "exerciseId": "incline-db-press",
+            "sets": 3,
+            "repRange": "8–12",
+            "restSec": 90,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "dumbbell-row-3-10–12",
+            "exerciseId": "dumbbell-row",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 90,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "hip-thrust-barbell-3-10–12",
+            "exerciseId": "hip-thrust-barbell",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 90,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "face-pull-3-12–15",
+            "exerciseId": "face-pull",
+            "sets": 3,
+            "repRange": "12–15",
+            "restSec": 60,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "dead-bug-3-12",
+            "exerciseId": "dead-bug",
+            "sets": 3,
+            "repRange": "12",
+            "restSec": 60,
+            "targetRPE": 8.0
+          }
+        ]
+      }
+    ],
+    "requiredEquipment": "full_gym",
+    "supportedDayCounts": [
+      3
+    ],
+    "targetFocusAreas": [
+      "full_body"
+    ],
+    "targetMuscles": [
+      "Quadriceps",
+      "Hamstrings",
+      "Glutes",
+      "Chest",
+      "Lats",
+      "Upper back",
+      "Front delts",
+      "Middle delts",
+      "Biceps",
+      "Triceps",
+      "Abs"
+    ]
+  },
+  {
+    "id": "program-glute-lower-toning-4d",
+    "titleKey": "Glute & Lower Focus + Upper Toning",
+    "subtitleKey": "3× glute/lower frequency + sculpted upper body",
+    "overviewKey": "Built around glute biomechanics (bridge/thrust, hinge, abduction, and unilateral work) 3 times a week, balanced with 1 dedicated upper-body toning & posture session.",
+    "goal": "Glutes & Toning",
+    "level": "All Levels",
+    "daysPerWeek": 4,
+    "scheduleBadgeKey": "4 days/wk",
+    "durationWeeks": 8,
+    "minutesPerSession": 50,
+    "audienceTagKey": "Women-Friendly · Lower Focus",
+    "iconName": "sparkles",
+    "days": [
+      {
+        "id": "glute-day-1",
+        "dayNumber": 1,
+        "titleKey": "Glutes & Quads Sculpt",
+        "focusKey": "Hip thrust, split squats, step-ups & abduction",
+        "estimatedMinutes": 50,
+        "prescriptions": [
+          {
+            "id": "hip-thrust-barbell-4-8–12",
+            "exerciseId": "hip-thrust-barbell",
+            "sets": 4,
+            "repRange": "8–12",
+            "restSec": 120,
+            "targetRPE": 8.5,
+            "noteKey": "Pause 1s at top lockout"
+          },
+          {
+            "id": "bulgarian-split-squat-3-8–10",
+            "exerciseId": "bulgarian-split-squat",
+            "sets": 3,
+            "repRange": "8–10",
+            "restSec": 90,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "step-up-dumbbell-3-10–12",
+            "exerciseId": "step-up-dumbbell",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 90,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "hip-abduction-machine-3-15–20",
+            "exerciseId": "hip-abduction-machine",
+            "sets": 3,
+            "repRange": "15–20",
+            "restSec": 60,
+            "targetRPE": 9.0
+          },
+          {
+            "id": "cable-glute-kickback-3-12–15",
+            "exerciseId": "cable-glute-kickback",
+            "sets": 3,
+            "repRange": "12–15",
+            "restSec": 60,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "dead-bug-3-12",
+            "exerciseId": "dead-bug",
+            "sets": 3,
+            "repRange": "12",
+            "restSec": 60,
+            "targetRPE": 8.0
+          }
+        ]
+      },
+      {
+        "id": "glute-day-2",
+        "dayNumber": 2,
+        "titleKey": "Upper Toning & Posture",
+        "focusKey": "Sculpted shoulders, back posture & toned arms",
+        "estimatedMinutes": 45,
+        "prescriptions": [
+          {
+            "id": "incline-db-press-3-10–12",
+            "exerciseId": "incline-db-press",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 90,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "lat-pulldown-3-10–12",
+            "exerciseId": "lat-pulldown",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 90,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "seated-row-cable-3-10–12",
+            "exerciseId": "seated-row-cable",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 90,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "lateral-raise-3-12–15",
+            "exerciseId": "lateral-raise",
+            "sets": 3,
+            "repRange": "12–15",
+            "restSec": 60,
+            "targetRPE": 9.0
+          },
+          {
+            "id": "reverse-pec-deck-3-12–15",
+            "exerciseId": "reverse-pec-deck",
+            "sets": 3,
+            "repRange": "12–15",
+            "restSec": 60,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "tricep-kickback-dumbbell-3-12–15",
+            "exerciseId": "tricep-kickback-dumbbell",
+            "sets": 3,
+            "repRange": "12–15",
+            "restSec": 60,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "concentration-curl-3-10–12",
+            "exerciseId": "concentration-curl",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 60,
+            "targetRPE": 8.5
+          }
+        ]
+      },
+      {
+        "id": "glute-day-3",
+        "dayNumber": 3,
+        "titleKey": "Glutes & Posterior Chain",
+        "focusKey": "Sumo deadlift, RDL, glute bridge & adductors",
+        "estimatedMinutes": 50,
+        "prescriptions": [
+          {
+            "id": "sumo-deadlift-barbell-3-6–8",
+            "exerciseId": "sumo-deadlift-barbell",
+            "sets": 3,
+            "repRange": "6–8",
+            "restSec": 180,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "romanian-deadlift-dumbbell-3-10–12",
+            "exerciseId": "romanian-deadlift-dumbbell",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 90,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "glute-bridge-barbell-3-10–12",
+            "exerciseId": "glute-bridge-barbell",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 90,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "reverse-lunge-dumbbell-3-10–12",
+            "exerciseId": "reverse-lunge-dumbbell",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 90,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "hip-adduction-machine-3-12–15",
+            "exerciseId": "hip-adduction-machine",
+            "sets": 3,
+            "repRange": "12–15",
+            "restSec": 60,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "side-plank-3-30s",
+            "exerciseId": "side-plank",
+            "sets": 3,
+            "repRange": "30s",
+            "restSec": 60,
+            "targetRPE": 8.0
+          }
+        ]
+      },
+      {
+        "id": "glute-day-4",
+        "dayNumber": 4,
+        "titleKey": "Glute Pump, Upper & Core",
+        "focusKey": "Metabolic glute pump, upper finishers & anti-rotation",
+        "estimatedMinutes": 50,
+        "prescriptions": [
+          {
+            "id": "hip-thrust-machine-3-12–15",
+            "exerciseId": "hip-thrust-machine",
+            "sets": 3,
+            "repRange": "12–15",
+            "restSec": 90,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "cable-pull-through-3-12–15",
+            "exerciseId": "cable-pull-through",
+            "sets": 3,
+            "repRange": "12–15",
+            "restSec": 90,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "cable-glute-kickback-3-15",
+            "exerciseId": "cable-glute-kickback",
+            "sets": 3,
+            "repRange": "15",
+            "restSec": 60,
+            "targetRPE": 9.0
+          },
+          {
+            "id": "seated-calf-raise-3-15",
+            "exerciseId": "seated-calf-raise",
+            "sets": 3,
+            "repRange": "15",
+            "restSec": 60,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "chest-fly-cable-3-12–15",
+            "exerciseId": "chest-fly-cable",
+            "sets": 3,
+            "repRange": "12–15",
+            "restSec": 60,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "straight-arm-pulldown-3-12–15",
+            "exerciseId": "straight-arm-pulldown",
+            "sets": 3,
+            "repRange": "12–15",
+            "restSec": 60,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "pallof-press-3-12",
+            "exerciseId": "pallof-press",
+            "sets": 3,
+            "repRange": "12",
+            "restSec": 60,
+            "targetRPE": 8.0
+          }
+        ]
+      }
+    ],
+    "requiredEquipment": "full_gym",
+    "supportedDayCounts": [
+      4
+    ],
+    "targetFocusAreas": [
+      "lower_glutes",
+      "upper_body"
+    ],
+    "targetMuscles": [
+      "Glutes",
+      "Quadriceps",
+      "Hamstrings",
+      "Abductors",
+      "Adductors",
+      "Lats",
+      "Middle delts",
+      "Rear delts",
+      "Abs"
+    ]
+  },
+  {
+    "id": "program-strength-zone2-4d",
+    "titleKey": "Strength + Zone 2 Conditioning",
+    "subtitleKey": "Lean muscle retention + aerobic fat-loss engine",
+    "overviewKey": "Pairs compound lifting to preserve lean mass during a calorie deficit with low-impact Zone 2 cardio (incline walk, rowing, stair climber, bike) that won't crush recovery.",
+    "goal": "Fat Loss & Recomp",
+    "level": "All Levels",
+    "daysPerWeek": 4,
+    "scheduleBadgeKey": "4 days/wk",
+    "durationWeeks": 8,
+    "minutesPerSession": 50,
+    "audienceTagKey": "Men & Women",
+    "iconName": "heart.circle.fill",
+    "days": [
+      {
+        "id": "sz2-day-1",
+        "dayNumber": 1,
+        "titleKey": "Upper Strength + Incline Walk",
+        "focusKey": "Compound upper strength + 20m incline Zone 2",
+        "estimatedMinutes": 55,
+        "prescriptions": [
+          {
+            "id": "bench-press-dumbbell-3-8–10",
+            "exerciseId": "bench-press-dumbbell",
+            "sets": 3,
+            "repRange": "8–10",
+            "restSec": 120,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "chest-supported-row-3-8–12",
+            "exerciseId": "chest-supported-row",
+            "sets": 3,
+            "repRange": "8–12",
+            "restSec": 90,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "overhead-press-dumbbell-3-8–10",
+            "exerciseId": "overhead-press-dumbbell",
+            "sets": 3,
+            "repRange": "8–10",
+            "restSec": 90,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "lat-pulldown-3-10–12",
+            "exerciseId": "lat-pulldown",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 90,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "lateral-raise-cable-3-12–15",
+            "exerciseId": "lateral-raise-cable",
+            "sets": 3,
+            "repRange": "12–15",
+            "restSec": 60,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "incline-treadmill-walk-1-20 min",
+            "exerciseId": "incline-treadmill-walk",
+            "sets": 1,
+            "repRange": "20 min",
+            "restSec": 0,
+            "targetDurationMin": 20,
+            "noteKey": "Zone 2 aerobic pace"
+          }
+        ]
+      },
+      {
+        "id": "sz2-day-2",
+        "dayNumber": 2,
+        "titleKey": "Lower Strength + Core",
+        "focusKey": "Quad & posterior strength + anti-rotation core",
+        "estimatedMinutes": 50,
+        "prescriptions": [
+          {
+            "id": "hack-squat-machine-3-8–10",
+            "exerciseId": "hack-squat-machine",
+            "sets": 3,
+            "repRange": "8–10",
+            "restSec": 120,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "romanian-deadlift-3-8–10",
+            "exerciseId": "romanian-deadlift",
+            "sets": 3,
+            "repRange": "8–10",
+            "restSec": 120,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "reverse-lunge-dumbbell-3-10–12",
+            "exerciseId": "reverse-lunge-dumbbell",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 90,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "seated-leg-curl-3-10–12",
+            "exerciseId": "seated-leg-curl",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 60,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "hanging-leg-raise-3-10–15",
+            "exerciseId": "hanging-leg-raise",
+            "sets": 3,
+            "repRange": "10–15",
+            "restSec": 60,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "pallof-press-3-12",
+            "exerciseId": "pallof-press",
+            "sets": 3,
+            "repRange": "12",
+            "restSec": 60,
+            "targetRPE": 8.0
+          }
+        ]
+      },
+      {
+        "id": "sz2-day-3",
+        "dayNumber": 3,
+        "titleKey": "Zone 2 Aerobic & Core Engine",
+        "focusKey": "Rowing, stair climber & deep core stability",
+        "estimatedMinutes": 45,
+        "prescriptions": [
+          {
+            "id": "rowing-machine-1-20 min",
+            "exerciseId": "rowing-machine",
+            "sets": 1,
+            "repRange": "20 min",
+            "restSec": 0,
+            "targetDurationMin": 20,
+            "noteKey": "Zone 2 aerobic pace"
+          },
+          {
+            "id": "stair-climber-1-15 min",
+            "exerciseId": "stair-climber",
+            "sets": 1,
+            "repRange": "15 min",
+            "restSec": 0,
+            "targetDurationMin": 15,
+            "noteKey": "Steady rhythmic steps"
+          },
+          {
+            "id": "ab-wheel-rollout-3-8–12",
+            "exerciseId": "ab-wheel-rollout",
+            "sets": 3,
+            "repRange": "8–12",
+            "restSec": 60,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "side-plank-3-30s",
+            "exerciseId": "side-plank",
+            "sets": 3,
+            "repRange": "30s",
+            "restSec": 60,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "dead-bug-3-12",
+            "exerciseId": "dead-bug",
+            "sets": 3,
+            "repRange": "12",
+            "restSec": 60,
+            "targetRPE": 8.0
+          }
+        ]
+      },
+      {
+        "id": "sz2-day-4",
+        "dayNumber": 4,
+        "titleKey": "Full Body + Zone 2 Cycling",
+        "focusKey": "Full-body hypertrophy + 20m stationary bike",
+        "estimatedMinutes": 55,
+        "prescriptions": [
+          {
+            "id": "hip-thrust-barbell-3-8–12",
+            "exerciseId": "hip-thrust-barbell",
+            "sets": 3,
+            "repRange": "8–12",
+            "restSec": 120,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "incline-chest-press-machine-3-10–12",
+            "exerciseId": "incline-chest-press-machine",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 90,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "seated-row-cable-3-10–12",
+            "exerciseId": "seated-row-cable",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 90,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "leg-extension-3-12–15",
+            "exerciseId": "leg-extension",
+            "sets": 3,
+            "repRange": "12–15",
+            "restSec": 60,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "hammer-curl-cable-2-12",
+            "exerciseId": "hammer-curl-cable",
+            "sets": 2,
+            "repRange": "12",
+            "restSec": 60,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "tricep-pushdown-2-12",
+            "exerciseId": "tricep-pushdown",
+            "sets": 2,
+            "repRange": "12",
+            "restSec": 60,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "zone2-cycling-1-20 min",
+            "exerciseId": "zone2-cycling",
+            "sets": 1,
+            "repRange": "20 min",
+            "restSec": 0,
+            "targetDurationMin": 20,
+            "noteKey": "Zone 2 aerobic pace"
+          }
+        ]
+      }
+    ],
+    "requiredEquipment": "full_gym",
+    "supportedDayCounts": [
+      4
+    ],
+    "targetFocusAreas": [
+      "core_conditioning",
+      "full_body"
+    ],
+    "targetMuscles": [
+      "Chest",
+      "Lats",
+      "Upper back",
+      "Quadriceps",
+      "Hamstrings",
+      "Glutes",
+      "Abs",
+      "Cardio"
+    ]
+  },
+  {
+    "id": "program-metabolic-fullbody-3d",
+    "titleKey": "Metabolic Full Body + Core/HIIT",
+    "subtitleKey": "High-output 3-day fat-loss & conditioning split",
+    "overviewKey": "Time-efficient 40-minute sessions combining big compound movements with kettlebell swings, jump rope, burpees, and rotational core for maximum calorie burn.",
+    "goal": "Fat Loss & Recomp",
+    "level": "All Levels",
+    "daysPerWeek": 3,
+    "scheduleBadgeKey": "3 days/wk",
+    "durationWeeks": 6,
+    "minutesPerSession": 40,
+    "audienceTagKey": "Men & Women",
+    "iconName": "flame.fill",
+    "days": [
+      {
+        "id": "met-day-1",
+        "dayNumber": 1,
+        "titleKey": "Metabolic A · Conditioning & Core",
+        "focusKey": "Goblet squat, swings, jump rope & core",
+        "estimatedMinutes": 40,
+        "prescriptions": [
+          {
+            "id": "goblet-squat-3-10–12",
+            "exerciseId": "goblet-squat",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 60,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "push-up-3-10–15",
+            "exerciseId": "push-up",
+            "sets": 3,
+            "repRange": "10–15",
+            "restSec": 60,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "dumbbell-row-3-10–12",
+            "exerciseId": "dumbbell-row",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 60,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "kettlebell-swing-4-15",
+            "exerciseId": "kettlebell-swing",
+            "sets": 4,
+            "repRange": "15",
+            "restSec": 60,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "jump-rope-4-45s",
+            "exerciseId": "jump-rope",
+            "sets": 4,
+            "repRange": "45s",
+            "restSec": 60,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "russian-twist-3-20",
+            "exerciseId": "russian-twist",
+            "sets": 3,
+            "repRange": "20",
+            "restSec": 60,
+            "targetRPE": 8.0
+          }
+        ]
+      },
+      {
+        "id": "met-day-2",
+        "dayNumber": 2,
+        "titleKey": "Metabolic B · Posterior & HIIT",
+        "focusKey": "RDL, Arnold press, burpees & elliptical finisher",
+        "estimatedMinutes": 40,
+        "prescriptions": [
+          {
+            "id": "romanian-deadlift-dumbbell-3-10–12",
+            "exerciseId": "romanian-deadlift-dumbbell",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 90,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "arnold-press-3-10–12",
+            "exerciseId": "arnold-press",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 60,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "lat-pulldown-3-10–12",
+            "exerciseId": "lat-pulldown",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 60,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "walking-lunge-dumbbell-3-12",
+            "exerciseId": "walking-lunge-dumbbell",
+            "sets": 3,
+            "repRange": "12",
+            "restSec": 60,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "burpees-3-10–12",
+            "exerciseId": "burpees",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 60,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "plank-3-45s",
+            "exerciseId": "plank",
+            "sets": 3,
+            "repRange": "45s",
+            "restSec": 60,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "elliptical-1-12 min",
+            "exerciseId": "elliptical",
+            "sets": 1,
+            "repRange": "12 min",
+            "restSec": 0,
+            "targetDurationMin": 12,
+            "noteKey": "Moderate-brisk finisher"
+          }
+        ]
+      },
+      {
+        "id": "met-day-3",
+        "dayNumber": 3,
+        "titleKey": "Metabolic C · Glutes, Row & Core",
+        "focusKey": "Glute bridge, step-ups, rowing & jacks",
+        "estimatedMinutes": 40,
+        "prescriptions": [
+          {
+            "id": "glute-bridge-dumbbell-3-12–15",
+            "exerciseId": "glute-bridge-dumbbell",
+            "sets": 3,
+            "repRange": "12–15",
+            "restSec": 60,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "incline-db-press-3-10–12",
+            "exerciseId": "incline-db-press",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 60,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "face-pull-3-15",
+            "exerciseId": "face-pull",
+            "sets": 3,
+            "repRange": "15",
+            "restSec": 60,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "step-up-dumbbell-3-10–12",
+            "exerciseId": "step-up-dumbbell",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 60,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "rowing-machine-1-15 min",
+            "exerciseId": "rowing-machine",
+            "sets": 1,
+            "repRange": "15 min",
+            "restSec": 0,
+            "targetDurationMin": 15,
+            "noteKey": "Steady-to-brisk intervals"
+          },
+          {
+            "id": "cable-crunch-3-15",
+            "exerciseId": "cable-crunch",
+            "sets": 3,
+            "repRange": "15",
+            "restSec": 60,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "jumping-jack-3-30",
+            "exerciseId": "jumping-jack",
+            "sets": 3,
+            "repRange": "30",
+            "restSec": 60,
+            "targetRPE": 8.0
+          }
+        ]
+      }
+    ],
+    "requiredEquipment": "full_gym",
+    "supportedDayCounts": [
+      3
+    ],
+    "targetFocusAreas": [
+      "core_conditioning",
+      "full_body"
+    ],
+    "targetMuscles": [
+      "Quadriceps",
+      "Hamstrings",
+      "Glutes",
+      "Chest",
+      "Lats",
+      "Front delts",
+      "Abs",
+      "Cardio",
+      "Full-body"
+    ]
+  },
+  {
+    "id": "program-home-dumbbell-ul-4d",
+    "titleKey": "Home Dumbbell Upper / Lower",
+    "subtitleKey": "4-day dumbbell & bench strength and hypertrophy split",
+    "overviewKey": "Complete 4-day home hypertrophy program using only dumbbells and a bench—covering heavy presses, rows, split squats, RDLs, and targeted arm & core work.",
+    "goal": "Muscle Building",
+    "level": "All Levels",
+    "daysPerWeek": 4,
+    "scheduleBadgeKey": "4 days/wk",
+    "durationWeeks": 8,
+    "minutesPerSession": 45,
+    "audienceTagKey": "Home · Dumbbells & Bench",
+    "iconName": "house.fill",
+    "days": [
+      {
+        "id": "db-day-1",
+        "dayNumber": 1,
+        "titleKey": "Dumbbell Upper A · Press & Row",
+        "focusKey": "Dumbbell press, single-arm row, delts & arms",
+        "estimatedMinutes": 45,
+        "prescriptions": [
+          {
+            "id": "bench-press-dumbbell-3-8–12",
+            "exerciseId": "bench-press-dumbbell",
+            "sets": 3,
+            "repRange": "8–12",
+            "restSec": 120,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "dumbbell-row-3-8–12",
+            "exerciseId": "dumbbell-row",
+            "sets": 3,
+            "repRange": "8–12",
+            "restSec": 90,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "incline-db-press-3-10–12",
+            "exerciseId": "incline-db-press",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 90,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "rear-delt-fly-dumbbell-3-12–15",
+            "exerciseId": "rear-delt-fly-dumbbell",
+            "sets": 3,
+            "repRange": "12–15",
+            "restSec": 60,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "lateral-raise-3-12–15",
+            "exerciseId": "lateral-raise",
+            "sets": 3,
+            "repRange": "12–15",
+            "restSec": 60,
+            "targetRPE": 9.0
+          },
+          {
+            "id": "tricep-extension-dumbbell-3-10–12",
+            "exerciseId": "tricep-extension-dumbbell",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 60,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "bicep-curl-dumbbell-3-10–12",
+            "exerciseId": "bicep-curl-dumbbell",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 60,
+            "targetRPE": 8.5
+          }
+        ]
+      },
+      {
+        "id": "db-day-2",
+        "dayNumber": 2,
+        "titleKey": "Dumbbell Lower A · Quads & Glutes",
+        "focusKey": "Goblet squat, RDL, split squats & core",
+        "estimatedMinutes": 45,
+        "prescriptions": [
+          {
+            "id": "goblet-squat-3-10–12",
+            "exerciseId": "goblet-squat",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 120,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "romanian-deadlift-dumbbell-3-8–12",
+            "exerciseId": "romanian-deadlift-dumbbell",
+            "sets": 3,
+            "repRange": "8–12",
+            "restSec": 120,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "bulgarian-split-squat-3-8–10",
+            "exerciseId": "bulgarian-split-squat",
+            "sets": 3,
+            "repRange": "8–10",
+            "restSec": 90,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "glute-bridge-dumbbell-3-12–15",
+            "exerciseId": "glute-bridge-dumbbell",
+            "sets": 3,
+            "repRange": "12–15",
+            "restSec": 90,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "plank-3-45s",
+            "exerciseId": "plank",
+            "sets": 3,
+            "repRange": "45s",
+            "restSec": 60,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "dead-bug-3-12",
+            "exerciseId": "dead-bug",
+            "sets": 3,
+            "repRange": "12",
+            "restSec": 60,
+            "targetRPE": 8.0
+          }
+        ]
+      },
+      {
+        "id": "db-day-3",
+        "dayNumber": 3,
+        "titleKey": "Dumbbell Upper B · Shoulders & Arms",
+        "focusKey": "Arnold press, pullover, flyes & arm pump",
+        "estimatedMinutes": 45,
+        "prescriptions": [
+          {
+            "id": "arnold-press-3-8–12",
+            "exerciseId": "arnold-press",
+            "sets": 3,
+            "repRange": "8–12",
+            "restSec": 90,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "pullover-dumbbell-3-10–12",
+            "exerciseId": "pullover-dumbbell",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 90,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "chest-fly-dumbbell-3-12–15",
+            "exerciseId": "chest-fly-dumbbell",
+            "sets": 3,
+            "repRange": "12–15",
+            "restSec": 60,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "shrugs-dumbbell-3-12–15",
+            "exerciseId": "shrugs-dumbbell",
+            "sets": 3,
+            "repRange": "12–15",
+            "restSec": 60,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "incline-curl-dumbbell-3-10–12",
+            "exerciseId": "incline-curl-dumbbell",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 60,
+            "targetRPE": 9.0
+          },
+          {
+            "id": "incline-tricep-extension-dumbbell-3-10–12",
+            "exerciseId": "incline-tricep-extension-dumbbell",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 60,
+            "targetRPE": 9.0
+          },
+          {
+            "id": "hammer-curl-dumbbell-3-10–12",
+            "exerciseId": "hammer-curl-dumbbell",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 60,
+            "targetRPE": 9.0
+          }
+        ]
+      },
+      {
+        "id": "db-day-4",
+        "dayNumber": 4,
+        "titleKey": "Dumbbell Lower B · Posterior & Core",
+        "focusKey": "Hinge, lunges, step-ups & oblique stability",
+        "estimatedMinutes": 45,
+        "prescriptions": [
+          {
+            "id": "romanian-deadlift-dumbbell-3-10–12",
+            "exerciseId": "romanian-deadlift-dumbbell",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 120,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "walking-lunge-dumbbell-3-10–12",
+            "exerciseId": "walking-lunge-dumbbell",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 90,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "step-up-dumbbell-3-10–12",
+            "exerciseId": "step-up-dumbbell",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 90,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "reverse-lunge-dumbbell-3-10–12",
+            "exerciseId": "reverse-lunge-dumbbell",
+            "sets": 3,
+            "repRange": "10–12",
+            "restSec": 90,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "glute-bridge-dumbbell-3-12–15",
+            "exerciseId": "glute-bridge-dumbbell",
+            "sets": 3,
+            "repRange": "12–15",
+            "restSec": 60,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "side-plank-3-30s",
+            "exerciseId": "side-plank",
+            "sets": 3,
+            "repRange": "30s",
+            "restSec": 60,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "russian-twist-3-20",
+            "exerciseId": "russian-twist",
+            "sets": 3,
+            "repRange": "20",
+            "restSec": 60,
+            "targetRPE": 8.0
+          }
+        ]
+      }
+    ],
+    "requiredEquipment": "home_dumbbells",
+    "supportedDayCounts": [
+      3,
+      4
+    ],
+    "targetFocusAreas": [
+      "full_body",
+      "upper_body",
+      "lower_glutes",
+      "arms_shoulders"
+    ],
+    "targetMuscles": [
+      "Chest",
+      "Lats",
+      "Upper back",
+      "Front delts",
+      "Middle delts",
+      "Rear delts",
+      "Biceps",
+      "Triceps",
+      "Quadriceps",
+      "Hamstrings",
+      "Glutes",
+      "Abs"
+    ]
+  },
+  {
+    "id": "program-bodyweight-calisthenics-3d",
+    "titleKey": "Bodyweight Calisthenics & Core",
+    "subtitleKey": "3-day zero-gym calisthenics, core & conditioning split",
+    "overviewKey": "Build relative strength, crisp push/pull control, and athletic conditioning anywhere with zero weights—combining push-ups, pull-ups, dips, deep core, and metabolic intervals.",
+    "goal": "Fat Loss & Recomp",
+    "level": "All Levels",
+    "daysPerWeek": 3,
+    "scheduleBadgeKey": "3 days/wk",
+    "durationWeeks": 6,
+    "minutesPerSession": 35,
+    "audienceTagKey": "Anywhere · No Equipment",
+    "iconName": "figure.strengthtraining.functional",
+    "days": [
+      {
+        "id": "bw-day-1",
+        "dayNumber": 1,
+        "titleKey": "Calisthenics Push & Core",
+        "focusKey": "Push-ups, dips, anti-extension & lateral core",
+        "estimatedMinutes": 35,
+        "prescriptions": [
+          {
+            "id": "push-up-4-10–15",
+            "exerciseId": "push-up",
+            "sets": 4,
+            "repRange": "10–15",
+            "restSec": 90,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "dip-bodyweight-3-8–12",
+            "exerciseId": "dip-bodyweight",
+            "sets": 3,
+            "repRange": "8–12",
+            "restSec": 90,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "plank-3-45s",
+            "exerciseId": "plank",
+            "sets": 3,
+            "repRange": "45s",
+            "restSec": 60,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "dead-bug-3-12",
+            "exerciseId": "dead-bug",
+            "sets": 3,
+            "repRange": "12",
+            "restSec": 60,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "side-plank-3-30s",
+            "exerciseId": "side-plank",
+            "sets": 3,
+            "repRange": "30s",
+            "restSec": 60,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "jumping-jack-3-30",
+            "exerciseId": "jumping-jack",
+            "sets": 3,
+            "repRange": "30",
+            "restSec": 60,
+            "targetRPE": 8.0
+          }
+        ]
+      },
+      {
+        "id": "bw-day-2",
+        "dayNumber": 2,
+        "titleKey": "Calisthenics Pull & Abs",
+        "focusKey": "Pull-ups, chin-ups & complete abdominal control",
+        "estimatedMinutes": 35,
+        "prescriptions": [
+          {
+            "id": "pull-up-bodyweight-4-6–10",
+            "exerciseId": "pull-up-bodyweight",
+            "sets": 4,
+            "repRange": "6–10",
+            "restSec": 120,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "chin-up-bodyweight-3-6–10",
+            "exerciseId": "chin-up-bodyweight",
+            "sets": 3,
+            "repRange": "6–10",
+            "restSec": 90,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "hanging-leg-raise-3-10–15",
+            "exerciseId": "hanging-leg-raise",
+            "sets": 3,
+            "repRange": "10–15",
+            "restSec": 60,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "reverse-abs-crunch-3-12–15",
+            "exerciseId": "reverse-abs-crunch",
+            "sets": 3,
+            "repRange": "12–15",
+            "restSec": 60,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "russian-twist-3-20",
+            "exerciseId": "russian-twist",
+            "sets": 3,
+            "repRange": "20",
+            "restSec": 60,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "sit-up-3-15",
+            "exerciseId": "sit-up",
+            "sets": 3,
+            "repRange": "15",
+            "restSec": 60,
+            "targetRPE": 8.0
+          }
+        ]
+      },
+      {
+        "id": "bw-day-3",
+        "dayNumber": 3,
+        "titleKey": "Athletic Conditioning & Full Body",
+        "focusKey": "Burpees, bodyweight compounds & aerobic run",
+        "estimatedMinutes": 35,
+        "prescriptions": [
+          {
+            "id": "burpees-4-10–12",
+            "exerciseId": "burpees",
+            "sets": 4,
+            "repRange": "10–12",
+            "restSec": 60,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "push-up-3-12–15",
+            "exerciseId": "push-up",
+            "sets": 3,
+            "repRange": "12–15",
+            "restSec": 60,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "pull-up-bodyweight-3-6–10",
+            "exerciseId": "pull-up-bodyweight",
+            "sets": 3,
+            "repRange": "6–10",
+            "restSec": 90,
+            "targetRPE": 8.5
+          },
+          {
+            "id": "jumping-jack-3-30",
+            "exerciseId": "jumping-jack",
+            "sets": 3,
+            "repRange": "30",
+            "restSec": 60,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "plank-3-45s",
+            "exerciseId": "plank",
+            "sets": 3,
+            "repRange": "45s",
+            "restSec": 60,
+            "targetRPE": 8.0
+          },
+          {
+            "id": "outdoor-running-1-15 min",
+            "exerciseId": "outdoor-running",
+            "sets": 1,
+            "repRange": "15 min",
+            "restSec": 0,
+            "targetDurationMin": 15,
+            "noteKey": "Steady aerobic pace"
+          }
+        ]
+      }
+    ],
+    "requiredEquipment": "bodyweight_only",
+    "supportedDayCounts": [
+      2,
+      3,
+      4
+    ],
+    "targetFocusAreas": [
+      "core_conditioning",
+      "full_body",
+      "upper_body"
+    ],
+    "targetMuscles": [
+      "Chest",
+      "Lats",
+      "Triceps",
+      "Abs",
+      "Cardio",
+      "Full-body"
+    ]
+  }
+]

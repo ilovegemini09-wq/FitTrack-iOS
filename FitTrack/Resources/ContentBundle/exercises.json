@@ -1,0 +1,1449 @@
+[
+  {
+    "id": "bench-press-barbell",
+    "name": "Bench Press (Barbell)",
+    "muscleGroup": "Chest",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps",
+      "Front delts"
+    ]
+  },
+  {
+    "id": "bench-press-dumbbell",
+    "name": "Bench Press (Dumbbell)",
+    "muscleGroup": "Chest",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps",
+      "Front delts"
+    ]
+  },
+  {
+    "id": "incline-bench-press-barbell",
+    "name": "Incline Bench Press (Barbell)",
+    "muscleGroup": "Chest",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Front delts",
+      "Triceps"
+    ]
+  },
+  {
+    "id": "incline-db-press",
+    "name": "Incline Bench Press (Dumbbell)",
+    "muscleGroup": "Chest",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Front delts",
+      "Triceps"
+    ]
+  },
+  {
+    "id": "chest-fly-dumbbell",
+    "name": "Chest Fly (Dumbbell)",
+    "muscleGroup": "Chest",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Front delts"
+    ]
+  },
+  {
+    "id": "chest-fly-cable",
+    "name": "Chest Fly (Cable)",
+    "muscleGroup": "Chest",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Front delts"
+    ]
+  },
+  {
+    "id": "cable-crossover",
+    "name": "Cable Crossover",
+    "muscleGroup": "Chest",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Front delts"
+    ]
+  },
+  {
+    "id": "chest-press-machine",
+    "name": "Chest Press (Machine)",
+    "muscleGroup": "Chest",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps",
+      "Front delts"
+    ]
+  },
+  {
+    "id": "incline-chest-press-machine",
+    "name": "Incline Chest Press (Machine)",
+    "muscleGroup": "Chest",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Front delts",
+      "Triceps"
+    ]
+  },
+  {
+    "id": "chest-fly-machine",
+    "name": "Chest Fly (Machine)",
+    "muscleGroup": "Chest",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Front delts"
+    ]
+  },
+  {
+    "id": "pec-deck",
+    "name": "Pec Deck",
+    "muscleGroup": "Chest",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Front delts"
+    ]
+  },
+  {
+    "id": "push-up",
+    "name": "Push Up",
+    "muscleGroup": "Chest",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Triceps",
+      "Front delts",
+      "Abs"
+    ]
+  },
+  {
+    "id": "barbell-row",
+    "name": "Barbell Row",
+    "muscleGroup": "Upper back",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Lats",
+      "Biceps",
+      "Lower back"
+    ]
+  },
+  {
+    "id": "dumbbell-row",
+    "name": "Dumbbell Row",
+    "muscleGroup": "Lats",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back",
+      "Biceps",
+      "Rear delts"
+    ],
+    "isUnilateral": true
+  },
+  {
+    "id": "seated-row-cable",
+    "name": "Seated Row (Cable)",
+    "muscleGroup": "Upper back",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Lats",
+      "Biceps",
+      "Rear delts"
+    ]
+  },
+  {
+    "id": "single-arm-iso-row",
+    "name": "Single Arm Iso Row",
+    "muscleGroup": "Lats",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back",
+      "Biceps",
+      "Rear delts"
+    ],
+    "isUnilateral": true
+  },
+  {
+    "id": "chest-supported-row",
+    "name": "Chest-Supported Row",
+    "muscleGroup": "Upper back",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Lats",
+      "Biceps",
+      "Rear delts"
+    ]
+  },
+  {
+    "id": "t-bar-row",
+    "name": "T-Bar Row",
+    "muscleGroup": "Upper back",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Lats",
+      "Biceps",
+      "Lower back"
+    ]
+  },
+  {
+    "id": "lat-pulldown",
+    "name": "Lat Pulldown",
+    "muscleGroup": "Lats",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Biceps",
+      "Upper back",
+      "Forearms"
+    ]
+  },
+  {
+    "id": "straight-arm-pulldown",
+    "name": "Straight-Arm Pulldown (Cable)",
+    "muscleGroup": "Lats",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps",
+      "Abs"
+    ]
+  },
+  {
+    "id": "pull-up-bodyweight",
+    "name": "Pull-Up (Bodyweight)",
+    "muscleGroup": "Lats",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Biceps",
+      "Upper back",
+      "Forearms"
+    ]
+  },
+  {
+    "id": "pull-up",
+    "name": "Pull-Up (Weighted)",
+    "muscleGroup": "Lats",
+    "equipment": "Bodyweight",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Biceps",
+      "Upper back",
+      "Forearms"
+    ]
+  },
+  {
+    "id": "pull-up-assisted",
+    "name": "Pull-Up (Assisted)",
+    "muscleGroup": "Lats",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Biceps",
+      "Upper back"
+    ]
+  },
+  {
+    "id": "chin-up-bodyweight",
+    "name": "Chin-Up (Bodyweight)",
+    "muscleGroup": "Lats",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Biceps",
+      "Upper back",
+      "Forearms"
+    ]
+  },
+  {
+    "id": "chin-up-weighted",
+    "name": "Chin-Up (Weighted)",
+    "muscleGroup": "Lats",
+    "equipment": "Bodyweight",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Biceps",
+      "Upper back",
+      "Forearms"
+    ]
+  },
+  {
+    "id": "face-pull",
+    "name": "Face Pull",
+    "muscleGroup": "Rear delts",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back"
+    ]
+  },
+  {
+    "id": "pullover-dumbbell",
+    "name": "Pullover (Dumbbell)",
+    "muscleGroup": "Lats",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Chest",
+      "Triceps"
+    ]
+  },
+  {
+    "id": "back-extension-weighted",
+    "name": "Back Extension (Weighted)",
+    "muscleGroup": "Lower back",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings"
+    ]
+  },
+  {
+    "id": "overhead-press",
+    "name": "Overhead Press (Barbell)",
+    "muscleGroup": "Front delts",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Triceps",
+      "Abs"
+    ]
+  },
+  {
+    "id": "overhead-press-dumbbell",
+    "name": "Overhead Press (Dumbbell)",
+    "muscleGroup": "Front delts",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Triceps"
+    ]
+  },
+  {
+    "id": "military-press-barbell",
+    "name": "Military Press (Barbell)",
+    "muscleGroup": "Front delts",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Triceps",
+      "Abs"
+    ]
+  },
+  {
+    "id": "seated-shoulder-press-dumbbell",
+    "name": "Seated Shoulder Press (Dumbbell)",
+    "muscleGroup": "Front delts",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Triceps"
+    ]
+  },
+  {
+    "id": "arnold-press",
+    "name": "Arnold Press",
+    "muscleGroup": "Front delts",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Triceps"
+    ]
+  },
+  {
+    "id": "lateral-raise",
+    "name": "Lateral Raise (Dumbbell)",
+    "muscleGroup": "Middle delts",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back"
+    ]
+  },
+  {
+    "id": "lateral-raise-cable",
+    "name": "Lateral Raise (Cable)",
+    "muscleGroup": "Middle delts",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back"
+    ]
+  },
+  {
+    "id": "lateral-raise-machine",
+    "name": "Lateral Raise (Machine)",
+    "muscleGroup": "Middle delts",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back"
+    ]
+  },
+  {
+    "id": "rear-delt-fly-dumbbell",
+    "name": "Rear Delt Fly (Dumbbell)",
+    "muscleGroup": "Rear delts",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back"
+    ]
+  },
+  {
+    "id": "reverse-pec-deck",
+    "name": "Reverse Pec Deck",
+    "muscleGroup": "Rear delts",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back"
+    ]
+  },
+  {
+    "id": "shrugs-dumbbell",
+    "name": "Shrugs (Dumbbell)",
+    "muscleGroup": "Upper back",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Forearms",
+      "Neck"
+    ]
+  },
+  {
+    "id": "bicep-curl-barbell",
+    "name": "Bicep Curl (Barbell)",
+    "muscleGroup": "Biceps",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Forearms"
+    ]
+  },
+  {
+    "id": "bicep-curl-dumbbell",
+    "name": "Bicep Curl (Dumbbell)",
+    "muscleGroup": "Biceps",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Forearms"
+    ]
+  },
+  {
+    "id": "bicep-curl-cable",
+    "name": "Bicep Curl (Cable)",
+    "muscleGroup": "Biceps",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Forearms"
+    ]
+  },
+  {
+    "id": "incline-curl-dumbbell",
+    "name": "Incline Curl (Dumbbell)",
+    "muscleGroup": "Biceps",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Forearms"
+    ]
+  },
+  {
+    "id": "hammer-curl-cable",
+    "name": "Hammer Curl (Cable)",
+    "muscleGroup": "Biceps",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Forearms"
+    ]
+  },
+  {
+    "id": "ez-bar-curl",
+    "name": "Bicep Curl (EZ Bar)",
+    "muscleGroup": "Biceps",
+    "equipment": "EZ Bar",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Forearms"
+    ]
+  },
+  {
+    "id": "bicep-curl-machine",
+    "name": "Bicep Curl (Machine)",
+    "muscleGroup": "Biceps",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Forearms"
+    ]
+  },
+  {
+    "id": "incline-hammer-curl-dumbbell",
+    "name": "Incline Hammer Curl (Dumbbell)",
+    "muscleGroup": "Biceps",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Forearms"
+    ]
+  },
+  {
+    "id": "preacher-curl",
+    "name": "Preacher Curl (EZ Bar)",
+    "muscleGroup": "Biceps",
+    "equipment": "EZ Bar",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Forearms"
+    ]
+  },
+  {
+    "id": "concentration-curl",
+    "name": "Concentration Curl (Dumbbell)",
+    "muscleGroup": "Biceps",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Forearms"
+    ],
+    "isUnilateral": true
+  },
+  {
+    "id": "hammer-curl-dumbbell",
+    "name": "Hammer Curl (Dumbbell)",
+    "muscleGroup": "Biceps",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Forearms"
+    ]
+  },
+  {
+    "id": "dip-bodyweight",
+    "name": "Dip (Bodyweight)",
+    "muscleGroup": "Triceps",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Chest",
+      "Front delts"
+    ]
+  },
+  {
+    "id": "dip-weighted",
+    "name": "Dip (Weighted)",
+    "muscleGroup": "Triceps",
+    "equipment": "Bodyweight",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Chest",
+      "Front delts"
+    ]
+  },
+  {
+    "id": "close-grip-bench-press",
+    "name": "Close-Grip Bench Press (Barbell)",
+    "muscleGroup": "Triceps",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Chest",
+      "Front delts"
+    ]
+  },
+  {
+    "id": "tricep-pushdown",
+    "name": "Tricep Pushdown (Cable)",
+    "muscleGroup": "Triceps",
+    "equipment": "Cable",
+    "kind": "strength"
+  },
+  {
+    "id": "v-handle-tricep-pushdown-cable",
+    "name": "V-Handle Tricep Pushdown (Cable)",
+    "muscleGroup": "Triceps",
+    "equipment": "Cable",
+    "kind": "strength"
+  },
+  {
+    "id": "overhead-tricep-extension-cable",
+    "name": "Overhead Tricep Extension (Cable)",
+    "muscleGroup": "Triceps",
+    "equipment": "Cable",
+    "kind": "strength"
+  },
+  {
+    "id": "tricep-extension-dumbbell",
+    "name": "Tricep Extension (Dumbbell)",
+    "muscleGroup": "Triceps",
+    "equipment": "Dumbbell",
+    "kind": "strength"
+  },
+  {
+    "id": "incline-tricep-extension-dumbbell",
+    "name": "Incline Tricep Extension (Dumbbell)",
+    "muscleGroup": "Triceps",
+    "equipment": "Dumbbell",
+    "kind": "strength"
+  },
+  {
+    "id": "tricep-kickback-dumbbell",
+    "name": "Tricep Kickback (Dumbbell)",
+    "muscleGroup": "Triceps",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "isUnilateral": true
+  },
+  {
+    "id": "skull-crusher-barbell",
+    "name": "Skull Crusher (Barbell)",
+    "muscleGroup": "Triceps",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Forearms"
+    ]
+  },
+  {
+    "id": "french-press",
+    "name": "French Press",
+    "muscleGroup": "Triceps",
+    "equipment": "EZ Bar",
+    "kind": "strength"
+  },
+  {
+    "id": "back-squat-barbell",
+    "name": "Squat (Barbell)",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Lower back",
+      "Adductors"
+    ]
+  },
+  {
+    "id": "high-bar-squat-barbell",
+    "name": "High Bar Squat (Barbell)",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Lower back"
+    ]
+  },
+  {
+    "id": "goblet-squat",
+    "name": "Goblet Squat",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Abs"
+    ]
+  },
+  {
+    "id": "bulgarian-split-squat",
+    "name": "Bulgarian Split Squat (Dumbbell)",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings"
+    ],
+    "isUnilateral": true
+  },
+  {
+    "id": "leg-press",
+    "name": "Leg Press",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings"
+    ]
+  },
+  {
+    "id": "leg-press-45-degrees",
+    "name": "Leg Press (45 Degrees)",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings"
+    ]
+  },
+  {
+    "id": "hack-squat-machine",
+    "name": "Hack Squat (Machine)",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes"
+    ]
+  },
+  {
+    "id": "leg-extension",
+    "name": "Leg Extension",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Machine",
+    "kind": "strength"
+  },
+  {
+    "id": "single-leg-leg-extension",
+    "name": "Single-Leg Leg Extension",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Machine",
+    "kind": "strength",
+    "isUnilateral": true
+  },
+  {
+    "id": "walking-lunge-dumbbell",
+    "name": "Walking Lunge (Dumbbell)",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings"
+    ],
+    "isUnilateral": true
+  },
+  {
+    "id": "step-up-dumbbell",
+    "name": "Step-Up (Dumbbell)",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings"
+    ],
+    "isUnilateral": true
+  },
+  {
+    "id": "reverse-lunge-dumbbell",
+    "name": "Reverse Lunge (Dumbbell)",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings"
+    ],
+    "isUnilateral": true
+  },
+  {
+    "id": "deadlift-barbell",
+    "name": "Deadlift (Barbell)",
+    "muscleGroup": "Hamstrings",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Lower back",
+      "Upper back"
+    ]
+  },
+  {
+    "id": "romanian-deadlift",
+    "name": "Romanian Deadlift (Barbell)",
+    "muscleGroup": "Hamstrings",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Lower back"
+    ]
+  },
+  {
+    "id": "romanian-deadlift-dumbbell",
+    "name": "Romanian Deadlift (Dumbbell)",
+    "muscleGroup": "Hamstrings",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Lower back"
+    ]
+  },
+  {
+    "id": "hamstring-curl",
+    "name": "Hamstring Curl",
+    "muscleGroup": "Hamstrings",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Calves"
+    ]
+  },
+  {
+    "id": "leg-curl",
+    "name": "Leg Curl",
+    "muscleGroup": "Hamstrings",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Calves"
+    ]
+  },
+  {
+    "id": "seated-leg-curl",
+    "name": "Seated Leg Curl",
+    "muscleGroup": "Hamstrings",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Calves"
+    ]
+  },
+  {
+    "id": "single-leg-lying-leg-curl",
+    "name": "Single-Leg Lying Leg Curl",
+    "muscleGroup": "Hamstrings",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Calves"
+    ],
+    "isUnilateral": true
+  },
+  {
+    "id": "kettlebell-swing",
+    "name": "Kettlebell Swing",
+    "muscleGroup": "Hamstrings",
+    "equipment": "Kettlebell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Lower back",
+      "Abs"
+    ]
+  },
+  {
+    "id": "hip-abduction-machine",
+    "name": "Hip Abduction (Machine)",
+    "muscleGroup": "Abductors",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes"
+    ]
+  },
+  {
+    "id": "hip-adduction-machine",
+    "name": "Hip Adduction (Machine)",
+    "muscleGroup": "Adductors",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Quadriceps"
+    ]
+  },
+  {
+    "id": "standing-calf-raise",
+    "name": "Standing Calf Raise",
+    "muscleGroup": "Calves",
+    "equipment": "Machine",
+    "kind": "strength"
+  },
+  {
+    "id": "seated-calf-raise",
+    "name": "Seated Calf Raise",
+    "muscleGroup": "Calves",
+    "equipment": "Machine",
+    "kind": "strength"
+  },
+  {
+    "id": "hip-thrust-barbell",
+    "name": "Hip Thrust (Barbell)",
+    "muscleGroup": "Glutes",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Hamstrings"
+    ]
+  },
+  {
+    "id": "hip-thrust-machine",
+    "name": "Hip Thrust (Machine)",
+    "muscleGroup": "Glutes",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Hamstrings"
+    ]
+  },
+  {
+    "id": "cable-glute-kickback",
+    "name": "Cable Glute Kickback",
+    "muscleGroup": "Glutes",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Hamstrings"
+    ],
+    "isUnilateral": true
+  },
+  {
+    "id": "glute-bridge-barbell",
+    "name": "Glute Bridge (Barbell)",
+    "muscleGroup": "Glutes",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Hamstrings"
+    ]
+  },
+  {
+    "id": "glute-bridge-dumbbell",
+    "name": "Glute Bridge (Dumbbell)",
+    "muscleGroup": "Glutes",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Hamstrings"
+    ]
+  },
+  {
+    "id": "sumo-deadlift-barbell",
+    "name": "Sumo Deadlift (Barbell)",
+    "muscleGroup": "Glutes",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Hamstrings",
+      "Adductors",
+      "Lower back"
+    ]
+  },
+  {
+    "id": "cable-pull-through",
+    "name": "Cable Pull-Through",
+    "muscleGroup": "Glutes",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Hamstrings",
+      "Lower back"
+    ]
+  },
+  {
+    "id": "plank",
+    "name": "Plank",
+    "muscleGroup": "Abs",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Lower back"
+    ]
+  },
+  {
+    "id": "hanging-leg-raise",
+    "name": "Hanging Leg Raise",
+    "muscleGroup": "Abs",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Forearms"
+    ]
+  },
+  {
+    "id": "sit-up",
+    "name": "Sit Up",
+    "muscleGroup": "Abs",
+    "equipment": "Bodyweight",
+    "kind": "reps"
+  },
+  {
+    "id": "reverse-abs-crunch",
+    "name": "Reverse Abs Crunch (Bodyweight)",
+    "muscleGroup": "Abs",
+    "equipment": "Bodyweight",
+    "kind": "reps"
+  },
+  {
+    "id": "cable-crunch",
+    "name": "Cable Crunch",
+    "muscleGroup": "Abs",
+    "equipment": "Cable",
+    "kind": "strength"
+  },
+  {
+    "id": "ab-wheel-rollout",
+    "name": "Ab Wheel Rollout",
+    "muscleGroup": "Abs",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Lats",
+      "Lower back"
+    ]
+  },
+  {
+    "id": "pallof-press",
+    "name": "Pallof Press (Cable)",
+    "muscleGroup": "Abs",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Front delts"
+    ],
+    "isUnilateral": true
+  },
+  {
+    "id": "russian-twist",
+    "name": "Russian Twist",
+    "muscleGroup": "Abs",
+    "equipment": "Bodyweight",
+    "kind": "reps"
+  },
+  {
+    "id": "side-plank",
+    "name": "Side Plank",
+    "muscleGroup": "Abs",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Lower back"
+    ]
+  },
+  {
+    "id": "dead-bug",
+    "name": "Dead Bug",
+    "muscleGroup": "Abs",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Lower back"
+    ]
+  },
+  {
+    "id": "outdoor-running",
+    "name": "Running",
+    "muscleGroup": "Cardio",
+    "equipment": "Outdoor / Treadmill",
+    "kind": "cardio",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Hamstrings",
+      "Calves"
+    ]
+  },
+  {
+    "id": "zone2-cycling",
+    "name": "Zone 2 Cycling",
+    "muscleGroup": "Cardio",
+    "equipment": "Stationary Bike",
+    "kind": "cardio",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Calves"
+    ]
+  },
+  {
+    "id": "walk",
+    "name": "Walk",
+    "muscleGroup": "Cardio",
+    "equipment": "Outdoor / Treadmill",
+    "kind": "cardio",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Hamstrings",
+      "Calves"
+    ]
+  },
+  {
+    "id": "jumping-jack",
+    "name": "Jumping Jack",
+    "muscleGroup": "Cardio",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Full-body",
+      "Calves",
+      "Middle delts"
+    ]
+  },
+  {
+    "id": "incline-treadmill-walk",
+    "name": "Incline Treadmill Walk",
+    "muscleGroup": "Cardio",
+    "equipment": "Treadmill",
+    "kind": "cardio",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Calves"
+    ]
+  },
+  {
+    "id": "stair-climber",
+    "name": "Stair Climber",
+    "muscleGroup": "Cardio",
+    "equipment": "Stair Climber",
+    "kind": "cardio",
+    "secondaryMuscles": [
+      "Glutes",
+      "Quadriceps",
+      "Calves"
+    ]
+  },
+  {
+    "id": "rowing-machine",
+    "name": "Rowing Machine",
+    "muscleGroup": "Cardio",
+    "equipment": "Rowing Machine",
+    "kind": "cardio",
+    "secondaryMuscles": [
+      "Full-body",
+      "Lats",
+      "Quadriceps"
+    ]
+  },
+  {
+    "id": "elliptical",
+    "name": "Elliptical",
+    "muscleGroup": "Cardio",
+    "equipment": "Elliptical",
+    "kind": "cardio",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Glutes",
+      "Hamstrings"
+    ]
+  },
+  {
+    "id": "jump-rope",
+    "name": "Jump Rope",
+    "muscleGroup": "Cardio",
+    "equipment": "Jump Rope",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Calves",
+      "Full-body",
+      "Middle delts"
+    ]
+  },
+  {
+    "id": "burpees",
+    "name": "Burpees",
+    "muscleGroup": "Cardio",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Full-body",
+      "Quadriceps",
+      "Chest"
+    ]
+  },
+  {
+    "id": "arm-circles",
+    "name": "Arm Circles & Shoulder Rolls",
+    "muscleGroup": "Front delts",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Rear delts"
+    ]
+  },
+  {
+    "id": "band-pull-apart",
+    "name": "Band Pull-Apart",
+    "muscleGroup": "Rear delts",
+    "equipment": "Resistance Band",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Upper back"
+    ]
+  },
+  {
+    "id": "band-shoulder-dislocates",
+    "name": "Band Shoulder Dislocates",
+    "muscleGroup": "Front delts",
+    "equipment": "Resistance Band",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Chest",
+      "Upper back"
+    ]
+  },
+  {
+    "id": "wall-slides",
+    "name": "Scapular Wall Slides",
+    "muscleGroup": "Upper back",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Front delts",
+      "Rear delts"
+    ]
+  },
+  {
+    "id": "scapular-push-up",
+    "name": "Scapular Push-Up",
+    "muscleGroup": "Chest",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Upper back",
+      "Abs"
+    ]
+  },
+  {
+    "id": "cat-cow",
+    "name": "Cat-Cow Spine Mobility",
+    "muscleGroup": "Lower back",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Upper back",
+      "Abs"
+    ]
+  },
+  {
+    "id": "thoracic-open-book",
+    "name": "Thoracic Open-Book Rotation",
+    "muscleGroup": "Upper back",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Chest",
+      "Lower back"
+    ],
+    "isUnilateral": true
+  },
+  {
+    "id": "worlds-greatest-stretch",
+    "name": "World's Greatest Stretch",
+    "muscleGroup": "Full-body",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Upper back"
+    ],
+    "isUnilateral": true
+  },
+  {
+    "id": "leg-swings",
+    "name": "Dynamic Leg Swings",
+    "muscleGroup": "Hamstrings",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Quadriceps"
+    ],
+    "isUnilateral": true
+  },
+  {
+    "id": "ninety-ninety-hip-switches",
+    "name": "90/90 Hip Switches",
+    "muscleGroup": "Glutes",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Abductors",
+      "Adductors"
+    ]
+  },
+  {
+    "id": "bodyweight-squat-to-stand",
+    "name": "Squat to Stand Mobility",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Hamstrings",
+      "Glutes"
+    ]
+  },
+  {
+    "id": "inchworm-walkout",
+    "name": "Inchworm Walkout",
+    "muscleGroup": "Full-body",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Hamstrings",
+      "Abs",
+      "Front delts"
+    ]
+  },
+  {
+    "id": "glute-bridge-activation",
+    "name": "Glute Bridge Activation",
+    "muscleGroup": "Glutes",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Hamstrings",
+      "Abs"
+    ]
+  },
+  {
+    "id": "doorway-chest-stretch",
+    "name": "Doorway Chest Stretch",
+    "muscleGroup": "Chest",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Front delts"
+    ]
+  },
+  {
+    "id": "cross-body-shoulder-stretch",
+    "name": "Cross-Body Shoulder Stretch",
+    "muscleGroup": "Rear delts",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Middle delts"
+    ],
+    "isUnilateral": true
+  },
+  {
+    "id": "overhead-tricep-stretch",
+    "name": "Overhead Tricep Stretch",
+    "muscleGroup": "Triceps",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Lats"
+    ],
+    "isUnilateral": true
+  },
+  {
+    "id": "bicep-wall-stretch",
+    "name": "Standing Bicep Wall Stretch",
+    "muscleGroup": "Biceps",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Forearms",
+      "Chest"
+    ],
+    "isUnilateral": true
+  },
+  {
+    "id": "childs-pose-lat-stretch",
+    "name": "Child's Pose Lat Stretch",
+    "muscleGroup": "Lats",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Lower back",
+      "Upper back"
+    ]
+  },
+  {
+    "id": "thread-the-needle",
+    "name": "Thread the Needle Stretch",
+    "muscleGroup": "Upper back",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Rear delts",
+      "Lats"
+    ],
+    "isUnilateral": true
+  },
+  {
+    "id": "kneeling-hip-flexor-stretch",
+    "name": "Kneeling Hip Flexor Stretch",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes"
+    ],
+    "isUnilateral": true
+  },
+  {
+    "id": "standing-quad-stretch",
+    "name": "Standing Quad Stretch",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "isUnilateral": true
+  },
+  {
+    "id": "seated-hamstring-stretch",
+    "name": "Seated Hamstring Stretch",
+    "muscleGroup": "Hamstrings",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Calves",
+      "Lower back"
+    ]
+  },
+  {
+    "id": "supine-figure-four-stretch",
+    "name": "Supine Figure-4 Glute Stretch",
+    "muscleGroup": "Glutes",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Abductors",
+      "Lower back"
+    ],
+    "isUnilateral": true
+  },
+  {
+    "id": "standing-calf-wall-stretch",
+    "name": "Standing Calf Wall Stretch",
+    "muscleGroup": "Calves",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "isUnilateral": true
+  },
+  {
+    "id": "cobra-abs-stretch",
+    "name": "Cobra Abdominal Stretch",
+    "muscleGroup": "Abs",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Lower back"
+    ]
+  }
+]

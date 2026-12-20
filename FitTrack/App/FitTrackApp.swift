@@ -69,14 +69,18 @@ private struct FitTrackRootView: View {
             store.publishWidgetSnapshot()
             if !store.needsOnboarding {
                 await store.refreshActivitySourcesOnLaunchOrForeground()
-                await store.updateChecker.checkForUpdates(force: false)
+                async let binaryCheck: Void = store.updateChecker.checkForUpdates(force: false)
+                async let contentCheck: Void = store.contentUpdater.checkForUpdates(force: false)
+                _ = await (binaryCheck, contentCheck)
             }
         }
         .onChange(of: store.onboardingCompleted) { _, completed in
             guard completed else { return }
             Task {
                 await store.refreshActivitySourcesOnLaunchOrForeground()
-                await store.updateChecker.checkForUpdates(force: false)
+                async let binaryCheck: Void = store.updateChecker.checkForUpdates(force: false)
+                async let contentCheck: Void = store.contentUpdater.checkForUpdates(force: false)
+                _ = await (binaryCheck, contentCheck)
             }
         }
         .onAppear {
@@ -124,6 +128,9 @@ private struct FitTrackRootView: View {
                 if !store.needsOnboarding {
                     Task {
                         await store.refreshActivitySourcesOnLaunchOrForeground()
+                        async let binaryCheck: Void = store.updateChecker.checkForUpdates(force: false)
+                        async let contentCheck: Void = store.contentUpdater.checkForUpdates(force: false)
+                        _ = await (binaryCheck, contentCheck)
                     }
                 }
             default:
@@ -134,6 +141,39 @@ private struct FitTrackRootView: View {
             SettingsTabView()
                 .environment(store)
                 .environment(\.locale, store.resolvedLocale)
+        }
+        .sheet(isPresented: $store.contentUpdater.shouldPresentPrompt) {
+            if let manifest = store.contentUpdater.availableManifest {
+                UpdatePromptSheet(
+                    mode: .contentOTA(
+                        manifest,
+                        downloadBytes: store.contentUpdater.deltaBytes(for: manifest)
+                    ),
+                    onUpdate: {
+                        store.contentUpdater.startBackgroundUpdate()
+                    },
+                    onRemindLater: {
+                        store.contentUpdater.remindLater()
+                    },
+                    onCancel: {
+                        store.contentUpdater.cancelUpdate()
+                    }
+                )
+                .environment(\.locale, store.resolvedLocale)
+            }
+        }
+        .overlay(alignment: .top) {
+            BackgroundUpdateToast(
+                state: store.contentUpdater.downloadState,
+                onRetry: {
+                    store.contentUpdater.startBackgroundUpdate()
+                },
+                onDismiss: {
+                    store.contentUpdater.dismissToast()
+                }
+            )
+            .environment(\.locale, store.resolvedLocale)
+            .zIndex(999)
         }
         .sheet(item: $store.completedCelebrationSession) { session in
             WorkoutCelebrationSheet(

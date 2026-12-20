@@ -150,11 +150,21 @@ public struct LiveCoachActionOutcome: Equatable, Sendable {
 // MARK: - Pure Deterministic Trigger Engine
 
 public enum LiveWorkoutCoachEngine: Sendable {
-    public static let restOverrunThresholdSec: TimeInterval = 180
-    public static let longSessionBufferMinutes: Int = 20
-    public static let restOverrunTriggerCount: Int = 2
-    public static let highEffortEarlyTriggerCount: Int = 2
-    public static let easyPaceTriggerCount: Int = 3
+    public static var restOverrunThresholdSec: TimeInterval {
+        ContentBundleStore.shared.aiCoachConfig?.liveCoach.restOverrunThresholdSec ?? 180
+    }
+    public static var longSessionBufferMinutes: Int {
+        ContentBundleStore.shared.aiCoachConfig?.liveCoach.longSessionBufferMinutes ?? 20
+    }
+    public static var restOverrunTriggerCount: Int {
+        ContentBundleStore.shared.aiCoachConfig?.liveCoach.restOverrunTriggerCount ?? 2
+    }
+    public static var highEffortEarlyTriggerCount: Int {
+        ContentBundleStore.shared.aiCoachConfig?.liveCoach.highEffortEarlyTriggerCount ?? 2
+    }
+    public static var easyPaceTriggerCount: Int {
+        ContentBundleStore.shared.aiCoachConfig?.liveCoach.easyPaceTriggerCount ?? 3
+    }
 
     public static func estimatedSessionMinutes(for draft: ActiveWorkoutDraft) -> Int {
         if let est = draft.estimatedMinutes, est > 0 {

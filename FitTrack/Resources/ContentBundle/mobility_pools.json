@@ -1,0 +1,466 @@
+{
+  "warmup": {
+    "upperPush": [
+      {
+        "exerciseId": "arm-circles",
+        "repRange": "30s",
+        "defaultSets": 2,
+        "targetHoldSec": 30
+      },
+      {
+        "exerciseId": "band-pull-apart",
+        "repRange": "12–15",
+        "defaultSets": 2
+      },
+      {
+        "exerciseId": "scapular-push-up",
+        "repRange": "10–12",
+        "defaultSets": 2
+      },
+      {
+        "exerciseId": "thoracic-open-book",
+        "repRange": "8/side",
+        "defaultSets": 2
+      },
+      {
+        "exerciseId": "wall-slides",
+        "repRange": "10–12",
+        "defaultSets": 2
+      },
+      {
+        "exerciseId": "cat-cow",
+        "repRange": "30s",
+        "defaultSets": 2,
+        "targetHoldSec": 30
+      }
+    ],
+    "upperPull": [
+      {
+        "exerciseId": "cat-cow",
+        "repRange": "30s",
+        "defaultSets": 2,
+        "targetHoldSec": 30
+      },
+      {
+        "exerciseId": "wall-slides",
+        "repRange": "10–12",
+        "defaultSets": 2
+      },
+      {
+        "exerciseId": "band-shoulder-dislocates",
+        "repRange": "10–12",
+        "defaultSets": 2
+      },
+      {
+        "exerciseId": "thoracic-open-book",
+        "repRange": "8/side",
+        "defaultSets": 2
+      },
+      {
+        "exerciseId": "band-pull-apart",
+        "repRange": "12–15",
+        "defaultSets": 2
+      },
+      {
+        "exerciseId": "arm-circles",
+        "repRange": "30s",
+        "defaultSets": 2,
+        "targetHoldSec": 30
+      }
+    ],
+    "upperMixed": [
+      {
+        "exerciseId": "arm-circles",
+        "repRange": "30s",
+        "defaultSets": 2,
+        "targetHoldSec": 30
+      },
+      {
+        "exerciseId": "wall-slides",
+        "repRange": "10–12",
+        "defaultSets": 2
+      },
+      {
+        "exerciseId": "band-pull-apart",
+        "repRange": "12–15",
+        "defaultSets": 2
+      },
+      {
+        "exerciseId": "thoracic-open-book",
+        "repRange": "8/side",
+        "defaultSets": 2
+      },
+      {
+        "exerciseId": "cat-cow",
+        "repRange": "30s",
+        "defaultSets": 2,
+        "targetHoldSec": 30
+      },
+      {
+        "exerciseId": "scapular-push-up",
+        "repRange": "10–12",
+        "defaultSets": 2
+      }
+    ],
+    "lowerQuadGlute": [
+      {
+        "exerciseId": "ninety-ninety-hip-switches",
+        "repRange": "10/side",
+        "defaultSets": 2
+      },
+      {
+        "exerciseId": "bodyweight-squat-to-stand",
+        "repRange": "8–10",
+        "defaultSets": 2
+      },
+      {
+        "exerciseId": "glute-bridge-activation",
+        "repRange": "12–15",
+        "defaultSets": 2
+      },
+      {
+        "exerciseId": "leg-swings",
+        "repRange": "10/side",
+        "defaultSets": 2
+      },
+      {
+        "exerciseId": "worlds-greatest-stretch",
+        "repRange": "6/side",
+        "defaultSets": 2
+      },
+      {
+        "exerciseId": "cat-cow",
+        "repRange": "30s",
+        "defaultSets": 2,
+        "targetHoldSec": 30
+      }
+    ],
+    "lowerPosterior": [
+      {
+        "exerciseId": "leg-swings",
+        "repRange": "10/side",
+        "defaultSets": 2
+      },
+      {
+        "exerciseId": "glute-bridge-activation",
+        "repRange": "12–15",
+        "defaultSets": 2
+      },
+      {
+        "exerciseId": "worlds-greatest-stretch",
+        "repRange": "6/side",
+        "defaultSets": 2
+      },
+      {
+        "exerciseId": "cat-cow",
+        "repRange": "30s",
+        "defaultSets": 2,
+        "targetHoldSec": 30
+      },
+      {
+        "exerciseId": "ninety-ninety-hip-switches",
+        "repRange": "10/side",
+        "defaultSets": 2
+      },
+      {
+        "exerciseId": "inchworm-walkout",
+        "repRange": "6–8",
+        "defaultSets": 2
+      }
+    ],
+    "fullBody": [
+      {
+        "exerciseId": "worlds-greatest-stretch",
+        "repRange": "6/side",
+        "defaultSets": 2
+      },
+      {
+        "exerciseId": "arm-circles",
+        "repRange": "30s",
+        "defaultSets": 2,
+        "targetHoldSec": 30
+      },
+      {
+        "exerciseId": "inchworm-walkout",
+        "repRange": "6–8",
+        "defaultSets": 2
+      },
+      {
+        "exerciseId": "glute-bridge-activation",
+        "repRange": "12–15",
+        "defaultSets": 2
+      },
+      {
+        "exerciseId": "cat-cow",
+        "repRange": "30s",
+        "defaultSets": 2,
+        "targetHoldSec": 30
+      },
+      {
+        "exerciseId": "wall-slides",
+        "repRange": "10–12",
+        "defaultSets": 2
+      }
+    ],
+    "conditioning": [
+      {
+        "exerciseId": "worlds-greatest-stretch",
+        "repRange": "6/side",
+        "defaultSets": 2
+      },
+      {
+        "exerciseId": "leg-swings",
+        "repRange": "10/side",
+        "defaultSets": 2
+      },
+      {
+        "exerciseId": "arm-circles",
+        "repRange": "30s",
+        "defaultSets": 2,
+        "targetHoldSec": 30
+      },
+      {
+        "exerciseId": "inchworm-walkout",
+        "repRange": "6–8",
+        "defaultSets": 2
+      },
+      {
+        "exerciseId": "glute-bridge-activation",
+        "repRange": "12–15",
+        "defaultSets": 2
+      },
+      {
+        "exerciseId": "cat-cow",
+        "repRange": "30s",
+        "defaultSets": 2,
+        "targetHoldSec": 30
+      }
+    ]
+  },
+  "cooldown": {
+    "upperPush": [
+      {
+        "exerciseId": "doorway-chest-stretch",
+        "repRange": "45s",
+        "defaultSets": 2,
+        "targetHoldSec": 45
+      },
+      {
+        "exerciseId": "overhead-tricep-stretch",
+        "repRange": "30s/side",
+        "defaultSets": 2,
+        "targetHoldSec": 30
+      },
+      {
+        "exerciseId": "cross-body-shoulder-stretch",
+        "repRange": "30s/side",
+        "defaultSets": 2,
+        "targetHoldSec": 30
+      },
+      {
+        "exerciseId": "childs-pose-lat-stretch",
+        "repRange": "45s",
+        "defaultSets": 2,
+        "targetHoldSec": 45
+      },
+      {
+        "exerciseId": "thread-the-needle",
+        "repRange": "30s/side",
+        "defaultSets": 2,
+        "targetHoldSec": 30
+      }
+    ],
+    "upperPull": [
+      {
+        "exerciseId": "childs-pose-lat-stretch",
+        "repRange": "45s",
+        "defaultSets": 2,
+        "targetHoldSec": 45
+      },
+      {
+        "exerciseId": "thread-the-needle",
+        "repRange": "30s/side",
+        "defaultSets": 2,
+        "targetHoldSec": 30
+      },
+      {
+        "exerciseId": "bicep-wall-stretch",
+        "repRange": "30s/side",
+        "defaultSets": 2,
+        "targetHoldSec": 30
+      },
+      {
+        "exerciseId": "cross-body-shoulder-stretch",
+        "repRange": "30s/side",
+        "defaultSets": 2,
+        "targetHoldSec": 30
+      },
+      {
+        "exerciseId": "doorway-chest-stretch",
+        "repRange": "45s",
+        "defaultSets": 2,
+        "targetHoldSec": 45
+      }
+    ],
+    "upperMixed": [
+      {
+        "exerciseId": "doorway-chest-stretch",
+        "repRange": "45s",
+        "defaultSets": 2,
+        "targetHoldSec": 45
+      },
+      {
+        "exerciseId": "childs-pose-lat-stretch",
+        "repRange": "45s",
+        "defaultSets": 2,
+        "targetHoldSec": 45
+      },
+      {
+        "exerciseId": "cross-body-shoulder-stretch",
+        "repRange": "30s/side",
+        "defaultSets": 2,
+        "targetHoldSec": 30
+      },
+      {
+        "exerciseId": "overhead-tricep-stretch",
+        "repRange": "30s/side",
+        "defaultSets": 2,
+        "targetHoldSec": 30
+      },
+      {
+        "exerciseId": "thread-the-needle",
+        "repRange": "30s/side",
+        "defaultSets": 2,
+        "targetHoldSec": 30
+      }
+    ],
+    "lowerQuadGlute": [
+      {
+        "exerciseId": "kneeling-hip-flexor-stretch",
+        "repRange": "30s/side",
+        "defaultSets": 2,
+        "targetHoldSec": 30
+      },
+      {
+        "exerciseId": "supine-figure-four-stretch",
+        "repRange": "45s/side",
+        "defaultSets": 2,
+        "targetHoldSec": 45
+      },
+      {
+        "exerciseId": "standing-quad-stretch",
+        "repRange": "30s/side",
+        "defaultSets": 2,
+        "targetHoldSec": 30
+      },
+      {
+        "exerciseId": "seated-hamstring-stretch",
+        "repRange": "45s",
+        "defaultSets": 2,
+        "targetHoldSec": 45
+      },
+      {
+        "exerciseId": "standing-calf-wall-stretch",
+        "repRange": "30s/side",
+        "defaultSets": 2,
+        "targetHoldSec": 30
+      }
+    ],
+    "lowerPosterior": [
+      {
+        "exerciseId": "supine-figure-four-stretch",
+        "repRange": "45s/side",
+        "defaultSets": 2,
+        "targetHoldSec": 45
+      },
+      {
+        "exerciseId": "seated-hamstring-stretch",
+        "repRange": "45s",
+        "defaultSets": 2,
+        "targetHoldSec": 45
+      },
+      {
+        "exerciseId": "kneeling-hip-flexor-stretch",
+        "repRange": "30s/side",
+        "defaultSets": 2,
+        "targetHoldSec": 30
+      },
+      {
+        "exerciseId": "childs-pose-lat-stretch",
+        "repRange": "45s",
+        "defaultSets": 2,
+        "targetHoldSec": 45
+      },
+      {
+        "exerciseId": "standing-calf-wall-stretch",
+        "repRange": "30s/side",
+        "defaultSets": 2,
+        "targetHoldSec": 30
+      }
+    ],
+    "fullBody": [
+      {
+        "exerciseId": "childs-pose-lat-stretch",
+        "repRange": "45s",
+        "defaultSets": 2,
+        "targetHoldSec": 45
+      },
+      {
+        "exerciseId": "supine-figure-four-stretch",
+        "repRange": "45s/side",
+        "defaultSets": 2,
+        "targetHoldSec": 45
+      },
+      {
+        "exerciseId": "seated-hamstring-stretch",
+        "repRange": "45s",
+        "defaultSets": 2,
+        "targetHoldSec": 45
+      },
+      {
+        "exerciseId": "doorway-chest-stretch",
+        "repRange": "45s",
+        "defaultSets": 2,
+        "targetHoldSec": 45
+      },
+      {
+        "exerciseId": "cobra-abs-stretch",
+        "repRange": "30s",
+        "defaultSets": 2,
+        "targetHoldSec": 30
+      }
+    ],
+    "conditioning": [
+      {
+        "exerciseId": "standing-calf-wall-stretch",
+        "repRange": "30s/side",
+        "defaultSets": 2,
+        "targetHoldSec": 30
+      },
+      {
+        "exerciseId": "seated-hamstring-stretch",
+        "repRange": "45s",
+        "defaultSets": 2,
+        "targetHoldSec": 45
+      },
+      {
+        "exerciseId": "supine-figure-four-stretch",
+        "repRange": "45s/side",
+        "defaultSets": 2,
+        "targetHoldSec": 45
+      },
+      {
+        "exerciseId": "cobra-abs-stretch",
+        "repRange": "30s",
+        "defaultSets": 2,
+        "targetHoldSec": 30
+      },
+      {
+        "exerciseId": "childs-pose-lat-stretch",
+        "repRange": "45s",
+        "defaultSets": 2,
+        "targetHoldSec": 45
+      }
+    ]
+  }
+}

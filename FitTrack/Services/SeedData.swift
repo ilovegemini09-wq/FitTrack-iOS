@@ -1,7 +1,11 @@
 import Foundation
 
 public enum SeedData {
-    public static let defaultExercises: [ExerciseDefinition] = [
+    public static var defaultExercises: [ExerciseDefinition] {
+        ContentBundleStore.shared.exercises ?? compiledDefaultExercises
+    }
+
+    public static let compiledDefaultExercises: [ExerciseDefinition] = [
         // MARK: CHEST
         ExerciseDefinition(id: "bench-press-barbell", name: "Bench Press (Barbell)", muscleGroup: .chest, secondaryMuscles: [.triceps, .frontDelts], equipment: "Barbell", kind: .strength),
         ExerciseDefinition(id: "bench-press-dumbbell", name: "Bench Press (Dumbbell)", muscleGroup: .chest, secondaryMuscles: [.triceps, .frontDelts], equipment: "Dumbbell", kind: .strength),
@@ -160,7 +164,9 @@ public enum SeedData {
         ExerciseDefinition(id: "cobra-abs-stretch", name: "Cobra Abdominal Stretch", muscleGroup: .abs, secondaryMuscles: [.lowerBack], equipment: "Bodyweight", kind: .reps, role: .stretch),
     ]
 
-    public static let defaultExerciseIDs: Set<String> = Set(defaultExercises.map(\.id))
+    public static var defaultExerciseIDs: Set<String> {
+        Set(defaultExercises.map(\.id))
+    }
 
     /// Non-destructively appends any built-in exercises missing from `existing` (preserving order, custom exercises, and user edits).
     public static func mergingMissingDefaultExercises(

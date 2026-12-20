@@ -1,0 +1,29 @@
+name: Validate OTA Content Bundle
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - "FitTrack/Resources/ContentBundle/**"
+      - "scripts/build_content_manifest.py"
+  pull_request:
+    paths:
+      - "FitTrack/Resources/ContentBundle/**"
+      - "scripts/build_content_manifest.py"
+
+jobs:
+  validate-content:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate ContentBundle JSON schemas & SHA-256 digests
+        run: python3 scripts/build_content_manifest.py --check

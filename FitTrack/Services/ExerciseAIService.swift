@@ -37,7 +37,7 @@ public struct ExerciseAISuggestion: Codable, Sendable, Equatable {
 }
 
 public enum ExerciseAIService {
-    public struct ModelSpec: Sendable, Equatable {
+    public struct ModelSpec: Codable, Sendable, Equatable {
         public let model: String
         public let thinkingLevel: String
 
@@ -70,19 +70,41 @@ public enum ExerciseAIService {
         }
     }
 
-    public static let primaryModels: [ModelSpec] = [
+    public static let defaultPrimaryModels: [ModelSpec] = [
         ModelSpec(model: "gemini-3.5-flash-lite", thinkingLevel: "MINIMAL"),
         ModelSpec(model: "gemini-3.1-flash-lite", thinkingLevel: "MINIMAL"),
     ]
 
-    public static let backupModels: [ModelSpec] = [
+    public static let defaultBackupModels: [ModelSpec] = [
         ModelSpec(model: "gemini-3.6-flash", thinkingLevel: "MINIMAL"),
         ModelSpec(model: "gemini-3.8-flash", thinkingLevel: "LOW"),
     ]
 
-    public static let hedgeDelaySeconds: TimeInterval = 3.5
-    public static let requestTimeoutSeconds: TimeInterval = 35
-    public static let overallSuggestDeadlineSeconds: TimeInterval = 25
+    public static var primaryModels: [ModelSpec] {
+        guard let ota = ContentBundleStore.shared.aiCoachConfig?.primaryModels, !ota.isEmpty else {
+            return defaultPrimaryModels
+        }
+        return ota
+    }
+
+    public static var backupModels: [ModelSpec] {
+        guard let ota = ContentBundleStore.shared.aiCoachConfig?.backupModels, !ota.isEmpty else {
+            return defaultBackupModels
+        }
+        return ota
+    }
+
+    public static var hedgeDelaySeconds: TimeInterval {
+        ContentBundleStore.shared.aiCoachConfig?.hedgeDelaySeconds ?? 3.5
+    }
+
+    public static var requestTimeoutSeconds: TimeInterval {
+        ContentBundleStore.shared.aiCoachConfig?.requestTimeoutSeconds ?? 35
+    }
+
+    public static var overallSuggestDeadlineSeconds: TimeInterval {
+        ContentBundleStore.shared.aiCoachConfig?.overallSuggestDeadlineSeconds ?? 25
+    }
 
     private actor CacheStore {
         private let key = "fittrack_ai_exercise_cache_v2"

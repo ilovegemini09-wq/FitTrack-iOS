@@ -98,6 +98,10 @@ public enum L10n: Sendable {
     }
 
     public static func string(_ key: String, locale: Locale = AppLocalization.currentLocale) -> String {
+        let code = AppLocalization.isVietnamese(locale) ? "vi" : "en"
+        if let override = ContentBundleStore.shared.localizedOverride(forKey: key, languageCode: code) {
+            return override
+        }
         let targetBundle = bundle(for: locale)
         return targetBundle.localizedString(forKey: key, value: key, table: nil)
     }

@@ -297,14 +297,18 @@ public struct TopRightUtilityToolbarButtons: View {
             Image(systemName: "gearshape.fill")
                 .rotationEffect(.degrees(gearRotation))
                 .overlay(alignment: .topTrailing) {
-                    if store.updateChecker.isUpdateAvailable {
+                    if store.updateChecker.isUpdateAvailable || store.contentUpdater.isUpdateAvailable {
                         updateDotBadge
                             .offset(x: 4, y: -4)
                     }
                 }
         }
         .tint(.primary)
-        .accessibilityLabel(store.updateChecker.isUpdateAvailable ? L10n.string("Open settings, update available") : L10n.string("Open settings"))
+        .accessibilityLabel(
+            (store.updateChecker.isUpdateAvailable || store.contentUpdater.isUpdateAvailable)
+                ? L10n.string("Open settings, update available")
+                : L10n.string("Open settings")
+        )
     }
 
     private var updateDotBadge: some View {
