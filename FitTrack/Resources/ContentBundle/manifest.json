@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "contentVersion": 1,
   "minAppVersion": "2.2.0",
-  "publishedAt": "2026-12-20T10:17:34Z",
+  "publishedAt": "2026-12-20T10:20:59Z",
   "titleEN": "Initial FitTrack Content Bundle",
   "titleVI": "Gói nội dung FitTrack ban đầu",
   "releaseNotesEN": "Includes built-in exercises, form guides, workout programs, mobility pools, and AI coach defaults.",
@@ -17,8 +17,8 @@
       "sizeBytes": 117580
     },
     "programs.json": {
-      "sha256": "09852399fcd54ecc92511847b4c1eac0d52a91c06d385d18b7b6f174972861ad",
-      "sizeBytes": 57315
+      "sha256": "e52780943758c984ad1a27a3c4272caa63d102081bca8f21731a261fa7ee344e",
+      "sizeBytes": 57358
     },
     "mobility_pools.json": {
       "sha256": "cb475dc236adce39e432ec8ce714ea627c197e60e328b779f42b650f16af318a",

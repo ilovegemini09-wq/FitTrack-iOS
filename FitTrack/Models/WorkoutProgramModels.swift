@@ -258,7 +258,7 @@ public struct ProgramDay: Codable, Identifiable, Equatable, Hashable, Sendable {
     }
 }
 
-public struct WorkoutProgram: Identifiable, Equatable, Hashable, Sendable {
+public struct WorkoutProgram: Codable, Identifiable, Equatable, Hashable, Sendable {
     public var id: String
     public var titleKey: String
     public var subtitleKey: String
@@ -316,6 +316,52 @@ public struct WorkoutProgram: Identifiable, Equatable, Hashable, Sendable {
         self.targetMuscles = targetMuscles
         self.recommendedGenderAffinity = recommendedGenderAffinity
         self.days = days
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id
+        case titleKey
+        case subtitleKey
+        case overviewKey
+        case goal
+        case level
+        case daysPerWeek
+        case scheduleBadgeKey
+        case durationWeeks
+        case minutesPerSession
+        case audienceTagKey
+        case iconName
+        case requiredEquipment
+        case supportedDayCounts
+        case targetFocusAreas
+        case targetMuscles
+        case recommendedGenderAffinity
+        case days
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let daysPerWeek = try c.decode(Int.self, forKey: .daysPerWeek)
+        let decodedDayCounts = try c.decodeIfPresent([Int].self, forKey: .supportedDayCounts)
+
+        self.id = try c.decode(String.self, forKey: .id)
+        self.titleKey = try c.decode(String.self, forKey: .titleKey)
+        self.subtitleKey = try c.decode(String.self, forKey: .subtitleKey)
+        self.overviewKey = try c.decode(String.self, forKey: .overviewKey)
+        self.goal = try c.decode(ProgramGoal.self, forKey: .goal)
+        self.level = try c.decode(ProgramLevel.self, forKey: .level)
+        self.daysPerWeek = daysPerWeek
+        self.scheduleBadgeKey = try c.decode(String.self, forKey: .scheduleBadgeKey)
+        self.durationWeeks = try c.decode(Int.self, forKey: .durationWeeks)
+        self.minutesPerSession = try c.decode(Int.self, forKey: .minutesPerSession)
+        self.audienceTagKey = try c.decode(String.self, forKey: .audienceTagKey)
+        self.iconName = try c.decode(String.self, forKey: .iconName)
+        self.requiredEquipment = try c.decodeIfPresent(TrainingEnvironment.self, forKey: .requiredEquipment) ?? .fullGym
+        self.supportedDayCounts = (decodedDayCounts?.isEmpty == false) ? decodedDayCounts! : [daysPerWeek]
+        self.targetFocusAreas = try c.decodeIfPresent([OnboardingFocusArea].self, forKey: .targetFocusAreas) ?? [.fullBody]
+        self.targetMuscles = try c.decodeIfPresent([MuscleGroup].self, forKey: .targetMuscles) ?? []
+        self.recommendedGenderAffinity = try c.decodeIfPresent(BiologicalSexOption.self, forKey: .recommendedGenderAffinity)
+        self.days = try c.decode([ProgramDay].self, forKey: .days)
     }
 
     public func localizedTitle(locale: Locale = AppLocalization.currentLocale) -> String {
