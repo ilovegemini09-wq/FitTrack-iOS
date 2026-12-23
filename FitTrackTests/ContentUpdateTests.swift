@@ -135,9 +135,13 @@ final class ContentUpdateTests: XCTestCase {
         let transport = MockContentTransport()
         let defaults = makeDefaults()
 
+        let baseVersion = store.activeContentVersion
+        let nextVersion = baseVersion + 1
+        let higherVersion = baseVersion + 2
+
         let payloads = try makeAllPayloadFiles()
-        let (_, v2Data) = try makeManifest(version: 2, minAppVersion: "1.0.0", files: payloads)
-        transport.responses[ContentBundleFileNames.manifest] = (v2Data, 200)
+        let (_, nextData) = try makeManifest(version: nextVersion, minAppVersion: "1.0.0", files: payloads)
+        transport.responses[ContentBundleFileNames.manifest] = (nextData, 200)
 
         let service = ContentUpdateService(
             baseURL: URL(string: "https://example.com/content/")!,
@@ -164,12 +168,12 @@ final class ContentUpdateTests: XCTestCase {
         service2.cancelUpdate()
         XCTAssertFalse(service2.shouldPresentPrompt)
 
-        // Higher version v3 should prompt again even though v2 was skipped
-        let (_, v3Data) = try makeManifest(version: 3, minAppVersion: "1.0.0", files: payloads)
-        transport.responses[ContentBundleFileNames.manifest] = (v3Data, 200)
+        // Higher version should prompt again even though nextVersion was skipped
+        let (_, higherData) = try makeManifest(version: higherVersion, minAppVersion: "1.0.0", files: payloads)
+        transport.responses[ContentBundleFileNames.manifest] = (higherData, 200)
         await service2.checkForUpdates(force: true)
         XCTAssertTrue(service2.shouldPresentPrompt)
-        XCTAssertEqual(service2.availableManifest?.contentVersion, 3)
+        XCTAssertEqual(service2.availableManifest?.contentVersion, higherVersion)
     }
 
     @MainActor
