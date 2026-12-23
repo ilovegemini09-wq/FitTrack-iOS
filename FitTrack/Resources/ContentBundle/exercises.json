@@ -1470,5 +1470,8333 @@
       "Lower back"
     ],
     "role": "stretch"
+  },
+  {
+    "id": "2-to-1-landing",
+    "name": "2-to-1 Landing",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Calves"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "highImpactLower"
+    ]
+  },
+  {
+    "id": "adductor-groin-stretch",
+    "name": "Adductor / Groin Stretch",
+    "muscleGroup": "Adductors",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Hamstrings"
+    ],
+    "role": "stretch",
+    "stressTags": [
+      "deepHipFlexionAdduction"
+    ]
+  },
+  {
+    "id": "alternating-hammer-curl",
+    "name": "Alternate Hammer Curl",
+    "muscleGroup": "Biceps",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Forearms"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "ankle-eversion",
+    "name": "Ankle Eversion",
+    "muscleGroup": "Calves",
+    "equipment": "Resistance Band",
+    "kind": "reps",
+    "stressTags": [
+      "ankleDorsiflexionAchilles"
+    ]
+  },
+  {
+    "id": "anti-gravity-press",
+    "name": "Anti-Gravity Press",
+    "muscleGroup": "Middle delts",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps",
+      "Upper back"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "arc-trainer",
+    "name": "Arc Trainer",
+    "muscleGroup": "Cardio",
+    "equipment": "Elliptical",
+    "kind": "cardio",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Glutes",
+      "Hamstrings",
+      "Calves"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "archer-push-up",
+    "name": "Archer Push-Up",
+    "muscleGroup": "Chest",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Triceps",
+      "Abs"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "wristExtensionLoad"
+    ]
+  },
+  {
+    "id": "arm-circles-front-back",
+    "name": "Arm Circles (Front & Back)",
+    "muscleGroup": "Middle delts",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "role": "warmup",
+    "stressTags": []
+  },
+  {
+    "id": "assault-bike",
+    "name": "Assault Bike",
+    "muscleGroup": "Cardio",
+    "equipment": "Stationary Bike",
+    "kind": "cardio",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Glutes",
+      "Hamstrings",
+      "Calves",
+      "Middle delts",
+      "Abs"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "assisted-pistol-squat",
+    "name": "Pistol Squat (Assisted)",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Calves",
+      "Abs"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "b-stance-hip-thrust",
+    "name": "B-Stance Hip Thrust",
+    "muscleGroup": "Glutes",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Hamstrings",
+      "Abs"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "back-extension",
+    "name": "Back Extension",
+    "muscleGroup": "Lower back",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings"
+    ],
+    "stressTags": [
+      "lumbarHyperextension",
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "backpack-curls",
+    "name": "Backpack Curls",
+    "muscleGroup": "Biceps",
+    "equipment": "Backpack",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Forearms"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "backpack-row",
+    "name": "Backpack Row",
+    "muscleGroup": "Upper back",
+    "equipment": "Backpack",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Biceps",
+      "Rear delts",
+      "Forearms"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "backstroke-swim",
+    "name": "Backstroke Swim",
+    "muscleGroup": "Cardio",
+    "equipment": "Bodyweight",
+    "kind": "cardio",
+    "secondaryMuscles": [
+      "Lats",
+      "Middle delts",
+      "Abs",
+      "Glutes",
+      "Quadriceps",
+      "Hamstrings"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "band-assisted-pull-up",
+    "name": "Band Assisted Pull-Up",
+    "muscleGroup": "Lats",
+    "equipment": "Resistance Band",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Biceps",
+      "Upper back",
+      "Rear delts",
+      "Abs"
+    ],
+    "stressTags": [
+      "elbowFlexionShear",
+      "overheadShoulderLoad"
+    ]
+  },
+  {
+    "id": "band-curl",
+    "name": "Band Curl",
+    "muscleGroup": "Biceps",
+    "equipment": "Resistance Band",
+    "kind": "reps",
+    "stressTags": [
+      "elbowFlexionShear"
+    ]
+  },
+  {
+    "id": "band-d2-flexion",
+    "name": "Band D2 Flexion",
+    "muscleGroup": "Middle delts",
+    "equipment": "Resistance Band",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Upper back"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "band-external-rotation",
+    "name": "Band External Rotation",
+    "muscleGroup": "Rear delts",
+    "equipment": "Resistance Band",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Lats"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "band-glute-bridge",
+    "name": "Band Glute Bridge",
+    "muscleGroup": "Glutes",
+    "equipment": "Resistance Band",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Hamstrings",
+      "Abs"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "band-good-morning",
+    "name": "Band Good Morning",
+    "muscleGroup": "Glutes",
+    "equipment": "Resistance Band",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Hamstrings",
+      "Lower back",
+      "Abs"
+    ],
+    "stressTags": [
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "band-high-face-pull",
+    "name": "Band High Face Pull",
+    "muscleGroup": "Rear delts",
+    "equipment": "Resistance Band",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Upper back"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "band-hip-abduction",
+    "name": "Band Hip Abduction",
+    "muscleGroup": "Abductors",
+    "equipment": "Resistance Band",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "band-internal-rotation-endurance-test",
+    "name": "Rotator Cuff Endurance Test (internal rotation, resistance band)",
+    "muscleGroup": "Middle delts",
+    "equipment": "Resistance Band",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Chest",
+      "Lats"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "band-kneeling-pulldown",
+    "name": "Band Kneeling Pulldown",
+    "muscleGroup": "Lats",
+    "equipment": "Resistance Band",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Biceps"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "band-lateral-raise",
+    "name": "Band Lateral Raise",
+    "muscleGroup": "Middle delts",
+    "equipment": "Resistance Band",
+    "kind": "reps",
+    "stressTags": []
+  },
+  {
+    "id": "band-leg-curl",
+    "name": "Band Leg Curl",
+    "muscleGroup": "Hamstrings",
+    "equipment": "Resistance Band",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Calves",
+      "Glutes"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "band-overhead-press",
+    "name": "Band Overhead Press",
+    "muscleGroup": "Front delts",
+    "equipment": "Resistance Band",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Triceps",
+      "Abs",
+      "Upper back"
+    ],
+    "stressTags": [
+      "cervicalTrapCompression",
+      "overheadShoulderLoad"
+    ]
+  },
+  {
+    "id": "band-pull-through",
+    "name": "Band Pull-Through",
+    "muscleGroup": "Glutes",
+    "equipment": "Resistance Band",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Hamstrings",
+      "Lower back"
+    ],
+    "stressTags": [
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "band-pullover",
+    "name": "Band Pullover",
+    "muscleGroup": "Lats",
+    "equipment": "Resistance Band",
+    "kind": "reps",
+    "stressTags": [
+      "overheadShoulderLoad"
+    ]
+  },
+  {
+    "id": "band-romanian-deadlift",
+    "name": "Band Romanian Deadlift",
+    "muscleGroup": "Glutes",
+    "equipment": "Resistance Band",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Hamstrings",
+      "Abs"
+    ],
+    "stressTags": [
+      "cervicalTrapCompression",
+      "lumbarAxialCompression",
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "band-row",
+    "name": "Band Row",
+    "muscleGroup": "Lats",
+    "equipment": "Resistance Band",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Biceps"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "band-seated-pulldown",
+    "name": "Band Seated Pulldown",
+    "muscleGroup": "Lats",
+    "equipment": "Resistance Band",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Biceps",
+      "Forearms"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "band-shrug",
+    "name": "Band Shrug",
+    "muscleGroup": "Upper back",
+    "equipment": "Resistance Band",
+    "kind": "reps",
+    "stressTags": [
+      "cervicalTrapCompression"
+    ]
+  },
+  {
+    "id": "band-single-arm-lateral-raise",
+    "name": "Band Single Arm Lateral Raise",
+    "muscleGroup": "Middle delts",
+    "equipment": "Resistance Band",
+    "kind": "reps",
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "band-squat",
+    "name": "Band Squat",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Resistance Band",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Abs"
+    ],
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "band-straight-arm-pulldown",
+    "name": "Band Straight Arm Pulldown",
+    "muscleGroup": "Lats",
+    "equipment": "Resistance Band",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Rear delts",
+      "Triceps"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "band-tricep-kickbacks",
+    "name": "Band Tricep Kickbacks",
+    "muscleGroup": "Triceps",
+    "equipment": "Resistance Band",
+    "kind": "reps",
+    "stressTags": []
+  },
+  {
+    "id": "band-wood-chopper",
+    "name": "Band Wood Chopper",
+    "muscleGroup": "Abs",
+    "equipment": "Resistance Band",
+    "kind": "reps",
+    "stressTags": [
+      "lumbarFlexionRotation"
+    ]
+  },
+  {
+    "id": "banded-ankle-dorsiflexion-mobilization",
+    "name": "Banded Ankle Dorsiflexion Mobilization",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Resistance Band",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Middle delts",
+      "Upper back"
+    ],
+    "role": "warmup",
+    "stressTags": []
+  },
+  {
+    "id": "banded-clamshell",
+    "name": "Banded Clamshell",
+    "muscleGroup": "Abductors",
+    "equipment": "Resistance Band",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Abs"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "banded-eccentric-tibialis-raise",
+    "name": "Banded Eccentric Tibialis Raise",
+    "muscleGroup": "Calves",
+    "equipment": "Resistance Band",
+    "kind": "reps",
+    "stressTags": [
+      "ankleDorsiflexionAchilles"
+    ]
+  },
+  {
+    "id": "banded-monster-walk",
+    "name": "Banded Monster Walk",
+    "muscleGroup": "Abductors",
+    "equipment": "Resistance Band",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Quadriceps",
+      "Hamstrings",
+      "Abs"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "barbell-banded-back-squat",
+    "name": "Barbell Banded Back Squat",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes"
+    ],
+    "stressTags": [
+      "cervicalTrapCompression",
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion",
+      "lumbarAxialCompression",
+      "shoulderExternalRotationBar"
+    ]
+  },
+  {
+    "id": "barbell-behind-the-back-30-degree-shrug",
+    "name": "Barbell Behind The Back 30 Degree Shrug",
+    "muscleGroup": "Upper back",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "stressTags": [
+      "cervicalTrapCompression"
+    ]
+  },
+  {
+    "id": "barbell-bent-over-row-overhand",
+    "name": "Barbell Bent Over Row - Overhand",
+    "muscleGroup": "Upper back",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Biceps",
+      "Rear delts",
+      "Abs",
+      "Forearms"
+    ],
+    "stressTags": [
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "barbell-box-squats",
+    "name": "Box Squats",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Abs",
+      "Lower back",
+      "Calves"
+    ],
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "barbell-bulgarian-split-squat",
+    "name": "Barbell Bulgarian Split Squat",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Abs",
+      "Adductors"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "barbell-clean-and-jerk",
+    "name": "Barbell Clean And Jerk",
+    "muscleGroup": "Olympic",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Glutes",
+      "Middle delts",
+      "Hamstrings",
+      "Upper back",
+      "Triceps",
+      "Abs"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "barbell-clean-and-press",
+    "name": "Barbell Clean And Press",
+    "muscleGroup": "Olympic",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Quadriceps",
+      "Middle delts",
+      "Abs",
+      "Lats",
+      "Triceps"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "barbell-drag-curl",
+    "name": "Barbell Drag Curl",
+    "muscleGroup": "Biceps",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "stressTags": [
+      "elbowFlexionShear"
+    ]
+  },
+  {
+    "id": "barbell-floor-press",
+    "name": "Barbell Floor Press",
+    "muscleGroup": "Chest",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps",
+      "Middle delts"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "barbell-forward-lunges",
+    "name": "Barbell Lunges",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Abs",
+      "Calves"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "barbell-front-rack-step-up-knee-drive",
+    "name": "Barbell Front Rack Step Up Knee Drive",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "barbell-front-raise",
+    "name": "Barbell Front Raise",
+    "muscleGroup": "Front delts",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Chest",
+      "Upper back"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "barbell-hack-squat",
+    "name": "Barbell Hack Squat",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Abs",
+      "Calves"
+    ],
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion",
+      "lumbarAxialCompression"
+    ]
+  },
+  {
+    "id": "barbell-high-incline-bench-press",
+    "name": "Barbell High Incline Bench Press",
+    "muscleGroup": "Chest",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Triceps"
+    ],
+    "stressTags": [
+      "anteriorShoulderStress"
+    ]
+  },
+  {
+    "id": "barbell-lunge",
+    "name": "Barbell Lunge",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Abs",
+      "Calves"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "barbell-muscle-snatch",
+    "name": "Barbell Muscle Snatch",
+    "muscleGroup": "Olympic",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Rear delts",
+      "Glutes",
+      "Quadriceps",
+      "Upper back",
+      "Abs"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "barbell-power-snatch",
+    "name": "Barbell Power Snatch",
+    "muscleGroup": "Olympic",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Quadriceps",
+      "Rear delts",
+      "Hamstrings",
+      "Upper back",
+      "Abs"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "barbell-pullover",
+    "name": "Barbell Pullover",
+    "muscleGroup": "Lats",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Chest"
+    ],
+    "stressTags": [
+      "overheadShoulderLoad"
+    ]
+  },
+  {
+    "id": "barbell-rack-pull",
+    "name": "Barbell Rack Pull",
+    "muscleGroup": "Upper back",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Lats",
+      "Glutes",
+      "Lower back",
+      "Hamstrings",
+      "Abs"
+    ],
+    "stressTags": [
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "barbell-rear-delt-row",
+    "name": "Barbell Rear Delt Row",
+    "muscleGroup": "Rear delts",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back",
+      "Biceps"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "barbell-reverse-lunge",
+    "name": "Barbell Reverse Lunge",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Abs",
+      "Calves"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "barbell-shrug",
+    "name": "Barbell Shrug",
+    "muscleGroup": "Upper back",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "stressTags": [
+      "cervicalTrapCompression"
+    ]
+  },
+  {
+    "id": "barbell-snatch",
+    "name": "Barbell Snatch",
+    "muscleGroup": "Olympic",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Quadriceps",
+      "Rear delts",
+      "Lats",
+      "Abs",
+      "Upper back",
+      "Hamstrings"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "barbell-spinal-jefferson-curl",
+    "name": "Barbell Spinal Jefferson Curl",
+    "muscleGroup": "Lower back",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Hamstrings",
+      "Glutes"
+    ],
+    "role": "stretch",
+    "stressTags": [
+      "elbowFlexionShear"
+    ]
+  },
+  {
+    "id": "barbell-split-squat",
+    "name": "Barbell Split Squat",
+    "muscleGroup": "Glutes",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Hamstrings"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "barbell-step-up-knee-drive",
+    "name": "Barbell Step Up Knee Drive",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "barbell-stiff-leg-deadlifts",
+    "name": "Barbell Stiff Leg Deadlifts",
+    "muscleGroup": "Glutes",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Hamstrings",
+      "Abs",
+      "Lower back"
+    ],
+    "stressTags": [
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "barbell-thruster",
+    "name": "Barbell Thruster",
+    "muscleGroup": "Glutes",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Quadriceps",
+      "Triceps"
+    ],
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "barbell-upright-row",
+    "name": "Barbell Upright Row",
+    "muscleGroup": "Middle delts",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back"
+    ],
+    "stressTags": [
+      "cervicalTrapCompression",
+      "overheadShoulderLoad"
+    ]
+  },
+  {
+    "id": "barbell-walking-lunge",
+    "name": "Barbell Walking Lunge",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Abs",
+      "Calves"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "barbell-wrist-curl",
+    "name": "Barbell Wrist Curl",
+    "muscleGroup": "Forearms",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "stressTags": [
+      "elbowFlexionShear"
+    ]
+  },
+  {
+    "id": "battle-ropes",
+    "name": "Battle Ropes",
+    "muscleGroup": "Cardio",
+    "equipment": "Battle Ropes",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Abs",
+      "Forearms",
+      "Upper back",
+      "Glutes",
+      "Quadriceps",
+      "Triceps"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "bayesian-curl",
+    "name": "Bayesian Curl",
+    "muscleGroup": "Biceps",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Forearms"
+    ],
+    "stressTags": [
+      "elbowFlexionShear"
+    ]
+  },
+  {
+    "id": "bear-crawl",
+    "name": "Bear Crawl",
+    "muscleGroup": "Cardio",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Abs",
+      "Middle delts",
+      "Quadriceps",
+      "Glutes",
+      "Upper back"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "behind-the-neck-press",
+    "name": "Behind-the-Neck Press",
+    "muscleGroup": "Front delts",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps",
+      "Upper back",
+      "Abs"
+    ],
+    "stressTags": [
+      "cervicalTrapCompression",
+      "overheadShoulderLoad",
+      "shoulderExternalRotationBar"
+    ]
+  },
+  {
+    "id": "belt-squat",
+    "name": "Belt Squat",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Abs"
+    ],
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "bench-dips",
+    "name": "Bench Dips",
+    "muscleGroup": "Triceps",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "stressTags": []
+  },
+  {
+    "id": "bench-dragon-flag",
+    "name": "Dragon Flag (bench-anchored)",
+    "muscleGroup": "Abs",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Lats"
+    ],
+    "stressTags": [
+      "lumbarFlexionRotation"
+    ]
+  },
+  {
+    "id": "bent-knee-soleus-raise",
+    "name": "Bent-Knee Soleus Raise",
+    "muscleGroup": "Calves",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "stressTags": [
+      "ankleDorsiflexionAchilles"
+    ]
+  },
+  {
+    "id": "bicycle-crunches",
+    "name": "Bicycle Crunches",
+    "muscleGroup": "Abs",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "stressTags": [
+      "lumbarFlexionRotation"
+    ]
+  },
+  {
+    "id": "bird-dog",
+    "name": "Bird Dog",
+    "muscleGroup": "Abs",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Lower back",
+      "Glutes",
+      "Middle delts"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "body-saw",
+    "name": "Body Saw",
+    "muscleGroup": "Abs",
+    "equipment": "Slider",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Middle delts"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "bodyweight-alternating-lateral-lunge",
+    "name": "Bodyweight Alternating Lateral Lunge",
+    "muscleGroup": "Glutes",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Quadriceps"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "bodyweight-alternating-reverse-lunges",
+    "name": "Bodyweight Alternating Reverse Lunges",
+    "muscleGroup": "Glutes",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Quadriceps"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "bodyweight-box-squat",
+    "name": "Bodyweight Box Squat",
+    "muscleGroup": "Glutes",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Quadriceps"
+    ],
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "bodyweight-deadlift",
+    "name": "Bodyweight Deadlift",
+    "muscleGroup": "Glutes",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Hamstrings",
+      "Lower back"
+    ],
+    "stressTags": [
+      "cervicalTrapCompression",
+      "lumbarAxialCompression",
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "bodyweight-deficit-reverse-lunge",
+    "name": "Bodyweight Deficit Reverse Lunge",
+    "muscleGroup": "Glutes",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Hamstrings",
+      "Abs"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "bodyweight-donkey-calf-raise",
+    "name": "Bodyweight Donkey Calf Raise",
+    "muscleGroup": "Calves",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "stressTags": [
+      "ankleDorsiflexionAchilles"
+    ]
+  },
+  {
+    "id": "bodyweight-elevated-push-up",
+    "name": "Bodyweight Elevated Push Up",
+    "muscleGroup": "Chest",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Triceps"
+    ],
+    "stressTags": [
+      "wristExtensionLoad"
+    ]
+  },
+  {
+    "id": "bodyweight-hip-abduction",
+    "name": "Bodyweight Hip Abduction",
+    "muscleGroup": "Abductors",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "bodyweight-knee-push-ups",
+    "name": "Bodyweight Knee Push Ups",
+    "muscleGroup": "Chest",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Triceps"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "bodyweight-reverse-lunge",
+    "name": "Bodyweight Reverse Lunge",
+    "muscleGroup": "Glutes",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Hamstrings",
+      "Calves",
+      "Abs"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "bodyweight-spinal-jefferson-curl",
+    "name": "Bodyweight Spinal Jefferson Curl",
+    "muscleGroup": "Lower back",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "role": "stretch",
+    "stressTags": [
+      "elbowFlexionShear"
+    ]
+  },
+  {
+    "id": "bodyweight-squat",
+    "name": "Bodyweight Squat",
+    "muscleGroup": "Glutes",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Quadriceps"
+    ],
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "bodyweight-step-up",
+    "name": "Bodyweight Step-Up",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Calves",
+      "Adductors",
+      "Abs"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "bounds",
+    "name": "Bounds",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Calves"
+    ],
+    "stressTags": [
+      "highImpactLower"
+    ]
+  },
+  {
+    "id": "box-jump",
+    "name": "Box Jump",
+    "muscleGroup": "Glutes",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Hamstrings"
+    ],
+    "stressTags": [
+      "highImpactLower"
+    ]
+  },
+  {
+    "id": "bradford-press",
+    "name": "Bradford/Rocky Presses",
+    "muscleGroup": "Front delts",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps",
+      "Upper back"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "breaststroke-swim",
+    "name": "Breaststroke Swim",
+    "muscleGroup": "Cardio",
+    "equipment": "Bodyweight",
+    "kind": "cardio",
+    "secondaryMuscles": [
+      "Lats",
+      "Chest",
+      "Adductors",
+      "Abs",
+      "Middle delts",
+      "Hamstrings",
+      "Triceps",
+      "Upper back"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "broad-jump",
+    "name": "Broad Jump",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Calves",
+      "Abs"
+    ],
+    "stressTags": [
+      "highImpactLower"
+    ]
+  },
+  {
+    "id": "broomstick-pass-throughs",
+    "name": "Broomstick Pass-Throughs",
+    "muscleGroup": "Middle delts",
+    "equipment": "Dowel",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Chest"
+    ],
+    "role": "warmup",
+    "stressTags": []
+  },
+  {
+    "id": "butterfly-swim",
+    "name": "Butterfly Swim",
+    "muscleGroup": "Cardio",
+    "equipment": "Bodyweight",
+    "kind": "cardio",
+    "secondaryMuscles": [
+      "Lats",
+      "Chest",
+      "Middle delts",
+      "Abs",
+      "Triceps",
+      "Upper back"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "cable-30-degree-shrug",
+    "name": "Cable 30 Degree Shrug",
+    "muscleGroup": "Upper back",
+    "equipment": "Cable",
+    "kind": "strength",
+    "stressTags": [
+      "cervicalTrapCompression"
+    ]
+  },
+  {
+    "id": "cable-bar-curl",
+    "name": "Cable Bar Curl",
+    "muscleGroup": "Biceps",
+    "equipment": "Cable",
+    "kind": "strength",
+    "stressTags": [
+      "elbowFlexionShear"
+    ]
+  },
+  {
+    "id": "cable-bar-face-pull",
+    "name": "Cable Bar Face Pull",
+    "muscleGroup": "Rear delts",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "cable-bar-pushdown",
+    "name": "Cable Bar Pushdown",
+    "muscleGroup": "Triceps",
+    "equipment": "Cable",
+    "kind": "strength",
+    "stressTags": []
+  },
+  {
+    "id": "cable-bar-reverse-grip-curl",
+    "name": "Cable Bar Reverse Grip Curl",
+    "muscleGroup": "Forearms",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Biceps"
+    ],
+    "stressTags": [
+      "elbowFlexionShear"
+    ]
+  },
+  {
+    "id": "cable-bench-chest-fly",
+    "name": "Cable Bench Chest Fly",
+    "muscleGroup": "Chest",
+    "equipment": "Cable",
+    "kind": "strength",
+    "stressTags": [
+      "anteriorShoulderStress"
+    ]
+  },
+  {
+    "id": "cable-bench-press",
+    "name": "Cable Bench Press",
+    "muscleGroup": "Chest",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps"
+    ],
+    "stressTags": [
+      "anteriorShoulderStress"
+    ]
+  },
+  {
+    "id": "cable-bench-straight-leg-kickback",
+    "name": "Cable Bench Straight Leg Kickback",
+    "muscleGroup": "Glutes",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Abs",
+      "Hamstrings"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "cable-chest-press",
+    "name": "Cable Chest Press",
+    "muscleGroup": "Chest",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Front delts",
+      "Triceps"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "cable-chop",
+    "name": "Cable Chop",
+    "muscleGroup": "Abs",
+    "equipment": "Cable",
+    "kind": "strength",
+    "stressTags": [
+      "lumbarFlexionRotation"
+    ]
+  },
+  {
+    "id": "cable-crossover-rear-delt-fly",
+    "name": "Cable Rear Delt Fly (crossover, shoulder height)",
+    "muscleGroup": "Rear delts",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back"
+    ],
+    "stressTags": [
+      "anteriorShoulderStress"
+    ]
+  },
+  {
+    "id": "cable-decline-bench-press",
+    "name": "Seated Cable Decline Press",
+    "muscleGroup": "Chest",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "cable-external-rotation",
+    "name": "Cable External Rotation",
+    "muscleGroup": "Rear delts",
+    "equipment": "Cable",
+    "kind": "strength",
+    "stressTags": []
+  },
+  {
+    "id": "cable-front-raise",
+    "name": "Cable Front Raise",
+    "muscleGroup": "Front delts",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back",
+      "Abs"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "cable-high-to-low-fly",
+    "name": "Cable High-to-Low Fly",
+    "muscleGroup": "Chest",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Middle delts"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "cable-hip-abduction",
+    "name": "Cable Hip Abduction",
+    "muscleGroup": "Abductors",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Abs",
+      "Quadriceps"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "cable-incline-bench-press",
+    "name": "Cable Incline Bench Press",
+    "muscleGroup": "Chest",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps",
+      "Middle delts"
+    ],
+    "stressTags": [
+      "anteriorShoulderStress"
+    ]
+  },
+  {
+    "id": "cable-low-to-high-fly",
+    "name": "Cable Low-to-High Fly",
+    "muscleGroup": "Chest",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Middle delts"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "cable-overhead-press",
+    "name": "Cable Overhead Press",
+    "muscleGroup": "Front delts",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps"
+    ],
+    "stressTags": [
+      "cervicalTrapCompression",
+      "overheadShoulderLoad"
+    ]
+  },
+  {
+    "id": "cable-overhead-straight-bar-extensions",
+    "name": "Cable Overhead Straight Bar Extensions",
+    "muscleGroup": "Triceps",
+    "equipment": "Cable",
+    "kind": "strength",
+    "stressTags": [
+      "cervicalTrapCompression",
+      "overheadShoulderLoad"
+    ]
+  },
+  {
+    "id": "cable-overhead-tricep-press",
+    "name": "Cable Overhead Tricep Press",
+    "muscleGroup": "Triceps",
+    "equipment": "Cable",
+    "kind": "strength",
+    "stressTags": [
+      "cervicalTrapCompression",
+      "elbowFlexionShear",
+      "overheadShoulderLoad"
+    ]
+  },
+  {
+    "id": "cable-pec-fly",
+    "name": "Cable Pec Fly",
+    "muscleGroup": "Chest",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Middle delts"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "cable-rope-kneeling-face-pull",
+    "name": "Cable Rope Kneeling Face Pull",
+    "muscleGroup": "Rear delts",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "cable-rope-pullover",
+    "name": "Cable Rope Pullover",
+    "muscleGroup": "Lats",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Abs",
+      "Rear delts",
+      "Triceps"
+    ],
+    "stressTags": [
+      "overheadShoulderLoad"
+    ]
+  },
+  {
+    "id": "cable-rope-pushdown",
+    "name": "Cable Rope Pushdown",
+    "muscleGroup": "Triceps",
+    "equipment": "Cable",
+    "kind": "strength",
+    "stressTags": []
+  },
+  {
+    "id": "cable-rope-upright-row",
+    "name": "Cable Rope Upright Row",
+    "muscleGroup": "Middle delts",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back",
+      "Biceps"
+    ],
+    "stressTags": [
+      "cervicalTrapCompression",
+      "overheadShoulderLoad"
+    ]
+  },
+  {
+    "id": "cable-row-bar-standing-row",
+    "name": "Cable Row Bar Standing Row",
+    "muscleGroup": "Upper back",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Biceps"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "cable-seated-rope-face-pull",
+    "name": "Cable Seated Rope Face Pull",
+    "muscleGroup": "Rear delts",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "cable-seated-single-arm-row",
+    "name": "Seated Single-Arm Cable Row",
+    "muscleGroup": "Lats",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back",
+      "Biceps",
+      "Rear delts"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "cable-side-bend",
+    "name": "Cable Side Bend",
+    "muscleGroup": "Abs",
+    "equipment": "Cable",
+    "kind": "strength",
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "cable-single-arm-high-row-bench-supported",
+    "name": "Single-Arm High Cable Row, Seated on a Bench (chest-supported)",
+    "muscleGroup": "Lats",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Rear delts",
+      "Upper back",
+      "Biceps"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "cable-single-arm-neutral-grip-row",
+    "name": "Cable Single Arm Neutral Grip Row",
+    "muscleGroup": "Upper back",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Biceps"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "cable-single-arm-rear-delt-row",
+    "name": "Cable Single Arm Rear Delt Row",
+    "muscleGroup": "Rear delts",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "cable-single-arm-rope-pushdown",
+    "name": "Cable Single Arm Rope Pushdown",
+    "muscleGroup": "Triceps",
+    "equipment": "Cable",
+    "kind": "strength",
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "cable-single-arm-underhand-grip-row",
+    "name": "Cable Single Arm Underhand Grip Row",
+    "muscleGroup": "Lats",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Biceps"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "cable-standing-low-to-high-wood-chopper",
+    "name": "Cable Standing Low To High Wood Chopper",
+    "muscleGroup": "Abs",
+    "equipment": "Cable",
+    "kind": "strength",
+    "stressTags": [
+      "lumbarFlexionRotation"
+    ]
+  },
+  {
+    "id": "cable-standing-single-arm-chest-press",
+    "name": "Cable Standing Single Arm Chest Press",
+    "muscleGroup": "Chest",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Front delts",
+      "Triceps"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "cable-straight-bar-reverse-curl",
+    "name": "Cable Straight-Bar Reverse Curl",
+    "muscleGroup": "Forearms",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Biceps"
+    ],
+    "stressTags": [
+      "elbowFlexionShear"
+    ]
+  },
+  {
+    "id": "cable-supinating-row",
+    "name": "Cable Supinating Row",
+    "muscleGroup": "Upper back",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Rear delts",
+      "Biceps"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "cable-tricep-kickback",
+    "name": "Cable Tricep Kickback",
+    "muscleGroup": "Triceps",
+    "equipment": "Cable",
+    "kind": "strength",
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "cable-upright-row",
+    "name": "Cable Upright Row",
+    "muscleGroup": "Middle delts",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back",
+      "Biceps"
+    ],
+    "stressTags": [
+      "cervicalTrapCompression",
+      "overheadShoulderLoad"
+    ]
+  },
+  {
+    "id": "cable-wood-chopper",
+    "name": "Cable Wood Chopper",
+    "muscleGroup": "Abs",
+    "equipment": "Cable",
+    "kind": "strength",
+    "stressTags": [
+      "lumbarFlexionRotation"
+    ]
+  },
+  {
+    "id": "cable-wrist-curl",
+    "name": "Cable Wrist Curl",
+    "muscleGroup": "Forearms",
+    "equipment": "Cable",
+    "kind": "strength",
+    "stressTags": [
+      "elbowFlexionShear"
+    ]
+  },
+  {
+    "id": "captains-chair-knee-raise",
+    "name": "Captain's Chair Knee Raise",
+    "muscleGroup": "Abs",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "stressTags": []
+  },
+  {
+    "id": "cat-camel",
+    "name": "Cat-Camel",
+    "muscleGroup": "Lower back",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Abs",
+      "Glutes"
+    ],
+    "role": "warmup",
+    "stressTags": [
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "chest-supported-dumbbell-row",
+    "name": "Chest-Supported Dumbbell Row",
+    "muscleGroup": "Lats",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back",
+      "Biceps",
+      "Rear delts"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "chest-supported-t-bar-row",
+    "name": "Chest-Supported T-Bar Row",
+    "muscleGroup": "Upper back",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Biceps",
+      "Rear delts"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "close-grip-barbell-curl",
+    "name": "Close-Grip Barbell Curl",
+    "muscleGroup": "Biceps",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Forearms"
+    ],
+    "stressTags": [
+      "elbowFlexionShear",
+      "wristExtensionLoad"
+    ]
+  },
+  {
+    "id": "close-grip-incline-push-up",
+    "name": "Incline Push-Up Close-Grip",
+    "muscleGroup": "Chest",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Triceps",
+      "Middle delts"
+    ],
+    "stressTags": [
+      "wristExtensionLoad"
+    ]
+  },
+  {
+    "id": "controlled-forearm-pronation-supination",
+    "name": "Controlled Forearm Pronation and Supination",
+    "muscleGroup": "Forearms",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "stressTags": []
+  },
+  {
+    "id": "copenhagen-plank",
+    "name": "Copenhagen Plank",
+    "muscleGroup": "Adductors",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Abs"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "cossack-squat",
+    "name": "Cossack Squat",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Adductors",
+      "Glutes",
+      "Hamstrings",
+      "Abs"
+    ],
+    "isUnilateral": true,
+    "role": "warmup",
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "cross-body-cable-tricep-extension",
+    "name": "Cross-Body Cable Tricep Extension",
+    "muscleGroup": "Triceps",
+    "equipment": "Cable",
+    "kind": "strength",
+    "isUnilateral": true,
+    "stressTags": [
+      "elbowFlexionShear"
+    ]
+  },
+  {
+    "id": "cross-body-hammer-curl",
+    "name": "Cross-Body Hammer Curl",
+    "muscleGroup": "Biceps",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Forearms"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "crunches",
+    "name": "Crunches",
+    "muscleGroup": "Abs",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "stressTags": []
+  },
+  {
+    "id": "cuban-press",
+    "name": "Cuban Press",
+    "muscleGroup": "Rear delts",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back",
+      "Triceps"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "cycling-cooldown",
+    "name": "Cycling Cooldown",
+    "muscleGroup": "Cardio",
+    "equipment": "Stationary Bike",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Hamstrings",
+      "Calves",
+      "Glutes"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "cycling-intervals",
+    "name": "Cycling Intervals",
+    "muscleGroup": "Cardio",
+    "equipment": "Stationary Bike",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Glutes",
+      "Hamstrings",
+      "Calves"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "cycling-sprint",
+    "name": "Cycling Sprint",
+    "muscleGroup": "Cardio",
+    "equipment": "Stationary Bike",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Glutes",
+      "Hamstrings",
+      "Calves"
+    ],
+    "stressTags": [
+      "highImpactLower"
+    ]
+  },
+  {
+    "id": "cycling-warmup",
+    "name": "Cycling Warmup",
+    "muscleGroup": "Cardio",
+    "equipment": "Stationary Bike",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Hamstrings",
+      "Calves",
+      "Glutes"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "dead-bug-weighted",
+    "name": "Dead Bug (Weighted)",
+    "muscleGroup": "Abs",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "dead-hang",
+    "name": "Dead Hang",
+    "muscleGroup": "Forearms",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Lats",
+      "Middle delts",
+      "Abs"
+    ],
+    "role": "stretch",
+    "stressTags": []
+  },
+  {
+    "id": "decline-barbell-bench-press",
+    "name": "Decline Barbell Bench Press",
+    "muscleGroup": "Chest",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps",
+      "Middle delts"
+    ],
+    "stressTags": [
+      "anteriorShoulderStress",
+      "wristExtensionLoad"
+    ]
+  },
+  {
+    "id": "decline-crunch",
+    "name": "Decline Crunch",
+    "muscleGroup": "Abs",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "stressTags": [
+      "lumbarFlexionRotation"
+    ]
+  },
+  {
+    "id": "decline-machine-chest-press",
+    "name": "Decline Machine Chest Press",
+    "muscleGroup": "Chest",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps",
+      "Front delts"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "decline-push-up",
+    "name": "Decline Push Up",
+    "muscleGroup": "Chest",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Triceps",
+      "Middle delts"
+    ],
+    "stressTags": [
+      "wristExtensionLoad"
+    ]
+  },
+  {
+    "id": "decline-sit-up",
+    "name": "Decline Sit-Up",
+    "muscleGroup": "Abs",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Quadriceps"
+    ],
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "hipFlexorLoad",
+      "lumbarFlexionRotation"
+    ]
+  },
+  {
+    "id": "deficit-barbell-romanian-deadlift",
+    "name": "Romanian Deadlift from Deficit",
+    "muscleGroup": "Hamstrings",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Lower back",
+      "Upper back",
+      "Forearms",
+      "Adductors",
+      "Quadriceps"
+    ],
+    "stressTags": [
+      "cervicalTrapCompression",
+      "lumbarAxialCompression",
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "deficit-deadlift",
+    "name": "Deficit Deadlift",
+    "muscleGroup": "Glutes",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Hamstrings",
+      "Quadriceps",
+      "Abs",
+      "Lats",
+      "Upper back",
+      "Forearms"
+    ],
+    "stressTags": [
+      "cervicalTrapCompression",
+      "lumbarAxialCompression",
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "deficit-dumbbell-romanian-deadlift",
+    "name": "Deficit Dumbbell Romanian Deadlift",
+    "muscleGroup": "Hamstrings",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Abs",
+      "Upper back",
+      "Calves",
+      "Adductors"
+    ],
+    "stressTags": [
+      "cervicalTrapCompression",
+      "lumbarAxialCompression",
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "devil-press",
+    "name": "Devil Press",
+    "muscleGroup": "Middle delts",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Chest",
+      "Glutes",
+      "Quadriceps",
+      "Triceps",
+      "Abs",
+      "Hamstrings"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "diamond-push-ups",
+    "name": "Close-Grip Push-Up",
+    "muscleGroup": "Triceps",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Chest",
+      "Middle delts"
+    ],
+    "stressTags": [
+      "wristExtensionLoad"
+    ]
+  },
+  {
+    "id": "dip-bar-knee-raise",
+    "name": "Dip-Bar Knee Raise",
+    "muscleGroup": "Abs",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Rear delts",
+      "Triceps"
+    ],
+    "stressTags": [
+      "anteriorShoulderStress",
+      "elbowFlexionShear",
+      "wristExtensionLoad"
+    ]
+  },
+  {
+    "id": "double-kettlebell-clean-and-press",
+    "name": "Kettlebell Clean & Press (Double)",
+    "muscleGroup": "Olympic",
+    "equipment": "Kettlebell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Glutes",
+      "Triceps",
+      "Abs",
+      "Hamstrings"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "dumbbell-alternating-forward-lunge",
+    "name": "Dumbbell Alternating Forward Lunge",
+    "muscleGroup": "Glutes",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Quadriceps"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "dumbbell-back-extension",
+    "name": "Dumbbell Back Extension",
+    "muscleGroup": "Lower back",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings"
+    ],
+    "stressTags": [
+      "lumbarHyperextension",
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "dumbbell-close-grip-push-up",
+    "name": "Close-Grip Push-Up off a Dumbbell",
+    "muscleGroup": "Chest",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps",
+      "Middle delts"
+    ],
+    "stressTags": [
+      "wristExtensionLoad"
+    ]
+  },
+  {
+    "id": "dumbbell-cossack-squat",
+    "name": "Dumbbell Cossack Squat",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Adductors",
+      "Glutes",
+      "Hamstrings",
+      "Abs"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "dumbbell-cross-body-romanian-deadlift",
+    "name": "Dumbbell Cross Body Romanian Deadlift",
+    "muscleGroup": "Glutes",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Hamstrings",
+      "Abs"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "cervicalTrapCompression",
+      "lumbarAxialCompression",
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "dumbbell-decline-bench-press",
+    "name": "Dumbbell Decline Bench Press",
+    "muscleGroup": "Chest",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps",
+      "Middle delts"
+    ],
+    "stressTags": [
+      "anteriorShoulderStress"
+    ]
+  },
+  {
+    "id": "dumbbell-decline-chest-fly",
+    "name": "Dumbbell Decline Chest Fly",
+    "muscleGroup": "Chest",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Middle delts"
+    ],
+    "stressTags": [
+      "anteriorShoulderStress"
+    ]
+  },
+  {
+    "id": "dumbbell-decline-crunch-behind-head",
+    "name": "Dumbbell Decline Crunch (Behind Head)",
+    "muscleGroup": "Abs",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "stressTags": [
+      "lumbarFlexionRotation"
+    ]
+  },
+  {
+    "id": "dumbbell-decline-skullcrusher",
+    "name": "Dumbbell Decline Skullcrusher",
+    "muscleGroup": "Triceps",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "stressTags": [
+      "elbowFlexionShear",
+      "wristExtensionLoad"
+    ]
+  },
+  {
+    "id": "dumbbell-farmer-carry",
+    "name": "Dumbbell Farmer Carry",
+    "muscleGroup": "Forearms",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back",
+      "Middle delts",
+      "Abs"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "dumbbell-feet-elevated-glute-bridge",
+    "name": "Dumbbell Feet Elevated Glute Bridge",
+    "muscleGroup": "Glutes",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "stressTags": []
+  },
+  {
+    "id": "dumbbell-figure-four-heels-elevated-hip-thrust",
+    "name": "Dumbbell Figure Four Heels Elevated Hip Thrust",
+    "muscleGroup": "Glutes",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "dumbbell-front-raise",
+    "name": "Dumbbell Front Raise",
+    "muscleGroup": "Front delts",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "stressTags": []
+  },
+  {
+    "id": "dumbbell-front-squat",
+    "name": "Dumbbell Front Squat",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Abs",
+      "Hamstrings",
+      "Middle delts",
+      "Upper back"
+    ],
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion",
+      "lumbarAxialCompression"
+    ]
+  },
+  {
+    "id": "dumbbell-front-squat-tempo",
+    "name": "Dumbbell Front Squat (Tempo)",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Abs",
+      "Hamstrings",
+      "Middle delts",
+      "Upper back"
+    ],
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion",
+      "lumbarAxialCompression"
+    ]
+  },
+  {
+    "id": "dumbbell-goblet-alternating-curtsy-lunge",
+    "name": "Dumbbell Goblet Alternating Curtsy Lunge",
+    "muscleGroup": "Glutes",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Quadriceps"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "dumbbell-goblet-bulgarian-split-squat",
+    "name": "Dumbbell Goblet Bulgarian Split Squat",
+    "muscleGroup": "Glutes",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Hamstrings"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "dumbbell-goblet-forward-lunge",
+    "name": "Dumbbell Goblet Forward Lunge",
+    "muscleGroup": "Glutes",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Quadriceps"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "dumbbell-goblet-reverse-lunge",
+    "name": "Dumbbell Goblet Reverse Lunge",
+    "muscleGroup": "Glutes",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Abs"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "dumbbell-goblet-split-squat",
+    "name": "Dumbbell Goblet Split Squat",
+    "muscleGroup": "Glutes",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Hamstrings"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "dumbbell-good-morning",
+    "name": "Dumbbell Good Morning",
+    "muscleGroup": "Hamstrings",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Lower back",
+      "Calves"
+    ],
+    "stressTags": [
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "dumbbell-halo",
+    "name": "Dumbbell Halo",
+    "muscleGroup": "Middle delts",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Abs",
+      "Upper back",
+      "Lats",
+      "Triceps"
+    ],
+    "role": "warmup",
+    "stressTags": []
+  },
+  {
+    "id": "dumbbell-hammer-preacher-curl",
+    "name": "Dumbbell Hammer Preacher Curl",
+    "muscleGroup": "Biceps",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Forearms"
+    ],
+    "stressTags": [
+      "elbowFlexionShear",
+      "wristExtensionLoad"
+    ]
+  },
+  {
+    "id": "dumbbell-heels-elevated-hip-thrust",
+    "name": "Dumbbell Feet-Elevated Hip Thrust",
+    "muscleGroup": "Glutes",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Hamstrings",
+      "Quadriceps"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "dumbbell-incline-chest-fly",
+    "name": "Dumbbell Incline Chest Fly",
+    "muscleGroup": "Chest",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Middle delts"
+    ],
+    "stressTags": [
+      "anteriorShoulderStress"
+    ]
+  },
+  {
+    "id": "dumbbell-incline-front-raise",
+    "name": "Dumbbell Incline Front Raise",
+    "muscleGroup": "Front delts",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "stressTags": []
+  },
+  {
+    "id": "dumbbell-incline-row",
+    "name": "Dumbbell Incline Row",
+    "muscleGroup": "Lats",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Biceps",
+      "Rear delts",
+      "Upper back",
+      "Forearms"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "dumbbell-lateral-lunge",
+    "name": "Dumbbell Lateral Lunge",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Adductors",
+      "Glutes",
+      "Hamstrings",
+      "Calves",
+      "Abs"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "dumbbell-laying-reverse-fly",
+    "name": "Chest-Supported Dumbbell Rear-Delt Row",
+    "muscleGroup": "Rear delts",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back",
+      "Biceps"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "dumbbell-leg-curl",
+    "name": "Dumbbell Leg Curl",
+    "muscleGroup": "Hamstrings",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "stressTags": []
+  },
+  {
+    "id": "dumbbell-lying-single-arm-rear-lateral-raise",
+    "name": "Dumbbell Lying One-Arm Rear Lateral Raise",
+    "muscleGroup": "Rear delts",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "dumbbell-neutral-grip-bent-over-row",
+    "name": "Bent Over Two-Dumbbell Row Palms In",
+    "muscleGroup": "Lats",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back",
+      "Biceps",
+      "Rear delts"
+    ],
+    "stressTags": [
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "dumbbell-neutral-high-incline-bench-press",
+    "name": "Dumbbell Neutral High Incline Bench Press",
+    "muscleGroup": "Chest",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Triceps"
+    ],
+    "stressTags": [
+      "anteriorShoulderStress"
+    ]
+  },
+  {
+    "id": "dumbbell-overhead-squat",
+    "name": "Dumbbell Overhead Squat",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Middle delts",
+      "Abs",
+      "Hamstrings",
+      "Upper back"
+    ],
+    "stressTags": [
+      "cervicalTrapCompression",
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion",
+      "overheadShoulderLoad"
+    ]
+  },
+  {
+    "id": "dumbbell-preacher-curl",
+    "name": "Dumbbell Preacher Curl",
+    "muscleGroup": "Biceps",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Forearms"
+    ],
+    "stressTags": [
+      "elbowFlexionShear",
+      "wristExtensionLoad"
+    ]
+  },
+  {
+    "id": "dumbbell-push-press",
+    "name": "Dumbbell Push Press",
+    "muscleGroup": "Front delts",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps"
+    ],
+    "stressTags": [
+      "lumbarAxialCompression"
+    ]
+  },
+  {
+    "id": "dumbbell-row-bilateral",
+    "name": "Dumbbell Row Bilateral",
+    "muscleGroup": "Upper back",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Lats",
+      "Biceps",
+      "Forearms",
+      "Triceps"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "dumbbell-row-unilateral",
+    "name": "Dumbbell Row Unilateral",
+    "muscleGroup": "Upper back",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Lats",
+      "Biceps",
+      "Forearms"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "dumbbell-russian-twist",
+    "name": "Dumbbell Russian Twist",
+    "muscleGroup": "Abs",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Forearms"
+    ],
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "hipFlexorLoad",
+      "lumbarFlexionRotation"
+    ]
+  },
+  {
+    "id": "dumbbell-seated-full-lateral-raise",
+    "name": "Dumbbell Seated Full Lateral Raise",
+    "muscleGroup": "Middle delts",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "dumbbell-seated-lateral-raises",
+    "name": "Dumbbell Seated Lateral Raises",
+    "muscleGroup": "Middle delts",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "dumbbell-seated-overhead-tricep-extension",
+    "name": "Dumbbell Seated Overhead Tricep Extension",
+    "muscleGroup": "Triceps",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "stressTags": [
+      "cervicalTrapCompression",
+      "elbowFlexionShear",
+      "overheadShoulderLoad"
+    ]
+  },
+  {
+    "id": "dumbbell-seated-rear-delt-fly",
+    "name": "Dumbbell Seated Rear Delt Fly",
+    "muscleGroup": "Rear delts",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "dumbbell-seated-shrug",
+    "name": "Dumbbell Seated Shrug",
+    "muscleGroup": "Upper back",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "stressTags": [
+      "cervicalTrapCompression"
+    ]
+  },
+  {
+    "id": "dumbbell-side-bend",
+    "name": "Dumbbell Side Bend",
+    "muscleGroup": "Abs",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "dumbbell-side-plank",
+    "name": "Dumbbell Side Plank",
+    "muscleGroup": "Abs",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Glutes"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "dumbbell-single-arm-chest-press",
+    "name": "Dumbbell Single Arm Chest Press",
+    "muscleGroup": "Chest",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps",
+      "Middle delts"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "dumbbell-single-arm-clean-and-press",
+    "name": "Dumbbell Single Arm Clean And Press",
+    "muscleGroup": "Olympic",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Quadriceps",
+      "Middle delts",
+      "Upper back",
+      "Abs",
+      "Triceps"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "dumbbell-single-arm-incline-bench-preacher-curl",
+    "name": "Single-Arm Dumbbell Preacher Curl on an Incline Bench Backrest",
+    "muscleGroup": "Biceps",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Forearms"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "elbowFlexionShear",
+      "wristExtensionLoad"
+    ]
+  },
+  {
+    "id": "dumbbell-single-arm-neutral-overhead-press",
+    "name": "Dumbbell Single Arm Neutral Overhead Press",
+    "muscleGroup": "Front delts",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps",
+      "Abs",
+      "Upper back"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "cervicalTrapCompression",
+      "overheadShoulderLoad"
+    ]
+  },
+  {
+    "id": "dumbbell-single-arm-row",
+    "name": "Dumbbell Single Arm Row",
+    "muscleGroup": "Lats",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Biceps"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "dumbbell-single-arm-upright-row",
+    "name": "Dumbbell Single Arm Upright Row",
+    "muscleGroup": "Middle delts",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back",
+      "Biceps"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "cervicalTrapCompression",
+      "overheadShoulderLoad"
+    ]
+  },
+  {
+    "id": "dumbbell-single-leg-calf-raise",
+    "name": "Dumbbell Single Leg Calf Raise",
+    "muscleGroup": "Calves",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "isUnilateral": true,
+    "stressTags": [
+      "ankleDorsiflexionAchilles"
+    ]
+  },
+  {
+    "id": "dumbbell-single-leg-hip-thrust",
+    "name": "Dumbbell Single Leg Hip Thrust",
+    "muscleGroup": "Glutes",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Hamstrings",
+      "Abs"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "dumbbell-situp",
+    "name": "Dumbbell Situp",
+    "muscleGroup": "Abs",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "hipFlexorLoad",
+      "lumbarFlexionRotation"
+    ]
+  },
+  {
+    "id": "dumbbell-skullcrusher",
+    "name": "Dumbbell Skullcrusher",
+    "muscleGroup": "Triceps",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "stressTags": [
+      "elbowFlexionShear",
+      "wristExtensionLoad"
+    ]
+  },
+  {
+    "id": "dumbbell-spinal-jefferson-curl",
+    "name": "Dumbbell Spinal Jefferson Curl",
+    "muscleGroup": "Lower back",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "role": "stretch",
+    "stressTags": [
+      "elbowFlexionShear"
+    ]
+  },
+  {
+    "id": "dumbbell-squat",
+    "name": "Dumbbell Squat",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Abs",
+      "Calves"
+    ],
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "dumbbell-standing-single-arm-curl",
+    "name": "Dumbbell Standing Single Arm Curl",
+    "muscleGroup": "Biceps",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "isUnilateral": true,
+    "stressTags": [
+      "elbowFlexionShear"
+    ]
+  },
+  {
+    "id": "dumbbell-standing-single-arm-hammer-curl",
+    "name": "Dumbbell Standing Single Arm Hammer Curl",
+    "muscleGroup": "Biceps",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Forearms"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "dumbbell-step-up-high",
+    "name": "Dumbbell Step-Up (High)",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Calves"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "dumbbell-stiff-leg-deadlift",
+    "name": "Stiff-Legged Dumbbell Deadlift",
+    "muscleGroup": "Hamstrings",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Lower back",
+      "Calves",
+      "Forearms"
+    ],
+    "stressTags": [
+      "cervicalTrapCompression",
+      "lumbarAxialCompression",
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "dumbbell-suitcase-carry",
+    "name": "Dumbbell Suitcase Carry",
+    "muscleGroup": "Abs",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Forearms",
+      "Upper back",
+      "Lower back"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "dumbbell-sumo-squat",
+    "name": "Dumbbell Sumo Squat",
+    "muscleGroup": "Glutes",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Abs",
+      "Adductors"
+    ],
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "dumbbell-superman",
+    "name": "Dumbbell Superman",
+    "muscleGroup": "Lower back",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes"
+    ],
+    "stressTags": [
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "dumbbell-thruster",
+    "name": "Dumbbell Thruster",
+    "muscleGroup": "Glutes",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Front delts",
+      "Quadriceps",
+      "Triceps"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "dumbbell-tibialis-raise",
+    "name": "Dumbbell Tibialis Raise",
+    "muscleGroup": "Calves",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "stressTags": [
+      "ankleDorsiflexionAchilles"
+    ]
+  },
+  {
+    "id": "dumbbell-turkish-get-up",
+    "name": "Turkish Get-Up (Dumbbell)",
+    "muscleGroup": "Middle delts",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Abs",
+      "Glutes",
+      "Quadriceps"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "dumbbell-upright-row",
+    "name": "Dumbbell Upright Row",
+    "muscleGroup": "Middle delts",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back"
+    ],
+    "stressTags": [
+      "cervicalTrapCompression",
+      "overheadShoulderLoad"
+    ]
+  },
+  {
+    "id": "dumbbell-windmill",
+    "name": "Dumbbell Windmill",
+    "muscleGroup": "Abs",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Glutes",
+      "Hamstrings",
+      "Lower back"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "lumbarFlexionRotation"
+    ]
+  },
+  {
+    "id": "dumbbell-wrist-curl",
+    "name": "Dumbbell Wrist Curl",
+    "muscleGroup": "Forearms",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "stressTags": [
+      "elbowFlexionShear"
+    ]
+  },
+  {
+    "id": "dumbbell-wrist-extension",
+    "name": "Dumbbell Wrist Extension",
+    "muscleGroup": "Forearms",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "stressTags": []
+  },
+  {
+    "id": "eccentric-calf-lowers",
+    "name": "Eccentric Calf Lowers",
+    "muscleGroup": "Calves",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "stressTags": [
+      "ankleDorsiflexionAchilles"
+    ]
+  },
+  {
+    "id": "eccentric-nordic-assisted",
+    "name": "Eccentric Nordic (Assisted)",
+    "muscleGroup": "Hamstrings",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Calves",
+      "Abs"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "ez-bar-reverse-preacher-curl",
+    "name": "EZ Bar Reverse Preacher Curl",
+    "muscleGroup": "Biceps",
+    "equipment": "EZ Bar",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Forearms"
+    ],
+    "stressTags": [
+      "elbowFlexionShear",
+      "wristExtensionLoad"
+    ]
+  },
+  {
+    "id": "ez-bar-upright-row",
+    "name": "EZ-Bar Upright Row",
+    "muscleGroup": "Middle delts",
+    "equipment": "EZ Bar",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back",
+      "Biceps",
+      "Forearms"
+    ],
+    "stressTags": [
+      "cervicalTrapCompression",
+      "overheadShoulderLoad",
+      "wristExtensionLoad"
+    ]
+  },
+  {
+    "id": "fire-hydrants",
+    "name": "Fire Hydrants",
+    "muscleGroup": "Abductors",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Abs"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "floor-press",
+    "name": "Floor Press",
+    "muscleGroup": "Chest",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps",
+      "Middle delts"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "foot-assisted-pull-up",
+    "name": "Foot-Assisted Pull-Up",
+    "muscleGroup": "Lats",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Biceps",
+      "Upper back",
+      "Forearms"
+    ],
+    "stressTags": [
+      "elbowFlexionShear",
+      "overheadShoulderLoad"
+    ]
+  },
+  {
+    "id": "forward-lunge",
+    "name": "Forward Lunge",
+    "muscleGroup": "Glutes",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Hamstrings"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "freestyle-swim",
+    "name": "Freestyle Swim",
+    "muscleGroup": "Cardio",
+    "equipment": "Bodyweight",
+    "kind": "cardio",
+    "secondaryMuscles": [
+      "Lats",
+      "Chest",
+      "Triceps",
+      "Middle delts",
+      "Abs",
+      "Biceps",
+      "Upper back"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "frog-pump",
+    "name": "Frog Pump",
+    "muscleGroup": "Glutes",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Hamstrings"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "frog-rock-backs",
+    "name": "Frog Rock-Backs",
+    "muscleGroup": "Adductors",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes"
+    ],
+    "role": "stretch",
+    "stressTags": []
+  },
+  {
+    "id": "front-foot-elevated-split-squat",
+    "name": "Front-Foot-Elevated Split Squat",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Calves",
+      "Abs"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "front-raise-and-pullover",
+    "name": "Front Raise And Pullover",
+    "muscleGroup": "Front delts",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Chest",
+      "Lats",
+      "Triceps"
+    ],
+    "stressTags": [
+      "overheadShoulderLoad"
+    ]
+  },
+  {
+    "id": "front-squat",
+    "name": "Front Squat",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Abs",
+      "Upper back",
+      "Hamstrings",
+      "Adductors"
+    ],
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion",
+      "lumbarAxialCompression"
+    ]
+  },
+  {
+    "id": "glute-bridge",
+    "name": "Glute Bridge",
+    "muscleGroup": "Glutes",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Hamstrings",
+      "Abs"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "glute-kickback-machine",
+    "name": "Glute Kickback Machine",
+    "muscleGroup": "Glutes",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Hamstrings"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "goblet-squat-prying-hold",
+    "name": "Goblet Squat Prying Hold",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Kettlebell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Adductors",
+      "Glutes",
+      "Abs"
+    ],
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "good-mornings",
+    "name": "Good Mornings",
+    "muscleGroup": "Glutes",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Hamstrings",
+      "Abs",
+      "Lower back"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "half-kneeling-hip-flexor-rock",
+    "name": "Half-Kneeling Hip Flexor Rock",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Abs",
+      "Hamstrings"
+    ],
+    "role": "stretch",
+    "stressTags": [
+      "hipFlexorLoad"
+    ]
+  },
+  {
+    "id": "hammer-strength-high-row",
+    "name": "Hammer Strength High Row",
+    "muscleGroup": "Upper back",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Rear delts",
+      "Biceps"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "hammer-strength-iso-lateral-bench-press",
+    "name": "Iso-Lateral Bench Press (Hammer Strength)",
+    "muscleGroup": "Chest",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps",
+      "Middle delts"
+    ],
+    "stressTags": [
+      "anteriorShoulderStress"
+    ]
+  },
+  {
+    "id": "hammer-strength-iso-lateral-row",
+    "name": "Hammer Strength Iso-Lateral Row",
+    "muscleGroup": "Lats",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back",
+      "Rear delts",
+      "Biceps"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "hammer-strength-single-arm-high-row",
+    "name": "Single-Arm Hammer Strength High Row",
+    "muscleGroup": "Lats",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Biceps",
+      "Rear delts",
+      "Forearms"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "hammer-strength-single-arm-iso-lateral-row",
+    "name": "Single-Arm Hammer Strength Iso-Lateral Row",
+    "muscleGroup": "Lats",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back",
+      "Biceps",
+      "Rear delts"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "hand-plank",
+    "name": "Hand Plank",
+    "muscleGroup": "Abs",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Glutes"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "hang-clean",
+    "name": "Hang Clean",
+    "muscleGroup": "Olympic",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Glutes",
+      "Upper back",
+      "Middle delts",
+      "Hamstrings",
+      "Lats",
+      "Abs",
+      "Triceps"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "hang-power-clean",
+    "name": "Hang Power Clean",
+    "muscleGroup": "Olympic",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Glutes",
+      "Upper back",
+      "Hamstrings",
+      "Middle delts",
+      "Abs",
+      "Calves",
+      "Forearms"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "hang-snatch",
+    "name": "Hang Snatch",
+    "muscleGroup": "Olympic",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Glutes",
+      "Upper back",
+      "Middle delts",
+      "Hamstrings",
+      "Lats",
+      "Abs",
+      "Triceps"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "hanging-knee-raises",
+    "name": "Hanging Knee Raises",
+    "muscleGroup": "Abs",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "stressTags": []
+  },
+  {
+    "id": "heel-and-toe-walks",
+    "name": "Heel and Toe Walks",
+    "muscleGroup": "Calves",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "role": "warmup",
+    "stressTags": [
+      "ankleDorsiflexionAchilles"
+    ]
+  },
+  {
+    "id": "heel-elevated-dumbbell-front-squat",
+    "name": "Heel Elevated Dumbbell Front Squat",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Abs"
+    ],
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion",
+      "lumbarAxialCompression"
+    ]
+  },
+  {
+    "id": "high-knees-running",
+    "name": "High-Knees Running",
+    "muscleGroup": "Cardio",
+    "equipment": "Bodyweight",
+    "kind": "cardio",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Calves",
+      "Glutes",
+      "Hamstrings",
+      "Abs"
+    ],
+    "stressTags": [
+      "highImpactLower"
+    ]
+  },
+  {
+    "id": "hiking",
+    "name": "Hiking",
+    "muscleGroup": "Cardio",
+    "equipment": "Outdoor / Treadmill",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Glutes",
+      "Calves",
+      "Hamstrings",
+      "Abs",
+      "Lats"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "hill-climb-repeats",
+    "name": "Hill Climb Repeats",
+    "muscleGroup": "Cardio",
+    "equipment": "Stationary Bike",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Glutes",
+      "Hamstrings",
+      "Calves"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "hip-circles",
+    "name": "Hip Circles",
+    "muscleGroup": "Abs",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Adductors"
+    ],
+    "role": "warmup",
+    "stressTags": []
+  },
+  {
+    "id": "hip-hinge-drill",
+    "name": "Hip Hinge Drill",
+    "muscleGroup": "Glutes",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Hamstrings",
+      "Lower back"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "hip-hinge-speed-romanian-deadlift",
+    "name": "Hip Hinge Speed Romanian Deadlift",
+    "muscleGroup": "Hamstrings",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Abs",
+      "Calves",
+      "Upper back"
+    ],
+    "stressTags": [
+      "cervicalTrapCompression",
+      "lumbarAxialCompression",
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "hollow-body-hold",
+    "name": "Hollow Body Hold",
+    "muscleGroup": "Abs",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Glutes",
+      "Lower back",
+      "Middle delts"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "horizontal-calf-extension-machine",
+    "name": "Horizontal Calf Extension Machine",
+    "muscleGroup": "Calves",
+    "equipment": "Machine",
+    "kind": "strength",
+    "stressTags": [
+      "ankleDorsiflexionAchilles"
+    ]
+  },
+  {
+    "id": "horizontal-leg-press-calf-press",
+    "name": "Calf Press",
+    "muscleGroup": "Calves",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Hamstrings"
+    ],
+    "stressTags": [
+      "ankleDorsiflexionAchilles"
+    ]
+  },
+  {
+    "id": "incline-dumbbell-fly-with-twist",
+    "name": "Incline Dumbbell Flyes With A Twist",
+    "muscleGroup": "Chest",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Triceps"
+    ],
+    "stressTags": [
+      "anteriorShoulderStress"
+    ]
+  },
+  {
+    "id": "incline-push-up",
+    "name": "Incline Push Up",
+    "muscleGroup": "Chest",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Triceps",
+      "Middle delts"
+    ],
+    "stressTags": [
+      "wristExtensionLoad"
+    ]
+  },
+  {
+    "id": "incline-push-up-depth-jump",
+    "name": "Decline Push-Up Depth Jump",
+    "muscleGroup": "Chest",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Triceps",
+      "Middle delts"
+    ],
+    "stressTags": [
+      "highImpactLower",
+      "wristExtensionLoad"
+    ]
+  },
+  {
+    "id": "indoor-cycling-spin",
+    "name": "Indoor Cycling (Spin Bike)",
+    "muscleGroup": "Cardio",
+    "equipment": "Stationary Bike",
+    "kind": "cardio",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Glutes",
+      "Hamstrings",
+      "Calves"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "inverted-row",
+    "name": "Inverted Row",
+    "muscleGroup": "Upper back",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Biceps"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "jm-press",
+    "name": "JM Press",
+    "muscleGroup": "Triceps",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Chest",
+      "Middle delts"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "jump-squats",
+    "name": "Jump Squats",
+    "muscleGroup": "Glutes",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Hamstrings"
+    ],
+    "stressTags": [
+      "highImpactLower"
+    ]
+  },
+  {
+    "id": "kettlebell-alternating-curtsy-lunge",
+    "name": "Kettlebell Alternating Curtsy Lunge",
+    "muscleGroup": "Glutes",
+    "equipment": "Kettlebell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Quadriceps"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "kettlebell-assisted-bulgarian-split-squat",
+    "name": "Kettlebell Assisted Bulgarian Split Squat",
+    "muscleGroup": "Glutes",
+    "equipment": "Kettlebell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Quadriceps"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "kettlebell-bench-press",
+    "name": "Kettlebell Bench Press",
+    "muscleGroup": "Chest",
+    "equipment": "Kettlebell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps"
+    ],
+    "stressTags": [
+      "anteriorShoulderStress"
+    ]
+  },
+  {
+    "id": "kettlebell-calf-raise",
+    "name": "Kettlebell Calf Raise",
+    "muscleGroup": "Calves",
+    "equipment": "Kettlebell",
+    "kind": "strength",
+    "stressTags": [
+      "ankleDorsiflexionAchilles"
+    ]
+  },
+  {
+    "id": "kettlebell-curl",
+    "name": "Kettlebell Curl",
+    "muscleGroup": "Biceps",
+    "equipment": "Kettlebell",
+    "kind": "strength",
+    "stressTags": [
+      "elbowFlexionShear"
+    ]
+  },
+  {
+    "id": "kettlebell-farmers-carry",
+    "name": "Kettlebell Farmers Carry",
+    "muscleGroup": "Forearms",
+    "equipment": "Kettlebell",
+    "kind": "strength",
+    "stressTags": []
+  },
+  {
+    "id": "kettlebell-floor-press",
+    "name": "Double Kettlebell Floor Press",
+    "muscleGroup": "Chest",
+    "equipment": "Kettlebell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Triceps"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "kettlebell-front-raise",
+    "name": "Kettlebell Front Raise",
+    "muscleGroup": "Front delts",
+    "equipment": "Kettlebell",
+    "kind": "strength",
+    "stressTags": []
+  },
+  {
+    "id": "kettlebell-goblet-curl",
+    "name": "Kettlebell Goblet Curl",
+    "muscleGroup": "Biceps",
+    "equipment": "Kettlebell",
+    "kind": "strength",
+    "stressTags": [
+      "elbowFlexionShear"
+    ]
+  },
+  {
+    "id": "kettlebell-goblet-squat",
+    "name": "Kettlebell Goblet Squat",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Kettlebell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Abs",
+      "Calves",
+      "Adductors"
+    ],
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "kettlebell-gorilla-row",
+    "name": "Kettlebell Gorilla Row",
+    "muscleGroup": "Lats",
+    "equipment": "Kettlebell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Biceps"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "kettlebell-halo",
+    "name": "Kettlebell Halo",
+    "muscleGroup": "Middle delts",
+    "equipment": "Kettlebell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Abs",
+      "Upper back"
+    ],
+    "role": "warmup",
+    "stressTags": []
+  },
+  {
+    "id": "kettlebell-hip-thrust",
+    "name": "Kettlebell Hip Thrust",
+    "muscleGroup": "Glutes",
+    "equipment": "Kettlebell",
+    "kind": "strength",
+    "stressTags": []
+  },
+  {
+    "id": "kettlebell-incline-bench-press",
+    "name": "Kettlebell Incline Bench Press",
+    "muscleGroup": "Chest",
+    "equipment": "Kettlebell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Triceps"
+    ],
+    "stressTags": [
+      "anteriorShoulderStress"
+    ]
+  },
+  {
+    "id": "kettlebell-push-press",
+    "name": "Kettlebell Push Press",
+    "muscleGroup": "Front delts",
+    "equipment": "Kettlebell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps",
+      "Chest",
+      "Forearms",
+      "Quadriceps"
+    ],
+    "stressTags": [
+      "lumbarAxialCompression"
+    ]
+  },
+  {
+    "id": "kettlebell-renegade-rows",
+    "name": "Kettlebell Renegade Rows",
+    "muscleGroup": "Lats",
+    "equipment": "Kettlebell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Abs",
+      "Biceps",
+      "Rear delts",
+      "Forearms"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "kettlebell-romanian-deadlift",
+    "name": "Kettlebell Romanian Deadlift",
+    "muscleGroup": "Glutes",
+    "equipment": "Kettlebell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Hamstrings",
+      "Abs",
+      "Lower back"
+    ],
+    "stressTags": [
+      "cervicalTrapCompression",
+      "lumbarAxialCompression",
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "kettlebell-row",
+    "name": "Kettlebell Row",
+    "muscleGroup": "Upper back",
+    "equipment": "Kettlebell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Biceps",
+      "Triceps"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "kettlebell-row-single",
+    "name": "Kettlebell Row (Single)",
+    "muscleGroup": "Lats",
+    "equipment": "Kettlebell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Biceps",
+      "Rear delts",
+      "Triceps",
+      "Forearms"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "kettlebell-seated-overhead-press",
+    "name": "Kettlebell Seated Overhead Press",
+    "muscleGroup": "Front delts",
+    "equipment": "Kettlebell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps",
+      "Lats"
+    ],
+    "stressTags": [
+      "cervicalTrapCompression",
+      "overheadShoulderLoad"
+    ]
+  },
+  {
+    "id": "kettlebell-shrug",
+    "name": "Kettlebell Shrug",
+    "muscleGroup": "Upper back",
+    "equipment": "Kettlebell",
+    "kind": "strength",
+    "stressTags": [
+      "cervicalTrapCompression"
+    ]
+  },
+  {
+    "id": "kettlebell-single-arm-row",
+    "name": "Kettlebell Single Arm Row",
+    "muscleGroup": "Lats",
+    "equipment": "Kettlebell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Biceps"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "kettlebell-spinal-jefferson-curl",
+    "name": "Kettlebell Spinal Jefferson Curl",
+    "muscleGroup": "Lower back",
+    "equipment": "Kettlebell",
+    "kind": "strength",
+    "role": "stretch",
+    "stressTags": [
+      "elbowFlexionShear"
+    ]
+  },
+  {
+    "id": "kettlebell-suitcase-carry",
+    "name": "Kettlebell Suitcase Carry",
+    "muscleGroup": "Abs",
+    "equipment": "Kettlebell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Forearms",
+      "Upper back",
+      "Lower back"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "kettlebell-sumo-deadlift",
+    "name": "Kettlebell Sumo Deadlift",
+    "muscleGroup": "Glutes",
+    "equipment": "Kettlebell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Abs",
+      "Quadriceps",
+      "Adductors"
+    ],
+    "stressTags": [
+      "cervicalTrapCompression",
+      "deepHipFlexionAdduction",
+      "lumbarAxialCompression",
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "kettlebell-thruster",
+    "name": "Kettlebell Thruster",
+    "muscleGroup": "Glutes",
+    "equipment": "Kettlebell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Quadriceps",
+      "Triceps"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "kettlebell-turkish-get-up",
+    "name": "Kettlebell Turkish Get-Up",
+    "muscleGroup": "Abs",
+    "equipment": "Kettlebell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Glutes",
+      "Quadriceps",
+      "Hamstrings",
+      "Upper back",
+      "Lats"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "kettlebell-walking-lunges",
+    "name": "Kettlebell Walking Lunges",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Kettlebell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Abs",
+      "Forearms"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "kettlebell-windmill",
+    "name": "Kettlebell Windmill",
+    "muscleGroup": "Abs",
+    "equipment": "Kettlebell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Middle delts"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "lumbarFlexionRotation"
+    ]
+  },
+  {
+    "id": "kickstand-dumbbell-romanian-deadlift",
+    "name": "Kickstand Dumbbell Romanian Deadlift",
+    "muscleGroup": "Hamstrings",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Abs",
+      "Calves",
+      "Adductors"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "cervicalTrapCompression",
+      "lumbarAxialCompression",
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "knee-flexion-extension-range-of-motion",
+    "name": "Knee Flexion / Extension Range of Motion",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "role": "warmup",
+    "stressTags": []
+  },
+  {
+    "id": "knee-to-wall-ankle-dorsiflexion-test",
+    "name": "Knee-to-Wall Test (weight-bearing ankle dorsiflexion lunge)",
+    "muscleGroup": "Calves",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "isUnilateral": true,
+    "role": "warmup",
+    "stressTags": [
+      "ankleDorsiflexionAchilles",
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "l-sit-hold-parallel-bars",
+    "name": "L-Sit Hold (parallel bars)",
+    "muscleGroup": "Abs",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Triceps",
+      "Middle delts"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "l-sit-pull-up",
+    "name": "L-Sit Pull-Up",
+    "muscleGroup": "Lats",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Abs",
+      "Biceps",
+      "Forearms",
+      "Quadriceps",
+      "Middle delts"
+    ],
+    "stressTags": [
+      "elbowFlexionShear",
+      "overheadShoulderLoad"
+    ]
+  },
+  {
+    "id": "landmine-press",
+    "name": "Landmine Press",
+    "muscleGroup": "Front delts",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Chest",
+      "Triceps",
+      "Abs"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "lateral-raise-to-front-raise",
+    "name": "Side Laterals to Front Raise",
+    "muscleGroup": "Front delts",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Chest",
+      "Lats"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "leaning-cable-lateral-raise",
+    "name": "Leaning Cable Lateral Raise",
+    "muscleGroup": "Middle delts",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back",
+      "Abs",
+      "Triceps"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "leaning-single-arm-dumbbell-lateral-raise",
+    "name": "Leaning Single Arm Lateral Raise",
+    "muscleGroup": "Middle delts",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "leg-press-calf-raise",
+    "name": "Leg Press Calf Raise",
+    "muscleGroup": "Calves",
+    "equipment": "Machine",
+    "kind": "strength",
+    "stressTags": [
+      "ankleDorsiflexionAchilles",
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "leg-swings-front-to-back",
+    "name": "Leg Swings (Front-to-Back)",
+    "muscleGroup": "Hamstrings",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Quadriceps"
+    ],
+    "role": "warmup",
+    "stressTags": []
+  },
+  {
+    "id": "lever-incline-single-arm-chest-press",
+    "name": "Lever Incline Single Arm Chest Press",
+    "muscleGroup": "Chest",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Triceps"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "lever-lateral-wide-pulldown",
+    "name": "Lever Lateral Wide Pulldown",
+    "muscleGroup": "Lats",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Biceps",
+      "Rear delts"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "lever-lying-chest-press-plate-loaded",
+    "name": "Lever Lying Chest Press (plate loaded)",
+    "muscleGroup": "Chest",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps",
+      "Middle delts"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "lever-romanian-deadlift-plate-loaded",
+    "name": "Machine Romanian Deadlift (plate-loaded lever)",
+    "muscleGroup": "Hamstrings",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Lower back",
+      "Adductors",
+      "Forearms"
+    ],
+    "stressTags": [
+      "cervicalTrapCompression",
+      "lumbarAxialCompression",
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "loaded-wrist-extensor-eccentric",
+    "name": "Loaded Wrist-Extensor Eccentric",
+    "muscleGroup": "Forearms",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "stressTags": []
+  },
+  {
+    "id": "loaded-wrist-flexor-eccentric",
+    "name": "Loaded Wrist-Flexor Eccentric",
+    "muscleGroup": "Forearms",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "stressTags": []
+  },
+  {
+    "id": "long-run",
+    "name": "Long Run",
+    "muscleGroup": "Cardio",
+    "equipment": "Treadmill",
+    "kind": "cardio",
+    "secondaryMuscles": [
+      "Calves",
+      "Quadriceps",
+      "Hamstrings",
+      "Glutes",
+      "Abs"
+    ],
+    "stressTags": [
+      "highImpactLower"
+    ]
+  },
+  {
+    "id": "lunge-sprint",
+    "name": "Lunge Sprint",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Calves"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion",
+      "highImpactLower"
+    ]
+  },
+  {
+    "id": "lunge-walking",
+    "name": "Walking Lunge",
+    "muscleGroup": "Glutes",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Quadriceps"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "lying-cambered-barbell-row",
+    "name": "Lying Cambered Barbell Row",
+    "muscleGroup": "Upper back",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Biceps",
+      "Rear delts"
+    ],
+    "stressTags": [
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "lying-single-arm-lateral-raise",
+    "name": "Lying One-Arm Lateral Raise",
+    "muscleGroup": "Middle delts",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "lying-straight-leg-raise",
+    "name": "Lying Leg Raise, straight legs",
+    "muscleGroup": "Abs",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Adductors"
+    ],
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "hipFlexorLoad"
+    ]
+  },
+  {
+    "id": "machine-45-degree-back-extension",
+    "name": "Machine 45 Degree Back Extension",
+    "muscleGroup": "Lower back",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings"
+    ],
+    "stressTags": [
+      "lumbarHyperextension",
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "machine-45-degree-single-leg-press",
+    "name": "Single-Leg 45° Leg Press",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Calves"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "machine-assisted-pull-up",
+    "name": "Machine Assisted Pull Up",
+    "muscleGroup": "Lats",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Biceps",
+      "Upper back",
+      "Rear delts",
+      "Forearms"
+    ],
+    "stressTags": [
+      "elbowFlexionShear",
+      "overheadShoulderLoad"
+    ]
+  },
+  {
+    "id": "machine-cable-v-bar-push-downs",
+    "name": "Machine Cable V Bar Push Downs",
+    "muscleGroup": "Triceps",
+    "equipment": "Cable",
+    "kind": "strength",
+    "stressTags": []
+  },
+  {
+    "id": "machine-crunch",
+    "name": "Machine Crunch",
+    "muscleGroup": "Abs",
+    "equipment": "Machine",
+    "kind": "strength",
+    "stressTags": [
+      "lumbarFlexionRotation"
+    ]
+  },
+  {
+    "id": "machine-dips",
+    "name": "Machine Dips",
+    "muscleGroup": "Chest",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "machine-face-pulls",
+    "name": "Cable Rope Face Pulls",
+    "muscleGroup": "Rear delts",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "machine-front-military-press",
+    "name": "Machine Plate Loaded Front Military Press",
+    "muscleGroup": "Front delts",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps"
+    ],
+    "stressTags": [
+      "cervicalTrapCompression",
+      "lumbarAxialCompression",
+      "overheadShoulderLoad"
+    ]
+  },
+  {
+    "id": "machine-goblet-sissy-squat",
+    "name": "Machine Goblet Sissy Squat",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Abs"
+    ],
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "machine-horizontal-leg-press",
+    "name": "Machine Horizontal Leg Press",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes"
+    ],
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "machine-lat-pullover",
+    "name": "Machine Lat Pullover",
+    "muscleGroup": "Lats",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Chest",
+      "Triceps",
+      "Biceps"
+    ],
+    "stressTags": [
+      "overheadShoulderLoad"
+    ]
+  },
+  {
+    "id": "machine-neutral-row",
+    "name": "Machine Neutral Row",
+    "muscleGroup": "Lats",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Biceps",
+      "Rear delts"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "machine-plate-loaded-leg-extension",
+    "name": "Machine Plate Loaded Leg Extension",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Machine",
+    "kind": "strength",
+    "stressTags": [
+      "patellarShear"
+    ]
+  },
+  {
+    "id": "machine-plate-loaded-t-bar-row",
+    "name": "Machine Plate Loaded T Bar Row",
+    "muscleGroup": "Upper back",
+    "equipment": "Machine",
+    "kind": "strength",
+    "stressTags": [
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "machine-preacher-curl",
+    "name": "Machine Preacher Curl",
+    "muscleGroup": "Biceps",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Forearms"
+    ],
+    "stressTags": [
+      "elbowFlexionShear",
+      "wristExtensionLoad"
+    ]
+  },
+  {
+    "id": "machine-pulldown",
+    "name": "Machine Pulldown",
+    "muscleGroup": "Lats",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Biceps"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "machine-seated-lateral-raise",
+    "name": "Seated Lateral Raise Machine, pads on the outside of the upper arms",
+    "muscleGroup": "Middle delts",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "machine-tricep-extension",
+    "name": "Machine Tricep Extension",
+    "muscleGroup": "Triceps",
+    "equipment": "Machine",
+    "kind": "strength",
+    "stressTags": [
+      "elbowFlexionShear"
+    ]
+  },
+  {
+    "id": "machine-underhand-row",
+    "name": "Machine Underhand Row",
+    "muscleGroup": "Lats",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Biceps"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "man-maker",
+    "name": "Man Maker",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Front delts",
+      "Lats",
+      "Chest",
+      "Triceps",
+      "Abs",
+      "Glutes"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "meadows-row",
+    "name": "Meadows Row",
+    "muscleGroup": "Lats",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back",
+      "Biceps",
+      "Rear delts",
+      "Abs",
+      "Triceps"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "medicine-ball-slam",
+    "name": "Medicine Ball Slam",
+    "muscleGroup": "Abs",
+    "equipment": "Medicine Ball",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Lats",
+      "Quadriceps",
+      "Glutes"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "medicine-ball-throw",
+    "name": "MB Throw",
+    "muscleGroup": "Chest",
+    "equipment": "Medicine Ball",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps",
+      "Middle delts",
+      "Abs",
+      "Forearms"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "mountain-climber",
+    "name": "Mountain Climber",
+    "muscleGroup": "Cardio",
+    "equipment": "Stair Climber",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Abs"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "muscle-up",
+    "name": "Muscle-up",
+    "muscleGroup": "Lats",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Chest",
+      "Triceps",
+      "Biceps",
+      "Forearms",
+      "Middle delts",
+      "Abs"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "narrow-pulldown",
+    "name": "Narrow Pulldown",
+    "muscleGroup": "Lats",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Biceps",
+      "Upper back"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "neck-curl",
+    "name": "Neck Curl",
+    "muscleGroup": "Neck",
+    "equipment": "Weight Plate",
+    "kind": "strength",
+    "stressTags": [
+      "cervicalTrapCompression",
+      "elbowFlexionShear"
+    ]
+  },
+  {
+    "id": "neck-extension",
+    "name": "Neck Extension",
+    "muscleGroup": "Neck",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Upper back"
+    ],
+    "stressTags": [
+      "cervicalTrapCompression"
+    ]
+  },
+  {
+    "id": "neutral-grip-dumbbell-bench-press",
+    "name": "Neutral-Grip Dumbbell Bench Press",
+    "muscleGroup": "Chest",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps",
+      "Middle delts"
+    ],
+    "stressTags": [
+      "anteriorShoulderStress"
+    ]
+  },
+  {
+    "id": "neutral-grip-lat-pulldown",
+    "name": "Neutral-Grip Lat Pulldown",
+    "muscleGroup": "Lats",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Biceps",
+      "Upper back",
+      "Rear delts"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "neutral-grip-pull-up",
+    "name": "Neutral-Grip Pull-Up",
+    "muscleGroup": "Lats",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Biceps",
+      "Upper back",
+      "Rear delts",
+      "Forearms"
+    ],
+    "stressTags": [
+      "elbowFlexionShear",
+      "overheadShoulderLoad"
+    ]
+  },
+  {
+    "id": "nordic-hamstring-curl",
+    "name": "Nordic Hamstring Curl",
+    "muscleGroup": "Hamstrings",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Calves",
+      "Abs"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "open-book-rotation",
+    "name": "Open Book Rotation",
+    "muscleGroup": "Abs",
+    "equipment": "Towel",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Chest",
+      "Middle delts"
+    ],
+    "role": "warmup",
+    "stressTags": [
+      "lumbarFlexionRotation"
+    ]
+  },
+  {
+    "id": "open-book-rotations",
+    "name": "Open Book Rotations",
+    "muscleGroup": "Abs",
+    "equipment": "Towel",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Chest",
+      "Middle delts"
+    ],
+    "role": "warmup",
+    "stressTags": [
+      "lumbarFlexionRotation"
+    ]
+  },
+  {
+    "id": "overhead-hold-with-load",
+    "name": "Overhead Hold with Load",
+    "muscleGroup": "Middle delts",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps",
+      "Abs",
+      "Upper back"
+    ],
+    "stressTags": [
+      "cervicalTrapCompression",
+      "overheadShoulderLoad"
+    ]
+  },
+  {
+    "id": "parallel-bar-support-hold",
+    "name": "Parallel Support Hold (chairs or parallel bars)",
+    "muscleGroup": "Triceps",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Chest",
+      "Middle delts",
+      "Abs"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "parralel-bar-dips",
+    "name": "Parallel Bar Dips",
+    "muscleGroup": "Chest",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Triceps"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "pause-squat",
+    "name": "Pause Squat",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Abs",
+      "Calves"
+    ],
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "pendlay-row",
+    "name": "Pendlay Row",
+    "muscleGroup": "Upper back",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Biceps",
+      "Rear delts",
+      "Abs",
+      "Triceps"
+    ],
+    "stressTags": [
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "pendulum-squat-v-squat",
+    "name": "Pendulum Squat",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Abs"
+    ],
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "pike-push-up",
+    "name": "Pike Push-Up",
+    "muscleGroup": "Front delts",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Chest",
+      "Triceps",
+      "Abs"
+    ],
+    "stressTags": [
+      "wristExtensionLoad"
+    ]
+  },
+  {
+    "id": "pilates-mermaid",
+    "name": "Mermaid",
+    "muscleGroup": "Abs",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Lats",
+      "Middle delts"
+    ],
+    "role": "stretch",
+    "stressTags": []
+  },
+  {
+    "id": "pistol-squat",
+    "name": "Pistol Squat",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Adductors",
+      "Calves",
+      "Abs"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "plate-forward-lunge",
+    "name": "Plate Forward Lunge",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Weight Plate",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "plate-front-raise",
+    "name": "Plate Front Raise",
+    "muscleGroup": "Front delts",
+    "equipment": "Weight Plate",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Abs"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "plate-pinch",
+    "name": "One-Hand Plate Hold",
+    "muscleGroup": "Forearms",
+    "equipment": "Weight Plate",
+    "kind": "strength",
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "plyometric-kettlebell-push-up",
+    "name": "Plyo Kettlebell Pushups",
+    "muscleGroup": "Chest",
+    "equipment": "Kettlebell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Triceps",
+      "Abs"
+    ],
+    "stressTags": [
+      "highImpactLower"
+    ]
+  },
+  {
+    "id": "plyometric-push-up-test",
+    "name": "Plyometric Push-Up Test (hands off the floor)",
+    "muscleGroup": "Chest",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Triceps",
+      "Middle delts",
+      "Abs"
+    ],
+    "stressTags": [
+      "wristExtensionLoad"
+    ]
+  },
+  {
+    "id": "pogo-hops",
+    "name": "Pogo Hops",
+    "muscleGroup": "Calves",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Quadriceps"
+    ],
+    "stressTags": [
+      "ankleDorsiflexionAchilles",
+      "highImpactLower"
+    ]
+  },
+  {
+    "id": "power-clean",
+    "name": "Power Clean - no overhead press",
+    "muscleGroup": "Olympic",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Quadriceps",
+      "Upper back",
+      "Abs",
+      "Front delts",
+      "Lats",
+      "Triceps"
+    ],
+    "stressTags": [
+      "cervicalTrapCompression",
+      "overheadShoulderLoad"
+    ]
+  },
+  {
+    "id": "press-sit-up",
+    "name": "Press Sit-Up",
+    "muscleGroup": "Abs",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Front delts",
+      "Triceps"
+    ],
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "hipFlexorLoad",
+      "lumbarFlexionRotation"
+    ]
+  },
+  {
+    "id": "prone-lateral-raises",
+    "name": "Prone Lateral Raises",
+    "muscleGroup": "Middle delts",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "prone-press-up-spinal-extension",
+    "name": "Spinal Extension Mobility (prone press-up)",
+    "muscleGroup": "Lower back",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Abs"
+    ],
+    "role": "warmup",
+    "stressTags": [
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "prone-y-t-raises",
+    "name": "Prone Y-T Raises",
+    "muscleGroup": "Upper back",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Rear delts"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "prying-goblet-squat",
+    "name": "Prying Goblet Squat",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Kettlebell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Abs"
+    ],
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "push-jerk",
+    "name": "Push Jerk",
+    "muscleGroup": "Olympic",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Quadriceps",
+      "Triceps",
+      "Upper back",
+      "Glutes",
+      "Abs"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "push-up-plus",
+    "name": "Push-Up Plus on the Floor: Repetitions",
+    "muscleGroup": "Chest",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Triceps",
+      "Abs"
+    ],
+    "stressTags": [
+      "wristExtensionLoad"
+    ]
+  },
+  {
+    "id": "quadruped-bent-knee-hip-extension",
+    "name": "Quadruped Bent-Knee Hip Extension",
+    "muscleGroup": "Glutes",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Hamstrings",
+      "Abs",
+      "Lower back"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "quadruped-thoracic-rotation",
+    "name": "Quadruped Thoracic Rotation",
+    "muscleGroup": "Abs",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Upper back"
+    ],
+    "role": "warmup",
+    "stressTags": [
+      "lumbarFlexionRotation"
+    ]
+  },
+  {
+    "id": "reverse-grip-barbell-bench-press",
+    "name": "Reverse-Grip Barbell Bench Press",
+    "muscleGroup": "Chest",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps",
+      "Middle delts",
+      "Biceps"
+    ],
+    "stressTags": [
+      "anteriorShoulderStress",
+      "wristExtensionLoad"
+    ]
+  },
+  {
+    "id": "reverse-grip-barbell-curl",
+    "name": "Reverse Grip Barbell Curl",
+    "muscleGroup": "Forearms",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Biceps"
+    ],
+    "stressTags": [
+      "elbowFlexionShear",
+      "wristExtensionLoad"
+    ]
+  },
+  {
+    "id": "reverse-grip-incline-push-up",
+    "name": "Incline Push-Up Reverse Grip",
+    "muscleGroup": "Chest",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Triceps",
+      "Middle delts"
+    ],
+    "stressTags": [
+      "wristExtensionLoad"
+    ]
+  },
+  {
+    "id": "reverse-grip-tricep-pushdown",
+    "name": "Reverse-Grip Tricep Pushdown",
+    "muscleGroup": "Triceps",
+    "equipment": "Cable",
+    "kind": "strength",
+    "stressTags": []
+  },
+  {
+    "id": "reverse-hack-squat",
+    "name": "Reverse Hack Squat",
+    "muscleGroup": "Glutes",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Hamstrings",
+      "Calves",
+      "Abs"
+    ],
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion",
+      "lumbarAxialCompression"
+    ]
+  },
+  {
+    "id": "reverse-hyperextension",
+    "name": "Reverse Hyperextension",
+    "muscleGroup": "Glutes",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Hamstrings",
+      "Abs"
+    ],
+    "stressTags": [
+      "lumbarHyperextension",
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "rkc-plank",
+    "name": "RKC Plank",
+    "muscleGroup": "Abs",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Middle delts"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "roman-chair-45-degree-side-bend",
+    "name": "45° Roman Chair Side Bend (oblique hyperextension)",
+    "muscleGroup": "Abs",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Lower back"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "lumbarHyperextension",
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "romanian-deadlift-hamstring-sweeps",
+    "name": "Romanian Deadlift Hamstring Sweeps",
+    "muscleGroup": "Hamstrings",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Calves",
+      "Abs",
+      "Adductors"
+    ],
+    "role": "warmup",
+    "stressTags": [
+      "cervicalTrapCompression",
+      "lumbarAxialCompression",
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "rowing-intervals",
+    "name": "Rowing Intervals",
+    "muscleGroup": "Cardio",
+    "equipment": "Rowing Machine",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Lats",
+      "Glutes",
+      "Hamstrings",
+      "Biceps",
+      "Middle delts",
+      "Upper back"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "rowing-sprint",
+    "name": "Rowing Sprint",
+    "muscleGroup": "Cardio",
+    "equipment": "Rowing Machine",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Lats",
+      "Hamstrings",
+      "Biceps",
+      "Upper back",
+      "Middle delts",
+      "Forearms"
+    ],
+    "stressTags": [
+      "highImpactLower"
+    ]
+  },
+  {
+    "id": "running-cooldown",
+    "name": "Running Cooldown",
+    "muscleGroup": "Cardio",
+    "equipment": "Outdoor / Treadmill",
+    "kind": "cardio",
+    "secondaryMuscles": [
+      "Calves",
+      "Quadriceps",
+      "Hamstrings",
+      "Glutes"
+    ],
+    "stressTags": [
+      "highImpactLower"
+    ]
+  },
+  {
+    "id": "running-intervals",
+    "name": "Running Intervals",
+    "muscleGroup": "Cardio",
+    "equipment": "Outdoor / Treadmill",
+    "kind": "cardio",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Glutes",
+      "Calves",
+      "Hamstrings",
+      "Abs"
+    ],
+    "stressTags": [
+      "highImpactLower"
+    ]
+  },
+  {
+    "id": "scapular-pull-up",
+    "name": "Scapular Pull-up",
+    "muscleGroup": "Lats",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Upper back"
+    ],
+    "stressTags": [
+      "elbowFlexionShear",
+      "overheadShoulderLoad"
+    ]
+  },
+  {
+    "id": "seal-row",
+    "name": "Seal Row",
+    "muscleGroup": "Upper back",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Biceps",
+      "Rear delts"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "seated-ankle-circles",
+    "name": "Seated Ankle Circles",
+    "muscleGroup": "Calves",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "role": "warmup",
+    "stressTags": [
+      "ankleDorsiflexionAchilles"
+    ]
+  },
+  {
+    "id": "seated-barbell-military-press",
+    "name": "Seated Barbell Military Press",
+    "muscleGroup": "Front delts",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps",
+      "Upper back"
+    ],
+    "stressTags": [
+      "cervicalTrapCompression",
+      "lumbarAxialCompression",
+      "overheadShoulderLoad"
+    ]
+  },
+  {
+    "id": "seated-chin-tuck-neck-retraction",
+    "name": "Seated Chin Tuck / Neck Retraction",
+    "muscleGroup": "Neck",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "role": "warmup",
+    "stressTags": [
+      "cervicalTrapCompression"
+    ]
+  },
+  {
+    "id": "seated-dumbbell-curl",
+    "name": "Seated Dumbbell Curl",
+    "muscleGroup": "Biceps",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Forearms"
+    ],
+    "stressTags": [
+      "elbowFlexionShear"
+    ]
+  },
+  {
+    "id": "seated-hip-rotation-range-test",
+    "name": "Seated Hip Rotation (internal/external rotation range)",
+    "muscleGroup": "Glutes",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Adductors"
+    ],
+    "role": "warmup",
+    "stressTags": []
+  },
+  {
+    "id": "seated-lateral-neck-flexion-hold",
+    "name": "Seated Lateral Neck Flexion (Hold)",
+    "muscleGroup": "Neck",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Upper back"
+    ],
+    "role": "stretch",
+    "stressTags": [
+      "cervicalTrapCompression"
+    ]
+  },
+  {
+    "id": "seated-machine-lateral-raise-elbow-pads",
+    "name": "Seated Machine Lateral Raise with Elbow Pads",
+    "muscleGroup": "Middle delts",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "seated-pelvic-tilt-anterior-posterior",
+    "name": "Seated Pelvic Tilt (Anterior / Posterior)",
+    "muscleGroup": "Abs",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Lower back",
+      "Glutes"
+    ],
+    "role": "warmup",
+    "stressTags": []
+  },
+  {
+    "id": "seated-shoulder-rolls-scapular-retraction",
+    "name": "Seated Scapular Retraction",
+    "muscleGroup": "Upper back",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Middle delts"
+    ],
+    "role": "warmup",
+    "stressTags": []
+  },
+  {
+    "id": "seated-thoracic-extension-chest-opener",
+    "name": "Seated Thoracic Extension (Chest Opener)",
+    "muscleGroup": "Upper back",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "role": "warmup",
+    "stressTags": []
+  },
+  {
+    "id": "seated-wrist-extensor-stretch",
+    "name": "Seated Wrist Extensor Stretch",
+    "muscleGroup": "Forearms",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "role": "stretch",
+    "stressTags": []
+  },
+  {
+    "id": "seated-wrist-flexor-stretch",
+    "name": "Seated Wrist Flexor Stretch",
+    "muscleGroup": "Forearms",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "role": "stretch",
+    "stressTags": []
+  },
+  {
+    "id": "selectorized-overhead-press-machine",
+    "name": "Selectorized Overhead Press Machine",
+    "muscleGroup": "Front delts",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps"
+    ],
+    "stressTags": [
+      "cervicalTrapCompression",
+      "overheadShoulderLoad"
+    ]
+  },
+  {
+    "id": "selectorized-torso-rotation-machine",
+    "name": "Selectorized Torso Rotation Machine",
+    "muscleGroup": "Abs",
+    "equipment": "Machine",
+    "kind": "strength",
+    "stressTags": [
+      "lumbarFlexionRotation"
+    ]
+  },
+  {
+    "id": "shadow-boxing",
+    "name": "Shadow Boxing",
+    "muscleGroup": "Cardio",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Triceps",
+      "Abs",
+      "Chest",
+      "Biceps",
+      "Forearms",
+      "Upper back"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "shoulder-width-neutral-grip-bar-lat-pulldown",
+    "name": "Shoulder-Width Neutral-Grip Bar Lat Pulldown",
+    "muscleGroup": "Lats",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Biceps",
+      "Upper back",
+      "Rear delts"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "side-plank-lateral-raise",
+    "name": "Side Plank Lateral Raise",
+    "muscleGroup": "Middle delts",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Abs",
+      "Glutes"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "single-arm-cable-fly",
+    "name": "Single-Arm Cable Fly",
+    "muscleGroup": "Chest",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Triceps",
+      "Abs"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "single-arm-dumbbell-bench-press",
+    "name": "One Arm Dumbbell Bench Press",
+    "muscleGroup": "Chest",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Triceps"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "anteriorShoulderStress"
+    ]
+  },
+  {
+    "id": "single-arm-dumbbell-overhead-press",
+    "name": "Single-Arm Dumbbell Overhead Press",
+    "muscleGroup": "Front delts",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps",
+      "Abs",
+      "Upper back"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "cervicalTrapCompression",
+      "overheadShoulderLoad"
+    ]
+  },
+  {
+    "id": "single-arm-dumbbell-snatch",
+    "name": "Single-Arm DB Snatch",
+    "muscleGroup": "Olympic",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Quadriceps",
+      "Hamstrings",
+      "Rear delts"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "single-arm-incline-lateral-raise",
+    "name": "One-Arm Incline Lateral Raise",
+    "muscleGroup": "Middle delts",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Chest"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "single-arm-kettlebell-military-press-to-side",
+    "name": "One-Arm Kettlebell Military Press To Side",
+    "muscleGroup": "Front delts",
+    "equipment": "Kettlebell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps",
+      "Upper back",
+      "Forearms"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "cervicalTrapCompression",
+      "lumbarAxialCompression",
+      "overheadShoulderLoad"
+    ]
+  },
+  {
+    "id": "single-arm-landmine-press",
+    "name": "Single-Arm Landmine Press",
+    "muscleGroup": "Front delts",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Abs",
+      "Upper back",
+      "Triceps"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "single-arm-landmine-row",
+    "name": "Bent Over One-Arm Long Bar Row",
+    "muscleGroup": "Lats",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Biceps",
+      "Upper back",
+      "Lower back"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "single-arm-lat-pulldown",
+    "name": "Single-Arm Lat Pulldown",
+    "muscleGroup": "Lats",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Biceps",
+      "Rear delts",
+      "Upper back",
+      "Abs",
+      "Forearms"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "single-arm-overhead-cable-extension",
+    "name": "Single-Arm Overhead Cable Extension",
+    "muscleGroup": "Triceps",
+    "equipment": "Cable",
+    "kind": "strength",
+    "isUnilateral": true,
+    "stressTags": [
+      "cervicalTrapCompression",
+      "overheadShoulderLoad"
+    ]
+  },
+  {
+    "id": "single-arm-reverse-pec-deck",
+    "name": "Single-Arm Reverse Pec Deck",
+    "muscleGroup": "Rear delts",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "single-arm-tricep-extension",
+    "name": "Single-Arm Tricep Extension",
+    "muscleGroup": "Triceps",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "isUnilateral": true,
+    "stressTags": [
+      "elbowFlexionShear"
+    ]
+  },
+  {
+    "id": "single-leg-back-extension",
+    "name": "Single-Leg Back Extension",
+    "muscleGroup": "Glutes",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Hamstrings",
+      "Lower back"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "lumbarHyperextension",
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "single-leg-balance",
+    "name": "Single-Leg Balance (Ankle Proprioception)",
+    "muscleGroup": "Glutes",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Calves",
+      "Abs",
+      "Hamstrings",
+      "Adductors"
+    ],
+    "isUnilateral": true,
+    "role": "warmup",
+    "stressTags": []
+  },
+  {
+    "id": "single-leg-balance-reach",
+    "name": "Single-Leg Balance Reach",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Abs",
+      "Calves",
+      "Hamstrings"
+    ],
+    "isUnilateral": true,
+    "role": "warmup",
+    "stressTags": []
+  },
+  {
+    "id": "single-leg-barbell-squat",
+    "name": "One Leg Barbell Squat",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Adductors",
+      "Hamstrings"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion",
+      "lumbarAxialCompression"
+    ]
+  },
+  {
+    "id": "single-leg-bound",
+    "name": "Single-Leg Bound",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Calves"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "highImpactLower"
+    ]
+  },
+  {
+    "id": "single-leg-dumbbell-romanian-deadlift",
+    "name": "Single-Leg Dumbbell Romanian Deadlift",
+    "muscleGroup": "Hamstrings",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Abs",
+      "Calves"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "cervicalTrapCompression",
+      "lumbarAxialCompression",
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "single-leg-glute-bridge",
+    "name": "Single Leg Glute Bridge",
+    "muscleGroup": "Glutes",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Hamstrings",
+      "Abs"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "single-leg-hip-thrust",
+    "name": "Single-Leg Hip Thrust",
+    "muscleGroup": "Glutes",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Hamstrings",
+      "Quadriceps",
+      "Abs"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "single-leg-hop",
+    "name": "Single-Leg Hop",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Calves"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "highImpactLower"
+    ]
+  },
+  {
+    "id": "single-leg-kettlebell-romanian-deadlift-deficit",
+    "name": "Single-Leg Kettlebell Romanian Deadlift (Deficit)",
+    "muscleGroup": "Hamstrings",
+    "equipment": "Kettlebell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Abs",
+      "Calves"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "cervicalTrapCompression",
+      "lumbarAxialCompression",
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "single-leg-press",
+    "name": "Single-Leg Press",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Calves",
+      "Abs"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "single-leg-standing-calf-raise",
+    "name": "Single-Leg Standing Calf Raise",
+    "muscleGroup": "Calves",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "isUnilateral": true,
+    "stressTags": [
+      "ankleDorsiflexionAchilles",
+      "lumbarAxialCompression"
+    ]
+  },
+  {
+    "id": "single-leg-step-down",
+    "name": "Single-Leg Step-Down",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Abs",
+      "Hamstrings"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "single-legged-romanian-deadlifts",
+    "name": "Single Legged Romanian Deadlifts",
+    "muscleGroup": "Glutes",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Hamstrings",
+      "Abs"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "sissy-squat",
+    "name": "Sissy Squat",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Abs",
+      "Calves"
+    ],
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "skater-bound",
+    "name": "Skater Bound",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Calves",
+      "Abs"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "highImpactLower"
+    ]
+  },
+  {
+    "id": "ski-erg",
+    "name": "Ski Erg",
+    "muscleGroup": "Cardio",
+    "equipment": "Machine",
+    "kind": "cardio",
+    "secondaryMuscles": [
+      "Lats",
+      "Abs",
+      "Triceps",
+      "Middle delts",
+      "Chest",
+      "Quadriceps",
+      "Glutes",
+      "Upper back"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "sled-pull",
+    "name": "Sled Pull",
+    "muscleGroup": "Lats",
+    "equipment": "Sled",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Biceps",
+      "Quadriceps",
+      "Glutes",
+      "Hamstrings",
+      "Abs",
+      "Forearms",
+      "Calves"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "sled-push",
+    "name": "Sled Push",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Sled",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Calves",
+      "Abs"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "slider-adductor-slide",
+    "name": "Adductor Slide (slider adduction test)",
+    "muscleGroup": "Adductors",
+    "equipment": "Slider",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Abs"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "slider-leg-curl",
+    "name": "Slider Leg Curl",
+    "muscleGroup": "Hamstrings",
+    "equipment": "Slider",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Calves",
+      "Abs"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "smith-machine-bench-press",
+    "name": "Smith Machine Bench Press",
+    "muscleGroup": "Chest",
+    "equipment": "Smith Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps",
+      "Middle delts"
+    ],
+    "stressTags": [
+      "anteriorShoulderStress"
+    ]
+  },
+  {
+    "id": "smith-machine-bent-over-row",
+    "name": "Smith Machine Bent-Over Row",
+    "muscleGroup": "Upper back",
+    "equipment": "Smith Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Biceps",
+      "Rear delts",
+      "Abs",
+      "Forearms"
+    ],
+    "stressTags": [
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "smith-machine-bulgarian-split-squat",
+    "name": "Smith Machine Bulgarian Split Squat (rear foot on bench)",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Smith Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Adductors",
+      "Calves",
+      "Abs"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "smith-machine-calf-raise",
+    "name": "Smith Machine Calf Raise",
+    "muscleGroup": "Calves",
+    "equipment": "Smith Machine",
+    "kind": "strength",
+    "stressTags": [
+      "ankleDorsiflexionAchilles"
+    ]
+  },
+  {
+    "id": "smith-machine-close-grip-bench-press",
+    "name": "Smith Machine Close Grip Bench Press",
+    "muscleGroup": "Triceps",
+    "equipment": "Smith Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Chest"
+    ],
+    "stressTags": [
+      "anteriorShoulderStress",
+      "wristExtensionLoad"
+    ]
+  },
+  {
+    "id": "smith-machine-decline-bench-press",
+    "name": "Smith Machine Decline Bench Press",
+    "muscleGroup": "Chest",
+    "equipment": "Smith Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Triceps"
+    ],
+    "stressTags": [
+      "anteriorShoulderStress"
+    ]
+  },
+  {
+    "id": "smith-machine-front-squat",
+    "name": "Smith Machine Front Squat",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Smith Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Abs",
+      "Calves",
+      "Adductors"
+    ],
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion",
+      "lumbarAxialCompression"
+    ]
+  },
+  {
+    "id": "smith-machine-incline-bench-press",
+    "name": "Smith Machine Incline Bench Press",
+    "muscleGroup": "Chest",
+    "equipment": "Smith Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Triceps"
+    ],
+    "stressTags": [
+      "anteriorShoulderStress"
+    ]
+  },
+  {
+    "id": "smith-machine-overhead-press",
+    "name": "Smith Machine Overhead Press",
+    "muscleGroup": "Front delts",
+    "equipment": "Smith Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps"
+    ],
+    "stressTags": [
+      "cervicalTrapCompression",
+      "overheadShoulderLoad"
+    ]
+  },
+  {
+    "id": "smith-machine-seated-overhead-press",
+    "name": "Smith Machine Seated Overhead Press",
+    "muscleGroup": "Front delts",
+    "equipment": "Smith Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps",
+      "Abs"
+    ],
+    "stressTags": [
+      "cervicalTrapCompression",
+      "overheadShoulderLoad"
+    ]
+  },
+  {
+    "id": "smith-machine-single-arm-shoulder-press-seated-side-on",
+    "name": "Single-Arm Smith Machine Shoulder Press (seated, side-on)",
+    "muscleGroup": "Front delts",
+    "equipment": "Smith Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "overheadShoulderLoad"
+    ]
+  },
+  {
+    "id": "smith-machine-squat",
+    "name": "Smith Machine Squat",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Smith Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Abs",
+      "Calves"
+    ],
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "smith-machine-standing-shrugs",
+    "name": "Smith Machine Standing Shrugs",
+    "muscleGroup": "Upper back",
+    "equipment": "Smith Machine",
+    "kind": "strength",
+    "stressTags": []
+  },
+  {
+    "id": "smith-machine-sumo-romanian-deadlift",
+    "name": "Smith Machine Sumo Romanian Deadlift",
+    "muscleGroup": "Glutes",
+    "equipment": "Smith Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Hamstrings"
+    ],
+    "stressTags": [
+      "cervicalTrapCompression",
+      "deepHipFlexionAdduction",
+      "lumbarAxialCompression",
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "snap-down-landing",
+    "name": "Snap-Down Landing",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Calves"
+    ],
+    "stressTags": [
+      "highImpactLower"
+    ]
+  },
+  {
+    "id": "snatch-grip-deadlift",
+    "name": "Snatch-Grip Deadlift",
+    "muscleGroup": "Olympic",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Hamstrings",
+      "Glutes",
+      "Lats",
+      "Upper back",
+      "Abs",
+      "Forearms",
+      "Quadriceps"
+    ],
+    "stressTags": [
+      "cervicalTrapCompression",
+      "lumbarAxialCompression",
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "snatch-grip-high-pull",
+    "name": "Snatch-Grip High Pull",
+    "muscleGroup": "Olympic",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back",
+      "Middle delts",
+      "Glutes",
+      "Hamstrings",
+      "Quadriceps",
+      "Lats"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "snatch-pull",
+    "name": "Snatch Pull",
+    "muscleGroup": "Olympic",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back",
+      "Glutes",
+      "Quadriceps",
+      "Hamstrings",
+      "Lats",
+      "Abs",
+      "Forearms"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "spider-curl",
+    "name": "Spider Curl",
+    "muscleGroup": "Biceps",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Forearms"
+    ],
+    "stressTags": [
+      "elbowFlexionShear"
+    ]
+  },
+  {
+    "id": "spiderman-stretch",
+    "name": "Spiderman Stretch",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Hamstrings"
+    ],
+    "role": "stretch",
+    "stressTags": []
+  },
+  {
+    "id": "split-jerk",
+    "name": "Split Jerk",
+    "muscleGroup": "Olympic",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Middle delts",
+      "Triceps",
+      "Glutes",
+      "Upper back",
+      "Abs"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "split-squat-isometric-hold",
+    "name": "Split Squat Isometric Hold",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Abs",
+      "Calves"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "squat-thrusts",
+    "name": "Squat Thrusts",
+    "muscleGroup": "Cardio",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Glutes",
+      "Abs",
+      "Middle delts"
+    ],
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "squat-to-calf-raise",
+    "name": "Squat to Calf Raise",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Calves",
+      "Glutes",
+      "Hamstrings"
+    ],
+    "stressTags": [
+      "ankleDorsiflexionAchilles",
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "stability-ball-feet-elevated-push-up",
+    "name": "Push-Ups Feet On Exercise Ball",
+    "muscleGroup": "Chest",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Triceps",
+      "Abs"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "stability-ball-leg-curl",
+    "name": "Stability Ball Leg Curl",
+    "muscleGroup": "Hamstrings",
+    "equipment": "Stability Ball",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Calves",
+      "Abs"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "standing-alternating-dumbbell-overhead-press",
+    "name": "Standing Alternating Dumbbell Press",
+    "muscleGroup": "Front delts",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "standing-cable-chop",
+    "name": "Standing Cable Chop",
+    "muscleGroup": "Abs",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Quadriceps",
+      "Glutes"
+    ],
+    "stressTags": [
+      "lumbarFlexionRotation"
+    ]
+  },
+  {
+    "id": "standing-cable-hip-abduction",
+    "name": "Standing Cable Hip Abduction",
+    "muscleGroup": "Abductors",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Abs",
+      "Quadriceps"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "standing-calf-raise-machine-shrug",
+    "name": "Shrug on a standing calf raise machine",
+    "muscleGroup": "Upper back",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Rear delts"
+    ],
+    "stressTags": [
+      "ankleDorsiflexionAchilles",
+      "cervicalTrapCompression",
+      "lumbarAxialCompression"
+    ]
+  },
+  {
+    "id": "standing-dumbbell-overhead-press",
+    "name": "Standing Dumbbell Press",
+    "muscleGroup": "Front delts",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "standing-neutral-grip-dumbbell-overhead-press",
+    "name": "Standing Palms-In Dumbbell Press",
+    "muscleGroup": "Front delts",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "standing-wall-shoulder-opening-stretch",
+    "name": "Standing Wall Shoulder Opening Stretch",
+    "muscleGroup": "Middle delts",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Chest"
+    ],
+    "role": "stretch",
+    "stressTags": []
+  },
+  {
+    "id": "steady-state-ride",
+    "name": "Steady State Ride",
+    "muscleGroup": "Cardio",
+    "equipment": "Stationary Bike",
+    "kind": "cardio",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Glutes",
+      "Hamstrings",
+      "Calves",
+      "Abs"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "step-down-to-balance",
+    "name": "Step-Down to Balance",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "step-up",
+    "name": "Step Up",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Calves"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "straight-arm-rope-pulldown-light",
+    "name": "Straight Arm Rope Pulldown (Light)",
+    "muscleGroup": "Lats",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Rear delts",
+      "Abs",
+      "Triceps"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "straight-bar-bench-mid-row",
+    "name": "Straight Bar Bench Mid Rows",
+    "muscleGroup": "Upper back",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Biceps",
+      "Rear delts",
+      "Lower back"
+    ],
+    "stressTags": [
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "supermans",
+    "name": "Supermans",
+    "muscleGroup": "Lower back",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings"
+    ],
+    "stressTags": [
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "supine-overhead-shoulder-flexion-test",
+    "name": "Supine Shoulder Flexion (arms overhead to the floor)",
+    "muscleGroup": "Lats",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Abs"
+    ],
+    "role": "warmup",
+    "stressTags": [
+      "cervicalTrapCompression",
+      "overheadShoulderLoad"
+    ]
+  },
+  {
+    "id": "suspension-assisted-hip-hinge",
+    "name": "Suspension Assisted Hip Hinge",
+    "muscleGroup": "Glutes",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Hamstrings",
+      "Lower back"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "suspension-assisted-jump-squat",
+    "name": "Suspension Assisted Jump Squat",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Calves",
+      "Abs"
+    ],
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion",
+      "highImpactLower"
+    ]
+  },
+  {
+    "id": "suspension-assisted-lateral-lunge",
+    "name": "Suspension Assisted Lateral Lunge",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Adductors",
+      "Hamstrings",
+      "Abs"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "suspension-assisted-reverse-lunge",
+    "name": "Suspension Assisted Reverse Lunge",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Calves",
+      "Abs"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "suspension-assisted-single-leg-hinge",
+    "name": "Suspension Assisted Single-Leg Hinge",
+    "muscleGroup": "Glutes",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Hamstrings",
+      "Lower back"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "suspension-assisted-single-leg-squat",
+    "name": "Suspension Assisted Single-Leg Squat",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Calves"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "suspension-atomic-push-up",
+    "name": "Suspension Atomic Push-Up",
+    "muscleGroup": "Chest",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Abs",
+      "Triceps",
+      "Middle delts"
+    ],
+    "stressTags": [
+      "wristExtensionLoad"
+    ]
+  },
+  {
+    "id": "suspension-biceps-curl",
+    "name": "Suspension Biceps Curl",
+    "muscleGroup": "Biceps",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Forearms",
+      "Abs"
+    ],
+    "stressTags": [
+      "elbowFlexionShear"
+    ]
+  },
+  {
+    "id": "suspension-body-saw",
+    "name": "Suspension Body Saw",
+    "muscleGroup": "Abs",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Lats"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "suspension-burpee",
+    "name": "Suspension Burpee",
+    "muscleGroup": "Cardio",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Glutes",
+      "Chest",
+      "Triceps",
+      "Middle delts",
+      "Abs"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "highImpactLower",
+      "lumbarFlexionRotation",
+      "wristExtensionLoad"
+    ]
+  },
+  {
+    "id": "suspension-chest-fly",
+    "name": "Suspension Chest Fly",
+    "muscleGroup": "Chest",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Biceps",
+      "Abs"
+    ],
+    "stressTags": [
+      "anteriorShoulderStress"
+    ]
+  },
+  {
+    "id": "suspension-chest-press",
+    "name": "Suspension Chest Press",
+    "muscleGroup": "Chest",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Triceps",
+      "Middle delts",
+      "Abs"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "suspension-chest-stretch",
+    "name": "Suspension Chest Stretch",
+    "muscleGroup": "Chest",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Middle delts"
+    ],
+    "role": "stretch",
+    "stressTags": []
+  },
+  {
+    "id": "suspension-clock-press",
+    "name": "Suspension Clock Press",
+    "muscleGroup": "Chest",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Triceps",
+      "Abs"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "suspension-crossing-balance-lunge",
+    "name": "Suspension Crossing Balance Lunge",
+    "muscleGroup": "Glutes",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Hamstrings",
+      "Calves",
+      "Abs"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "suspension-face-pull",
+    "name": "Suspension Face Pull",
+    "muscleGroup": "Rear delts",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Upper back",
+      "Biceps",
+      "Abs"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "suspension-feet-elevated-push-up",
+    "name": "Suspension Feet-Elevated Push-Up",
+    "muscleGroup": "Chest",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Triceps",
+      "Middle delts",
+      "Abs"
+    ],
+    "stressTags": [
+      "wristExtensionLoad"
+    ]
+  },
+  {
+    "id": "suspension-half-kneeling-hip-flexor-stretch",
+    "name": "Suspension Half-Kneeling Hip Flexor Stretch",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Abs"
+    ],
+    "role": "stretch",
+    "stressTags": [
+      "hipFlexorLoad"
+    ]
+  },
+  {
+    "id": "suspension-hamstring-curl",
+    "name": "Suspension Hamstring Curl",
+    "muscleGroup": "Hamstrings",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Abs"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "suspension-hamstring-stretch",
+    "name": "Suspension Hamstring Stretch",
+    "muscleGroup": "Hamstrings",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Calves"
+    ],
+    "role": "stretch",
+    "stressTags": []
+  },
+  {
+    "id": "suspension-high-plank",
+    "name": "Suspension High Plank",
+    "muscleGroup": "Abs",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Middle delts"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "suspension-hip-press",
+    "name": "Suspension Hip Press",
+    "muscleGroup": "Glutes",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Hamstrings",
+      "Abs",
+      "Lower back"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "suspension-i-raise",
+    "name": "Suspension I Raise",
+    "muscleGroup": "Middle delts",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Upper back",
+      "Abs"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "suspension-inverted-biceps-curl",
+    "name": "Suspension Inverted Biceps Curl",
+    "muscleGroup": "Biceps",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Forearms"
+    ],
+    "stressTags": [
+      "elbowFlexionShear"
+    ]
+  },
+  {
+    "id": "suspension-inverted-row",
+    "name": "Suspension Inverted Row",
+    "muscleGroup": "Upper back",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Biceps",
+      "Rear delts",
+      "Forearms",
+      "Abs"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "suspension-inverted-shoulder-press",
+    "name": "Suspension Inverted Shoulder Press",
+    "muscleGroup": "Front delts",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Triceps",
+      "Chest",
+      "Upper back",
+      "Abs"
+    ],
+    "stressTags": [
+      "overheadShoulderLoad"
+    ]
+  },
+  {
+    "id": "suspension-knee-tuck",
+    "name": "Suspension Knee Tuck",
+    "muscleGroup": "Abs",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Rear delts"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "suspension-kneeling-rollout",
+    "name": "Suspension Kneeling Rollout",
+    "muscleGroup": "Abs",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Lats",
+      "Rear delts"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "suspension-kneeling-triceps-extension",
+    "name": "Suspension Kneeling Triceps Extension",
+    "muscleGroup": "Triceps",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Abs",
+      "Lower back"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "suspension-lunge",
+    "name": "Suspension Lunge",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Abs"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "suspension-mountain-climber",
+    "name": "Suspension Mountain Climber",
+    "muscleGroup": "Abs",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Quadriceps"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "suspension-pike",
+    "name": "Suspension Pike",
+    "muscleGroup": "Abs",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Rear delts",
+      "Triceps"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "suspension-power-pull",
+    "name": "Suspension Power Pull",
+    "muscleGroup": "Lats",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Upper back",
+      "Biceps",
+      "Abs",
+      "Rear delts"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "suspension-resisted-rotation",
+    "name": "Suspension Resisted Rotation",
+    "muscleGroup": "Abs",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Lats",
+      "Middle delts"
+    ],
+    "stressTags": [
+      "lumbarFlexionRotation"
+    ]
+  },
+  {
+    "id": "suspension-reverse-biceps-curl",
+    "name": "Suspension Reverse Biceps Curl",
+    "muscleGroup": "Biceps",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Forearms",
+      "Abs"
+    ],
+    "stressTags": [
+      "elbowFlexionShear"
+    ]
+  },
+  {
+    "id": "suspension-row",
+    "name": "Suspension Row",
+    "muscleGroup": "Upper back",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Biceps",
+      "Rear delts",
+      "Abs"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "suspension-shoulder-scarecrow",
+    "name": "Suspension Shoulder Scarecrow",
+    "muscleGroup": "Rear delts",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Upper back",
+      "Biceps",
+      "Abs"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "suspension-side-plank",
+    "name": "Suspension Side Plank",
+    "muscleGroup": "Abs",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Lower back",
+      "Glutes"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "suspension-single-arm-biceps-curl",
+    "name": "Suspension Single-Arm Biceps Curl",
+    "muscleGroup": "Biceps",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Forearms",
+      "Rear delts",
+      "Abs"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "elbowFlexionShear"
+    ]
+  },
+  {
+    "id": "suspension-single-arm-chest-press",
+    "name": "Suspension Single-Arm Chest Press",
+    "muscleGroup": "Chest",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Triceps",
+      "Middle delts",
+      "Abs"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "suspension-single-arm-row",
+    "name": "Suspension Single-Arm Row",
+    "muscleGroup": "Lats",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Biceps",
+      "Rear delts",
+      "Upper back",
+      "Abs",
+      "Forearms"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "suspension-single-leg-chest-press",
+    "name": "Suspension Single-Leg Chest Press",
+    "muscleGroup": "Chest",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Triceps",
+      "Abs"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "suspension-split-fly",
+    "name": "Suspension Split Fly",
+    "muscleGroup": "Rear delts",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Lats",
+      "Upper back",
+      "Abs"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "suspension-sprinter-start",
+    "name": "Suspension Sprinter Start",
+    "muscleGroup": "Glutes",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Hamstrings",
+      "Calves",
+      "Abs"
+    ],
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "suspension-squat",
+    "name": "Suspension Squat",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings"
+    ],
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "suspension-squat-row",
+    "name": "Suspension Squat Row",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Upper back",
+      "Glutes",
+      "Biceps",
+      "Rear delts"
+    ],
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "suspension-standing-triceps-extension",
+    "name": "Suspension Standing Triceps Extension",
+    "muscleGroup": "Triceps",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Abs",
+      "Middle delts",
+      "Chest",
+      "Lats"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "suspension-t-fly",
+    "name": "Suspension T Fly",
+    "muscleGroup": "Rear delts",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Upper back",
+      "Abs"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "suspension-w-fly",
+    "name": "Suspension W Fly",
+    "muscleGroup": "Rear delts",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Upper back",
+      "Lats"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "suspension-y-raise",
+    "name": "Suspension Y Raise",
+    "muscleGroup": "Rear delts",
+    "equipment": "Suspension Straps",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Upper back",
+      "Abs"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "swim-kick-drill",
+    "name": "Swim Kick Drill",
+    "muscleGroup": "Cardio",
+    "equipment": "Bodyweight",
+    "kind": "cardio",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Glutes",
+      "Hamstrings",
+      "Abs",
+      "Calves",
+      "Lats",
+      "Middle delts"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "swim-pull-drill",
+    "name": "Swim Pull Drill",
+    "muscleGroup": "Cardio",
+    "equipment": "Bodyweight",
+    "kind": "cardio",
+    "secondaryMuscles": [
+      "Lats",
+      "Chest",
+      "Rear delts",
+      "Triceps",
+      "Abs",
+      "Biceps",
+      "Upper back"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "swim-sprint-intervals",
+    "name": "Swim Sprint Intervals",
+    "muscleGroup": "Cardio",
+    "equipment": "Bodyweight",
+    "kind": "cardio",
+    "secondaryMuscles": [
+      "Lats",
+      "Chest",
+      "Middle delts",
+      "Triceps",
+      "Abs",
+      "Quadriceps"
+    ],
+    "stressTags": [
+      "highImpactLower"
+    ]
+  },
+  {
+    "id": "tate-press",
+    "name": "Tate Press",
+    "muscleGroup": "Triceps",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Chest"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "teaser",
+    "name": "Teaser",
+    "muscleGroup": "Abs",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Adductors",
+      "Lower back"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "tempo-run",
+    "name": "Tempo Run",
+    "muscleGroup": "Cardio",
+    "equipment": "Treadmill",
+    "kind": "cardio",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Glutes",
+      "Calves",
+      "Hamstrings",
+      "Abs"
+    ],
+    "stressTags": [
+      "highImpactLower"
+    ]
+  },
+  {
+    "id": "thomas-test-hip-extension",
+    "name": "Hip Extension Test (Thomas Test)",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "role": "warmup",
+    "stressTags": []
+  },
+  {
+    "id": "thoracic-extension-over-foam-roller",
+    "name": "Thoracic Extension over Foam Roller",
+    "muscleGroup": "Upper back",
+    "equipment": "Foam Roller",
+    "kind": "reps",
+    "role": "warmup",
+    "stressTags": []
+  },
+  {
+    "id": "tibialis-raise",
+    "name": "Tibialis Raise",
+    "muscleGroup": "Calves",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "stressTags": [
+      "ankleDorsiflexionAchilles"
+    ]
+  },
+  {
+    "id": "timed-side-hop-test",
+    "name": "Timed Side Hop Test",
+    "muscleGroup": "Calves",
+    "equipment": "Towel",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Quadriceps"
+    ],
+    "stressTags": [
+      "ankleDorsiflexionAchilles",
+      "highImpactLower"
+    ]
+  },
+  {
+    "id": "toes-to-bar",
+    "name": "Toes-to-Bar",
+    "muscleGroup": "Abs",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Lats",
+      "Forearms",
+      "Middle delts",
+      "Quadriceps"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "towel-doorframe-row",
+    "name": "Towel Doorframe Row",
+    "muscleGroup": "Lats",
+    "equipment": "Towel",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Biceps",
+      "Rear delts",
+      "Upper back",
+      "Forearms"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "towel-hang",
+    "name": "Towel Hang",
+    "muscleGroup": "Forearms",
+    "equipment": "Towel",
+    "kind": "reps",
+    "stressTags": []
+  },
+  {
+    "id": "towel-isometric-curls",
+    "name": "Towel Isometric Curls",
+    "muscleGroup": "Biceps",
+    "equipment": "Towel",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Forearms"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "towel-slide-leg-curl",
+    "name": "Towel Slide Leg Curl",
+    "muscleGroup": "Hamstrings",
+    "equipment": "Towel",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Calves",
+      "Abs"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "trap-bar-carry",
+    "name": "Trap Bar Carry",
+    "muscleGroup": "Forearms",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back",
+      "Abs",
+      "Middle delts",
+      "Quadriceps"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "trap-bar-deadlift",
+    "name": "Trap Bar Deadlift",
+    "muscleGroup": "Hamstrings",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Quadriceps",
+      "Upper back",
+      "Abs",
+      "Forearms"
+    ],
+    "stressTags": [
+      "cervicalTrapCompression",
+      "lumbarAxialCompression",
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "trap-bar-shrug",
+    "name": "Trap Bar Shrug",
+    "muscleGroup": "Upper back",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Rear delts"
+    ],
+    "stressTags": [
+      "cervicalTrapCompression"
+    ]
+  },
+  {
+    "id": "tuck-jump",
+    "name": "Tuck Jumps",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Calves",
+      "Abs"
+    ],
+    "stressTags": [
+      "highImpactLower"
+    ]
+  },
+  {
+    "id": "turkish-get-up",
+    "name": "Turkish Get-Up",
+    "muscleGroup": "Abs",
+    "equipment": "Kettlebell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Glutes",
+      "Quadriceps",
+      "Hamstrings",
+      "Lats"
+    ],
+    "isUnilateral": true,
+    "stressTags": []
+  },
+  {
+    "id": "two-arm-kettlebell-military-press",
+    "name": "Two-Arm Kettlebell Military Press",
+    "muscleGroup": "Front delts",
+    "equipment": "Kettlebell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps",
+      "Forearms"
+    ],
+    "stressTags": [
+      "cervicalTrapCompression",
+      "lumbarAxialCompression",
+      "overheadShoulderLoad"
+    ]
+  },
+  {
+    "id": "underhand-barbell-row",
+    "name": "Underhand Barbell Row",
+    "muscleGroup": "Lats",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Upper back",
+      "Biceps",
+      "Abs"
+    ],
+    "stressTags": [
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "v-up",
+    "name": "V-Up",
+    "muscleGroup": "Abs",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Quadriceps"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "versaclimber",
+    "name": "VersaClimber",
+    "muscleGroup": "Cardio",
+    "equipment": "Stair Climber",
+    "kind": "cardio",
+    "secondaryMuscles": [
+      "Quadriceps",
+      "Glutes",
+      "Lats",
+      "Middle delts",
+      "Abs",
+      "Calves",
+      "Biceps",
+      "Hamstrings"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "vertical-jump",
+    "name": "Vertical Jump",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Calves",
+      "Abs"
+    ],
+    "stressTags": [
+      "highImpactLower"
+    ]
+  },
+  {
+    "id": "walking-knee-hugs",
+    "name": "Walking Knee Hugs",
+    "muscleGroup": "Glutes",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Hamstrings",
+      "Calves"
+    ],
+    "role": "warmup",
+    "stressTags": []
+  },
+  {
+    "id": "walking-lunge-with-twist",
+    "name": "Walking Lunge with Twist",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Glutes",
+      "Abs",
+      "Hamstrings"
+    ],
+    "isUnilateral": true,
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "wall-ball",
+    "name": "Wall Ball",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Medicine Ball",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Middle delts",
+      "Hamstrings",
+      "Abs",
+      "Triceps",
+      "Calves"
+    ],
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion",
+      "highImpactLower"
+    ]
+  },
+  {
+    "id": "wall-sit",
+    "name": "Wall Sit",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion"
+    ]
+  },
+  {
+    "id": "weighted-parallel-bar-straight-leg-raise",
+    "name": "Weighted Parallel-Bar Straight-Leg Raise",
+    "muscleGroup": "Abs",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "hipFlexorLoad"
+    ]
+  },
+  {
+    "id": "wide-grip-barbell-bench-press",
+    "name": "Wide-Grip Barbell Bench Press",
+    "muscleGroup": "Chest",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps",
+      "Middle delts"
+    ],
+    "stressTags": [
+      "anteriorShoulderStress",
+      "wristExtensionLoad"
+    ]
+  },
+  {
+    "id": "wide-grip-barbell-curl",
+    "name": "Wide-Grip Barbell Curl",
+    "muscleGroup": "Biceps",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Forearms"
+    ],
+    "stressTags": [
+      "elbowFlexionShear",
+      "wristExtensionLoad"
+    ]
+  },
+  {
+    "id": "wide-grip-lat-pulldown",
+    "name": "Wide-Grip Lat Pulldown",
+    "muscleGroup": "Lats",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Biceps",
+      "Rear delts",
+      "Upper back",
+      "Abs",
+      "Forearms"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "wide-grip-pull-up",
+    "name": "Wide-Grip Pull-Up",
+    "muscleGroup": "Lats",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Biceps",
+      "Rear delts",
+      "Upper back",
+      "Abs",
+      "Forearms"
+    ],
+    "stressTags": [
+      "elbowFlexionShear",
+      "overheadShoulderLoad"
+    ]
+  },
+  {
+    "id": "wide-grip-seated-cable-row",
+    "name": "Wide-Grip Seated Cable Row",
+    "muscleGroup": "Upper back",
+    "equipment": "Cable",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Rear delts",
+      "Biceps",
+      "Abs",
+      "Lower back"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "wide-incline-push-up",
+    "name": "Incline Push-Up Wide",
+    "muscleGroup": "Chest",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Triceps",
+      "Middle delts",
+      "Abs"
+    ],
+    "stressTags": [
+      "wristExtensionLoad"
+    ]
+  },
+  {
+    "id": "wide-push-up",
+    "name": "Push-Up Wide",
+    "muscleGroup": "Chest",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Triceps",
+      "Abs"
+    ],
+    "stressTags": [
+      "wristExtensionLoad"
+    ]
+  },
+  {
+    "id": "wide-push-ups",
+    "name": "Wide Push-Ups",
+    "muscleGroup": "Chest",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Middle delts",
+      "Triceps",
+      "Abs"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "wrist-roller",
+    "name": "Wrist Roller",
+    "muscleGroup": "Forearms",
+    "equipment": "Weight Plate",
+    "kind": "strength",
+    "stressTags": []
+  },
+  {
+    "id": "yates-row",
+    "name": "Yates Row",
+    "muscleGroup": "Upper back",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Biceps",
+      "Abs"
+    ],
+    "stressTags": [
+      "lumbarShearHinge"
+    ]
+  },
+  {
+    "id": "z-press",
+    "name": "Z Press",
+    "muscleGroup": "Front delts",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Triceps",
+      "Upper back",
+      "Abs",
+      "Chest"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "zercher-squat",
+    "name": "Zercher Squat",
+    "muscleGroup": "Quadriceps",
+    "equipment": "Barbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Glutes",
+      "Hamstrings",
+      "Abs",
+      "Lats",
+      "Biceps"
+    ],
+    "stressTags": [
+      "deepHipFlexionAdduction",
+      "deepKneeFlexion",
+      "lumbarAxialCompression"
+    ]
+  },
+  {
+    "id": "zottman-curl",
+    "name": "Zottman Curl",
+    "muscleGroup": "Biceps",
+    "equipment": "Dumbbell",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Forearms"
+    ],
+    "stressTags": [
+      "elbowFlexionShear"
+    ]
   }
 ]

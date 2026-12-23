@@ -115,15 +115,35 @@ final class LocalizationTests: XCTestCase {
     }
 
     func testAllBuiltInExercisesHaveVietnameseGuides() {
-        XCTAssertEqual(SeedData.defaultExercises.count, 137)
-        for ex in SeedData.defaultExercises {
+        XCTAssertEqual(SeedData.compiledDefaultExercises.count, 137)
+        for ex in SeedData.compiledDefaultExercises {
             XCTAssertNotNil(ExerciseGuides.curatedGuides[ex.id], "Curated EN guide missing for \(ex.id)")
             XCTAssertNotNil(ExerciseGuides.curatedGuidesVI[ex.id], "Curated VI guide missing for \(ex.id)")
+        }
+        XCTAssertGreaterThan(SeedData.defaultExercises.count, 500)
+        var seenIDs = Set<String>()
+        for ex in SeedData.defaultExercises {
+            XCTAssertTrue(seenIDs.insert(ex.id).inserted, "Duplicate exercise ID: \(ex.id)")
+            XCTAssertNil(ex.youtubeUrl?.range(of: "movekit.com", options: .caseInsensitive), "MoveKit URL leaked on \(ex.id)")
             let enSteps = ExerciseGuides.instructions(for: ex, languageCode: "en")
             let viSteps = ExerciseGuides.instructions(for: ex, languageCode: "vi")
+            XCTAssertFalse(enSteps.isEmpty, "English guide missing for \(ex.id)")
             XCTAssertFalse(viSteps.isEmpty, "Vietnamese guide missing for \(ex.id)")
             XCTAssertNotEqual(viSteps, enSteps, "Vietnamese guide not translated for \(ex.id)")
         }
+    }
+
+    func testMoveKitAliasesWorkInSearch() {
+        guard let aliasMap = ContentBundleStore.shared.exerciseAliases,
+              let (exerciseID, aliases) = aliasMap.sorted(by: { $0.key < $1.key }).first(where: { !$0.value.isEmpty }),
+              let ex = SeedData.defaultExercises.first(where: { $0.id == exerciseID }) else {
+            XCTFail("Expected non-empty ContentBundle exerciseAliases matching SeedData.defaultExercises")
+            return
+        }
+        XCTAssertTrue(
+            ExerciseLocalization.matchesSearch(ex, query: aliases[0]),
+            "Expected alias '\(aliases[0])' to match exercise '\(ex.id)'"
+        )
     }
 
     func testExerciseAIServiceSupportsVietnameseRequestsAndOfflineAnalysis() throws {

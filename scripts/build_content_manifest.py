@@ -23,6 +23,7 @@ MANIFEST_PATH = BUNDLE_DIR / "manifest.json"
 
 REQUIRED_FILES = [
     "exercises.json",
+    "exercise_aliases.json",
     "exercise_guides.json",
     "programs.json",
     "mobility_pools.json",
@@ -88,6 +89,15 @@ def validate_content_file(name: str, data: Any) -> None:
                     raise ValueError(
                         f"exercises.json[{idx}] ('{item['id']}') has unknown stressTags: {unknown}"
                     )
+
+    elif name == "exercise_aliases.json":
+        if not isinstance(data, dict):
+            raise ValueError("exercise_aliases.json must be an object")
+        for ex_id, alias_list in data.items():
+            if not isinstance(ex_id, str) or not ex_id.strip():
+                raise ValueError(f"exercise_aliases.json key must be a non-empty string (got {ex_id!r})")
+            if not isinstance(alias_list, list) or not all(isinstance(a, str) and a.strip() for a in alias_list):
+                raise ValueError(f"exercise_aliases.json['{ex_id}'] must be an array of non-empty strings")
 
     elif name == "exercise_guides.json":
         if not isinstance(data, dict):

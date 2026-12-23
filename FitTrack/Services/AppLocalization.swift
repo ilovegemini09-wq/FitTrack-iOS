@@ -285,6 +285,18 @@ public enum ExerciseLocalization: Sendable {
         "rowing machine": "Máy chèo thuyền",
         "elliptical": "Máy Elliptical",
         "jump rope": "Dây nhảy",
+        "suspension straps": "Dây TRX",
+        "weight plate": "Tạ đĩa",
+        "medicine ball": "Bóng tạ",
+        "battle ropes": "Dây thừng nặng",
+        "sled": "Xe đẩy tạ",
+        "slider": "Đĩa trượt",
+        "stability ball": "Bóng tập",
+        "foam roller": "Ống lăn",
+        "wrist roller": "Con lăn cổ tay",
+        "backpack": "Balo tạ",
+        "towel": "Khăn tập",
+        "dowel": "Gậy tập",
     ]
 
     public static func localizedEquipment(
@@ -313,7 +325,7 @@ public enum ExerciseLocalization: Sendable {
             exercise.equipment,
             localizedEquipment(exercise.equipment, locale: viLocale),
             exercise.id,
-        ] + (searchAliasesByID[exercise.id] ?? [])
+        ] + (searchAliasesByID[exercise.id] ?? []) + (ContentBundleStore.shared.exerciseAliases?[exercise.id] ?? [])
 
         return candidates.contains { candidate in
             !candidate.isEmpty && foldForSearch(candidate).contains(foldedQuery)

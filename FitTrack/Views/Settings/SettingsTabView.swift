@@ -371,7 +371,7 @@ public struct SettingsTabView: View {
                 }
 
                 // SECTION 6: ABOUT
-                Section("About") {
+                Section {
                     Button {
                         showDiagnostics = true
                     } label: {
@@ -420,7 +420,11 @@ public struct SettingsTabView: View {
                         }
                     }
                     .buttonStyle(.plain)
-            }
+                } header: {
+                    Text("About")
+                } footer: {
+                    Text("Exercise database by MoveKit (movekit.com), licensed under CC BY 4.0")
+                }
         }
     }
 
