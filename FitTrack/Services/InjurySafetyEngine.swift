@@ -376,13 +376,13 @@ public enum InjurySafetyEngine: Sendable {
         }
 
         // Shoulder overhead & anterior
-        if matches(#"\b(overhead|military|arnold|shoulder\s*press|behind\s*the\s*neck|upright\s*row|pull[\s-]?up|chin[\s-]?up|pullover|day\s*vai|keo\s*xa|hit\s*xa)\b"#) {
+        if matches(#"\b(overhead|military|arnold|shoulder\s*press|behind[\s-]?the[\s-]?neck|upright\s*row|pull[\s-]?up|chin[\s-]?up|pullover|day\s*vai|keo\s*xa|hit\s*xa)\b"#) {
             tags.insert(.overheadShoulderLoad)
         }
         if matches(#"\b(bench\s*press|incline\s*press|incline\s*db|incline\s*dumbbell|dip|chest\s*fly|pec\s*deck|crossover|xa\s*kep|chong\s*day)\b"#) && !matches(#"\breverse\s*pec\b"#) {
             tags.insert(.anteriorShoulderStress)
         }
-        if matches(#"\b(back\s*squat|behind\s*the\s*neck)\b"#) {
+        if matches(#"\b(back\s*squat|behind[\s-]?the[\s-]?neck)\b"#) {
             tags.insert(.shoulderExternalRotationBar)
         }
 
@@ -408,7 +408,7 @@ public enum InjurySafetyEngine: Sendable {
         }
 
         // Neck & upper traps
-        if matches(#"\b(shrug|neck|cau\s*vai|behind\s*the\s*neck|upright\s*row|overhead|military|deadlift|back\s*squat)\b"#) {
+        if matches(#"\b(shrug|neck|cau\s*vai|behind[\s-]?the[\s-]?neck|upright\s*row|overhead|military|deadlift|back\s*squat)\b"#) {
             tags.insert(.cervicalTrapCompression)
         }
 

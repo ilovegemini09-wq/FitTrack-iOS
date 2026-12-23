@@ -950,11 +950,12 @@ public enum ExerciseAIService {
     ) -> ExerciseAISuggestion {
         if let matched = matchBuiltInExercise(named: exerciseName) {
             let instructions = ExerciseGuides.instructions(for: matched, languageCode: languageCode)
+            let equipment = matched.equipment == "Rowing Machine" ? "Cardio Machine" : matched.equipment
             return ExerciseAISuggestion(
                 kind: matched.kind,
                 primaryMuscle: matched.muscleGroup,
                 secondaryMuscles: matched.secondaryMuscles ?? [],
-                equipment: matched.equipment,
+                equipment: equipment,
                 isUnilateral: matched.isUnilateral ?? false,
                 instructions: instructions,
                 source: .offlineSmartFill
