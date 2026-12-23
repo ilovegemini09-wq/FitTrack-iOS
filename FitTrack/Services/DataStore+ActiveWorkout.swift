@@ -141,16 +141,17 @@ extension DataStore {
                 holdSecByLogID[logId] = holdSec
             }
 
-            var recommendation = buildPreFilledSetsWithHint(
+            let recommendation = buildPreFilledSetsWithHint(
                 for: def,
                 prescription: prescription,
                 coachAdjustment: isMobility ? nil : coachAdjustment,
                 isMainLift: isMainLift
             )
+            var preFilledSets = recommendation.sets
             if isGentleFallback && def.kind == .strength {
-                for si in recommendation.sets.indices where recommendation.sets[si].weightKg > 0 {
-                    let lightened = max(2.5, ((recommendation.sets[si].weightKg * 0.85) / 2.5).rounded() * 2.5)
-                    recommendation.sets[si].weightKg = lightened
+                for si in preFilledSets.indices where preFilledSets[si].weightKg > 0 {
+                    let lightened = max(2.5, ((preFilledSets[si].weightKg * 0.85) / 2.5).rounded() * 2.5)
+                    preFilledSets[si].weightKg = lightened
                 }
             }
             if !isMobility, let hint = recommendation.hintText, !hint.isEmpty {
@@ -161,7 +162,7 @@ extension DataStore {
                 exerciseId: def.id,
                 note: note,
                 restSec: restSec,
-                sets: recommendation.sets,
+                sets: preFilledSets,
                 countTowardDailySteps: isTreadmill ? true : nil
             )
         }
