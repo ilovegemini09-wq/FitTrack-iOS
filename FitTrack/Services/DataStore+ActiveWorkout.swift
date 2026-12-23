@@ -72,12 +72,14 @@ extension DataStore {
                         )
                     }
                 } else {
-                    if adaptedPrescriptions?.indices.contains(idx) == true {
+                    if adaptedPrescriptions?.indices.contains(idx) == true,
+                       var rx = adaptedPrescriptions?[idx] {
                         if def.kind != .cardio {
-                            adaptedPrescriptions?[idx].sets = max(2, (adaptedPrescriptions?[idx].sets ?? 3) - 1)
+                            rx.sets = max(2, rx.sets - 1)
                         }
-                        adaptedPrescriptions?[idx].targetRPE = min(adaptedPrescriptions?[idx].targetRPE ?? 7.5, 7.5)
-                        adaptedPrescriptions?[idx].noteKey = "Gentle load: control tempo & stay pain-free"
+                        rx.targetRPE = min(rx.targetRPE ?? 7.5, 7.5)
+                        rx.noteKey = "Gentle load: control tempo & stay pain-free"
+                        adaptedPrescriptions?[idx] = rx
                     }
                     startGentleCount += 1
                 }
