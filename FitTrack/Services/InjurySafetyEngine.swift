@@ -448,13 +448,13 @@ public enum InjurySafetyEngine: Sendable {
                 if let customReason {
                     reasonKey = customReason
                 } else if let top = stressPriority.first(where: { stresses.contains($0) }) {
-                    reasonKey = reasonKey(for: top)
+                    reasonKey = Self.reasonKey(for: top)
                 }
             } else if reasonKey == nil {
                 if let customReason {
                     reasonKey = customReason
                 } else if let top = stressPriority.first(where: { stresses.contains($0) }) {
-                    reasonKey = reasonKey(for: top)
+                    reasonKey = Self.reasonKey(for: top)
                 }
             }
         }
