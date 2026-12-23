@@ -329,10 +329,15 @@ final class ContentUpdateTests: XCTestCase {
         let transport = MockContentTransport()
         let defaults = makeDefaults()
 
+        let expectedBuiltIn = store.exerciseNamesVI?["bench-press-barbell"]
+            ?? ExerciseLocalization.vietnameseNamesByID["bench-press-barbell"]
+        let otaOverride = "OTA Đẩy ngực test"
+        let nextVersion = store.activeContentVersion + 1
+
         let files = try makeAllPayloadFiles(
-            exerciseNamesVI: ["bench-press-barbell": "Đẩy ngực ngang (Tạ đòn)"]
+            exerciseNamesVI: ["bench-press-barbell": otaOverride]
         )
-        let (manifest, _) = try makeManifest(version: 6, minAppVersion: "1.0.0", files: files)
+        let (manifest, _) = try makeManifest(version: nextVersion, minAppVersion: "1.0.0", files: files)
         for (name, data) in files {
             transport.responses[name] = (data, 200)
         }
@@ -346,14 +351,18 @@ final class ContentUpdateTests: XCTestCase {
         await service.performBackgroundDownloadAndApply(manifest: manifest)
         XCTAssertEqual(
             ExerciseLocalization.resolveVietnameseName(forExerciseId: "bench-press-barbell", store: store),
-            "Đẩy ngực ngang (Tạ đòn)"
+            otaOverride
         )
 
         service.resetToBuiltIn()
         XCTAssertEqual(service.activeContentSource, .builtIn)
         XCTAssertEqual(
             ExerciseLocalization.resolveVietnameseName(forExerciseId: "bench-press-barbell", store: store),
-            ExerciseLocalization.vietnameseNamesByID["bench-press-barbell"]
+            expectedBuiltIn
+        )
+        XCTAssertNotEqual(
+            ExerciseLocalization.resolveVietnameseName(forExerciseId: "bench-press-barbell", store: store),
+            otaOverride
         )
     }
 }
