@@ -114,3 +114,16 @@ Track monthly CI macOS build usage in the gitignored local file `.ci-quota.json`
 - **Background network timeouts:** Always pass `NotificationTimeoutSeconds` on background network commands so hung checks wake up promptly.
 - **`doppler-ci` / `doppler` PATH fallback:** If `doppler-ci` is not on shell `PATH`, invoke it via `C:\Users\Minh\.local\bin\doppler-ci.cmd` (and if `doppler.exe` is not on `PATH`, prepend `C:\Users\Minh\AppData\Local\Microsoft\WinGet\Packages\Doppler.doppler_Microsoft.Winget.Source_8wekyb3d8bbwe` to `$env:Path`).
 - **Avoid double-triggering Codemagic:** While `.ci-quota.json` has `activeCI: "bitrise"`, include `[skip ci]` in commit messages so Codemagic skips them automatically.
+
+---
+
+## 10. Joint-Stress Tags Rule (Built-In, OTA & Custom Exercises)
+
+Whenever any new built-in or OTA exercise is added (in `SeedData.swift`, `FitTrack/Resources/ContentBundle/exercises.json`, or `ExerciseGuides.swift`), it **MUST** include accurate `BiomechanicalStress` joint-stress tags:
+
+1. **Built-in exercises (`SeedData.swift`):** Add an explicit entry for the exercise ID in `InjurySafetyEngine.builtInStressTags` (use `[]` only when the movement is genuinely low joint stress across all 7 `InjuryArea`s).
+2. **OTA exercises (`FitTrack/Resources/ContentBundle/exercises.json`):** Include `"stressTags": [...]` using canonical `BiomechanicalStress` raw values (validated by `scripts/build_content_manifest.py` against all 16 canonical cases; optional on legacy JSON).
+3. **Localization & Guides (`AppLocalization.swift` / `ExerciseGuides.swift` / `exercise_guides.json`):** Include EN/VI names (where applicable) and step-by-step EN/VI form guides.
+4. **Precedence (`InjurySafetyEngine.stressTags(for:)`):** `exercise.stressTags` (when non-nil) → `InjurySafetyEngine.builtInStressTags[exercise.id]` → `InjurySafetyEngine.inferredStressTags(for:)`.
+5. **Sync Compatibility:** `ExerciseDefinition.stressTags` is optional (`[BiomechanicalStress]?`), omitted on encode when `nil`, and decoded defensively (ignoring unrecognized future strings) so `simplefittrack` web/Capacitor Firestore sync remains safe.
+6. **AI Auto-Fill:** `ExerciseAIService` requests `"stressTags"` from Gemini, parses them defensively (falling back to `inferredStressTags(for:)` when omitted), and persists them onto newly created custom `ExerciseDefinition`s.

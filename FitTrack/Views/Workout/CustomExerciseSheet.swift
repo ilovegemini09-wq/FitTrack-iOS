@@ -10,6 +10,8 @@ public struct CustomExerciseSheet: View {
     @State private var kind: ExerciseKind = .strength
     @State private var primaryMuscle: MuscleGroup = .chest
     @State private var secondaryMuscles: Set<MuscleGroup> = []
+    @State private var stressTags: Set<BiomechanicalStress> = []
+    @State private var hasExplicitStressTags = false
     @State private var equipment = "Barbell"
     @State private var isUnilateral = false
     @State private var notesText = ""
@@ -161,6 +163,42 @@ public struct CustomExerciseSheet: View {
                     }
                 }
 
+                Section {
+                    LazyVGrid(
+                        columns: [GridItem(.adaptive(minimum: 135), spacing: 6)],
+                        alignment: .leading,
+                        spacing: 6
+                    ) {
+                        ForEach(BiomechanicalStress.allCases, id: \.self) { tag in
+                            let active = stressTags.contains(tag)
+                            Button {
+                                hasExplicitStressTags = true
+                                if active {
+                                    stressTags.remove(tag)
+                                } else {
+                                    stressTags.insert(tag)
+                                }
+                            } label: {
+                                Text(tag.localizedLabel(locale: store.resolvedLocale))
+                                    .font(.caption2.weight(.semibold))
+                                    .lineLimit(1)
+                                    .foregroundStyle(active ? .white : .primary)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 6)
+                                    .background(active ? Color(hex: 0xF59E0B) : AppTheme.secondarySurface(for: colorScheme))
+                                    .clipShape(Capsule())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(.vertical, 4)
+                } header: {
+                    Text("Joint-Stress Tags (Optional)")
+                } footer: {
+                    Text("Used to warn or auto-swap risky moves when an injury is active.")
+                }
+
                 Section("Form Instructions (Step-by-Step, 1 per line)") {
                     TextEditor(text: $notesText)
                         .frame(minHeight: 110)
@@ -183,6 +221,9 @@ public struct CustomExerciseSheet: View {
                             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
                             .filter { !$0.isEmpty }
                         let secondary = MuscleGroup.anatomicalGroups.filter { secondaryMuscles.contains($0) && $0 != primaryMuscle }
+                        let finalStressTags: [BiomechanicalStress]? = hasExplicitStressTags
+                            ? BiomechanicalStress.allCases.filter { stressTags.contains($0) }
+                            : nil
 
                         let created = ExerciseDefinition(
                             id: id,
@@ -193,7 +234,8 @@ public struct CustomExerciseSheet: View {
                             kind: kind,
                             isCustom: true,
                             isUnilateral: isUnilateral ? true : nil,
-                            instructions: instructions.isEmpty ? nil : instructions
+                            instructions: instructions.isEmpty ? nil : instructions,
+                            stressTags: finalStressTags
                         )
                         onCreate(created)
                         dismiss()
@@ -231,6 +273,10 @@ public struct CustomExerciseSheet: View {
             kind = suggestion.kind
             primaryMuscle = suggestion.primaryMuscle
             secondaryMuscles = Set(suggestion.secondaryMuscles.filter { $0 != suggestion.primaryMuscle })
+            if let tags = suggestion.stressTags {
+                stressTags = Set(tags)
+                hasExplicitStressTags = true
+            }
             equipment = suggestion.equipment
             isUnilateral = suggestion.isUnilateral
             notesText = suggestion.instructions.joined(separator: "\n")

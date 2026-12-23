@@ -195,6 +195,7 @@ public struct ExerciseDefinition: Codable, Identifiable, Equatable, Hashable, Se
     public var youtubeUrl: String?
     public var instructions: [String]?
     public var role: ExerciseRole?
+    public var stressTags: [BiomechanicalStress]?
 
     public init(
         id: String,
@@ -207,7 +208,8 @@ public struct ExerciseDefinition: Codable, Identifiable, Equatable, Hashable, Se
         isUnilateral: Bool? = nil,
         youtubeUrl: String? = nil,
         instructions: [String]? = nil,
-        role: ExerciseRole? = nil
+        role: ExerciseRole? = nil,
+        stressTags: [BiomechanicalStress]? = nil
     ) {
         self.id = id
         self.name = name
@@ -220,6 +222,60 @@ public struct ExerciseDefinition: Codable, Identifiable, Equatable, Hashable, Se
         self.youtubeUrl = youtubeUrl
         self.instructions = instructions
         self.role = role
+        self.stressTags = stressTags
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id
+        case name
+        case muscleGroup
+        case secondaryMuscles
+        case equipment
+        case kind
+        case isCustom
+        case isUnilateral
+        case youtubeUrl
+        case instructions
+        case role
+        case stressTags
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.id = try container.decode(String.self, forKey: .id)
+        self.name = try container.decode(String.self, forKey: .name)
+        self.muscleGroup = try container.decode(MuscleGroup.self, forKey: .muscleGroup)
+        self.secondaryMuscles = try container.decodeIfPresent([MuscleGroup].self, forKey: .secondaryMuscles)
+        self.equipment = try container.decode(String.self, forKey: .equipment)
+        self.kind = try container.decode(ExerciseKind.self, forKey: .kind)
+        self.isCustom = try container.decodeIfPresent(Bool.self, forKey: .isCustom)
+        self.isUnilateral = try container.decodeIfPresent(Bool.self, forKey: .isUnilateral)
+        self.youtubeUrl = try container.decodeIfPresent(String.self, forKey: .youtubeUrl)
+        self.instructions = try container.decodeIfPresent([String].self, forKey: .instructions)
+        self.role = try container.decodeIfPresent(ExerciseRole.self, forKey: .role)
+        if container.contains(.stressTags), !(try container.decodeNil(forKey: .stressTags)) {
+            let rawTags = (try? container.decode([String].self, forKey: .stressTags)) ?? []
+            let valid = Set(rawTags.compactMap { BiomechanicalStress(rawValue: $0.trimmingCharacters(in: .whitespacesAndNewlines)) })
+            self.stressTags = BiomechanicalStress.allCases.filter { valid.contains($0) }
+        } else {
+            self.stressTags = nil
+        }
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(name, forKey: .name)
+        try container.encode(muscleGroup, forKey: .muscleGroup)
+        try container.encodeIfPresent(secondaryMuscles, forKey: .secondaryMuscles)
+        try container.encode(equipment, forKey: .equipment)
+        try container.encode(kind, forKey: .kind)
+        try container.encodeIfPresent(isCustom, forKey: .isCustom)
+        try container.encodeIfPresent(isUnilateral, forKey: .isUnilateral)
+        try container.encodeIfPresent(youtubeUrl, forKey: .youtubeUrl)
+        try container.encodeIfPresent(instructions, forKey: .instructions)
+        try container.encodeIfPresent(role, forKey: .role)
+        try container.encodeIfPresent(stressTags, forKey: .stressTags)
     }
 
     public var resolvedRole: ExerciseRole { role ?? .standard }

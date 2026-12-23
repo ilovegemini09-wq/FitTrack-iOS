@@ -262,4 +262,55 @@ final class ExerciseAIServiceTests: XCTestCase {
         XCTAssertEqual(ExerciseAIService.offlineAnalyze(exerciseName: "Pallof Press").primaryMuscle, .abs)
         XCTAssertEqual(ExerciseAIService.offlineAnalyze(exerciseName: "Dead Bug").primaryMuscle, .abs)
     }
+
+    func testGeminiPromptAndParserHandleStressTagsDefensively() throws {
+        let req = try ExerciseAIService.makeGeminiRequest(
+            exerciseName: "Barbell Good Morning",
+            apiKey: "test-key"
+        )
+        let bodyStr = String(decoding: try XCTUnwrap(req.httpBody), as: UTF8.self)
+        XCTAssertTrue(bodyStr.contains("stressTags"))
+        XCTAssertTrue(bodyStr.contains("lumbarShearHinge"))
+
+        // Valid + unknown + duplicate tags
+        let withMixedTags = """
+        {
+          "muscleGroup": "Hamstrings",
+          "secondaryMuscles": ["Glutes"],
+          "kind": "strength",
+          "equipment": "Barbell",
+          "stressTags": ["lumbarShearHinge", "nonexistent_tag", "cervicalTrapCompression", "lumbarShearHinge"],
+          "instructions": ["Hinge at hips.", "Drive back up."]
+        }
+        """
+        let parsedMixed = try ExerciseAIService.parseGeminiResponseJSON(withMixedTags, exerciseName: "Barbell Good Morning")
+        XCTAssertEqual(parsedMixed.stressTags, [.lumbarShearHinge, .cervicalTrapCompression])
+
+        // Explicit empty array preserved
+        let withEmptyTags = """
+        {
+          "muscleGroup": "Upper back",
+          "secondaryMuscles": ["Lats"],
+          "kind": "strength",
+          "equipment": "Machine",
+          "stressTags": [],
+          "instructions": ["Brace chest on pad.", "Pull elbows back."]
+        }
+        """
+        let parsedEmpty = try ExerciseAIService.parseGeminiResponseJSON(withEmptyTags, exerciseName: "Chest-Supported Row")
+        XCTAssertEqual(parsedEmpty.stressTags, [])
+
+        // Omitted stressTags falls back to InjurySafetyEngine.inferredStressTags(for:)
+        let omittedTags = """
+        {
+          "muscleGroup": "Upper back",
+          "secondaryMuscles": ["Lats"],
+          "kind": "strength",
+          "equipment": "Barbell",
+          "instructions": ["Hinge flat.", "Row to torso."]
+        }
+        """
+        let parsedFallback = try ExerciseAIService.parseGeminiResponseJSON(omittedTags, exerciseName: "Landmine T-Bar Row")
+        XCTAssertTrue(parsedFallback.stressTags?.contains(.lumbarShearHinge) == true)
+    }
 }

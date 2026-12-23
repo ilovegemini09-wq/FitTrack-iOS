@@ -19,6 +19,27 @@ public enum BiomechanicalStress: String, CaseIterable, Hashable, Codable, Sendab
     case hipFlexorLoad
     case ankleDorsiflexionAchilles
     case cervicalTrapCompression
+
+    public func localizedLabel(locale: Locale = AppLocalization.currentLocale) -> String {
+        switch self {
+        case .lumbarAxialCompression: return L10n.string("Spine Compression", locale: locale)
+        case .lumbarShearHinge: return L10n.string("Lower Back Shear", locale: locale)
+        case .lumbarFlexionRotation: return L10n.string("Spine Flexion / Twist", locale: locale)
+        case .lumbarHyperextension: return L10n.string("Lower Back Extension", locale: locale)
+        case .deepKneeFlexion: return L10n.string("Deep Knee Bend", locale: locale)
+        case .patellarShear: return L10n.string("Patellar Tendon Load", locale: locale)
+        case .highImpactLower: return L10n.string("High Impact", locale: locale)
+        case .overheadShoulderLoad: return L10n.string("Overhead Shoulder", locale: locale)
+        case .anteriorShoulderStress: return L10n.string("Front Shoulder Stretch", locale: locale)
+        case .shoulderExternalRotationBar: return L10n.string("Bar Behind Shoulder", locale: locale)
+        case .wristExtensionLoad: return L10n.string("Wrist Extension", locale: locale)
+        case .elbowFlexionShear: return L10n.string("Elbow Tendon Load", locale: locale)
+        case .deepHipFlexionAdduction: return L10n.string("Deep Hip / Groin", locale: locale)
+        case .hipFlexorLoad: return L10n.string("Hip Flexor Load", locale: locale)
+        case .ankleDorsiflexionAchilles: return L10n.string("Ankle / Achilles", locale: locale)
+        case .cervicalTrapCompression: return L10n.string("Neck / Upper Trap", locale: locale)
+        }
+    }
 }
 
 public enum InjuryRiskLevel: Int, Comparable, Codable, Hashable, Sendable {
@@ -323,9 +344,12 @@ public enum InjurySafetyEngine: Sendable {
         return result
     }
 
-    // MARK: - Stress Tag Resolution (Built-In + Dynamic Custom Inference)
+    // MARK: - Stress Tag Resolution (Explicit -> Built-In -> Dynamic Custom Inference)
 
     public static func stressTags(for exercise: ExerciseDefinition) -> Set<BiomechanicalStress> {
+        if let explicit = exercise.stressTags {
+            return Set(explicit)
+        }
         if let builtIn = builtInStressTags[exercise.id] {
             return builtIn
         }

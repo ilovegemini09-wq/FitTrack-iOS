@@ -395,11 +395,46 @@ final class PlanPersonalizationAndInjuryTests: XCTestCase {
         let elbow = InjuryProfile.make(areas: [.wristsElbows], conditions: ["Tennis / golfer's elbow"], mode: .avoidAggravating)
         let plantar = InjuryProfile.make(areas: [.anklesFeet], conditions: ["Plantar fasciitis"], mode: .avoidAggravating)
 
-        // All 137 built-in exercises have explicit stress tag entries
-        XCTAssertEqual(InjurySafetyEngine.builtInStressTags.count, 137)
-        for ex in SeedData.compiledDefaultExercises {
-            XCTAssertNotNil(InjurySafetyEngine.builtInStressTags[ex.id], "Missing stress tag entry for \(ex.id)")
+        // Every exercise in SeedData.defaultExercises (built-in or OTA) must have explicit stress tags
+        XCTAssertFalse(SeedData.defaultExercises.isEmpty)
+        for ex in SeedData.defaultExercises {
+            let hasExplicitTags = InjurySafetyEngine.builtInStressTags[ex.id] != nil || ex.stressTags != nil
+            XCTAssertTrue(hasExplicitTags, "Missing explicit stress tags for \(ex.id)")
         }
+
+        // Verify stressTags(for:) precedence: explicit exercise.stressTags -> builtInStressTags -> inferred
+        let overriddenSafeTBar = ExerciseDefinition(
+            id: "t-bar-row",
+            name: "T-Bar Row",
+            muscleGroup: .upperBack,
+            equipment: "Machine",
+            kind: .strength,
+            stressTags: []
+        )
+        XCTAssertTrue(InjurySafetyEngine.stressTags(for: overriddenSafeTBar).isEmpty)
+        XCTAssertEqual(InjurySafetyEngine.assess(overriddenSafeTBar, against: lowerBack).riskLevel, .safe)
+
+        let customWithExplicitTag = ExerciseDefinition(
+            id: "custom-chest-safe-name",
+            name: "Gentle Cable Pull",
+            muscleGroup: .upperBack,
+            equipment: "Cable",
+            kind: .strength,
+            isCustom: true,
+            stressTags: [.lumbarShearHinge]
+        )
+        XCTAssertEqual(InjurySafetyEngine.stressTags(for: customWithExplicitTag), [.lumbarShearHinge])
+        XCTAssertEqual(InjurySafetyEngine.assess(customWithExplicitTag, against: lowerBack).riskLevel, .avoid)
+
+        let customWithoutExplicitTags = ExerciseDefinition(
+            id: "custom-inferred-only",
+            name: "Barbell Good Morning",
+            muscleGroup: .hamstrings,
+            equipment: "Barbell",
+            kind: .strength,
+            isCustom: true
+        )
+        XCTAssertTrue(InjurySafetyEngine.stressTags(for: customWithoutExplicitTags).contains(.lumbarShearHinge))
 
         // T-Bar Row is avoided for lower back; Chest-Supported Row & Single Arm Iso Row are safe
         let tBar = SeedData.defaultExercises.first { $0.id == "t-bar-row" }!

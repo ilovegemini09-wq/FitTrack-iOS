@@ -33,6 +33,25 @@ REQUIRED_FILES = [
 
 SEMVER_RE = re.compile(r"^\d+\.\d+(\.\d+)?$")
 
+VALID_STRESS_TAGS = frozenset({
+    "lumbarAxialCompression",
+    "lumbarShearHinge",
+    "lumbarFlexionRotation",
+    "lumbarHyperextension",
+    "deepKneeFlexion",
+    "patellarShear",
+    "highImpactLower",
+    "overheadShoulderLoad",
+    "anteriorShoulderStress",
+    "shoulderExternalRotationBar",
+    "wristExtensionLoad",
+    "elbowFlexionShear",
+    "deepHipFlexionAdduction",
+    "hipFlexorLoad",
+    "ankleDorsiflexionAchilles",
+    "cervicalTrapCompression",
+})
+
 
 def sha256_file(path: Path) -> str:
     h = hashlib.sha256()
@@ -60,6 +79,15 @@ def validate_content_file(name: str, data: Any) -> None:
             for key in ("id", "name", "muscleGroup", "equipment", "kind"):
                 if key not in item or not isinstance(item[key], str) or not item[key].strip():
                     raise ValueError(f"exercises.json[{idx}] missing non-empty string '{key}'")
+            if "stressTags" in item and item["stressTags"] is not None:
+                tags = item["stressTags"]
+                if not isinstance(tags, list) or not all(isinstance(t, str) for t in tags):
+                    raise ValueError(f"exercises.json[{idx}]['stressTags'] must be an array of strings")
+                unknown = sorted(set(tags) - VALID_STRESS_TAGS)
+                if unknown:
+                    raise ValueError(
+                        f"exercises.json[{idx}] ('{item['id']}') has unknown stressTags: {unknown}"
+                    )
 
     elif name == "exercise_guides.json":
         if not isinstance(data, dict):

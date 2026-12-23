@@ -14,6 +14,7 @@ public struct ExerciseAISuggestion: Codable, Sendable, Equatable {
     public var instructions: [String]
     public var source: Source
     public var fallbackReason: String?
+    public var stressTags: [BiomechanicalStress]?
 
     public init(
         kind: ExerciseKind,
@@ -23,7 +24,8 @@ public struct ExerciseAISuggestion: Codable, Sendable, Equatable {
         isUnilateral: Bool,
         instructions: [String],
         source: Source,
-        fallbackReason: String? = nil
+        fallbackReason: String? = nil,
+        stressTags: [BiomechanicalStress]? = nil
     ) {
         self.kind = kind
         self.primaryMuscle = primaryMuscle
@@ -33,6 +35,7 @@ public struct ExerciseAISuggestion: Codable, Sendable, Equatable {
         self.instructions = instructions
         self.source = source
         self.fallbackReason = fallbackReason
+        self.stressTags = stressTags
     }
 }
 
@@ -107,13 +110,15 @@ public enum ExerciseAIService {
     }
 
     private actor CacheStore {
-        private let key = "fittrack_ai_exercise_cache_v3"
-        private let legacyKey = "fittrack_ai_exercise_cache_v2"
+        private let key = "fittrack_ai_exercise_cache_v4"
+        private let legacyKeys = ["fittrack_ai_exercise_cache_v3", "fittrack_ai_exercise_cache_v2"]
         private let maxEntries = 100
 
         func clear() {
             UserDefaults.standard.removeObject(forKey: key)
-            UserDefaults.standard.removeObject(forKey: legacyKey)
+            for old in legacyKeys {
+                UserDefaults.standard.removeObject(forKey: old)
+            }
         }
 
         func get(_ cacheKey: String) -> ExerciseAISuggestion? {
@@ -125,7 +130,9 @@ public enum ExerciseAIService {
         }
 
         func set(_ suggestion: ExerciseAISuggestion, for cacheKey: String) {
-            UserDefaults.standard.removeObject(forKey: legacyKey)
+            for old in legacyKeys {
+                UserDefaults.standard.removeObject(forKey: old)
+            }
             var cache: [String: ExerciseAISuggestion] = [:]
             if let data = UserDefaults.standard.data(forKey: key),
                let existing = try? JSONDecoder().decode([String: ExerciseAISuggestion].self, from: data) {
@@ -457,6 +464,7 @@ public enum ExerciseAIService {
         }
 
         let validMuscles = MuscleGroup.allFilterGroups.map(\.rawValue)
+        let validStressTags = BiomechanicalStress.allCases.map(\.rawValue)
         let instructionLanguageLine = languageCode == "vi"
             ? #"- "instructions": array of 4 concise step-by-step form instructions written in natural Vietnamese for gym-goers (without leading numbers like "1." or "Bước 1:")."#
             : #"- "instructions": array of 4 concise step-by-step form instructions written in English (without leading numbers like "1."). "#
@@ -467,6 +475,7 @@ public enum ExerciseAIService {
         - "kind": "cardio" for endurance/distance/time cardio, "reps" for pure bodyweight/calisthenics exercises (e.g., pull-ups, push-ups, dips, crunches, chống đẩy, kéo xà), or "strength" for weighted exercises
         - "equipment": short canonical English equipment name (e.g. "Dumbbell", "Barbell", "Cable", "Machine", "Bodyweight")
         - "isUnilateral": boolean (true if performed one arm or one leg at a time, e.g., Single Arm Row, Bulgarian Split Squat, Concentration Curl, một tay, một chân; otherwise false)
+        - "stressTags": array of 0 or more canonical strings from [\(validStressTags.joined(separator: ", "))] representing significant joint or spine stresses for injury screening (use [] if low joint stress)
         \(instructionLanguageLine)
         """
 
@@ -634,6 +643,33 @@ public enum ExerciseAIService {
             throw AIError.invalidJSONPayload
         }
 
+        let resolvedStressTags: [BiomechanicalStress]? = {
+            let rawTagArray = (lowerMap["stresstags"] as? [Any]) ?? (lowerMap["stress_tags"] as? [Any])
+            if let rawTagArray {
+                let valid = Set(
+                    rawTagArray
+                        .compactMap { $0 as? String }
+                        .compactMap { BiomechanicalStress(rawValue: $0.trimmingCharacters(in: .whitespacesAndNewlines)) }
+                )
+                return BiomechanicalStress.allCases.filter { valid.contains($0) }
+            }
+            if let name = exerciseName?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty {
+                let tempDef = ExerciseDefinition(
+                    id: "ai-stress-preview",
+                    name: name,
+                    muscleGroup: primary,
+                    secondaryMuscles: secondary.isEmpty ? nil : secondary,
+                    equipment: equipment,
+                    kind: kind,
+                    isCustom: true,
+                    isUnilateral: isUnilateral ? true : nil
+                )
+                let inferred = InjurySafetyEngine.inferredStressTags(for: tempDef)
+                return BiomechanicalStress.allCases.filter { inferred.contains($0) }
+            }
+            return nil
+        }()
+
         return ExerciseAISuggestion(
             kind: kind,
             primaryMuscle: primary,
@@ -641,7 +677,8 @@ public enum ExerciseAIService {
             equipment: equipment,
             isUnilateral: isUnilateral,
             instructions: Array(instructions.prefix(6)),
-            source: .geminiAI
+            source: .geminiAI,
+            stressTags: resolvedStressTags
         )
     }
 
@@ -738,6 +775,7 @@ public enum ExerciseAIService {
             "secondarymuscles", "secondary_muscles", "secondary",
             "instructions", "steps", "equipment", "kind", "type",
             "isunilateral", "is_unilateral", "unilateral",
+            "stresstags", "stress_tags",
             "name", "exercisename", "exercise_name", "title",
             "language", "lang", "model", "source", "error", "message", "fallbackreason",
         ]
@@ -951,6 +989,7 @@ public enum ExerciseAIService {
         if let matched = matchBuiltInExercise(named: exerciseName) {
             let instructions = ExerciseGuides.instructions(for: matched, languageCode: languageCode)
             let equipment = matched.equipment == "Rowing Machine" ? "Cardio Machine" : matched.equipment
+            let matchedTags = InjurySafetyEngine.stressTags(for: matched)
             return ExerciseAISuggestion(
                 kind: matched.kind,
                 primaryMuscle: matched.muscleGroup,
@@ -958,7 +997,8 @@ public enum ExerciseAIService {
                 equipment: equipment,
                 isUnilateral: matched.isUnilateral ?? false,
                 instructions: instructions,
-                source: .offlineSmartFill
+                source: .offlineSmartFill,
+                stressTags: BiomechanicalStress.allCases.filter { matchedTags.contains($0) }
             )
         }
 
@@ -1086,6 +1126,7 @@ public enum ExerciseAIService {
             instructions: nil
         )
         let instructions = ExerciseGuides.instructions(for: tempDef, languageCode: languageCode)
+        let inferredTags = InjurySafetyEngine.inferredStressTags(for: tempDef)
 
         return ExerciseAISuggestion(
             kind: kind,
@@ -1094,7 +1135,8 @@ public enum ExerciseAIService {
             equipment: equipment,
             isUnilateral: isUnilateral,
             instructions: instructions,
-            source: .offlineSmartFill
+            source: .offlineSmartFill,
+            stressTags: BiomechanicalStress.allCases.filter { inferredTags.contains($0) }
         )
     }
 }

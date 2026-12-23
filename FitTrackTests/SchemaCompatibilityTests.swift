@@ -152,4 +152,48 @@ final class SchemaCompatibilityTests: XCTestCase {
         XCTAssertEqual(restoredEx.sets[0].caloriesKcal, 310)
         XCTAssertEqual(restoredEx.sets[0].estimatedSteps, 3420)
     }
+
+    func testExerciseDefinitionStressTagsBackwardCompatibleRoundTrip() throws {
+        let json = """
+        [
+          {
+            "id": "legacy-ex",
+            "name": "Legacy Curl",
+            "muscleGroup": "Biceps",
+            "equipment": "Dumbbell",
+            "kind": "strength"
+          },
+          {
+            "id": "tagged-ex",
+            "name": "Custom T-Bar Row",
+            "muscleGroup": "Upper back",
+            "equipment": "Barbell",
+            "kind": "strength",
+            "stressTags": ["lumbarShearHinge", "future_unknown_stress", "lumbarShearHinge"]
+          },
+          {
+            "id": "explicit-empty-ex",
+            "name": "Chest-Supported Machine Row",
+            "muscleGroup": "Upper back",
+            "equipment": "Machine",
+            "kind": "strength",
+            "stressTags": []
+          }
+        ]
+        """
+        let decoded = try JSONDecoder().decode([ExerciseDefinition].self, from: Data(json.utf8))
+        XCTAssertNil(decoded[0].stressTags)
+        XCTAssertEqual(decoded[1].stressTags, [.lumbarShearHinge])
+        XCTAssertEqual(decoded[2].stressTags, [])
+
+        // Encoding nil omits stressTags key for web/Firestore parity
+        let encodedLegacy = String(decoding: try JSONEncoder().encode(decoded[0]), as: UTF8.self)
+        XCTAssertFalse(encodedLegacy.contains("stressTags"))
+
+        let encodedTagged = String(decoding: try JSONEncoder().encode(decoded[1]), as: UTF8.self)
+        XCTAssertTrue(encodedTagged.contains("\"stressTags\":[\"lumbarShearHinge\"]"))
+
+        let encodedEmpty = String(decoding: try JSONEncoder().encode(decoded[2]), as: UTF8.self)
+        XCTAssertTrue(encodedEmpty.contains("\"stressTags\":[]"))
+    }
 }
