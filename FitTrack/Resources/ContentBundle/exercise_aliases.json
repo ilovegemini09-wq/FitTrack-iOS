@@ -414,6 +414,10 @@
     "Bench-Anchored Dragon Flag",
     "Flat Bench Dragon Flag"
   ],
+  "bench-press-barbell": [
+    "Barbell Bench Press",
+    "Day nguc ngang"
+  ],
   "bent-knee-soleus-raise": [
     "Standing Bent-Knee Soleus Raise",
     "Knee-Bent Calf Raise",
@@ -756,10 +760,16 @@
     "Cat-Cow Stretch",
     "Cat Camel Stretch"
   ],
-  "chest-supported-dumbbell-row": [
-    "Chest-Supported DB Row",
-    "Prone Incline Dumbbell Row",
-    "Prone Dumbbell Row"
+  "chest-dip": [
+    "Chest Dips",
+    "Leaning Chest Dip",
+    "Chống đẩy xà kép ngực",
+    "Xà kép ngực"
+  ],
+  "chest-dip-weighted": [
+    "Weighted Chest Dip",
+    "Chống đẩy xà kép ngực đeo tạ",
+    "Xà kép ngực đeo tạ"
   ],
   "chest-supported-t-bar-row": [
     "Prone T-Bar Row",
@@ -900,6 +910,17 @@
   "dip-bar-knee-raise": [
     "Parallel Bar Knee Raise",
     "Parallel Dip Bar Knee Raise"
+  ],
+  "dip-bodyweight": [
+    "Triceps Dip",
+    "Tricep Dips",
+    "Chống đẩy xà kép tay sau",
+    "Xà kép tay sau"
+  ],
+  "dip-weighted": [
+    "Weighted Triceps Dip",
+    "Chống đẩy xà kép tay sau đeo tạ",
+    "Xà kép đeo tạ"
   ],
   "double-kettlebell-clean-and-press": [
     "Double Kettlebell Clean and Press",
@@ -1047,7 +1068,11 @@
     "Back-Supported Incline Front Raise"
   ],
   "dumbbell-incline-row": [
-    "DB Incline Row"
+    "DB Incline Row",
+    "Chest-Supported Dumbbell Row",
+    "Chest-Supported DB Row",
+    "Prone Incline Dumbbell Row",
+    "Prone Dumbbell Row"
   ],
   "dumbbell-lateral-lunge": [
     "DB Lateral Lunge",
@@ -1482,6 +1507,14 @@
     "Dynamic-Effort Dumbbell RDL",
     "Speed Dumbbell Romanian Deadlift"
   ],
+  "hip-thrust-barbell": [
+    "Hip Thrust",
+    "Day hong ta don"
+  ],
+  "hip-thrust-machine": [
+    "Hip Thrust Machine",
+    "Day hong may"
+  ],
   "hollow-body-hold": [
     "Hollow Hold",
     "Gymnastics Hollow Body Hold"
@@ -1495,6 +1528,14 @@
     "Horizontal Leg Press Calf Press",
     "Horizontal Calf Press",
     "Leg Press Toe Press"
+  ],
+  "incline-bench-press-barbell": [
+    "Day nguc ghe nghieng",
+    "Day nguc doc"
+  ],
+  "incline-db-press": [
+    "Incline DB Press",
+    "Day nguc ghe nghieng ta don"
   ],
   "incline-dumbbell-fly-with-twist": [
     "Incline Dumbbell Fly with Rotation",
@@ -1511,6 +1552,12 @@
     "Depth-Jump Push-Up",
     "Plyo Depth-Jump Push-Up",
     "Box Depth-Jump Push-Up"
+  ],
+  "incline-treadmill-run": [
+    "Uphill Treadmill Run",
+    "Hill Treadmill Run",
+    "Chạy máy leo dốc",
+    "Chạy bộ dốc máy chạy"
   ],
   "indoor-cycling-spin": [
     "Spin Bike",
@@ -1670,6 +1717,10 @@
     "Wide-Stance Kettlebell Deadlift",
     "Single Kettlebell Sumo Deadlift"
   ],
+  "kettlebell-swing": [
+    "KB Swing",
+    "Vung ta chuong"
+  ],
   "kettlebell-thruster": [
     "KB Thruster",
     "Double Kettlebell Thruster",
@@ -1718,6 +1769,10 @@
     "Two-Handed Landmine Press",
     "Bilateral Landmine Press"
   ],
+  "lat-pulldown": [
+    "Keo xo cap",
+    "Keo xo"
+  ],
   "lateral-raise-to-front-raise": [
     "Lateral Raise into Front Raise",
     "Side Raise to Front Raise",
@@ -1733,6 +1788,12 @@
     "One-Arm Leaning Lateral Raise",
     "Leaning Single-Arm DB Lateral Raise",
     "Dumbbell Leaning Lateral Raise"
+  ],
+  "leg-extension": [
+    "Da dui truoc"
+  ],
+  "leg-press": [
+    "Dap dui may"
   ],
   "leg-press-calf-raise": [
     "Leg Press Calf Raises",
@@ -1867,6 +1928,14 @@
     "Neutral Grip Row Machine",
     "Hammer Grip Row Machine",
     "Machine Row Neutral Grip"
+  ],
+  "machine-plate-loaded-lat-pulldown": [
+    "Machine Plate Loaded Lat Pulldown",
+    "Plate-Loaded Lat Pulldown",
+    "Plate Loaded Lat Pulldown Machine",
+    "Iso-Lateral Lat Pulldown",
+    "Hammer Strength Lat Pulldown",
+    "Lever Lat Pulldown"
   ],
   "machine-plate-loaded-leg-extension": [
     "Plate-Loaded Leg Extension",

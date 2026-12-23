@@ -1161,7 +1161,7 @@ public enum ExerciseGuides {
                 ]
             }
             return [
-                "Bắt đầu \(exercise.name) với 3–5 phút khởi động nhẹ hoặc giãn cơ động để làm nóng khớp và bắp chân.",
+                "Bắt đầu \(ExerciseLocalization.localizedName(for: exercise, locale: Locale(identifier: "vi"))) với 3–5 phút khởi động nhẹ hoặc giãn cơ động để làm nóng khớp và bắp chân.",
                 "Giữ thân người thẳng, vai thả lỏng và duy trì nhịp độ ổn định với \(equipLower).",
                 "Tiếp đất nhẹ nhàng dưới trọng tâm cơ thể và hít thở đều theo tốc độ hoặc RPE mục tiêu.",
                 "Kết thúc bằng 2–3 phút đi bộ thả lỏng để nhịp tim hạ xuống từ từ.",
@@ -1197,7 +1197,7 @@ public enum ExerciseGuides {
 
         if matches(#"\b(back\s*extension|hyperextension|gap\s*lung)\b"#) {
             return [
-                "Chỉnh đệm \(equipLower) ngay dưới nếp gấp hông để khung chậu gập duỗi tự do với cột sống trung tính.",
+                "Chỉnh đệm \(equipLower) ngay dưới nếp gấp hông để khung chậu gập duỗi tự do với cột sống thẳng tự nhiên.",
                 "Gồng chặt cơ bụng, hơi thu cằm và giữ lưng trên phẳng khi gập người về trước.",
                 "Hạ thân người cho đến khi cảm nhận độ căng kiểm soát ở đùi sau và mông mà không cong lưng dưới.",
                 "Siết mông và cơ dựng lưng để nâng thân người về đường thẳng, tránh ưỡn lưng quá mức.",
@@ -1221,8 +1221,8 @@ public enum ExerciseGuides {
                 "Dừng hạ tạ khi hông hết biên độ lùi sau và cảm nhận căng sâu đùi sau với lưng giữ phẳng.",
                 "Đẩy hông về trước mượt mà bằng cách siết chặt mông và đùi sau để đứng thẳng hoàn toàn.",
             ] : [
-                "Đứng cân bằng giữa bàn chân, gập hông nắm chặt \(equipLower) với cột sống thẳng trung tính.",
-                "Kéo căng thanh tạ trước khi nhấc, hạ vai kích hoạt cơ xô và gồng chặt cơ lõi.",
+                "Đứng cân bằng giữa bàn chân, gập hông nắm chặt \(equipLower) với cột sống thẳng tự nhiên.",
+                "Kéo căng thanh tạ trước khi nhấc, hạ vai kích hoạt cơ xô và gồng chặt Core.",
                 "Đạp sàn bằng lực chân trong khi giữ tạ sát trọng tâm cơ thể.",
                 "Khóa khớp hông và gối cùng lúc ở đỉnh mà không ngả lưng ra sau, rồi gập hông hạ tạ có kiểm soát.",
             ]
@@ -1232,7 +1232,7 @@ public enum ExerciseGuides {
             return [
                 "Thiết lập thế đứng vững vàng với \(equipLower), gồng chặt cơ bụng và giữ ngực mở tự nhiên.",
                 "Bắt đầu hạ người mượt mà bằng cách gập hông và gối đồng thời, hướng đầu gối theo mũi chân.",
-                "Hạ xuống độ sâu phù hợp có kiểm soát, giữ gót chân bám sàn và lưng dưới trung tính.",
+                "Hạ xuống độ sâu phù hợp có kiểm soát, giữ gót chân bám sàn và lưng dưới thẳng tự nhiên.",
                 "Đạp đều qua giữa bàn chân và gót chân để trở về vị trí ban đầu.",
             ]
         }
@@ -1265,7 +1265,7 @@ public enum ExerciseGuides {
 
         if matches(#"\b(row|keo\s*lung|cheo\s*ta)\b"#) {
             return [
-                "Giữ thân người ổn định với cột sống trung tính, tay nắm chắc \(equipLower) và gồng cơ lõi.",
+                "Giữ thân người ổn định với cột sống thẳng tự nhiên, tay nắm chắc \(equipLower) và gồng Core.",
                 "Bắt đầu nhịp kéo bằng cách ép hai bả vai lại trước khi kéo khuỷu tay thẳng ra sau.",
                 "Kéo mượt mà về phía sườn dưới hoặc bụng trên, không vặn xoắn hay giật thân người.",
                 "Dừng nhẹ để siết cơ lưng, sau đó duỗi tay từ từ về vị trí căng kiểm soát.",
@@ -1299,7 +1299,7 @@ public enum ExerciseGuides {
         if matches(#"\b(pushdown|dip|tricep|skull\s*crusher|french\s*press|extension|tay\s*sau|xa\s*kep)\b"#) {
             return [
                 "Cố định khớp vai và neo chắc cánh tay trên vào vị trí với thiết lập \(equipLower).",
-                "Gồng cơ lõi và giữ khuỷu tay khép ổn định, tránh để khuỷu tay bè rộng ra ngoài.",
+                "Gồng Core và giữ khuỷu tay khép ổn định, tránh để khuỷu tay bè rộng ra ngoài.",
                 "Duỗi thẳng khuỷu tay mượt mà và siết chặt cơ tay sau ở điểm khóa khớp.",
                 "Kiểm soát nhịp thu về để kéo giãn hết cơ tay sau mà không xê dịch vị trí khuỷu tay.",
             ]
@@ -1318,7 +1318,7 @@ public enum ExerciseGuides {
             let isOverhead = matches(#"\b(overhead|shoulder|military|arnold|vai)\b"#) || exercise.muscleGroup == .frontDelts
             return isOverhead ? [
                 "Đưa \(equipLower) ngang vai với cổ tay thẳng hàng trên khuỷu tay, siết mông và gồng chặt cơ bụng.",
-                "Thu xương sườn xuống để giữ lưng dưới trung tính suốt cả hiệp.",
+                "Thu xương sườn xuống để giữ lưng dưới thẳng tự nhiên suốt cả hiệp.",
                 "Đẩy thẳng qua đầu mượt mà đến khi tay duỗi thẳng ổn định trên trọng tâm bàn chân.",
                 "Hạ tạ chậm rãi về ngang vai trước khi bắt đầu lần lặp tiếp theo.",
             ] : [
@@ -1330,7 +1330,7 @@ public enum ExerciseGuides {
         }
 
         return [
-            "Thiết lập bài \(exercise.name) với \(equipLower) ở tư thế vững vàng và gồng chặt cơ lõi trước khi bắt đầu.",
+            "Thiết lập bài \(ExerciseLocalization.localizedName(for: exercise, locale: Locale(identifier: "vi"))) với \(equipLower) ở tư thế vững vàng và gồng chặt Core trước khi bắt đầu.",
             "Thực hiện chuyển động chính cho nhóm cơ \(exercise.muscleGroup.localizedName(locale: Locale(identifier: "vi"))) qua biên độ mượt mà, có kiểm soát.",
             "Dừng nhẹ ở điểm co cơ tối đa trong khi giữ tư thế và trục cơ thể ổn định.",
             "Hạ tạ chậm rãi về vị trí ban đầu, không dùng đà giật.",
@@ -1354,15 +1354,15 @@ public enum ExerciseGuides {
             "Đẩy tạ lên mượt mà và hơi khép vào trong cho đến khi hai tay duỗi thẳng.",
         ],
         "incline-bench-press-barbell": [
-            "Chỉnh ghế dốc 30–45 độ và ép chặt lưng trên cùng bả vai vào đệm ghế.",
+            "Chỉnh ghế nghiêng 30–45 độ và ép chặt lưng trên cùng bả vai vào đệm ghế.",
             "Nhấc thanh đòn qua vùng ngực trên với cổ tay xếp thẳng ngay trên khuỷu tay.",
             "Hạ thanh đòn có kiểm soát chạm nhẹ vùng ngực trên ngay dưới xương đòn.",
             "Đẩy mượt mà lên theo đúng quỹ đạo đó, không để vai cuộn về trước.",
         ],
         "incline-db-press": [
-            "Chỉnh ghế dốc 30–45 độ, thu bả vai và giữ hai quả tạ đơn phía trên ngực trên.",
+            "Chỉnh ghế nghiêng 30–45 độ, thu bả vai và giữ hai quả tạ đơn phía trên ngực trên.",
             "Hạ tạ chậm rãi cho đến khi cánh tay trên song song hoặc hơi thấp hơn thân người.",
-            "Duy trì góc khuỷu tay 45 độ và cổ tay trung tính trong suốt nhịp hạ.",
+            "Duy trì góc khuỷu tay 45 độ và giữ thẳng cổ tay trong suốt nhịp hạ.",
             "Đẩy hai quả tạ lên mượt mà mà không đập tạ vào nhau ở đỉnh.",
         ],
         "chest-fly-dumbbell": [
@@ -1391,7 +1391,7 @@ public enum ExerciseGuides {
         ],
         "incline-chest-press-machine": [
             "Chỉnh độ cao ghế để tay cầm ngang ngực trên và đặt bàn chân phẳng trên sàn.",
-            "Ép hai bả vai ra sau xuống dưới vào tựa lưng và nắm tay cầm với cổ tay trung tính.",
+            "Ép hai bả vai ra sau xuống dưới vào tựa lưng và nắm tay cầm thẳng cổ tay.",
             "Đẩy tay cầm mượt mà tới trước và lên trên đến khi gần khóa khớp, tránh cuộn vai.",
             "Hạ tay cầm có kiểm soát về ngang ngực trên, giữ tạ luôn căng trước khi chồng tạ chạm nghỉ.",
         ],
@@ -1417,7 +1417,7 @@ public enum ExerciseGuides {
         // BACK
         "barbell-row": [
             "Gập hông với lưng giữ phẳng cho đến khi thân người tạo góc khoảng 30–45 độ so với mặt sàn.",
-            "Nắm thanh đòn rộng hơn vai một chút và gồng chặt cơ lõi trước khi kéo.",
+            "Nắm thanh đòn rộng hơn vai một chút và gồng chặt Core trước khi kéo.",
             "Kéo khuỷu tay ra sau để đưa thanh đòn chạm vào vùng sườn dưới hoặc bụng trên.",
             "Hạ thanh đòn có kiểm soát về duỗi thẳng tay, không giật thân người.",
         ],
@@ -1447,8 +1447,8 @@ public enum ExerciseGuides {
         ],
         "t-bar-row": [
             "Đứng trên bệ T-bar hoặc thanh đòn landmine rộng bằng vai, gập hông ra sau với lưng phẳng góc khoảng 45 độ.",
-            "Nắm tay cầm với tay thẳng, hạ bả vai kích hoạt cơ xô và gồng chặt cơ lõi.",
-            "Kéo tạ mượt mà về phía bụng trên trong khi giữ ngực mở và lưng dưới trung tính.",
+            "Nắm tay cầm với tay thẳng, hạ bả vai kích hoạt cơ xô và gồng chặt Core.",
+            "Kéo tạ mượt mà về phía bụng trên trong khi giữ ngực mở và lưng dưới thẳng tự nhiên.",
             "Hạ tạ có kiểm soát về duỗi thẳng tay mà không giật thân người đứng dậy.",
         ],
         "lat-pulldown": [
@@ -1489,7 +1489,7 @@ public enum ExerciseGuides {
         ],
         "chin-up-weighted": [
             "Gắn tạ chắc chắn và nắm thanh xà với tay ngửa rộng bằng vai.",
-            "Bắt đầu từ tư thế treo có kiểm soát với vai ghì xuống và cơ lõi gồng chặt.",
+            "Bắt đầu từ tư thế treo có kiểm soát với vai ghì xuống và Core gồng chặt.",
             "Kéo ngực trên hướng về phía xà cho đến khi cằm vượt xà hoàn toàn.",
             "Kiểm soát nhịp hạ xuống hết mức về tư thế tay thẳng.",
         ],
@@ -1507,7 +1507,7 @@ public enum ExerciseGuides {
         ],
         "back-extension-weighted": [
             "Chỉnh đệm ngay dưới nếp gấp hông để khung chậu có thể gập duỗi tự do.",
-            "Ôm chắc bánh tạ hoặc tạ đơn trước ngực và giữ cột sống trung tính.",
+            "Ôm chắc bánh tạ hoặc tạ đơn trước ngực và giữ cột sống thẳng tự nhiên.",
             "Gập hông về trước có kiểm soát cho đến khi thân người tạo góc khoảng 60–90 độ.",
             "Siết mông và lưng dưới để nâng người về đường thẳng, tránh ưỡn quá mức.",
         ],
@@ -1520,7 +1520,7 @@ public enum ExerciseGuides {
             "Hạ thanh đòn có kiểm soát trở lại ngang ngực trên.",
         ],
         "overhead-press-dumbbell": [
-            "Đứng thẳng giữ hai quả tạ đơn ngang vai với lòng bàn tay hướng trước và cơ lõi gồng chặt.",
+            "Đứng thẳng giữ hai quả tạ đơn ngang vai với lòng bàn tay hướng trước và Core gồng chặt.",
             "Đẩy cả hai quả tạ lên qua đầu mượt mà đến khi bắp tay nằm gần tai.",
             "Tránh ưỡn sườn hoặc ngả lưng ra sau khi khóa khớp ở đỉnh.",
             "Hạ tạ xuống chậm rãi về ngang vai.",
@@ -1595,19 +1595,19 @@ public enum ExerciseGuides {
         ],
         "bicep-curl-cable": [
             "Gắn thanh thẳng hoặc thanh EZ vào ròng rọc thấp và đứng thẳng, khuỷu tay ép sát sườn.",
-            "Giữ vai ra sau và cổ tay trung tính trong suốt động tác.",
+            "Giữ vai ra sau và giữ thẳng cổ tay trong suốt động tác.",
             "Cuộn tay cầm lên mượt mà chống lại lực căng liên tục của dây cáp.",
             "Kiểm soát nhịp thả về vị trí duỗi thẳng tay.",
         ],
         "incline-curl-dumbbell": [
-            "Chỉnh ghế dốc 45–60 độ và tựa chặt lưng cùng đầu vào đệm ghế.",
+            "Chỉnh ghế nghiêng 45–60 độ và tựa chặt lưng cùng đầu vào đệm ghế.",
             "Để hai tay buông thẳng xuống phía sau thân người để kéo giãn sâu đầu dài cơ tay trước.",
             "Cuộn tạ lên trong khi giữ khuỷu tay hướng xuống và hơi ra sau.",
             "Hạ chậm rãi về điểm duỗi căng hoàn toàn ở đáy mỗi lần lặp.",
         ],
         "hammer-curl-cable": [
             "Gắn dây thừng vào ròng rọc thấp và nắm hai đầu dây với lòng bàn tay hướng vào nhau.",
-            "Ép khuỷu tay sát sườn và đứng thẳng với cơ lõi gồng chặt.",
+            "Ép khuỷu tay sát sườn và đứng thẳng với Core gồng chặt.",
             "Cuộn ngón cái hướng lên phía vai mà không để khuỷu tay trôi ra trước.",
             "Hạ dây thừng có kiểm soát cho đến khi hai tay duỗi thẳng hoàn toàn.",
         ],
@@ -1624,7 +1624,7 @@ public enum ExerciseGuides {
             "Hạ tạ xuống chậm rãi về gần duỗi thẳng tay, tránh để chồng tạ va đập.",
         ],
         "incline-hammer-curl-dumbbell": [
-            "Chỉnh ghế dốc 45–60 độ, tựa chặt lưng và đầu vào đệm với hai tay cầm tạ buông thẳng xuống.",
+            "Chỉnh ghế nghiêng 45–60 độ, tựa chặt lưng và đầu vào đệm với hai tay cầm tạ buông thẳng xuống.",
             "Giữ tạ với lòng bàn tay hướng vào nhau và khuỷu tay hướng xuống, hơi ra sau.",
             "Cuộn tạ lên mượt mà, không để khuỷu tay trôi về trước hay đung đưa thân người.",
             "Hạ tạ chậm rãi hết biên độ về điểm căng tối đa ở đáy mỗi lần lặp.",
@@ -1643,7 +1643,7 @@ public enum ExerciseGuides {
         ],
         "hammer-curl-dumbbell": [
             "Đứng hoặc ngồi thẳng lưng giữ hai quả tạ đơn bên hông với lòng bàn tay hướng vào nhau.",
-            "Ép khuỷu tay sát bên sườn và gồng cơ lõi để thân người giữ yên.",
+            "Ép khuỷu tay sát bên sườn và gồng Core để thân người giữ yên.",
             "Cuộn tạ mượt mà lên hướng về vai mà không xoay cổ tay.",
             "Hạ tạ xuống chậm rãi về tư thế duỗi thẳng tay.",
         ],
@@ -1655,7 +1655,7 @@ public enum ExerciseGuides {
         ],
         "dip-weighted": [
             "Đeo chắc đai tạ và khóa khớp tay vững vàng ở đỉnh xà kép.",
-            "Hạ bả vai xuống và gồng cơ lõi để giữ khối tạ ổn định.",
+            "Hạ bả vai xuống và gồng Core để giữ khối tạ ổn định.",
             "Hạ người có kiểm soát cho đến khi khuỷu tay gập khoảng 90 độ.",
             "Đẩy thẳng người lên khóa khớp mà không nhún vai.",
         ],
@@ -1672,7 +1672,7 @@ public enum ExerciseGuides {
             "Thu tay cầm lên chậm rãi cho đến khi cẳng tay vượt qua mức song song một chút.",
         ],
         "v-handle-tricep-pushdown-cable": [
-            "Nắm thanh chữ V trên ròng rọc cao với cổ tay trung tính và khuỷu tay ép sát sườn.",
+            "Nắm thanh chữ V trên ròng rọc cao, giữ thẳng cổ tay và khuỷu tay ép sát sườn.",
             "Giữ ngực cao và vai hạ thấp trong suốt hiệp tập.",
             "Nhấn thanh chữ V thẳng xuống cho đến khi hai tay duỗi thẳng hoàn toàn.",
             "Kiểm soát nhịp trả lên về góc khuỷu tay khoảng 90 độ.",
@@ -1690,7 +1690,7 @@ public enum ExerciseGuides {
             "Duỗi tay mượt mà trở lại khóa khớp qua đầu.",
         ],
         "incline-tricep-extension-dumbbell": [
-            "Nằm ngửa trên ghế dốc 30–45 độ, giữ hai quả tạ đơn với tay duỗi thẳng qua đầu.",
+            "Nằm ngửa trên ghế nghiêng 30–45 độ, giữ hai quả tạ đơn với tay duỗi thẳng qua đầu.",
             "Chếch nhẹ cánh tay trên ra sau phương thẳng đứng để giữ lực căng liên tục.",
             "Gập khuỷu tay để hạ tạ xuống hai bên đầu.",
             "Duỗi cẳng tay lên khóa khớp mà không di chuyển cánh tay trên.",
@@ -1709,7 +1709,7 @@ public enum ExerciseGuides {
         ],
         "french-press": [
             "Ngồi thẳng hoặc nằm trên ghế hơi dốc, giữ thanh EZ qua đầu với lòng bàn tay hướng trước.",
-            "Giữ khuỷu tay khép gọn vào trong thay vì bè rộng và gồng cơ lõi.",
+            "Giữ khuỷu tay khép gọn vào trong thay vì bè rộng và gồng Core.",
             "Hạ thanh đòn ra sau đầu cho đến khi cẳng tay vượt qua mức song song.",
             "Dùng lực cơ tay sau duỗi khuỷu tay trở lại đỉnh.",
         ],
@@ -1723,7 +1723,7 @@ public enum ExerciseGuides {
         ],
         "high-bar-squat-barbell": [
             "Đặt thanh đòn cao trên phần cầu vai và kéo khuỷu tay xuống dưới thanh đòn.",
-            "Gồng cơ lõi và giữ thân người thẳng đứng nhất có thể khi hạ xuống.",
+            "Gồng Core và giữ thân người thẳng đứng nhất có thể khi hạ xuống.",
             "Ngồi thẳng xuống giữa hai gót chân hết độ sâu với đầu gối hướng về trước theo mũi chân.",
             "Đạp mạnh qua giữa bàn chân và đùi trước để đứng dậy, tránh đổ người về trước.",
         ],
@@ -1789,7 +1789,7 @@ public enum ExerciseGuides {
         ],
         "deadlift-barbell": [
             "Đứng với giữa bàn chân dưới thanh đòn, gập hông nắm tạ ngay ngoài đầu gối và giữ lưng phẳng.",
-            "Kéo căng thanh đòn trước khi nhấc, hạ vai kích hoạt cơ xô và gồng chặt cơ lõi.",
+            "Kéo căng thanh đòn trước khi nhấc, hạ vai kích hoạt cơ xô và gồng chặt Core.",
             "Đạp sàn bằng lực chân trong khi giữ thanh đòn trượt sát ống đồng và đùi.",
             "Khóa khớp hông và gối cùng lúc ở đỉnh, rồi gập hông hạ tạ xuống có kiểm soát.",
         ],
@@ -1830,9 +1830,9 @@ public enum ExerciseGuides {
             "Hoàn thành đủ số lần một chân trước khi đổi bên.",
         ],
         "kettlebell-swing": [
-            "Đứng rộng hơn vai một chút với quả tạ ấm đặt trước mặt khoảng một bàn chân.",
+            "Đứng rộng hơn vai một chút với quả tạ chuông đặt trước mặt khoảng một bàn chân.",
             "Vung tạ ra sau cao giữa hai đùi với lưng phẳng và gối hơi gập.",
-            "Đánh hông về trước dứt khoát để đưa tạ ấm bay lên ngang ngực với tay giữ thẳng.",
+            "Đánh hông về trước dứt khoát để đưa tạ chuông bay lên ngang ngực với tay giữ thẳng.",
             "Để tạ rơi tự nhiên trở lại vào nhịp gập hông và hấp thụ xung lực mượt mà.",
         ],
         "hip-abduction-machine": [
@@ -1875,19 +1875,19 @@ public enum ExerciseGuides {
         ],
         "cable-glute-kickback": [
             "Đeo vòng cổ chân vào ròng rọc thấp, đứng quay mặt vào máy và chống hai tay lên khung với thân hơi nghiêng nhẹ.",
-            "Giữ gối chân trụ hơi mềm, cơ bụng gồng chặt và lưng dưới hoàn toàn trung tính.",
+            "Giữ gối chân trụ hơi mềm, gồng chặt bụng và giữ thẳng lưng dưới tự nhiên.",
             "Đá chân có dây cáp mượt mà ra sau và hơi chếch ra ngoài bằng lực siết mông — tránh võng lưng.",
             "Dừng nhẹ ở điểm duỗi tối đa, sau đó thu chân về chậm rãi có kiểm soát.",
         ],
         "glute-bridge-barbell": [
             "Nằm phẳng trên sàn với gối gập, hai bàn chân đặt rộng bằng vai và thanh đòn có đệm ngang nếp gấp hông.",
-            "Gồng chặt cơ bụng và thu xương sườn xuống để lưng dưới luôn trung tính.",
+            "Gồng chặt bụng và thu xương sườn xuống để lưng dưới luôn thẳng tự nhiên.",
             "Đạp lực qua gót chân để nâng hông lên thành đường thẳng từ vai đến gối, siết chặt cơ mông.",
             "Hạ hông xuống sàn mượt mà có kiểm soát.",
         ],
         "glute-bridge-dumbbell": [
             "Nằm ngửa trên sàn với gối gập, bàn chân phẳng và giữ một quả tạ đơn chắc chắn ngang nếp gấp hông.",
-            "Hơi cuộn xương chậu và gồng chặt cơ lõi trước khi đẩy lên.",
+            "Hơi cuộn xương chậu và gồng chặt Core trước khi đẩy lên.",
             "Đạp qua gót chân để nâng hông lên cao và siết chặt cơ mông ở điểm đỉnh.",
             "Hạ xuống mượt mà có kiểm soát mà vẫn giữ lực gồng cơ bụng.",
         ],
@@ -1908,7 +1908,7 @@ public enum ExerciseGuides {
         "plank": [
             "Đặt hai cẳng tay xuống sàn với khuỷu tay ngay dưới vai và hai chân duỗi thẳng.",
             "Hơi cuộn xương chậu, siết mông và gồng cứng cơ bụng.",
-            "Giữ đầu trung tính và thân người thành một đường thẳng, không để hông võng hay nhô cao.",
+            "Giữ đầu thẳng tự nhiên và thân người thành một đường thẳng, không để hông võng hay nhô cao.",
             "Hít thở đều đặn qua lồng ngực trong khi giữ lực gồng toàn thân.",
         ],
         "hanging-leg-raise": [
@@ -1938,7 +1938,7 @@ public enum ExerciseGuides {
         "ab-wheel-rollout": [
             "Quỳ trên thảm, nắm tay cầm con lăn ngay dưới vai với xương chậu hơi cuộn vào.",
             "Gồng chặt cơ bụng và mông trước khi lăn về trước để lưng dưới không bao giờ bị võng.",
-            "Lăn người thẳng về trước mượt mà đến giới hạn vẫn giữ được cột sống trung tính vững vàng.",
+            "Lăn người thẳng về trước mượt mà đến giới hạn vẫn giữ được cột sống thẳng vững vàng.",
             "Kéo người trở lại tư thế quỳ ban đầu bằng cách siết mạnh cơ bụng và cơ xô.",
         ],
         "pallof-press": [
@@ -1949,7 +1949,7 @@ public enum ExerciseGuides {
         ],
         "russian-twist": [
             "Ngồi trên sàn gập gối, ngả thân người ra sau khoảng 45 độ với lưng phẳng và gồng chặt cơ bụng.",
-            "Giữ ngực mở (bàn chân chạm sàn hoặc nhấc nhẹ lên) để duy trì lực căng cơ lõi.",
+            "Giữ ngực mở (bàn chân chạm sàn hoặc nhấc nhẹ lên) để duy trì lực căng Core.",
             "Xoay lồng ngực mượt mà từ bên này sang bên kia thay vì chỉ vung hai cánh tay.",
             "Hít thở nhịp nhàng và kiểm soát từng nhịp xoay, không để lưng dưới cong tròn.",
         ],
@@ -1961,7 +1961,7 @@ public enum ExerciseGuides {
         ],
         "dead-bug": [
             "Nằm ngửa trên sàn với hai tay giơ thẳng lên trần và hai gối gập 90 độ ngay trên hông.",
-            "Ép nhẹ lưng dưới chạm sàn và thở ra để kích hoạt cơ lõi sâu.",
+            "Ép nhẹ lưng dưới chạm sàn và thở ra để kích hoạt Core sâu.",
             "Duỗi chậm một tay qua đầu cùng chân đối diện thẳng ra ngay sát mặt sàn mà không nhấc lưng dưới.",
             "Thu về giữa mượt mà và đổi bên luân phiên với sự kiểm soát hoàn toàn.",
         ],
@@ -2019,11 +2019,11 @@ public enum ExerciseGuides {
             "Giữ tay cầm nhẹ ngang tầm hông với khuỷu tay khép gần sườn và đầu gối hơi chùng mềm.",
             "Quay dây chủ yếu bằng cổ tay — không dùng cả khớp vai — theo vòng quay gọn và đều.",
             "Bật nhảy vừa đủ cao (2–5 cm) để dây lướt qua và tiếp đất êm ái trên mũi bàn chân.",
-            "Gồng nhẹ cơ lõi và hít thở nhịp nhàng theo từng hiệp thời gian hoặc số lần nhảy.",
+            "Gồng nhẹ Core và hít thở nhịp nhàng theo từng hiệp thời gian hoặc số lần nhảy.",
         ],
         "burpees": [
             "Bắt đầu đứng thẳng, hạ người đặt hai tay rộng bằng vai xuống sàn rồi bật hoặc bước chân ra sau vào tư thế plank.",
-            "Gồng chặt cơ lõi giữ hông ngang bằng — có thể hạ ngực chạm sàn chống đẩy để tăng thử thách.",
+            "Gồng chặt Core giữ hông ngang bằng — có thể hạ ngực chạm sàn chống đẩy để tăng thử thách.",
             "Thu bật hai chân về ngay ngoài hai tay vào tư thế squat chuẩn bị.",
             "Bật nhảy thẳng lên có kiểm soát (hoặc đứng thẳng dậy) và tiếp đất êm với gối hơi chùng.",
         ],
@@ -2039,7 +2039,7 @@ public enum ExerciseGuides {
         ],
         "band-shoulder-dislocates": [
             "Cầm dây kháng lực nhẹ thật rộng phía trước đùi, giữ khuỷu tay thẳng và thả lỏng cổ.",
-            "Giữ chặt cơ lõi và từ từ đưa dây qua đầu ra sau trong biên độ thoải mái, không đau khớp vai.",
+            "Giữ chặt Core và từ từ đưa dây qua đầu ra sau trong biên độ thoải mái, không đau khớp vai.",
             "Đưa dây mượt mà trở lại phía trước; chỉ thu hẹp tay dần khi độ linh hoạt vai cải thiện.",
         ],
         "wall-slides": [
@@ -2053,7 +2053,7 @@ public enum ExerciseGuides {
             "Đẩy mạnh mặt sàn để tách hai bả vai ra và hơi gù nhẹ lưng trên, lặp lại đều nhịp.",
         ],
         "cat-cow": [
-            "Chống hai tay dưới vai và hai gối dưới hông ở tư thế cột sống trung tính.",
+            "Chống hai tay dưới vai và hai gối dưới hông ở tư thế cột sống thẳng tự nhiên.",
             "Hít vào, võng nhẹ lưng dưới, mở ngực hướng về trước và nâng nhẹ cằm (tư thế Bò).",
             "Thở ra, cuộn xương chậu, cong tròn lưng trên hướng lên trần và thả lỏng cổ (tư thế Mèo).",
         ],
@@ -2084,7 +2084,7 @@ public enum ExerciseGuides {
         ],
         "inchworm-walkout": [
             "Đứng thẳng, gập hông với gối hơi chùng rồi đặt hai lòng bàn tay phẳng xuống sàn trước mũi chân.",
-            "Dùng tay bò dần về phía trước tới khi vào tư thế plank cao thẳng người và siết chắc cơ lõi.",
+            "Dùng tay bò dần về phía trước tới khi vào tư thế plank cao thẳng người và siết chắc Core.",
             "Dừng 1 giây rồi bò tay lùi về phía chân và đứng thẳng dậy.",
         ],
         "glute-bridge-activation": [
@@ -2095,7 +2095,7 @@ public enum ExerciseGuides {
         "doorway-chest-stretch": [
             "Đứng giữa khung cửa, đặt hai cẳng tay hoặc bàn tay lên khung với khuỷu tay ngang vai.",
             "Bước nhẹ một chân lên trước và ngả ngực tới cho tới khi cảm nhận lực căng dễ chịu ở cơ ngực.",
-            "Gồng nhẹ cơ lõi, hạ vai tránh rụt cổ và hít thở chậm đều trong suốt thời gian giữ.",
+            "Gồng nhẹ Core, hạ vai tránh rụt cổ và hít thở chậm đều trong suốt thời gian giữ.",
         ],
         "cross-body-shoulder-stretch": [
             "Đưa một tay thẳng ngang qua trước ngực ở độ cao ngang vai.",

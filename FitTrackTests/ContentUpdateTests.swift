@@ -63,6 +63,7 @@ final class ContentUpdateTests: XCTestCase {
 
     private func makeAllPayloadFiles(
         extraExercise: ExerciseDefinition? = nil,
+        exerciseNamesVI: [String: String] = [:],
         l10nEN: [String: String] = [:],
         primaryModel: String = "gemini-test-ota"
     ) throws -> [String: Data] {
@@ -94,6 +95,7 @@ final class ContentUpdateTests: XCTestCase {
         let enc = JSONEncoder()
         return [
             ContentBundleFileNames.exercises: try enc.encode(exercises),
+            ContentBundleFileNames.exerciseNamesVI: try enc.encode(exerciseNamesVI),
             ContentBundleFileNames.exerciseGuides: try enc.encode(guides),
             ContentBundleFileNames.programs: try enc.encode(programs),
             ContentBundleFileNames.mobilityPools: try enc.encode(mobility),
@@ -318,5 +320,40 @@ final class ContentUpdateTests: XCTestCase {
         service.resetToBuiltIn()
         XCTAssertEqual(service.activeContentSource, .builtIn)
         XCTAssertNil(store.localizedOverride(forKey: "Home", languageCode: "en"))
+    }
+
+    @MainActor
+    func testOTAExerciseNamesVIOverridesCompiledFallback() async throws {
+        let tempDir = try makeTempDir()
+        let store = ContentBundleStore(baseDirectory: tempDir)
+        let transport = MockContentTransport()
+        let defaults = makeDefaults()
+
+        let files = try makeAllPayloadFiles(
+            exerciseNamesVI: ["bench-press-barbell": "Đẩy ngực ngang (Tạ đòn)"]
+        )
+        let (manifest, _) = try makeManifest(version: 6, minAppVersion: "1.0.0", files: files)
+        for (name, data) in files {
+            transport.responses[name] = (data, 200)
+        }
+
+        let service = ContentUpdateService(
+            baseURL: URL(string: "https://example.com/content/")!,
+            store: store,
+            transport: transport,
+            defaults: defaults
+        )
+        await service.performBackgroundDownloadAndApply(manifest: manifest)
+        XCTAssertEqual(
+            ExerciseLocalization.resolveVietnameseName(forExerciseId: "bench-press-barbell", store: store),
+            "Đẩy ngực ngang (Tạ đòn)"
+        )
+
+        service.resetToBuiltIn()
+        XCTAssertEqual(service.activeContentSource, .builtIn)
+        XCTAssertEqual(
+            ExerciseLocalization.resolveVietnameseName(forExerciseId: "bench-press-barbell", store: store),
+            ExerciseLocalization.vietnameseNamesByID["bench-press-barbell"]
+        )
     }
 }

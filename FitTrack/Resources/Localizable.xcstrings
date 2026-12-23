@@ -965,7 +965,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Khởi động"
+            "value": "Hiệp khởi động"
           }
         }
       }
@@ -982,7 +982,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tới ngưỡng (Failure)"
+            "value": "Hiệp tới ngưỡng thất bại"
           }
         }
       }
@@ -999,7 +999,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Drop Set (Giảm tạ)"
+            "value": "Hiệp giảm tạ, nối tiếp hiệp trước"
           }
         }
       }
@@ -1016,7 +1016,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Superset (Tập nối tiếp)"
+            "value": "Superset"
           }
         }
       }
@@ -1169,7 +1169,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thân dưới (Sức mạnh)"
+            "value": "Thân dưới · Mạnh"
           }
         }
       }
@@ -4399,7 +4399,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kỷ lục"
+            "value": "PR"
           }
         }
       }
@@ -5079,7 +5079,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Khối lượng hiệp tốt nhất"
+            "value": "Hiệp Vol cao nhất"
           }
         }
       }
@@ -5164,7 +5164,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Khối lượng hiệp tốt nhất"
+            "value": "Hiệp Volume cao nhất"
           }
         }
       }
@@ -5300,7 +5300,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cân nặng hàng ngày & trung bình trượt 7 ngày"
+            "value": "Cân nặng mỗi ngày & trung bình 7 ngày"
           }
         }
       }
@@ -5470,7 +5470,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dòng thời gian Kỷ lục (PR)"
+            "value": "Lịch sử PR"
           }
         }
       }
@@ -6065,7 +6065,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buổi tập trống · Thêm bài tập linh hoạt"
+            "value": "Tập tự do · Thêm bài tập linh hoạt"
           }
         }
       }
@@ -6303,7 +6303,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hãy hoàn thành ít nhất một hiệp (chạm dấu tích) trước khi kết thúc."
+            "value": "Hoàn thành ít nhất 1 hiệp (chạm dấu tích) trước khi kết thúc."
           }
         }
       }
@@ -6745,7 +6745,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đến giờ tập hiệp tiếp theo của bài %@."
+            "value": "Đến giờ vào hiệp tiếp theo: %@."
           }
         }
       }
@@ -7289,7 +7289,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tên bài tập (VD: Đẩy ngực tạ đơn)"
+            "value": "Tên bài tập (VD: Bulgarian Split Squat)"
           }
         }
       }
@@ -7357,7 +7357,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dụng cụ (Đòn tạ, Tạ đơn, Máy tập...)"
+            "value": "Dụng cụ (Tạ đòn, Tạ đơn, Máy...)"
           }
         }
       }
@@ -7561,7 +7561,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dịch vụ AI trả về phản hồi trống."
+            "value": "AI trả về kết quả trống."
           }
         }
       }
@@ -7578,7 +7578,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Không thể đọc thông tin bài tập từ phản hồi AI."
+            "value": "Không đọc được thông tin bài tập từ AI."
           }
         }
       }
@@ -7612,7 +7612,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yêu cầu AI quá thời gian"
+            "value": "AI phản hồi quá lâu"
           }
         }
       }
@@ -7629,7 +7629,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Không thể kết nối máy chủ AI"
+            "value": "Không kết nối được AI"
           }
         }
       }
@@ -7697,7 +7697,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mô tả ngắn (tự tạo nếu để trống)"
+            "value": "Mô tả ngắn (tự tạo nếu bỏ trống)"
           }
         }
       }
@@ -7986,7 +7986,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "RPE TB %@ · Kích thích cơ tối ưu với độ mỏi kiểm soát tốt"
+            "value": "RPE TB %@ · Kích thích cơ hiệu quả, độ mỏi vừa tầm"
           }
         }
       }
@@ -8020,7 +8020,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kích thích tăng cơ tối ưu"
+            "value": "Mức kích thích tăng cơ lý tưởng"
           }
         }
       }
@@ -8054,7 +8054,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thực hiện chuẩn kỹ thuật, ít mệt mỏi hệ thần kinh"
+            "value": "Kỹ thuật chuẩn, ít gây mỏi toàn thân"
           }
         }
       }
@@ -8105,7 +8105,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đã kết nối đồng bộ đám mây"
+            "value": "Đã kết nối đồng bộ Cloud"
           }
         }
       }
@@ -8173,7 +8173,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bản dựng này chưa cấu hình Firebase. Dữ liệu buổi tập vẫn được lưu an toàn trên thiết bị."
+            "value": "Phiên bản này chưa cấu hình Firebase. Buổi tập vẫn được lưu an toàn trên máy."
           }
         }
       }
@@ -8190,7 +8190,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bản dựng này chưa cấu hình Firebase."
+            "value": "Phiên bản này chưa cấu hình Firebase."
           }
         }
       }
@@ -8292,7 +8292,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đăng nhập / Đồng bộ đám mây"
+            "value": "Đăng nhập / Đồng bộ Cloud"
           }
         }
       }
@@ -8513,7 +8513,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đã đăng nhập %@. Đồng bộ đám mây đang bật."
+            "value": "Đã đăng nhập %@. Đồng bộ Cloud đang bật."
           }
         }
       }
@@ -8530,7 +8530,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đã tạo tài khoản và tải dữ liệu lên đám mây."
+            "value": "Đã tạo tài khoản và tải dữ liệu lên Cloud."
           }
         }
       }
@@ -8547,7 +8547,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đã đồng bộ %lld buổi tập và %lld lần cân lên đám mây."
+            "value": "Đã đồng bộ %lld buổi tập và %lld lần cân lên Cloud."
           }
         }
       }
@@ -8564,7 +8564,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Không thể kết nối đám mây lúc này — thay đổi đã được lưu tạm trên máy."
+            "value": "Chưa kết nối được Cloud — thay đổi tạm lưu trên máy."
           }
         }
       }
@@ -9312,7 +9312,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "bản dựng mới nhất"
+            "value": "phiên bản mới nhất"
           }
         }
       }
@@ -9329,7 +9329,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "v%@ · Bản dựng %lld"
+            "value": "v%@ · Phiên bản %lld"
           }
         }
       }
@@ -9346,7 +9346,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "v%@ · Bản dựng %@"
+            "value": "v%@ · Phiên bản %@"
           }
         }
       }
@@ -9482,7 +9482,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ · Phân tích tập luyện ưu tiên ngoại tuyến"
+            "value": "%@ · Theo dõi tập luyện ưu tiên ngoại tuyến"
           }
         }
       }
@@ -9550,7 +9550,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apple Health không khả dụng với chữ ký này"
+            "value": "Apple Health không khả dụng với bản ký này"
           }
         }
       }
@@ -10196,7 +10196,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mức tạ, tổng khối lượng & cân nặng cơ thể"
+            "value": "Tạ đòn, tổng khối lượng & cân nặng"
           }
         }
       }
@@ -10485,7 +10485,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dữ liệu JSON sao lưu đang trống."
+            "value": "Dữ liệu JSON sao lưu bị trống."
           }
         }
       }
@@ -10961,7 +10961,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hãy bật quyền Phương tiện & Apple Music trong Cài đặt → FitTrack để hiển thị bài hát đang phát và chọn nhạc ngay trong ứng dụng. Thanh âm lượng, đầu ra âm thanh và phím mở nhanh ứng dụng nhạc vẫn hoạt động bình thường."
+            "value": "Hãy cấp quyền Phương tiện & Apple Music trong Cài đặt → FitTrack để hiện bài đang phát và chọn nhạc ngay trong app. Thanh âm lượng, đầu ra âm thanh và nút mở ứng dụng nhạc vẫn hoạt động bình thường."
           }
         }
       }
@@ -11624,7 +11624,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đang hoạt động"
+            "value": "Đang tập"
           }
         }
       }
@@ -11794,7 +11794,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chương trình tập"
+            "value": "Giáo án"
           }
         }
       }
@@ -11811,7 +11811,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chương trình bài bản"
+            "value": "Giáo án bài bản"
           }
         }
       }
@@ -12474,7 +12474,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lịch 4 buổi cân bằng sức mạnh & phì đại cơ"
+            "value": "Lịch 4 buổi cân bằng sức mạnh & tăng cơ"
           }
         }
       }
@@ -12644,7 +12644,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Push / Pull / Legs (Đẩy / Kéo / Chân)"
+            "value": "Push / Pull / Legs"
           }
         }
       }
@@ -12865,7 +12865,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Squat, đẩy ngực, kéo cáp & cơ lõi"
+            "value": "Squat, đẩy ngực, kéo cáp & Core"
           }
         }
       }
@@ -12950,7 +12950,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Độ Mông & Thân dưới + Săn chắc Thân trên"
+            "value": "Tập trung Mông & Thân dưới + Săn chắc Thân trên"
           }
         }
       }
@@ -13001,7 +13001,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Điêu khắc Mông & Đùi trước"
+            "value": "Săn chắc Mông & Đùi trước"
           }
         }
       }
@@ -13103,7 +13103,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bơm Mông, Thân trên & Cơ lõi"
+            "value": "Mông, Thân trên & Core"
           }
         }
       }
@@ -13120,7 +13120,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Siết mông tối đa, thân trên & lõi chống xoay"
+            "value": "Tập mông cường độ cao, thân trên & Core chống xoay"
           }
         }
       }
@@ -13222,7 +13222,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sức mạnh Thân dưới + Cơ lõi"
+            "value": "Sức mạnh Thân dưới + Core"
           }
         }
       }
@@ -13239,7 +13239,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sức mạnh đùi mông + cơ lõi chống xoay"
+            "value": "Sức mạnh đùi mông + Core chống xoay"
           }
         }
       }
@@ -13256,7 +13256,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cardio Zone 2 & Sức bền Cơ lõi"
+            "value": "Cardio Zone 2 & Sức bền Core"
           }
         }
       }
@@ -13273,7 +13273,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chèo thuyền, leo cầu thang & ổn định lõi sâu"
+            "value": "Chèo thuyền, leo cầu thang & ổn định Core sâu"
           }
         }
       }
@@ -13358,7 +13358,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Các buổi tập gọn 40 phút kết hợp bài đa khớp cùng vung tạ ấm, nhảy dây, burpee và cơ lõi xoay giúp tiêu hao năng lượng tối đa."
+            "value": "Buổi tập gọn 40 phút kết hợp bài đa khớp cùng vung tạ chuông, nhảy dây, burpee và Core xoay giúp đốt calo tối đa."
           }
         }
       }
@@ -13375,7 +13375,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đốt calo A · Thể lực & Cơ lõi"
+            "value": "Đốt calo A · Thể lực & Core"
           }
         }
       }
@@ -13392,7 +13392,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Goblet squat, vung tạ ấm, nhảy dây & bụng"
+            "value": "Goblet squat, vung tạ chuông, nhảy dây & bụng"
           }
         }
       }
@@ -13443,7 +13443,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đốt calo C · Mông, Chèo & Cơ lõi"
+            "value": "Đốt calo C · Mông, Chèo & Core"
           }
         }
       }
@@ -13698,7 +13698,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dự phòng (Không có vùng chia sẻ)"
+            "value": "Dự phòng (không dùng vùng chia sẻ)"
           }
         }
       }
@@ -13732,7 +13732,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Số giây thay đổi"
+            "value": "Số giây +/-"
           }
         }
       }
@@ -13749,7 +13749,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tiếp tục buổi tập đang diễn ra hoặc bắt đầu ngày tập tiếp theo."
+            "value": "Tiếp tục buổi đang tập hoặc bắt đầu ngày tiếp theo."
           }
         }
       }
@@ -13766,7 +13766,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bắt đầu buổi tập nhanh hoặc tiếp tục buổi tập đang diễn ra."
+            "value": "Bắt đầu tập tự do hoặc tiếp tục buổi đang tập."
           }
         }
       }
@@ -13783,7 +13783,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Phòng gym đầy đủ"
+            "value": "Full Gym"
           }
         }
       }
@@ -13834,7 +13834,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đòn tạ, dây cáp, máy tập và tạ đơn"
+            "value": "Tạ đòn, dây cáp, máy và tạ đơn"
           }
         }
       }
@@ -13953,7 +13953,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lõi & Thể lực"
+            "value": "Core & Thể lực"
           }
         }
       }
@@ -14038,7 +14038,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ổn định lõi sâu, sức bền và đốt calo"
+            "value": "Ổn định Core, tăng sức bền và đốt calo"
           }
         }
       }
@@ -14089,7 +14089,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Giáo án tăng cơ tại nhà 4 ngày trọn vẹn chỉ với tạ đơn và ghế tập—bao gồm đẩy ngực, kéo lưng, split squat, RDL cùng các bài tay và lõi chọn lọc."
+            "value": "Giáo án tăng cơ tại nhà 4 ngày trọn vẹn chỉ với tạ đơn và ghế tập — gồm đẩy ngực, kéo lưng, split squat, RDL cùng các bài tay và Core."
           }
         }
       }
@@ -14174,7 +14174,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Goblet squat, RDL, split squat & lõi"
+            "value": "Goblet squat, RDL, split squat & Core"
           }
         }
       }
@@ -14208,7 +14208,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đẩy vai Arnold, kéo pullover, ép ngực & bơm tay"
+            "value": "Đẩy vai Arnold, pullover, ép ngực & tập tay"
           }
         }
       }
@@ -14225,7 +14225,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thân dưới B · Chuỗi sau & Lõi"
+            "value": "Thân dưới B · Chuỗi sau & Core"
           }
         }
       }
@@ -14259,7 +14259,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Calisthenics Trọng lượng cơ thể & Lõi"
+            "value": "Calisthenics Trọng lượng cơ thể & Core"
           }
         }
       }
@@ -14276,7 +14276,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lịch tập Calisthenics, lõi & thể lực 3 ngày không cần phòng gym"
+            "value": "Lịch Calisthenics, Core & thể lực 3 ngày không cần phòng gym"
           }
         }
       }
@@ -14293,7 +14293,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Xây dựng sức mạnh tương đối, kiểm soát đẩy/kéo sắc nét và thể lực vận động ở bất cứ đâu không cần tạ—kết hợp chống đẩy, kéo xà, xà kép, lõi sâu và chạy bền."
+            "value": "Tăng sức mạnh cơ thể, kiểm soát đẩy/kéo và thể lực ở mọi nơi không cần tạ — kết hợp chống đẩy, kéo xà, xà kép, Core sâu và chạy bền."
           }
         }
       }
@@ -14327,7 +14327,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Calisthenics Đẩy & Lõi"
+            "value": "Calisthenics Đẩy & Core"
           }
         }
       }
@@ -14344,7 +14344,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chống đẩy, xà kép, ổn định lõi thẳng & liên sườn"
+            "value": "Chống đẩy, xà kép, ổn định Core trước & liên sườn"
           }
         }
       }
@@ -14463,7 +14463,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thiết kế cho mục tiêu %@"
+            "value": "Dành cho %@"
           }
         }
       }
@@ -14633,7 +14633,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tập trên 2 năm, sẵn sàng cho khối lượng cao hơn"
+            "value": "Tập 2+ năm, sẵn sàng tăng khối lượng tập"
           }
         }
       }
@@ -14820,7 +14820,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đốt mỡ và giữ cơ nạc với điều hòa tim mạch thông minh"
+            "value": "Giảm mỡ, giữ cơ nạc với bài thể lực hợp lý"
           }
         }
       }
@@ -15041,7 +15041,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hoạt động tức thì trên thiết bị, tùy chọn đồng bộ đám mây"
+            "value": "Dùng ngay trên máy, tùy chọn đồng bộ Cloud"
           }
         }
       }
@@ -15177,7 +15177,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chúng tôi sẽ điều chỉnh khối lượng, lịch tuần và bài tập theo dụng cụ bạn hiện có."
+            "value": "Chúng tôi sẽ xếp lịch, số hiệp và bài tập đúng theo dụng cụ bạn có."
           }
         }
       }
@@ -15279,7 +15279,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Được CalorieEngine (Mifflin-St Jeor) dùng để ước tính BMR & TDEE hằng ngày của bạn."
+            "value": "Dùng công thức Mifflin-St Jeor để tính BMR & TDEE mỗi ngày."
           }
         }
       }
@@ -15398,7 +15398,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tính năng Apple Health không khả dụng trong bản dựng này"
+            "value": "Apple Health không khả dụng ở phiên bản này"
           }
         }
       }
@@ -15483,7 +15483,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đang chọn lịch tập lý tưởng nhất cho bạn"
+            "value": "Đang chọn lịch tập phù hợp nhất cho bạn"
           }
         }
       }
@@ -15551,7 +15551,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Phù hợp với lịch trình, dụng cụ và mục tiêu của bạn—sẵn sàng bắt đầu ngay."
+            "value": "Khớp đúng lịch, dụng cụ và mục tiêu của bạn — sẵn sàng tập ngay."
           }
         }
       }
@@ -15772,7 +15772,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đồng bộ đám mây chưa được cấu hình trong bản dựng này. Bạn có thể khôi phục từ bản sao lưu JSON bên dưới."
+            "value": "Đồng bộ Cloud chưa được bật ở phiên bản này. Bạn có thể khôi phục từ bản sao lưu JSON bên dưới."
           }
         }
       }
@@ -15806,7 +15806,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đang tự động đồng bộ các buổi tập trên đám mây."
+            "value": "Đang tự đồng bộ các buổi tập trên Cloud."
           }
         }
       }
@@ -15840,7 +15840,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tài khoản đồng bộ đám mây"
+            "value": "Tài khoản đồng bộ Cloud"
           }
         }
       }
@@ -16265,7 +16265,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đúng mức độ lý tưởng! Bạn muốn giữ nhịp hiện tại hay tăng nhẹ mức tạ cho buổi tới?"
+            "value": "Đúng mức độ lý tưởng! Giữ nhịp này hay tăng nhẹ mức tạ cho buổi tới?"
           }
         }
       }
@@ -16282,7 +16282,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tập rất tốt và vẫn còn nhiều năng lượng! Bạn muốn nâng độ khó buổi tới để tiến bộ đều đặn không?"
+            "value": "Tập rất sung, vẫn còn dư sức! Tăng nhẹ độ khó buổi tới để tiến bộ đều nhé?"
           }
         }
       }
@@ -16299,7 +16299,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bạn hoàn thành buổi này khá nhẹ nhàng! Sẵn sàng tăng thử thách cho buổi tập tới chưa?"
+            "value": "Bạn hoàn thành buổi này khá nhẹ nhàng! Sẵn sàng nâng thử thách buổi tới chưa?"
           }
         }
       }
@@ -16350,7 +16350,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Giảm nhẹ số lần lặp (reps)"
+            "value": "Giảm nhẹ số lần lặp"
           }
         }
       }
@@ -16911,7 +16911,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trao đổi với HLV"
+            "value": "Hỏi thăm từ HLV"
           }
         }
       }
@@ -17047,7 +17047,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hôm nay bạn đang nghỉ lâu hơn giữa các hiệp — thấy hơi mệt à?"
+            "value": "Hôm nay bạn nghỉ hơi lâu hơn mọi khi — hơi mệt à?"
           }
         }
       }
@@ -17081,7 +17081,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bạn đang tập khá nặng ngay từ đầu buổi — muốn nghỉ thêm một chút cho hồi sức không?"
+            "value": "Bạn đang đẩy khá căng từ đầu buổi — nghỉ thêm chút cho hồi sức nhé?"
           }
         }
       }
@@ -17149,7 +17149,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bạn đang qua các hiệp rất nhanh — hôm nay thấy sung sức đúng không?"
+            "value": "Bạn qua các hiệp nhanh quá — hôm nay sung sức ghê!"
           }
         }
       }
@@ -17438,7 +17438,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bạn đã giảm nhẹ giữa buổi — rất biết lắng nghe cơ thể! Bạn có muốn áp dụng tiếp cho buổi tới không?"
+            "value": "Bạn đã giảm nhẹ giữa buổi — rất biết lắng nghe cơ thể! Có muốn giữ mức này cho buổi tới không?"
           }
         }
       }
@@ -17472,7 +17472,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bạn đã có 2+ buổi tập nặng liên tiếp — hãy cân nhắc giảm nhẹ tạ hoặc nghỉ thêm 1 ngày để hồi phục tốt hơn."
+            "value": "Bạn vừa tập nặng 2+ buổi liên tiếp — hãy cân nhắc giảm tạ hoặc nghỉ thêm 1 ngày để hồi phục tốt hơn."
           }
         }
       }
@@ -17574,7 +17574,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chân B · Chuỗi sau & Lõi"
+            "value": "Chân B · Chuỗi sau & Core"
           }
         }
       }
@@ -17608,7 +17608,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tăng khối lượng nhóm cơ ưu tiên & lõi"
+            "value": "Tăng khối lượng nhóm cơ ưu tiên & Core"
           }
         }
       }
@@ -17625,7 +17625,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ngày 5 · Thân trên & Lõi cân bằng"
+            "value": "Ngày 5 · Thân trên & Core cân bằng"
           }
         }
       }
@@ -17642,7 +17642,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tư thế thân trên, tay & ổn định lõi"
+            "value": "Tư thế thân trên, tay & ổn định Core"
           }
         }
       }
@@ -17659,7 +17659,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ngày 6 · Bơm cơ, Thể lực & Linh hoạt"
+            "value": "Ngày 6 · Thể lực & Mobility"
           }
         }
       }
@@ -17676,7 +17676,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bơm cơ êm khớp, thể lực & lõi"
+            "value": "Tập êm khớp, tăng thể lực & Core"
           }
         }
       }
@@ -17880,7 +17880,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cổ & Khuỷu tay"
+            "value": "Cổ tay & Khuỷu tay"
           }
         }
       }
@@ -17914,7 +17914,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cổ & Bàn chân"
+            "value": "Cổ chân & Bàn chân"
           }
         }
       }
@@ -17931,7 +17931,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đau gối người chạy"
+            "value": "Đau gối trước (Runner's knee)"
           }
         }
       }
@@ -17982,7 +17982,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hồi phục dây chằng ACL"
+            "value": "Hồi phục ACL"
           }
         }
       }
@@ -18033,7 +18033,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cứng lưng khi ngồi lâu"
+            "value": "Cứng lưng do ngồi lâu"
           }
         }
       }
@@ -18101,7 +18101,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đau vai vận động viên"
+            "value": "Đau vai khi bơi"
           }
         }
       }
@@ -18118,7 +18118,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Viêm gân khuỷu tay"
+            "value": "Viêm gân khuỷu (Tennis/Golf)"
           }
         }
       }
@@ -18220,7 +18220,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lật / Bong gân cổ chân"
+            "value": "Bong gân cổ chân"
           }
         }
       }
@@ -18577,7 +18577,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chúng tôi sẽ tự động đổi bài hoặc giảm tải trong thời gian bạn hồi phục."
+            "value": "Tự động đổi bài gây đau hoặc giảm tải nhẹ trong lúc bạn hồi phục."
           }
         }
       }
@@ -18594,7 +18594,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Không có chấn thương — hoàn toàn ổn"
+            "value": "Không chấn thương — sẵn sàng"
           }
         }
       }
@@ -18662,7 +18662,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chúng tôi sẽ dùng mốc này để giữ giáo án an toàn và hỏi thăm khi bạn sẵn sàng tập lại bình thường."
+            "value": "Dùng mốc này để giữ giáo án an toàn và hỏi thăm khi bạn sẵn sàng tập lại."
           }
         }
       }
@@ -18764,7 +18764,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Miễn phí 100% · Thiết kế đúng lịch tập, thiết bị và thể trạng của bạn."
+            "value": "Miễn phí 100% · Thiết kế đúng lịch, dụng cụ và thể trạng của bạn."
           }
         }
       }
@@ -18781,7 +18781,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Triển vọng 8 tuần"
+            "value": "Lộ trình 8 tuần"
           }
         }
       }
@@ -18968,7 +18968,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "khớp 100%"
+            "value": "khớp đúng nhu cầu"
           }
         }
       }
@@ -19104,7 +19104,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Không có chấn thương đang theo dõi"
+            "value": "Chưa có chấn thương nào"
           }
         }
       }
@@ -19121,7 +19121,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tôi đã khỏi — Khôi phục giáo án gốc"
+            "value": "Đã khỏi — Khôi phục giáo án"
           }
         }
       }
@@ -19155,7 +19155,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chọn vùng đang nhạy cảm hoặc hồi phục. FitTrack sẽ tự động điều chỉnh giáo án đang theo dõi."
+            "value": "Chọn vùng đang đau hoặc hồi phục. FitTrack sẽ tự điều chỉnh giáo án cho bạn."
           }
         }
       }
@@ -19206,7 +19206,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vùng %@ của bạn giờ thấy thế nào rồi?"
+            "value": "Vùng %@ của bạn đỡ hơn chưa?"
           }
         }
       }
@@ -19223,7 +19223,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đã khỏi — Khôi phục giáo án đầy đủ"
+            "value": "Đã khỏi — Khôi phục giáo án"
           }
         }
       }
@@ -19818,7 +19818,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kiểu di chuyển"
+            "value": "Kiểu bước"
           }
         }
       }
@@ -19954,7 +19954,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sử dụng phương trình chuyển hóa ACSM cho tốc độ/độ dốc máy chạy và sinh cơ học sải chân theo chiều cao (kể cả rút ngắn sải khi lên dốc). Khi nhập calo máy chạy mà không có quãng đường, tốc độ được suy ngược tự động từ phương trình ACSM."
+            "value": "Dùng công thức chuyển hóa ACSM cho tốc độ/độ dốc máy chạy và độ dài bước theo chiều cao (có tính rút ngắn sải khi lên dốc). Khi nhập calo mà không có quãng đường, tốc độ sẽ tự tính ngược từ ACSM."
           }
         }
       }
@@ -20243,7 +20243,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bạn có muốn đổi bài tập này cho toàn bộ kế hoạch không?"
+            "value": "Bạn muốn đổi bài tập này cho cả giáo án không?"
           }
         }
       }
@@ -20328,7 +20328,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bạn có thay đổi cục bộ chưa được tải lên đám mây. Đăng xuất vẫn giữ an toàn dữ liệu trên thiết bị này, nhưng sẽ không đồng bộ cho đến khi bạn đăng nhập lại."
+            "value": "Bạn có thay đổi trên máy chưa đồng bộ lên Cloud. Đăng xuất vẫn giữ an toàn dữ liệu trên máy, nhưng sẽ tạm ngừng đồng bộ đến khi bạn đăng nhập lại."
           }
         }
       }
@@ -20362,7 +20362,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đăng nhập để đồng bộ dữ liệu tập luyện lên đám mây."
+            "value": "Đăng nhập để đồng bộ dữ liệu tập luyện lên Cloud."
           }
         }
       }
@@ -20464,7 +20464,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "FitTrack không thể đọc tệp tập luyện cục bộ. Tệp gốc đã được cách ly an toàn (không bị xóa). Hãy đăng nhập Đồng bộ đám mây hoặc nhập tệp sao lưu JSON trong Cài đặt để khôi phục lịch sử."
+            "value": "FitTrack không đọc được tệp dữ liệu trên máy. Tệp gốc đã được cách ly an toàn (không bị xóa). Hãy đăng nhập Đồng bộ Cloud hoặc nhập bản sao lưu JSON trong Cài đặt để khôi phục lịch sử."
           }
         }
       }
@@ -20600,7 +20600,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dung lượng đồng bộ đám mây"
+            "value": "Dung lượng đồng bộ Cloud"
           }
         }
       }
@@ -20617,7 +20617,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sắp đạt giới hạn đồng bộ đám mây 1 MB"
+            "value": "Sắp chạm giới hạn 1 MB trên Cloud"
           }
         }
       }
@@ -20736,7 +20736,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Báo lỗi & Nhật ký hệ thống"
+            "value": "Báo lỗi & Nhật ký"
           }
         }
       }
@@ -20770,7 +20770,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lỗi được ghi tự động và các token hoặc email cá nhân đã được ẩn. Sao chép hoặc chia sẻ báo cáo này để hỗ trợ sửa lỗi nhanh hơn."
+            "value": "Lỗi được ghi tự động, đã ẩn sẵn token và email cá nhân. Sao chép hoặc gửi báo cáo này để hỗ trợ sửa lỗi nhanh hơn."
           }
         }
       }
@@ -21008,7 +21008,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kỷ lục"
+            "value": "PR"
           }
         }
       }
@@ -21671,7 +21671,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tự thêm bài khởi động động đầu buổi và giãn cơ cuối buổi theo nhóm cơ"
+            "value": "Tự thêm khởi động động đầu buổi và giãn cơ cuối buổi đúng nhóm cơ"
           }
         }
       }
@@ -21790,7 +21790,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Linh hoạt & Giãn cơ"
+            "value": "Mobility"
           }
         }
       }
@@ -21926,7 +21926,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Khởi động động"
+            "value": "Khởi động linh hoạt"
           }
         }
       }
@@ -22096,7 +22096,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Khởi động động nhanh trước các hiệp chính"
+            "value": "Khởi động nhanh trước các hiệp chính"
           }
         }
       }
@@ -22130,7 +22130,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thời lượng ước tính tự điều chỉnh theo số bài, thời gian nghỉ và khởi động/giãn cơ."
+            "value": "Thời lượng tự chỉnh theo số bài, giờ nghỉ và khởi động/giãn cơ."
           }
         }
       }
@@ -22232,7 +22232,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chịu lực nén dọc trục nặng lên cột sống"
+            "value": "Nén dọc trục nặng lên cột sống"
           }
         }
       }
@@ -22249,7 +22249,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lực cắt thắt lưng cao khi cúi người không tựa ngực"
+            "value": "Lực cắt lưng dưới cao khi cúi không tựa ngực"
           }
         }
       }
@@ -22266,7 +22266,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Áp lực gập hoặc xoay cột sống dưới tải"
+            "value": "Gập hoặc xoay cột sống khi đang tải nặng"
           }
         }
       }
@@ -22300,7 +22300,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Áp lực gập sâu khớp gối dưới tải"
+            "value": "Gập sâu gối khi đang tải nặng"
           }
         }
       }
@@ -22385,7 +22385,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yêu cầu xoay ngoài vai dưới tải trọng"
+            "value": "Bắt buộc xoay ngoài vai khi đang tải nặng"
           }
         }
       }
@@ -22402,7 +22402,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gập duỗi cổ tay nặng hoặc mô-men xoắn thanh đòn thẳng"
+            "value": "Bẻ cổ tay nặng hoặc vặn lực khi cầm đòn thẳng"
           }
         }
       }
@@ -22606,7 +22606,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dùng tay cầm trung tính & nhịp độ nhẹ có kiểm soát"
+            "value": "Cầm tay trung tính, tạ nhẹ và kiểm soát nhịp"
           }
         }
       }
@@ -22640,7 +22640,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kiểm soát độ sâu & dừng nếu thấy khó chịu gối"
+            "value": "Kiểm soát độ sâu, dừng ngay nếu thấy đau gối"
           }
         }
       }
@@ -22657,7 +22657,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thu hẹp chân hoặc giảm biên độ nếu kẹt hông"
+            "value": "Thu hẹp thế chân hoặc giảm biên độ nếu cấn hông"
           }
         }
       }
@@ -22674,7 +22674,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Giữ cổ trung tính & tránh nhún vai"
+            "value": "Giữ cổ thẳng tự nhiên, không nhún vai"
           }
         }
       }
@@ -22742,7 +22742,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đã đổi từ %@ để bảo vệ %@"
+            "value": "Đổi từ %@ để bảo vệ %@"
           }
         }
       }
@@ -22759,7 +22759,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cần lưu ý bài đang tập/gắn cờ: %@"
+            "value": "Cần xem lại bài đang tập/gắn cờ: %@"
           }
         }
       }

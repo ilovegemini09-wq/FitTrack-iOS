@@ -1,24 +1,28 @@
 {
   "schemaVersion": 1,
-  "contentVersion": 2,
+  "contentVersion": 9,
   "minAppVersion": "2.2.0",
-  "publishedAt": "2026-12-23T06:59:00Z",
+  "publishedAt": "2026-12-23T10:39:36Z",
   "titleEN": "Initial FitTrack Content Bundle",
   "titleVI": "Gói nội dung FitTrack ban đầu",
   "releaseNotesEN": "Includes built-in exercises, form guides, workout programs, mobility pools, and AI coach defaults.",
   "releaseNotesVI": "Bao gồm bài tập mặc định, hướng dẫn kỹ thuật, chương trình tập, bài khởi động/giãn cơ và cấu hình AI coach.",
   "files": {
     "exercises.json": {
-      "sha256": "4d59bdd29bfd2f3ba6fbc0eb640dcc7aa09b939aa966f41319c87d7c2b69dc32",
-      "sizeBytes": 208216
+      "sha256": "9f906eacc3a6b78cde40d9cfe44e6c332bacb794ef23e7ce548ff8f046c5eb5f",
+      "sizeBytes": 209165
     },
     "exercise_aliases.json": {
-      "sha256": "53c57704c6f89b2d006736752726a42829cfc502eeb00ccb67c4bf4500686d80",
-      "sizeBytes": 78165
+      "sha256": "148c0e4b0fb0d68dc7deef88c9422cc00bc956274a28048569e2bdc0e903faea",
+      "sizeBytes": 79692
+    },
+    "exercise_names_vi.json": {
+      "sha256": "9dd56f4d7a1523d1831826bcacf66b80f19bc8ab7449d116e805973744514d4f",
+      "sizeBytes": 46151
     },
     "exercise_guides.json": {
-      "sha256": "a054ae3e9cc8639df716eda302645a2b7122e34a83095138c9a286ad4a06510a",
-      "sizeBytes": 117580
+      "sha256": "0a65495d148fc5b7bf65d221cbe56ff6387098f4bb1aa3f6a0db0feb918f2dad",
+      "sizeBytes": 121664
     },
     "programs.json": {
       "sha256": "e52780943758c984ad1a27a3c4272caa63d102081bca8f21731a261fa7ee344e",

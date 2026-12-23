@@ -3429,17 +3429,36 @@
     ]
   },
   {
-    "id": "chest-supported-dumbbell-row",
-    "name": "Chest-Supported Dumbbell Row",
-    "muscleGroup": "Lats",
-    "equipment": "Dumbbell",
+    "id": "chest-dip",
+    "name": "Chest Dip (Bodyweight)",
+    "muscleGroup": "Chest",
+    "equipment": "Bodyweight",
+    "kind": "reps",
+    "secondaryMuscles": [
+      "Triceps",
+      "Front delts"
+    ],
+    "stressTags": [
+      "anteriorShoulderStress",
+      "wristExtensionLoad",
+      "elbowFlexionShear"
+    ]
+  },
+  {
+    "id": "chest-dip-weighted",
+    "name": "Chest Dip (Weighted)",
+    "muscleGroup": "Chest",
+    "equipment": "Bodyweight",
     "kind": "strength",
     "secondaryMuscles": [
-      "Upper back",
-      "Biceps",
-      "Rear delts"
+      "Triceps",
+      "Front delts"
     ],
-    "stressTags": []
+    "stressTags": [
+      "anteriorShoulderStress",
+      "wristExtensionLoad",
+      "elbowFlexionShear"
+    ]
   },
   {
     "id": "chest-supported-t-bar-row",
@@ -5413,6 +5432,17 @@
     ]
   },
   {
+    "id": "incline-treadmill-run",
+    "name": "Incline Treadmill Run",
+    "muscleGroup": "Cardio",
+    "equipment": "Treadmill",
+    "kind": "cardio",
+    "stressTags": [
+      "highImpactLower",
+      "ankleDorsiflexionAchilles"
+    ]
+  },
+  {
     "id": "indoor-cycling-spin",
     "name": "Indoor Cycling (Spin Bike)",
     "muscleGroup": "Cardio",
@@ -6309,6 +6339,20 @@
     "secondaryMuscles": [
       "Biceps",
       "Rear delts"
+    ],
+    "stressTags": []
+  },
+  {
+    "id": "machine-plate-loaded-lat-pulldown",
+    "name": "Lat Pulldown Machine (Plate Loaded)",
+    "muscleGroup": "Lats",
+    "equipment": "Machine",
+    "kind": "strength",
+    "secondaryMuscles": [
+      "Biceps",
+      "Upper back",
+      "Rear delts",
+      "Forearms"
     ],
     "stressTags": []
   },

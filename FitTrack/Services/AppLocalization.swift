@@ -132,29 +132,29 @@ public enum ExerciseLocalization: Sendable {
         "pull-up-assisted": "Kéo xà đơn (Trợ lực)",
         "chin-up-bodyweight": "Kéo xà ngược tay",
         "chin-up-weighted": "Kéo xà ngược tay (Đeo tạ)",
-        "dip-bodyweight": "Xà kép",
-        "dip-weighted": "Xà kép (Đeo tạ)",
+        "dip-bodyweight": "Chống đẩy xà kép",
+        "dip-weighted": "Chống đẩy xà kép (Đeo tạ)",
         "sit-up": "Gập bụng",
         "reverse-abs-crunch": "Gập bụng ngược",
-        "hanging-leg-raise": "Treo người nâng chân",
-        "standing-calf-raise": "Nhón bắp chân đứng",
+        "hanging-leg-raise": "Treo xà nâng chân",
+        "standing-calf-raise": "Đứng nhón bắp chân",
         "outdoor-running": "Chạy bộ",
         "zone2-cycling": "Đạp xe Zone 2",
         "walk": "Đi bộ",
-        "seated-calf-raise": "Nhón bắp chân ngồi",
-        "glute-bridge-barbell": "Nâng hông Glute Bridge (Đòn tạ)",
+        "seated-calf-raise": "Ngồi nhón bắp chân",
+        "glute-bridge-barbell": "Nâng hông Glute Bridge (Tạ đòn)",
         "glute-bridge-dumbbell": "Nâng hông Glute Bridge (Tạ đơn)",
         "cable-glute-kickback": "Đá mông dây cáp",
-        "hip-abduction-machine": "Mở đùi ngoài (Máy tập)",
-        "hip-adduction-machine": "Khép đùi trong (Máy tập)",
+        "hip-abduction-machine": "Mở đùi ngoài (Máy)",
+        "hip-adduction-machine": "Khép đùi trong (Máy)",
         "step-up-dumbbell": "Bước lên bục (Tạ đơn)",
         "reverse-lunge-dumbbell": "Lunge lùi (Tạ đơn)",
         "shrugs-dumbbell": "Nhún vai (Tạ đơn)",
-        "ab-wheel-rollout": "Con lăn tập bụng",
+        "ab-wheel-rollout": "Tập bụng với con lăn",
         "side-plank": "Plank nghiêng",
-        "incline-treadmill-walk": "Đi bộ dốc máy chạy",
-        "stair-climber": "Leo cầu thang (Máy tập)",
-        "rowing-machine": "Chèo thuyền (Máy tập)",
+        "incline-treadmill-walk": "Đi bộ leo dốc (Máy chạy)",
+        "stair-climber": "Leo cầu thang (Máy)",
+        "rowing-machine": "Chèo thuyền (Máy)",
         "elliptical": "Xe trượt tuyết Elliptical",
         "jump-rope": "Nhảy dây",
         // Warm-Up & Mobility
@@ -163,26 +163,26 @@ public enum ExerciseLocalization: Sendable {
         "band-shoulder-dislocates": "Xoay vai với dây kháng lực",
         "wall-slides": "Trượt tay áp tường (Scapular)",
         "scapular-push-up": "Chống đẩy bả vai",
-        "cat-cow": "Giãn cột sống Mèo-Bò",
-        "thoracic-open-book": "Xoay ngực mở sách",
+        "cat-cow": "Giãn cột sống (kiểu Mèo-Bò)",
+        "thoracic-open-book": "Xoay ngực kiểu mở sách",
         "worlds-greatest-stretch": "Giãn cơ toàn thân (World's Greatest)",
         "leg-swings": "Đá lăng chân khởi động",
         "ninety-ninety-hip-switches": "Đảo khớp hông 90/90",
         "bodyweight-squat-to-stand": "Gập người ngồi Squat đứng lên",
-        "inchworm-walkout": "Bò sâu đo (Inchworm)",
-        "glute-bridge-activation": "Kích hoạt mông Glute Bridge",
+        "inchworm-walkout": "Bò kiểu sâu đo",
+        "glute-bridge-activation": "Gồng mông Glute Bridge",
         // Cool-Down & Stretching
         "doorway-chest-stretch": "Giãn ngực khung cửa",
         "cross-body-shoulder-stretch": "Giãn vai ngang ngực",
         "overhead-tricep-stretch": "Giãn tay sau qua đầu",
-        "bicep-wall-stretch": "Giãn tay trước áp tường",
+        "bicep-wall-stretch": "Đứng giãn tay trước áp tường",
         "childs-pose-lat-stretch": "Giãn xô tư thế em bé",
-        "thread-the-needle": "Xỏ kim giãn lưng trên",
-        "kneeling-hip-flexor-stretch": "Giãn cơ gập hông quỳ",
-        "standing-quad-stretch": "Giãn đùi trước đứng",
-        "seated-hamstring-stretch": "Giãn đùi sau ngồi",
-        "supine-figure-four-stretch": "Giãn mông tư thế số 4 nằm",
-        "standing-calf-wall-stretch": "Giãn bắp chân áp tường",
+        "thread-the-needle": "Giãn lưng trên kiểu xâu kim",
+        "kneeling-hip-flexor-stretch": "Quỳ giãn cơ gập hông",
+        "standing-quad-stretch": "Đứng giãn đùi trước",
+        "seated-hamstring-stretch": "Ngồi giãn đùi sau",
+        "supine-figure-four-stretch": "Nằm giãn mông tư thế số 4",
+        "standing-calf-wall-stretch": "Đứng giãn bắp chân áp tường",
         "cobra-abs-stretch": "Giãn bụng tư thế rắn hổ mang",
     ]
 
@@ -243,12 +243,25 @@ public enum ExerciseLocalization: Sendable {
         "burpees": ["Bật nhảy chống đẩy", "HIIT Burpee"],
     ]
 
+    /// Resolves the localized Vietnamese display name for an exercise ID.
+    /// Precedence: OTA ContentBundle (`exercise_names_vi.json`) → compiled fallback (`vietnameseNamesByID`).
+    /// Centralized here so future display modes (e.g. Simple Mode) can plug in without modifying call sites.
+    public static func resolveVietnameseName(
+        forExerciseId exerciseId: String,
+        store: ContentBundleStore = .shared
+    ) -> String? {
+        if let ota = store.exerciseNamesVI?[exerciseId], !ota.isEmpty {
+            return ota
+        }
+        return vietnameseNamesByID[exerciseId]
+    }
+
     public static func localizedName(
         for exercise: ExerciseDefinition,
         locale: Locale = AppLocalization.currentLocale
     ) -> String {
         if AppLocalization.isVietnamese(locale),
-           let vi = vietnameseNamesByID[exercise.id] {
+           let vi = resolveVietnameseName(forExerciseId: exercise.id) {
             return vi
         }
         return exercise.name
@@ -260,20 +273,20 @@ public enum ExerciseLocalization: Sendable {
         locale: Locale = AppLocalization.currentLocale
     ) -> String {
         if AppLocalization.isVietnamese(locale),
-           let vi = vietnameseNamesByID[exerciseId] {
+           let vi = resolveVietnameseName(forExerciseId: exerciseId) {
             return vi
         }
         return fallbackName
     }
 
     private static let equipmentVietnameseMap: [String: String] = [
-        "barbell": "Đòn tạ",
+        "barbell": "Tạ đòn",
         "dumbbell": "Tạ đơn",
         "cable": "Dây cáp",
         "machine": "Máy tập",
         "bodyweight": "Trọng lượng cơ thể",
         "ez bar": "Thanh EZ",
-        "kettlebell": "Tạ ấm",
+        "kettlebell": "Tạ chuông",
         "smith machine": "Máy Smith",
         "resistance band": "Dây kháng lực",
         "cardio machine": "Máy Cardio",
@@ -286,7 +299,7 @@ public enum ExerciseLocalization: Sendable {
         "elliptical": "Máy Elliptical",
         "jump rope": "Dây nhảy",
         "suspension straps": "Dây TRX",
-        "weight plate": "Tạ đĩa",
+        "weight plate": "Tạ bánh",
         "medicine ball": "Bóng tạ",
         "battle ropes": "Dây thừng nặng",
         "sled": "Xe đẩy tạ",
@@ -318,6 +331,7 @@ public enum ExerciseLocalization: Sendable {
         let enLocale = Locale(identifier: "en")
         let candidates: [String] = [
             exercise.name,
+            resolveVietnameseName(forExerciseId: exercise.id) ?? "",
             vietnameseNamesByID[exercise.id] ?? "",
             exercise.muscleGroup.rawValue,
             exercise.muscleGroup.localizedName(locale: viLocale),

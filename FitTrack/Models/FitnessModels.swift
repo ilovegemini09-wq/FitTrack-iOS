@@ -112,6 +112,10 @@ public enum SetType: String, Codable, CaseIterable, Identifiable, Hashable, Send
     case drop
     case superset
 
+    /// Options shown in the set-type dropdown menu during logging.
+    /// `.superset` stays in the enum for backward compatibility with synced/legacy logs.
+    public static let selectableCases: [SetType] = [.normal, .warmup, .failure, .drop]
+
     public var id: String { rawValue }
 
     public func localizedName(locale: Locale = AppLocalization.currentLocale) -> String {

@@ -24,6 +24,7 @@ MANIFEST_PATH = BUNDLE_DIR / "manifest.json"
 REQUIRED_FILES = [
     "exercises.json",
     "exercise_aliases.json",
+    "exercise_names_vi.json",
     "exercise_guides.json",
     "programs.json",
     "mobility_pools.json",
@@ -98,6 +99,15 @@ def validate_content_file(name: str, data: Any) -> None:
                 raise ValueError(f"exercise_aliases.json key must be a non-empty string (got {ex_id!r})")
             if not isinstance(alias_list, list) or not all(isinstance(a, str) and a.strip() for a in alias_list):
                 raise ValueError(f"exercise_aliases.json['{ex_id}'] must be an array of non-empty strings")
+
+    elif name == "exercise_names_vi.json":
+        if not isinstance(data, dict):
+            raise ValueError("exercise_names_vi.json must be an object")
+        for ex_id, vi_name in data.items():
+            if not isinstance(ex_id, str) or not ex_id.strip():
+                raise ValueError(f"exercise_names_vi.json key must be a non-empty string (got {ex_id!r})")
+            if not isinstance(vi_name, str) or not vi_name.strip():
+                raise ValueError(f"exercise_names_vi.json['{ex_id}'] must be a non-empty string")
 
     elif name == "exercise_guides.json":
         if not isinstance(data, dict):
@@ -175,16 +185,22 @@ def validate_content_file(name: str, data: Any) -> None:
 
 def compute_files_metadata() -> dict[str, dict[str, Any]]:
     files_meta: dict[str, dict[str, Any]] = {}
+    loaded: dict[str, Any] = {}
     for name in REQUIRED_FILES:
         path = BUNDLE_DIR / name
         if not path.is_file():
             raise FileNotFoundError(f"Missing required content bundle file: {path}")
         payload = load_json(path)
         validate_content_file(name, payload)
+        loaded[name] = payload
         files_meta[name] = {
             "sha256": sha256_file(path),
             "sizeBytes": path.stat().st_size,
         }
+    exercise_ids = {item["id"] for item in loaded["exercises.json"]}
+    unknown_vi_ids = sorted(set(loaded["exercise_names_vi.json"].keys()) - exercise_ids)
+    if unknown_vi_ids:
+        raise ValueError(f"exercise_names_vi.json contains unknown exercise IDs: {unknown_vi_ids[:10]}")
     return files_meta
 
 

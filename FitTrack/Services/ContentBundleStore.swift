@@ -95,6 +95,10 @@ public final class ContentBundleStore: Sendable {
         state.withLock { $0.exerciseAliases }
     }
 
+    public var exerciseNamesVI: [String: String]? {
+        state.withLock { $0.exerciseNamesVI }
+    }
+
     public var guides: ExerciseGuidesPayload? {
         state.withLock { $0.guides }
     }
@@ -200,6 +204,7 @@ public final class ContentBundleStore: Sendable {
             source: .builtIn,
             exercises: loadBuiltIn(ContentBundleFileNames.exercises, as: [ExerciseDefinition].self),
             exerciseAliases: loadBuiltIn(ContentBundleFileNames.exerciseAliases, as: [String: [String]].self),
+            exerciseNamesVI: loadBuiltIn(ContentBundleFileNames.exerciseNamesVI, as: [String: String].self),
             guides: loadBuiltIn(ContentBundleFileNames.exerciseGuides, as: ExerciseGuidesPayload.self),
             programs: loadBuiltIn(ContentBundleFileNames.programs, as: [WorkoutProgram].self),
             mobilityPools: loadBuiltIn(ContentBundleFileNames.mobilityPools, as: MobilityPoolsPayload.self),
@@ -361,6 +366,7 @@ public final class ContentBundleStore: Sendable {
 
         let exercises = try decodeVerified(ContentBundleFileNames.exercises, as: [ExerciseDefinition].self)
         let exerciseAliases = try decodeVerified(ContentBundleFileNames.exerciseAliases, as: [String: [String]].self)
+        let exerciseNamesVI = try decodeVerified(ContentBundleFileNames.exerciseNamesVI, as: [String: String].self)
         let guides = try decodeVerified(ContentBundleFileNames.exerciseGuides, as: ExerciseGuidesPayload.self)
         let programs = try decodeVerified(ContentBundleFileNames.programs, as: [WorkoutProgram].self)
         let mobilityPools = try decodeVerified(ContentBundleFileNames.mobilityPools, as: MobilityPoolsPayload.self)
@@ -374,6 +380,7 @@ public final class ContentBundleStore: Sendable {
             source: source,
             exercises: exercises,
             exerciseAliases: exerciseAliases,
+            exerciseNamesVI: exerciseNamesVI,
             guides: guides,
             programs: programs,
             mobilityPools: mobilityPools,

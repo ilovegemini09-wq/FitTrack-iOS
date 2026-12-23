@@ -4,6 +4,7 @@ public enum ContentBundleFileNames {
     public static let manifest = "manifest.json"
     public static let exercises = "exercises.json"
     public static let exerciseAliases = "exercise_aliases.json"
+    public static let exerciseNamesVI = "exercise_names_vi.json"
     public static let exerciseGuides = "exercise_guides.json"
     public static let programs = "programs.json"
     public static let mobilityPools = "mobility_pools.json"
@@ -14,6 +15,7 @@ public enum ContentBundleFileNames {
     public static let allPayloadFiles: [String] = [
         exercises,
         exerciseAliases,
+        exerciseNamesVI,
         exerciseGuides,
         programs,
         mobilityPools,
@@ -254,6 +256,7 @@ public struct LoadedContentBundle: Sendable {
     public let source: ContentBundleSource
     public let exercises: [ExerciseDefinition]?
     public let exerciseAliases: [String: [String]]?
+    public let exerciseNamesVI: [String: String]?
     public let guides: ExerciseGuidesPayload?
     public let programs: [WorkoutProgram]?
     public let mobilityPools: MobilityPoolsPayload?
@@ -267,6 +270,7 @@ public struct LoadedContentBundle: Sendable {
         source: ContentBundleSource = .builtIn,
         exercises: [ExerciseDefinition]? = nil,
         exerciseAliases: [String: [String]]? = nil,
+        exerciseNamesVI: [String: String]? = nil,
         guides: ExerciseGuidesPayload? = nil,
         programs: [WorkoutProgram]? = nil,
         mobilityPools: MobilityPoolsPayload? = nil,
@@ -279,6 +283,7 @@ public struct LoadedContentBundle: Sendable {
         self.source = source
         self.exercises = exercises
         self.exerciseAliases = exerciseAliases
+        self.exerciseNamesVI = exerciseNamesVI
         self.guides = guides
         self.programs = programs
         self.mobilityPools = mobilityPools

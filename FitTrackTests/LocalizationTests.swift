@@ -59,7 +59,9 @@ final class LocalizationTests: XCTestCase {
         }
 
         AppLocalization.setCurrentLanguage(.vietnamese)
-        XCTAssertEqual(SetType.warmup.displayName, "Khởi động")
+        XCTAssertEqual(SetType.warmup.displayName, "Hiệp khởi động")
+        XCTAssertEqual(SetType.selectableCases, [.normal, .warmup, .failure, .drop])
+        XCTAssertFalse(SetType.selectableCases.contains(.superset))
         XCTAssertEqual(ExerciseKind.strength.displayTitle, "Tạ & Số lần (Reps)")
         XCTAssertEqual(HomeBlockKind.steps.title, "Bước chân")
         XCTAssertEqual(BiologicalSexOption.male.displayName, "Nam")
@@ -77,7 +79,7 @@ final class LocalizationTests: XCTestCase {
         XCTAssertEqual(ExerciseLocalization.localizedName(for: pushUp, locale: vi), "Chống đẩy")
         XCTAssertEqual(ExerciseLocalization.localizedName(for: pushUp, locale: en), "Push Up")
         XCTAssertEqual(ExerciseLocalization.localizedName(for: running, locale: vi), "Chạy bộ")
-        XCTAssertEqual(ExerciseLocalization.localizedName(for: bench, locale: vi), "Bench Press (Barbell)")
+        XCTAssertEqual(ExerciseLocalization.localizedName(for: bench, locale: vi), "Đẩy ngực ngang (Tạ đòn)")
 
         // Typing English in Vietnamese mode still finds Vietnamese-named exercises
         XCTAssertTrue(ExerciseLocalization.matchesSearch(running, query: "run"))
@@ -93,13 +95,30 @@ final class LocalizationTests: XCTestCase {
         let kickback = SeedData.defaultExercises.first { $0.id == "cable-glute-kickback" }!
         let abduction = SeedData.defaultExercises.first { $0.id == "hip-abduction-machine" }!
 
-        XCTAssertEqual(ExerciseLocalization.localizedName(for: stairClimber, locale: vi), "Leo cầu thang (Máy tập)")
+        XCTAssertEqual(ExerciseLocalization.localizedName(for: stairClimber, locale: vi), "Leo cầu thang (Máy)")
         XCTAssertEqual(ExerciseLocalization.localizedName(for: kickback, locale: vi), "Đá mông dây cáp")
         XCTAssertTrue(ExerciseLocalization.matchesSearch(ropeHammer, query: "rope hammer"))
         XCTAssertTrue(ExerciseLocalization.matchesSearch(stairClimber, query: "stairmaster"))
         XCTAssertTrue(ExerciseLocalization.matchesSearch(stairClimber, query: "leo cau thang"))
         XCTAssertTrue(ExerciseLocalization.matchesSearch(kickback, query: "da mong"))
         XCTAssertTrue(ExerciseLocalization.matchesSearch(abduction, query: "banh dui"))
+
+        // Newly added dips, incline treadmill run & plate-loaded lat pulldown
+        let chestDip = SeedData.defaultExercises.first { $0.id == "chest-dip" }!
+        let chestDipWeighted = SeedData.defaultExercises.first { $0.id == "chest-dip-weighted" }!
+        let tricepsDip = SeedData.defaultExercises.first { $0.id == "dip-bodyweight" }!
+        let inclineRun = SeedData.defaultExercises.first { $0.id == "incline-treadmill-run" }!
+        let plateLatPulldown = SeedData.defaultExercises.first { $0.id == "machine-plate-loaded-lat-pulldown" }!
+
+        XCTAssertEqual(ExerciseLocalization.localizedName(for: chestDip, locale: vi), "Chống đẩy xà kép ngực")
+        XCTAssertEqual(ExerciseLocalization.localizedName(for: chestDipWeighted, locale: vi), "Chống đẩy xà kép ngực (Đeo tạ)")
+        XCTAssertEqual(ExerciseLocalization.localizedName(for: tricepsDip, locale: vi), "Chống đẩy xà kép")
+        XCTAssertEqual(ExerciseLocalization.localizedName(for: inclineRun, locale: vi), "Chạy bộ leo dốc (Máy chạy)")
+        XCTAssertEqual(ExerciseLocalization.localizedName(for: plateLatPulldown, locale: vi), "Lat Pulldown máy (Tạ bánh)")
+        XCTAssertTrue(ExerciseLocalization.matchesSearch(chestDip, query: "chest dip"))
+        XCTAssertTrue(ExerciseLocalization.matchesSearch(chestDip, query: "chong day xa kep"))
+        XCTAssertTrue(ExerciseLocalization.matchesSearch(inclineRun, query: "chay bo leo doc"))
+        XCTAssertTrue(ExerciseLocalization.matchesSearch(plateLatPulldown, query: "ta banh"))
 
         let catCow = SeedData.defaultExercises.first { $0.id == "cat-cow" }!
         let chestStretch = SeedData.defaultExercises.first { $0.id == "doorway-chest-stretch" }!
@@ -144,6 +163,30 @@ final class LocalizationTests: XCTestCase {
             ExerciseLocalization.matchesSearch(ex, query: aliases[0]),
             "Expected alias '\(aliases[0])' to match exercise '\(ex.id)'"
         )
+    }
+
+    func testContentBundleExerciseNamesVILoadsAndMatchesSearch() {
+        guard let viNames = ContentBundleStore.shared.exerciseNamesVI, !viNames.isEmpty else {
+            XCTFail("Expected non-empty ContentBundle exerciseNamesVI")
+            return
+        }
+        XCTAssertEqual(viNames.count, SeedData.defaultExercises.count, "Expected 100% Vietnamese exercise name coverage")
+        let exerciseByID = Dictionary(uniqueKeysWithValues: SeedData.defaultExercises.map { ($0.id, $0) })
+        for (exerciseID, viName) in viNames {
+            XCTAssertFalse(viName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, "Empty VI name for \(exerciseID)")
+            guard let exercise = exerciseByID[exerciseID] else {
+                XCTFail("exercise_names_vi.json references unknown exercise ID '\(exerciseID)'")
+                continue
+            }
+            XCTAssertEqual(
+                ExerciseLocalization.resolveVietnameseName(forExerciseId: exerciseID),
+                viName
+            )
+            XCTAssertTrue(
+                ExerciseLocalization.matchesSearch(exercise, query: viName),
+                "Expected VI name '\(viName)' to match search for '\(exerciseID)'"
+            )
+        }
     }
 
     func testExerciseAIServiceSupportsVietnameseRequestsAndOfflineAnalysis() throws {

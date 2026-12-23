@@ -638,7 +638,7 @@ public struct SetRowView: View {
 
     private var setTypeMenuButton: some View {
         Menu {
-            ForEach(SetType.allCases) { option in
+            ForEach(SetType.selectableCases) { option in
                 let disabled = (option == .drop && !canDropSet)
                 Button {
                     var next = set
