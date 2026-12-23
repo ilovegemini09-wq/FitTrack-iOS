@@ -171,8 +171,13 @@ final class ProgramsAndExerciseMergeTests: XCTestCase {
             XCTAssertNotEqual(level.localizedTitle(locale: vi), level.localizedTitle(locale: en))
         }
 
+        let intentionalVIENLoanwordPrograms: Set<String> = ["program-ppl-3d6d"]
         for program in ProgramCatalog.allPrograms {
-            XCTAssertNotEqual(program.localizedTitle(locale: vi), program.localizedTitle(locale: en), "Missing VI title for \(program.id)")
+            if !intentionalVIENLoanwordPrograms.contains(program.id) {
+                XCTAssertNotEqual(program.localizedTitle(locale: vi), program.localizedTitle(locale: en), "Missing VI title for \(program.id)")
+            } else {
+                XCTAssertFalse(program.localizedTitle(locale: vi).isEmpty, "Empty VI title for \(program.id)")
+            }
             XCTAssertNotEqual(program.localizedSubtitle(locale: vi), program.localizedSubtitle(locale: en), "Missing VI subtitle for \(program.id)")
             XCTAssertNotEqual(program.localizedOverview(locale: vi), program.localizedOverview(locale: en), "Missing VI overview for \(program.id)")
             XCTAssertNotEqual(program.localizedScheduleBadge(locale: vi), program.localizedScheduleBadge(locale: en), "Missing VI schedule for \(program.id)")

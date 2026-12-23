@@ -396,8 +396,13 @@ final class OnboardingAndRecommenderTests: XCTestCase {
         let en = Locale(identifier: "en")
         let vi = Locale(identifier: "vi")
 
+        let intentionalVIENLoanwords: Set<TrainingEnvironment> = [.fullGym]
         for env in TrainingEnvironment.allCases {
-            XCTAssertNotEqual(env.localizedTitle(locale: en), env.localizedTitle(locale: vi), "Missing VI title for \(env.rawValue)")
+            if !intentionalVIENLoanwords.contains(env) {
+                XCTAssertNotEqual(env.localizedTitle(locale: en), env.localizedTitle(locale: vi), "Missing VI title for \(env.rawValue)")
+            } else {
+                XCTAssertFalse(env.localizedTitle(locale: vi).isEmpty, "Empty VI title for \(env.rawValue)")
+            }
             XCTAssertNotEqual(env.localizedSubtitle(locale: en), env.localizedSubtitle(locale: vi), "Missing VI subtitle for \(env.rawValue)")
         }
 
