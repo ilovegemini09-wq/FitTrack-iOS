@@ -31,6 +31,9 @@ public struct ActiveWorkoutDraft: Codable, Equatable, Sendable {
     public var exercisePhasesByLogID: [String: WorkoutPhase]
     public var targetHoldSecByLogID: [String: Int]
 
+    // Auto-swapped injury tracking: log.id -> original exerciseId (backward-compatible / local-only)
+    public var injurySwapOriginByLogID: [String: String]
+
     public init(
         title: String,
         startedAt: Date = Date(),
@@ -54,7 +57,8 @@ public struct ActiveWorkoutDraft: Codable, Equatable, Sendable {
         manuallyEditedSetIDs: [String] = [],
         recommendationHintsByExerciseID: [String: String] = [:],
         exercisePhasesByLogID: [String: WorkoutPhase] = [:],
-        targetHoldSecByLogID: [String: Int] = [:]
+        targetHoldSecByLogID: [String: Int] = [:],
+        injurySwapOriginByLogID: [String: String] = [:]
     ) {
         self.title = title
         self.startedAt = startedAt
@@ -79,6 +83,7 @@ public struct ActiveWorkoutDraft: Codable, Equatable, Sendable {
         self.recommendationHintsByExerciseID = recommendationHintsByExerciseID
         self.exercisePhasesByLogID = exercisePhasesByLogID
         self.targetHoldSecByLogID = targetHoldSecByLogID
+        self.injurySwapOriginByLogID = injurySwapOriginByLogID
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -105,6 +110,7 @@ public struct ActiveWorkoutDraft: Codable, Equatable, Sendable {
         case recommendationHintsByExerciseID
         case exercisePhasesByLogID
         case targetHoldSecByLogID
+        case injurySwapOriginByLogID
     }
 
     public init(from decoder: Decoder) throws {
@@ -132,6 +138,7 @@ public struct ActiveWorkoutDraft: Codable, Equatable, Sendable {
         self.recommendationHintsByExerciseID = try container.decodeIfPresent([String: String].self, forKey: .recommendationHintsByExerciseID) ?? [:]
         self.exercisePhasesByLogID = try container.decodeIfPresent([String: WorkoutPhase].self, forKey: .exercisePhasesByLogID) ?? [:]
         self.targetHoldSecByLogID = try container.decodeIfPresent([String: Int].self, forKey: .targetHoldSecByLogID) ?? [:]
+        self.injurySwapOriginByLogID = try container.decodeIfPresent([String: String].self, forKey: .injurySwapOriginByLogID) ?? [:]
     }
 }
 

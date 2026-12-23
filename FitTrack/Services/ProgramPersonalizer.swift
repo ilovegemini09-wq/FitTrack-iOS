@@ -176,29 +176,27 @@ public enum ProgramPersonalizer: Sendable {
         var swappedDayIDs: Set<String> = []
 
         if let injury = effectiveInjury, injury.isActive {
-            let contraindicatedIDs = injury.activeAreas.reduce(into: Set<String>()) { acc, area in
-                acc.formUnion(area.contraindicatedExerciseIDs)
-            }
-
             adaptedDays = adaptedDays.map { day in
                 var updatedDay = day
                 var usedIDs = Set(day.prescriptions.map(\.exerciseId))
                 var dayModified = false
 
                 updatedDay.prescriptions = day.prescriptions.enumerated().map { idx, rx in
-                    guard contraindicatedIDs.contains(rx.exerciseId) else { return rx }
+                    let def = exerciseByID[rx.exerciseId]
+                    let assessment: InjuryExerciseAssessment = def.map {
+                        InjurySafetyEngine.assess($0, against: injury)
+                    } ?? .safe
+                    guard assessment.riskLevel != .safe else { return rx }
 
                     switch injury.sensitivityMode {
                     case .avoidAggravating:
-                        let matchingArea = injury.activeAreas.first { $0.contraindicatedExerciseIDs.contains(rx.exerciseId) }
-                        if let replacement = findSafeReplacement(
-                            for: rx.exerciseId,
-                            matchingArea: matchingArea,
-                            allAreas: injury.activeAreas,
-                            contraindicatedIDs: contraindicatedIDs,
+                        guard assessment.riskLevel == .avoid else { return rx }
+                        if let replacement = InjurySafetyEngine.findSafeReplacement(
+                            for: def,
+                            profile: injury,
                             equipment: equipment,
                             usedIDs: usedIDs,
-                            exerciseByID: exerciseByID
+                            catalog: SeedData.defaultExercises
                         ) {
                             usedIDs.remove(rx.exerciseId)
                             usedIDs.insert(replacement.id)
@@ -227,7 +225,6 @@ public enum ProgramPersonalizer: Sendable {
                             return copy
                         }
                         var copy = rx
-                        let def = exerciseByID[rx.exerciseId]
                         if def?.kind != .cardio {
                             copy.sets = max(2, rx.sets - 1)
                         }
@@ -239,7 +236,6 @@ public enum ProgramPersonalizer: Sendable {
 
                     case .gentleLoad:
                         var copy = rx
-                        let def = exerciseByID[rx.exerciseId]
                         if def?.kind != .cardio {
                             copy.sets = max(2, rx.sets - 1)
                         }
@@ -800,69 +796,6 @@ public enum ProgramPersonalizer: Sendable {
                 )
             )
         }
-    }
-
-    private static func findSafeReplacement(
-        for exerciseId: String,
-        matchingArea: InjuryArea?,
-        allAreas: [InjuryArea],
-        contraindicatedIDs: Set<String>,
-        equipment: TrainingEnvironment,
-        usedIDs: Set<String>,
-        exerciseByID: [String: ExerciseDefinition]
-    ) -> ExerciseDefinition? {
-        let originalDef = exerciseByID[exerciseId]
-        let preferredList = matchingArea?.safeReplacementCandidates ?? allAreas.flatMap(\.safeReplacementCandidates)
-
-        // 1. Prefer unique candidate from safeReplacementCandidates
-        for candID in preferredList where !usedIDs.contains(candID) && !contraindicatedIDs.contains(candID) {
-            if let def = exerciseByID[candID], isEquipmentAllowed(def, env: equipment) {
-                return def
-            }
-        }
-
-        // 2. Fallback: any SeedData exercise of same muscleGroup or kind that is safe + equipment-allowed
-        if let orig = originalDef {
-            if let sameMuscle = SeedData.defaultExercises.first(where: { def in
-                !def.isMobilityOrWarmup
-                    && !usedIDs.contains(def.id)
-                    && !contraindicatedIDs.contains(def.id)
-                    && isEquipmentAllowed(def, env: equipment)
-                    && def.muscleGroup == orig.muscleGroup
-            }) {
-                return sameMuscle
-            }
-            if let sameKind = SeedData.defaultExercises.first(where: { def in
-                !def.isMobilityOrWarmup
-                    && !usedIDs.contains(def.id)
-                    && !contraindicatedIDs.contains(def.id)
-                    && isEquipmentAllowed(def, env: equipment)
-                    && def.kind == orig.kind
-            }) {
-                return sameKind
-            }
-        }
-
-        // 3. Final unique safe fallback: prefer low-impact core/abs, then any safe equipment-allowed exercise
-        if let safeCore = SeedData.defaultExercises.first(where: { def in
-            !def.isMobilityOrWarmup
-                && !usedIDs.contains(def.id)
-                && !contraindicatedIDs.contains(def.id)
-                && isEquipmentAllowed(def, env: equipment)
-                && def.muscleGroup == .abs
-        }) {
-            return safeCore
-        }
-        if let anySafe = SeedData.defaultExercises.first(where: { def in
-            !def.isMobilityOrWarmup
-                && !usedIDs.contains(def.id)
-                && !contraindicatedIDs.contains(def.id)
-                && isEquipmentAllowed(def, env: equipment)
-        }) {
-            return anySafe
-        }
-
-        return nil
     }
 
     private static func findEquipmentCompatibleReplacement(

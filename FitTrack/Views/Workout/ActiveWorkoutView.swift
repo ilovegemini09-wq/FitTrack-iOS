@@ -88,6 +88,10 @@ public struct ActiveWorkoutView: View {
                         .buttonStyle(.plain)
                     }
 
+                    if let notice = store.lastInjuryAdaptationNotice, notice.hasContent {
+                        injuryAdaptationNoticeBanner(notice)
+                    }
+
                     if let saveWarning {
                         Text(saveWarning)
                             .font(.caption.weight(.semibold))
@@ -730,6 +734,138 @@ public struct ActiveWorkoutView: View {
         .accessibilityLabel(L10n.string("Reorder Exercises", locale: store.resolvedLocale))
     }
 
+    @ViewBuilder
+    private func injuryAdaptationNoticeBanner(_ notice: InjuryAdaptationNotice) -> some View {
+        let locale = store.resolvedLocale
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 7) {
+                Image(systemName: "shield.checkered")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(AppTheme.tealCyan)
+                Text(
+                    !notice.swappedPairs.isEmpty
+                        ? L10n.format("Adapted for %@", locale: locale, notice.areasLabel)
+                        : (notice.restoredCount > 0
+                            ? L10n.format("Restored %lld exercise(s)", locale: locale, notice.restoredCount)
+                            : L10n.format("Adjusted for %@", locale: locale, notice.areasLabel))
+                )
+                .font(.caption.weight(.bold))
+                .foregroundStyle(.primary)
+                .lineLimit(1)
+                Spacer()
+                Button {
+                    withAnimation(.easeOut(duration: 0.2)) {
+                        store.dismissInjuryAdaptationNotice()
+                    }
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 24, height: 24)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L10n.string("Dismiss", locale: locale))
+            }
+
+            if !notice.swappedPairs.isEmpty {
+                let preview = notice.swappedPairs.prefix(3).map { "\($0.fromName) → \($0.toName)" }.joined(separator: " · ")
+                Text(preview)
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+            }
+            if !notice.flaggedStartedNames.isEmpty {
+                Text(L10n.format("Review started/flagged: %@", locale: locale, notice.flaggedStartedNames.joined(separator: ", ")))
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(Color(hex: 0xF59E0B))
+                    .lineLimit(2)
+            }
+            if notice.gentleAdjustedCount > 0 {
+                Text(L10n.format("Lightened %lld exercise(s) to gentle load", locale: locale, notice.gentleAdjustedCount))
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .background(AppTheme.tealCyan.opacity(colorScheme == .dark ? 0.14 : 0.08))
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(AppTheme.tealCyan.opacity(0.28), lineWidth: 1)
+        )
+    }
+
+    @ViewBuilder
+    private func injuryExerciseWarningBar(
+        exLog: WorkoutExerciseLog,
+        def: ExerciseDefinition,
+        assessment: InjuryExerciseAssessment
+    ) -> some View {
+        let locale = store.resolvedLocale
+        let isAvoid = assessment.riskLevel == .avoid
+        let accent: Color = isAvoid ? Color(hex: 0xEF4444) : Color(hex: 0xF59E0B)
+        let hasCompleted = exLog.sets.contains(where: \.completed)
+
+        HStack(spacing: 8) {
+            Image(systemName: isAvoid ? "exclamationmark.triangle.fill" : "exclamationmark.circle.fill")
+                .font(.caption.weight(.bold))
+                .foregroundStyle(accent)
+
+            VStack(alignment: .leading, spacing: 1) {
+                Text(isAvoid ? L10n.string("Avoid", locale: locale) : L10n.string("Caution", locale: locale))
+                    .font(.caption2.weight(.bold))
+                    .foregroundStyle(accent)
+                if let reason = assessment.localizedReason(locale: locale) {
+                    Text(reason)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                }
+            }
+
+            Spacer(minLength: 4)
+
+            Button {
+                store.audioManager.impactLight()
+                withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
+                    _ = store.swapActiveExerciseToSafeAlternative(exerciseLogId: exLog.id)
+                }
+            } label: {
+                Text("Swap Safe")
+                    .font(.caption2.weight(.bold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(AppTheme.electricBlue)
+                    .clipShape(Capsule())
+            }
+            .buttonStyle(.plain)
+
+            if !hasCompleted {
+                Button {
+                    store.audioManager.impactLight()
+                    withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
+                        store.removeActiveExercise(exerciseLogId: exLog.id)
+                    }
+                } label: {
+                    Text("Remove")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(accent)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 6)
+                        .background(accent.opacity(0.14))
+                        .clipShape(Capsule())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .background(accent.opacity(colorScheme == .dark ? 0.14 : 0.08))
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
     private var injuryReportButton: some View {
         let isActive = store.injuryProfile.isActive
         return Button {
@@ -926,6 +1062,33 @@ public struct ActiveWorkoutView: View {
                 } else {
                     exerciseProgressStrip(sets: exLog.sets)
                 }
+            }
+
+            if store.injuryProfile.isActive,
+               let originId = store.activeDraft?.injurySwapOriginByLogID[exLog.id] {
+                let originName = (exerciseMap[originId] ?? SeedData.defaultExercises.first(where: { $0.id == originId }))
+                    .map { ExerciseLocalization.localizedName(for: $0, locale: store.resolvedLocale) } ?? originId
+                HStack(spacing: 6) {
+                    Image(systemName: "arrow.triangle.2.circlepath.circle.fill")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(AppTheme.tealCyan)
+                    Text(L10n.format("Swapped from %@ for %@", locale: store.resolvedLocale, originName, store.injuryProfile.areasLabel(locale: store.resolvedLocale)))
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(AppTheme.tealCyan.opacity(colorScheme == .dark ? 0.14 : 0.08))
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            }
+
+            if store.injuryProfile.isActive,
+               let def,
+               case let assessment = InjurySafetyEngine.assess(def, against: store.injuryProfile),
+               assessment.riskLevel != .safe {
+                injuryExerciseWarningBar(exLog: exLog, def: def, assessment: assessment)
             }
 
             if !isCollapsed {

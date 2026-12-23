@@ -22219,6 +22219,669 @@
           }
         }
       }
+    },
+    "Heavy axial compression on the spine": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heavy axial compression on the spine"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chịu lực nén dọc trục nặng lên cột sống"
+          }
+        }
+      }
+    },
+    "High lumbar shear & unsupported bent-over load": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "High lumbar shear & unsupported bent-over load"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lực cắt thắt lưng cao khi cúi người không tựa ngực"
+          }
+        }
+      }
+    },
+    "Loaded spinal flexion or rotation stress": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loaded spinal flexion or rotation stress"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Áp lực gập hoặc xoay cột sống dưới tải"
+          }
+        }
+      }
+    },
+    "Places lower back into loaded extension": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Places lower back into loaded extension"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đưa thắt lưng vào trạng thái ưỡn có tải"
+          }
+        }
+      }
+    },
+    "Deep loaded knee flexion stress": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deep loaded knee flexion stress"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Áp lực gập sâu khớp gối dưới tải"
+          }
+        }
+      }
+    },
+    "High patellar tendon shear force": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "High patellar tendon shear force"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lực cắt cao lên gân bánh chè"
+          }
+        }
+      }
+    },
+    "High-impact landing & joint shock": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "High-impact landing & joint shock"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Va chạm mạnh khi tiếp đất & sốc khớp"
+          }
+        }
+      }
+    },
+    "Overhead shoulder impingement & cuff load": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overhead shoulder impingement & cuff load"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nguy cơ chèn ép khớp vai & chóp xoay khi qua đầu"
+          }
+        }
+      }
+    },
+    "Deep stretch / shear on anterior shoulder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deep stretch / shear on anterior shoulder"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giãn sâu / lực cắt lên mặt trước khớp vai"
+          }
+        }
+      }
+    },
+    "Requires forced shoulder external rotation under load": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requires forced shoulder external rotation under load"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yêu cầu xoay ngoài vai dưới tải trọng"
+          }
+        }
+      }
+    },
+    "Heavy loaded wrist extension or straight-bar torque": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heavy loaded wrist extension or straight-bar torque"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gập duỗi cổ tay nặng hoặc mô-men xoắn thanh đòn thẳng"
+          }
+        }
+      }
+    },
+    "High elbow tendon shear & extension strain": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "High elbow tendon shear & extension strain"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lực cắt và căng gân khuỷu tay cao"
+          }
+        }
+      }
+    },
+    "Deep hip flexion, pinch, or adductor strain": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deep hip flexion, pinch, or adductor strain"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gập sâu khớp hông, chèn ép hoặc căng cơ khép"
+          }
+        }
+      }
+    },
+    "Direct repetitive strain on hip flexors": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Direct repetitive strain on hip flexors"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Căng trực tiếp lặp lại lên cơ gập hông"
+          }
+        }
+      }
+    },
+    "High ankle dorsiflexion & Achilles load": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "High ankle dorsiflexion & Achilles load"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Áp lực gập cổ chân & gân Achilles cao"
+          }
+        }
+      }
+    },
+    "Axial neck or upper trap compression": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Axial neck or upper trap compression"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lực nén lên cổ hoặc cơ cầu vai trên"
+          }
+        }
+      }
+    },
+    "Elevated disc & sciatic loading risk": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elevated disc & sciatic loading risk"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nguy cơ tăng áp lực đĩa đệm & dây thần kinh tọa"
+          }
+        }
+      }
+    },
+    "May aggravate shoulder impingement": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "May aggravate shoulder impingement"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Có thể làm nặng thêm chèn ép khớp vai"
+          }
+        }
+      }
+    },
+    "Repetitive gripping & elbow tendon load": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repetitive gripping & elbow tendon load"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cầm nắm lặp lại & áp lực lên gân khuỷu tay"
+          }
+        }
+      }
+    },
+    "Heavy standing load through foot arch & Achilles": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heavy standing load through foot arch & Achilles"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tải đứng nặng dồn lên vòm bàn chân & gân Achilles"
+          }
+        }
+      }
+    },
+    "Keep torso braced & avoid rounding your lower back": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep torso braced & avoid rounding your lower back"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gồng chặt thân người & tránh gù lưng dưới"
+          }
+        }
+      }
+    },
+    "Use pain-free range & avoid flaring elbows": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use pain-free range & avoid flaring elbows"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tập trong biên độ không đau & tránh banh khuỷu"
+          }
+        }
+      }
+    },
+    "Use neutral grip & light controlled tempo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use neutral grip & light controlled tempo"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dùng tay cầm trung tính & nhịp độ nhẹ có kiểm soát"
+          }
+        }
+      }
+    },
+    "Use flat stable footing & stay pain-free": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use flat stable footing & stay pain-free"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đặt bàn chân vững phẳng & giữ không đau"
+          }
+        }
+      }
+    },
+    "Control depth & stop if knee discomfort appears": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Control depth & stop if knee discomfort appears"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiểm soát độ sâu & dừng nếu thấy khó chịu gối"
+          }
+        }
+      }
+    },
+    "Narrow stance or shorten range if hips pinch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Narrow stance or shorten range if hips pinch"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thu hẹp chân hoặc giảm biên độ nếu kẹt hông"
+          }
+        }
+      }
+    },
+    "Keep neck neutral & avoid shrugging": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep neck neutral & avoid shrugging"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giữ cổ trung tính & tránh nhún vai"
+          }
+        }
+      }
+    },
+    "Adapted for %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adapted for %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã điều chỉnh cho %@"
+          }
+        }
+      }
+    },
+    "Restored %lld exercise(s)": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restored %lld exercise(s)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã khôi phục %lld bài tập"
+          }
+        }
+      }
+    },
+    "Adjusted for %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adjusted for %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã tinh chỉnh cho %@"
+          }
+        }
+      }
+    },
+    "Swapped from %@ for %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swapped from %@ for %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã đổi từ %@ để bảo vệ %@"
+          }
+        }
+      }
+    },
+    "Review started/flagged: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review started/flagged: %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cần lưu ý bài đang tập/gắn cờ: %@"
+          }
+        }
+      }
+    },
+    "Lightened %lld exercise(s) to gentle load": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lightened %lld exercise(s) to gentle load"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã giảm tải nhẹ cho %lld bài tập"
+          }
+        }
+      }
+    },
+    "Avoid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avoid"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nên tránh"
+          }
+        }
+      }
+    },
+    "Caution": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caution"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cẩn trọng"
+          }
+        }
+      }
+    },
+    "Swap Safe": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Swap Safe"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đổi an toàn"
+          }
+        }
+      }
+    },
+    "Joint-Safe": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Joint-Safe"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An toàn khớp"
+          }
+        }
+      }
+    },
+    "Auto-adapts": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto-adapts"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tự điều chỉnh"
+          }
+        }
+      }
+    },
+    "Remove": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xóa"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -107,11 +107,13 @@ public enum ExerciseAIService {
     }
 
     private actor CacheStore {
-        private let key = "fittrack_ai_exercise_cache_v2"
+        private let key = "fittrack_ai_exercise_cache_v3"
+        private let legacyKey = "fittrack_ai_exercise_cache_v2"
         private let maxEntries = 100
 
         func clear() {
             UserDefaults.standard.removeObject(forKey: key)
+            UserDefaults.standard.removeObject(forKey: legacyKey)
         }
 
         func get(_ cacheKey: String) -> ExerciseAISuggestion? {
@@ -123,6 +125,7 @@ public enum ExerciseAIService {
         }
 
         func set(_ suggestion: ExerciseAISuggestion, for cacheKey: String) {
+            UserDefaults.standard.removeObject(forKey: legacyKey)
             var cache: [String: ExerciseAISuggestion] = [:]
             if let data = UserDefaults.standard.data(forKey: key),
                let existing = try? JSONDecoder().decode([String: ExerciseAISuggestion].self, from: data) {
@@ -219,7 +222,8 @@ public enum ExerciseAIService {
 
     public static func suggest(
         for exerciseName: String,
-        languageCode: String = AppLocalization.effectiveLanguageCode()
+        languageCode: String = AppLocalization.effectiveLanguageCode(),
+        onDiagnostic: (@Sendable (String) -> Void)? = nil
     ) async -> ExerciseAISuggestion {
         let trimmed = exerciseName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
@@ -228,7 +232,9 @@ public enum ExerciseAIService {
 
         let key = cacheKey(for: trimmed, languageCode: languageCode)
         if let cached = await cacheStore.get(key) {
-            return cached
+            if !(cached.primaryMuscle == .other && !cached.secondaryMuscles.isEmpty) {
+                return cached
+            }
         }
 
         let startClock = ContinuousClock.now
@@ -236,8 +242,15 @@ public enum ExerciseAIService {
 
         if let proxyURL = resolvedProxyURL() {
             do {
-                let suggestion = try await fetchFromProxy(exerciseName: trimmed, url: proxyURL, languageCode: languageCode)
-                await cacheStore.set(suggestion, for: key)
+                let suggestion = try await fetchFromProxy(
+                    exerciseName: trimmed,
+                    url: proxyURL,
+                    languageCode: languageCode,
+                    onDiagnostic: onDiagnostic
+                )
+                if !(suggestion.primaryMuscle == .other && !suggestion.secondaryMuscles.isEmpty) {
+                    await cacheStore.set(suggestion, for: key)
+                }
                 return suggestion
             } catch {
                 if isCancellationError(error) {
@@ -254,8 +267,15 @@ public enum ExerciseAIService {
            !Task.isCancelled,
            elapsed < .seconds(overallSuggestDeadlineSeconds) {
             do {
-                let suggestion = try await raceGeminiModels(exerciseName: trimmed, apiKey: apiKey, languageCode: languageCode)
-                await cacheStore.set(suggestion, for: key)
+                let suggestion = try await raceGeminiModels(
+                    exerciseName: trimmed,
+                    apiKey: apiKey,
+                    languageCode: languageCode,
+                    onDiagnostic: onDiagnostic
+                )
+                if !(suggestion.primaryMuscle == .other && !suggestion.secondaryMuscles.isEmpty) {
+                    await cacheStore.set(suggestion, for: key)
+                }
                 return suggestion
             } catch {
                 lastError = error
@@ -290,7 +310,8 @@ public enum ExerciseAIService {
     private static func fetchFromProxy(
         exerciseName: String,
         url: URL,
-        languageCode: String
+        languageCode: String,
+        onDiagnostic: (@Sendable (String) -> Void)? = nil
     ) async throws -> ExerciseAISuggestion {
         let request = try makeProxyRequest(exerciseName: exerciseName, url: url, languageCode: languageCode)
         let (data, response) = try await urlSession.data(for: request)
@@ -307,7 +328,7 @@ public enum ExerciseAIService {
             throw AIError.emptyContent
         }
 
-        return try parseGeminiResponseJSON(text)
+        return try parseGeminiResponseJSON(text, exerciseName: exerciseName, onDiagnostic: onDiagnostic)
     }
 
     // MARK: - Gemini 3 Staggered Parallel Race (simplefittrack parity)
@@ -323,7 +344,8 @@ public enum ExerciseAIService {
     private static func raceGeminiModels(
         exerciseName: String,
         apiKey: String,
-        languageCode: String
+        languageCode: String,
+        onDiagnostic: (@Sendable (String) -> Void)? = nil
     ) async throws -> ExerciseAISuggestion {
         try Task.checkCancellation()
         return try await withThrowingTaskGroup(of: RaceEvent.self) { group in
@@ -334,7 +356,8 @@ public enum ExerciseAIService {
                             exerciseName: exerciseName,
                             spec: spec,
                             apiKey: apiKey,
-                            languageCode: languageCode
+                            languageCode: languageCode,
+                            onDiagnostic: onDiagnostic
                         )
                         return .suggestion(result)
                     } catch {
@@ -368,7 +391,8 @@ public enum ExerciseAIService {
                                 exerciseName: exerciseName,
                                 spec: spec,
                                 apiKey: apiKey,
-                                languageCode: languageCode
+                                languageCode: languageCode,
+                                onDiagnostic: onDiagnostic
                             )
                             return .suggestion(result)
                         } catch {
@@ -476,7 +500,8 @@ public enum ExerciseAIService {
         exerciseName: String,
         spec: ModelSpec,
         apiKey: String,
-        languageCode: String
+        languageCode: String,
+        onDiagnostic: (@Sendable (String) -> Void)? = nil
     ) async throws -> ExerciseAISuggestion {
         let request = try makeGeminiRequest(
             exerciseName: exerciseName,
@@ -495,7 +520,7 @@ public enum ExerciseAIService {
         }
 
         let text = try extractGeminiCandidateText(from: data)
-        return try parseGeminiResponseJSON(text)
+        return try parseGeminiResponseJSON(text, exerciseName: exerciseName, onDiagnostic: onDiagnostic)
     }
 
     public static func extractGeminiCandidateText(from data: Data) throws -> String {
@@ -532,7 +557,11 @@ public enum ExerciseAIService {
 
     // MARK: - Defensive JSON Parser (Unit-Tested)
 
-    public static func parseGeminiResponseJSON(_ rawText: String) throws -> ExerciseAISuggestion {
+    public static func parseGeminiResponseJSON(
+        _ rawText: String,
+        exerciseName: String? = nil,
+        onDiagnostic: (@Sendable (String) -> Void)? = nil
+    ) throws -> ExerciseAISuggestion {
         var cleaned = rawText.trimmingCharacters(in: .whitespacesAndNewlines)
         if cleaned.hasPrefix("```") {
             let lines = cleaned.components(separatedBy: .newlines)
@@ -550,20 +579,38 @@ public enum ExerciseAIService {
         }
 
         guard let data = cleaned.data(using: .utf8),
-              let dict = try? JSONSerialization.jsonObject(with: data, options: []) as? [String: Any] else {
+              let rootDict = try? JSONSerialization.jsonObject(with: data, options: []) as? [String: Any] else {
             throw AIError.invalidJSONPayload
         }
 
-        let rawKind = (dict["kind"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? "strength"
+        // Unwrap raw Gemini candidates envelope if a proxy forwarded it directly
+        if rootDict["candidates"] != nil,
+           let extracted = try? extractGeminiCandidateText(from: data) {
+            return try parseGeminiResponseJSON(extracted, exerciseName: exerciseName, onDiagnostic: onDiagnostic)
+        }
+
+        let dict = unwrapResponseDictionary(rootDict)
+        let lowerMap = Dictionary(
+            dict.map { ($0.key.lowercased(), $0.value) },
+            uniquingKeysWith: { first, _ in first }
+        )
+
+        let rawKind = (lowerMap["kind"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? "strength"
         let kind = ExerciseKind(rawValue: rawKind) ?? .strength
 
-        let rawPrimary = (
-            (dict["primaryMuscle"] as? String)
-            ?? (dict["muscleGroup"] as? String)
-        )?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "Other"
-        let primary = normalizeMuscle(rawPrimary) ?? (kind == .cardio ? .cardio : .other)
+        let primary = extractPrimaryMuscle(
+            from: dict,
+            lowerMap: lowerMap,
+            kind: kind,
+            exerciseName: exerciseName,
+            onDiagnostic: onDiagnostic
+        )
 
-        let rawSecondary = (dict["secondaryMuscles"] as? [Any])?.compactMap { $0 as? String } ?? []
+        let rawSecondary = (
+            (lowerMap["secondarymuscles"] as? [Any])
+            ?? (lowerMap["secondary_muscles"] as? [Any])
+            ?? (lowerMap["secondary"] as? [Any])
+        )?.compactMap { extractMuscleString(from: $0) } ?? []
         var seen = Set<MuscleGroup>()
         let secondary: [MuscleGroup] = rawSecondary.compactMap { item in
             guard let m = normalizeMuscle(item), m != primary, m != .cardio else { return nil }
@@ -571,11 +618,14 @@ public enum ExerciseAIService {
             return m
         }
 
-        let rawEquipment = (dict["equipment"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let rawEquipment = (lowerMap["equipment"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let equipment = rawEquipment.isEmpty ? (kind == .reps ? "Bodyweight" : "Barbell") : rawEquipment
-        let isUnilateral = (dict["isUnilateral"] as? Bool) ?? false
+        let isUnilateral = (lowerMap["isunilateral"] as? Bool) ?? (lowerMap["is_unilateral"] as? Bool) ?? false
 
-        let rawInstructions = (dict["instructions"] as? [Any])?.compactMap { $0 as? String } ?? []
+        let rawInstructions = (
+            (lowerMap["instructions"] as? [Any])
+            ?? (lowerMap["steps"] as? [Any])
+        )?.compactMap { $0 as? String } ?? []
         let instructions = rawInstructions
             .map { stripLeadingStepPrefix($0) }
             .filter { !$0.isEmpty }
@@ -595,6 +645,173 @@ public enum ExerciseAIService {
         )
     }
 
+    private static func unwrapResponseDictionary(_ root: [String: Any]) -> [String: Any] {
+        let hasInstructions = root.keys.contains {
+            let lower = $0.lowercased()
+            return lower == "instructions" || lower == "steps"
+        }
+        if hasInstructions {
+            return root
+        }
+        for wrapperKey in ["data", "result", "exercise", "suggestion"] {
+            if let nested = root[wrapperKey] as? [String: Any] {
+                return nested
+            }
+            if let nested = root.first(where: { $0.key.lowercased() == wrapperKey })?.value as? [String: Any] {
+                return nested
+            }
+        }
+        return root
+    }
+
+    private static func extractMuscleString(from value: Any) -> String? {
+        if let str = value as? String {
+            let trimmed = str.trimmingCharacters(in: .whitespacesAndNewlines)
+            return trimmed.isEmpty ? nil : trimmed
+        }
+        if let dict = value as? [String: Any] {
+            for k in ["name", "value", "muscle", "rawValue", "muscleGroup", "primaryMuscle"] {
+                if let str = dict[k] as? String {
+                    let trimmed = str.trimmingCharacters(in: .whitespacesAndNewlines)
+                    if !trimmed.isEmpty { return trimmed }
+                }
+            }
+        }
+        return nil
+    }
+
+    private static func extractMuscle(from value: Any) -> MuscleGroup? {
+        if let str = value as? String {
+            let trimmed = str.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !trimmed.isEmpty else { return nil }
+            return normalizeMuscle(trimmed)
+        }
+        if let arr = value as? [Any] {
+            var sawOther = false
+            for item in arr {
+                guard let m = extractMuscle(from: item) else { continue }
+                if m != .other { return m }
+                sawOther = true
+            }
+            return sawOther ? .other : nil
+        }
+        if let dict = value as? [String: Any] {
+            let nestedLower = Dictionary(
+                dict.map { ($0.key.lowercased(), $0.value) },
+                uniquingKeysWith: { first, _ in first }
+            )
+            for k in ["name", "value", "muscle", "rawvalue", "musclegroup", "primarymuscle"] {
+                if let nestedVal = nestedLower[k], let m = extractMuscle(from: nestedVal) {
+                    if m != .other { return m }
+                }
+            }
+        }
+        return nil
+    }
+
+    private static func extractPrimaryMuscle(
+        from dict: [String: Any],
+        lowerMap: [String: Any],
+        kind: ExerciseKind,
+        exerciseName: String?,
+        onDiagnostic: (@Sendable (String) -> Void)?
+    ) -> MuscleGroup {
+        let prioritizedKeys = [
+            "primarymuscle", "musclegroup", "primarymusclegroup",
+            "primary_muscle", "muscle_group", "primary_muscle_group",
+            "targetmuscle", "target_muscle", "mainmuscle", "main_muscle",
+            "muscle", "primary", "bodypart", "body_part",
+            "primarymuscles", "primary_muscles", "musclegroups", "muscle_groups",
+        ]
+
+        var sawExplicitOther = false
+        for key in prioritizedKeys {
+            guard let val = lowerMap[key], let parsed = extractMuscle(from: val) else { continue }
+            if parsed != .other {
+                return parsed
+            }
+            sawExplicitOther = true
+        }
+
+        // Unknown-key scan excluding metadata & secondary fields
+        let ignoredKeys: Set<String> = [
+            "secondarymuscles", "secondary_muscles", "secondary",
+            "instructions", "steps", "equipment", "kind", "type",
+            "isunilateral", "is_unilateral", "unilateral",
+            "name", "exercisename", "exercise_name", "title",
+            "language", "lang", "model", "source", "error", "message", "fallbackreason",
+        ]
+        for (rawKey, val) in dict {
+            let lowerKey = rawKey.lowercased()
+            if ignoredKeys.contains(lowerKey) || prioritizedKeys.contains(lowerKey) {
+                continue
+            }
+            if let parsed = extractMuscle(from: val), parsed != .other {
+                return parsed
+            }
+        }
+
+        if kind == .cardio {
+            return .cardio
+        }
+
+        // Smart name-based fallback if upstream payload omitted or failed primary muscle
+        if let name = exerciseName?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty {
+            if let matched = matchBuiltInExercise(named: name), matched.muscleGroup != .other {
+                return matched.muscleGroup
+            }
+            let inferred = offlineAnalyze(exerciseName: name)
+            if inferred.primaryMuscle != .other {
+                return inferred.primaryMuscle
+            }
+        }
+
+        _ = sawExplicitOther
+        let keyList = dict.keys.sorted().joined(separator: ",")
+        onDiagnostic?("AI autofill resolved primaryMuscle=Other; keys=\(keyList)")
+        return .other
+    }
+
+    private static func matchBuiltInExercise(named rawName: String) -> ExerciseDefinition? {
+        let folded = ExerciseLocalization.foldForSearch(rawName)
+        guard !folded.isEmpty else { return nil }
+        let normalizedQuery = folded
+            .replacingOccurrences(of: #"[\-_/,:]+"#, with: " ", options: .regularExpression)
+            .replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+
+        for ex in SeedData.defaultExercises {
+            let exNameFolded = ExerciseLocalization.foldForSearch(ex.name)
+                .replacingOccurrences(of: #"[\-_/,:]+"#, with: " ", options: .regularExpression)
+                .replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            if exNameFolded == normalizedQuery {
+                return ex
+            }
+            if let viName = ExerciseLocalization.vietnameseNamesByID[ex.id] {
+                let viFolded = ExerciseLocalization.foldForSearch(viName)
+                    .replacingOccurrences(of: #"[\-_/,:]+"#, with: " ", options: .regularExpression)
+                    .replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
+                if viFolded == normalizedQuery {
+                    return ex
+                }
+            }
+            if let aliases = ExerciseLocalization.searchAliasesByID[ex.id] {
+                for alias in aliases {
+                    let aliasFolded = ExerciseLocalization.foldForSearch(alias)
+                        .replacingOccurrences(of: #"[\-_/,:]+"#, with: " ", options: .regularExpression)
+                        .replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
+                        .trimmingCharacters(in: .whitespacesAndNewlines)
+                    if aliasFolded == normalizedQuery {
+                        return ex
+                    }
+                }
+            }
+        }
+        return nil
+    }
+
     private static func normalizeMuscle(_ raw: String) -> MuscleGroup? {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
@@ -604,39 +821,115 @@ public enum ExerciseAIService {
         if let caseInsensitive = MuscleGroup.allCases.first(where: { $0.rawValue.caseInsensitiveCompare(trimmed) == .orderedSame }) {
             return caseInsensitive
         }
-        let migrated = MuscleGroup.migrated(from: trimmed)
-        if migrated != .other || trimmed.caseInsensitiveCompare("Other") == .orderedSame {
-            return migrated
+        let lowered = trimmed.lowercased()
+        let legacyMap: [String: MuscleGroup] = [
+            "back": .lats,
+            "legs": .quadriceps,
+            "shoulders": .middleDelts,
+            "arms": .biceps,
+            "core": .abs,
+        ]
+        if let legacy = legacyMap[lowered] {
+            return legacy
         }
-        let folded = ExerciseLocalization.foldForSearch(trimmed)
-        let viMap: [String: MuscleGroup] = [
-            "nguc": .chest,
+
+        let baseFolded = ExerciseLocalization.foldForSearch(trimmed)
+            .replacingOccurrences(of: #"[\-_]+"#, with: " ", options: .regularExpression)
+            .replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        let withoutCoPrefix = baseFolded.hasPrefix("co ")
+            ? String(baseFolded.dropFirst(3)).trimmingCharacters(in: .whitespacesAndNewlines)
+            : baseFolded
+
+        let synonymMap: [String: MuscleGroup] = [
+            // English exact / anatomical synonyms
+            "chest": .chest, "pec": .chest, "pecs": .chest, "pectoral": .chest,
+            "pectorals": .chest, "pectoralis": .chest, "pectoralis major": .chest,
+            "upper chest": .chest, "lower chest": .chest, "inner chest": .chest, "chest muscles": .chest,
+            "front delts": .frontDelts, "front delt": .frontDelts, "front deltoid": .frontDelts, "front deltoids": .frontDelts,
+            "anterior delt": .frontDelts, "anterior delts": .frontDelts, "anterior deltoid": .frontDelts, "anterior deltoids": .frontDelts,
+            "front shoulder": .frontDelts, "anterior shoulder": .frontDelts,
+            "middle delts": .middleDelts, "middle delt": .middleDelts, "side delt": .middleDelts, "side delts": .middleDelts,
+            "lateral delt": .middleDelts, "lateral delts": .middleDelts, "lateral deltoid": .middleDelts, "lateral deltoids": .middleDelts,
+            "medial delt": .middleDelts, "medial deltoid": .middleDelts, "side shoulder": .middleDelts,
+            "shoulder": .middleDelts, "shoulders": .middleDelts, "delt": .middleDelts, "delts": .middleDelts,
+            "deltoid": .middleDelts, "deltoids": .middleDelts,
+            "rear delts": .rearDelts, "rear delt": .rearDelts, "rear deltoid": .rearDelts, "rear deltoids": .rearDelts,
+            "posterior delt": .rearDelts, "posterior delts": .rearDelts, "posterior deltoid": .rearDelts, "posterior deltoids": .rearDelts,
+            "rear shoulder": .rearDelts,
+            "bicep": .biceps, "biceps": .biceps, "biceps brachii": .biceps, "brachialis": .biceps,
+            "tricep": .triceps, "triceps": .triceps, "triceps brachii": .triceps,
+            "forearm": .forearms, "forearms": .forearms, "brachioradialis": .forearms, "grip": .forearms,
+            "wrist flexors": .forearms, "wrist extensors": .forearms,
+            "lat": .lats, "lats": .lats, "latissimus": .lats, "latissimus dorsi": .lats, "wings": .lats,
+            "upper back": .upperBack, "mid back": .upperBack, "middle back": .upperBack,
+            "rhomboid": .upperBack, "rhomboids": .upperBack, "trap": .upperBack, "traps": .upperBack,
+            "trapezius": .upperBack, "upper traps": .upperBack, "middle traps": .upperBack,
+            "lower back": .lowerBack, "low back": .lowerBack, "erector spinae": .lowerBack,
+            "erectors": .lowerBack, "lumbar": .lowerBack, "spinal erectors": .lowerBack,
+            "neck": .neck, "cervical": .neck, "sternocleidomastoid": .neck,
+            "ab": .abs, "abs": .abs, "abdominal": .abs, "abdominals": .abs, "rectus abdominis": .abs,
+            "oblique": .abs, "obliques": .abs, "transverse abdominis": .abs, "midsection": .abs, "core": .abs,
+            "glute": .glutes, "glutes": .glutes, "gluteus": .glutes, "gluteus maximus": .glutes,
+            "gluteus medius": .glutes, "butt": .glutes, "buttocks": .glutes, "hip extensors": .glutes,
+            "hamstring": .hamstrings, "hamstrings": .hamstrings, "posterior thigh": .hamstrings, "biceps femoris": .hamstrings,
+            "quad": .quadriceps, "quads": .quadriceps, "quadricep": .quadriceps, "quadriceps": .quadriceps,
+            "thigh": .quadriceps, "thighs": .quadriceps, "front thigh": .quadriceps,
+            "abductor": .abductors, "abductors": .abductors, "hip abductor": .abductors, "hip abductors": .abductors, "outer thigh": .abductors,
+            "adductor": .adductors, "adductors": .adductors, "hip adductor": .adductors, "hip adductors": .adductors, "inner thigh": .adductors, "groin": .adductors,
+            "calf": .calves, "calves": .calves, "gastrocnemius": .calves, "soleus": .calves,
+            "olympic": .olympic, "olympic lifting": .olympic, "olympic lift": .olympic, "olympic lifts": .olympic,
+            "full body": .fullBody, "total body": .fullBody, "whole body": .fullBody,
+            "cardio": .cardio, "cardiovascular": .cardio, "aerobic": .cardio, "conditioning": .cardio, "endurance": .cardio, "hiit": .cardio,
+            "other": .other,
+            // Vietnamese synonyms
+            "nguc": .chest, "nguc tren": .chest, "nguc duoi": .chest,
             "vai truoc": .frontDelts,
-            "vai giua": .middleDelts,
-            "vai ngang": .middleDelts,
+            "vai giua": .middleDelts, "vai ngang": .middleDelts, "vai": .middleDelts,
             "vai sau": .rearDelts,
-            "tay truoc": .biceps,
-            "tay sau": .triceps,
+            "tay truoc": .biceps, "bap tay truoc": .biceps, "tay": .biceps,
+            "tay sau": .triceps, "bap tay sau": .triceps,
             "cang tay": .forearms,
-            "xo": .lats,
-            "lung tren": .upperBack,
+            "xo": .lats, "lung": .lats,
+            "lung tren": .upperBack, "lung giua": .upperBack, "cau vai": .upperBack,
             "lung duoi": .lowerBack,
             "co": .neck,
-            "bung": .abs,
+            "bung": .abs, "bung duoi": .abs, "co loi": .abs, "loi": .abs, "lien suon": .abs,
             "mong": .glutes,
             "dui sau": .hamstrings,
-            "dui truoc": .quadriceps,
+            "dui truoc": .quadriceps, "dui": .quadriceps, "chan": .quadriceps,
             "dui ngoai": .abductors,
             "dui trong": .adductors,
             "bap chan": .calves,
             "cu ta olympic": .olympic,
             "toan than": .fullBody,
             "khac": .other,
-            "cardio": .cardio,
         ]
-        if let mapped = viMap[folded] {
+
+        if let mapped = synonymMap[baseFolded] {
             return mapped
         }
+        if let mapped = synonymMap[withoutCoPrefix] {
+            return mapped
+        }
+
+        // Segment fallback for decorated strings like "Chest (Pectoralis Major)" or "Upper back / Traps"
+        if trimmed.range(of: #"[()/,:]|\s-\s"#, options: .regularExpression) != nil {
+            let parts = trimmed
+                .replacingOccurrences(of: #"\s-\s"#, with: "/", options: .regularExpression)
+                .components(separatedBy: CharacterSet(charactersIn: "()/,:") )
+            var sawOther = false
+            for part in parts {
+                let candidate = part.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !candidate.isEmpty, candidate != trimmed else { continue }
+                if let m = normalizeMuscle(candidate) {
+                    if m != .other { return m }
+                    sawOther = true
+                }
+            }
+            if sawOther { return .other }
+        }
+
         return nil
     }
 
@@ -655,6 +948,19 @@ public enum ExerciseAIService {
         exerciseName: String,
         languageCode: String = AppLocalization.effectiveLanguageCode()
     ) -> ExerciseAISuggestion {
+        if let matched = matchBuiltInExercise(named: exerciseName) {
+            let instructions = ExerciseGuides.instructions(for: matched, languageCode: languageCode)
+            return ExerciseAISuggestion(
+                kind: matched.kind,
+                primaryMuscle: matched.muscleGroup,
+                secondaryMuscles: matched.secondaryMuscles ?? [],
+                equipment: matched.equipment,
+                isUnilateral: matched.isUnilateral ?? false,
+                instructions: instructions,
+                source: .offlineSmartFill
+            )
+        }
+
         let n = ExerciseLocalization.foldForSearch(exerciseName)
 
         func matches(_ pattern: String) -> Bool {
@@ -690,7 +996,7 @@ public enum ExerciseAIService {
         // 3. Unilateral detection (English + Vietnamese keywords)
         let isUnilateral = matches(#"\b(single[\s-]?arm|single[\s-]?leg|one[\s-]?arm|one[\s-]?leg|unilateral|bulgarian|split\s*squat|lunge|pistol|concentration|iso[\s-]?row|step[\s-]?up|mot\s*tay|mot\s*chan|1\s*tay|1\s*chan|tung\s*tay|tung\s*chan)\b"#)
 
-        // 4. Muscle group inference (English + Vietnamese keywords)
+        // 4. Muscle group inference (specific rules before broad rules)
         let (primary, secondary): (MuscleGroup, [MuscleGroup]) = {
             if kind == .cardio {
                 return (.cardio, [.quadriceps, .hamstrings, .calves])
@@ -698,11 +1004,17 @@ public enum ExerciseAIService {
             if matches(#"\b(calf|calves|bap\s*chan|nhon\s*chan)\b"#) {
                 return (.calves, [])
             }
+            if matches(#"\b(pushdown|tricep|skull[\s-]?crusher|french\s*press|jm\s*press|tricep\s*kickback|overhead\s*(tricep|extension)|tay\s*sau)\b"#) {
+                return (.triceps, [.frontDelts])
+            }
+            if matches(#"\b(reverse\s*pec\s*deck|face\s*pull|rear\s*delt|reverse\s*fly|vai\s*sau)\b"#) {
+                return (.rearDelts, [.upperBack])
+            }
+            if matches(#"\b(rdl|romanian|leg\s*curl|hamstring\s*curl|nordic\s*curl|glute\s*ham|hamstring|good\s*morning|kettlebell\s*swing|pull[\s-]?through|dui\s*sau|moc\s*dui)\b"#) {
+                return (.hamstrings, [.glutes, .lowerBack])
+            }
             if matches(#"\b(hip\s*thrust|glute\s*bridge|kickback|day\s*hong|mong)\b"#) {
                 return (.glutes, [.hamstrings])
-            }
-            if matches(#"\b(rdl|romanian|leg\s*curl|hamstring|good\s*morning|dui\s*sau|moc\s*dui)\b"#) {
-                return (.hamstrings, [.glutes, .lowerBack])
             }
             if matches(#"\bdeadlift\b"#) {
                 return (.hamstrings, [.glutes, .lowerBack, .upperBack])
@@ -710,13 +1022,13 @@ public enum ExerciseAIService {
             if matches(#"\b(squat|lunge|leg\s*press|leg\s*extension|split\s*squat|hack|step[\s-]?up|dui\s*truoc|dap\s*dui|da\s*dui|nhun\s*chan)\b"#) {
                 return (.quadriceps, [.glutes, .hamstrings])
             }
-            if matches(#"\b(adductor|groin|dui\s*trong)\b"#) {
+            if matches(#"\b(adductor|adduction|groin|dui\s*trong)\b"#) {
                 return (.adductors, [.glutes])
             }
-            if matches(#"\b(abductor|band\s*walk|dui\s*ngoai)\b"#) {
+            if matches(#"\b(abductor|abduction|band\s*walk|dui\s*ngoai)\b"#) {
                 return (.abductors, [.glutes])
             }
-            if matches(#"\b(crunch|plank|sit[\s-]?up|leg\s*raise|knee\s*raise|ab\s*wheel|woodchop|woodchopper|russian\s*twist|hollow|gap\s*bung|bung)\b"#) {
+            if matches(#"\b(crunch|plank|sit[\s-]?up|leg\s*raise|knee\s*raise|ab\s*wheel|woodchop|woodchopper|russian\s*twist|hollow|pallof|dead[\s-]?bug|gap\s*bung|bung)\b"#) {
                 return (.abs, [.lowerBack])
             }
             if matches(#"\b(back\s*extension|hyperextension|lung\s*duoi)\b"#) {
@@ -725,14 +1037,11 @@ public enum ExerciseAIService {
             if matches(#"\b(pulldown|pull[\s-]?up|chin[\s-]?up|pullover|keo\s*xo|keo\s*xa|hit\s*xa|xo)\b"#) {
                 return (.lats, [.biceps, .upperBack])
             }
-            if matches(#"\b(pendlay|barbell\s*row|seated\s*row|t-bar|cable\s*row|chest[\s-]?supported|lung\s*tren)\b"#) {
+            if matches(#"\b(pendlay|barbell\s*row|seated\s*row|t[\s-]?bar|cable\s*row|chest[\s-]?supported|lung\s*tren)\b"#) {
                 return (.upperBack, [.lats, .biceps, .rearDelts])
             }
             if matches(#"\b(row|keo\s*lung|cheo\s*ta)\b"#) {
                 return (.lats, [.upperBack, .biceps, .rearDelts])
-            }
-            if matches(#"\b(face\s*pull|rear\s*delt|reverse\s*fly|vai\s*sau)\b"#) {
-                return (.rearDelts, [.upperBack])
             }
             if matches(#"\b(lateral\s*raise|upright\s*row|vai\s*giua|vai\s*ngang|bay\s*vai)\b"#) {
                 return (.middleDelts, [.upperBack, .frontDelts])
@@ -749,13 +1058,10 @@ public enum ExerciseAIService {
             if matches(#"\b(curl|preacher|spider|tay\s*truoc|cuon\s*tay)\b"#) {
                 return (.biceps, [.forearms])
             }
-            if matches(#"\b(pushdown|tricep|skull\s*crusher|french\s*press|jm\s*press|kickback|tay\s*sau)\b"#) {
-                return (.triceps, [.frontDelts])
-            }
             if matches(#"\b(dip|xa\s*kep)\b"#) {
                 return (.triceps, [.chest, .frontDelts])
             }
-            if matches(#"\b(bench|chest|pec|fly|flye|crossover|push[\s-]?up|nguc|day\s*nguc|ep\s*nguc|banh\s*nguc|chong\s*day|hit\s*dat)\b"#) {
+            if matches(#"\b(bench|incline\s*press|chest|pec|fly|flye|crossover|push[\s-]?up|nguc|day\s*nguc|ep\s*nguc|banh\s*nguc|chong\s*day|hit\s*dat)\b"#) {
                 return (.chest, [.triceps, .frontDelts])
             }
             if matches(#"\b(clean|snatch|jerk)\b"#) {

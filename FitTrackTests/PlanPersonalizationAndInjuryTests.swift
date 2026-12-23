@@ -388,4 +388,139 @@ final class PlanPersonalizationAndInjuryTests: XCTestCase {
         let afterSkip = try XCTUnwrap(store.activeDraft)
         XCTAssertTrue(afterSkip.exercises.allSatisfy { afterSkip.exercisePhasesByLogID[$0.id] != .cooldown })
     }
+
+    func testInjurySafetyEngineCoversAllBuiltInsCustomAndConditions() {
+        let lowerBack = InjuryProfile.make(areas: [.lowerBack], mode: .avoidAggravating)
+        let discSciatica = InjuryProfile.make(areas: [.lowerBack], conditions: ["Disc / sciatica"], mode: .avoidAggravating)
+        let elbow = InjuryProfile.make(areas: [.wristsElbows], conditions: ["Tennis / golfer's elbow"], mode: .avoidAggravating)
+        let plantar = InjuryProfile.make(areas: [.anklesFeet], conditions: ["Plantar fasciitis"], mode: .avoidAggravating)
+
+        // All 137 built-in exercises have explicit stress tag entries
+        XCTAssertEqual(InjurySafetyEngine.builtInStressTags.count, 137)
+        for ex in SeedData.compiledDefaultExercises {
+            XCTAssertNotNil(InjurySafetyEngine.builtInStressTags[ex.id], "Missing stress tag entry for \(ex.id)")
+        }
+
+        // T-Bar Row is avoided for lower back; Chest-Supported Row & Single Arm Iso Row are safe
+        let tBar = SeedData.defaultExercises.first { $0.id == "t-bar-row" }!
+        let chestRow = SeedData.defaultExercises.first { $0.id == "chest-supported-row" }!
+        let isoRow = SeedData.defaultExercises.first { $0.id == "single-arm-iso-row" }!
+        XCTAssertEqual(InjurySafetyEngine.assess(tBar, against: lowerBack).riskLevel, .avoid)
+        XCTAssertEqual(InjurySafetyEngine.assess(chestRow, against: lowerBack).riskLevel, .safe)
+        XCTAssertEqual(InjurySafetyEngine.assess(isoRow, against: lowerBack).riskLevel, .safe)
+
+        // Condition escalations
+        let legPress = SeedData.defaultExercises.first { $0.id == "leg-press" }!
+        let seatedRow = SeedData.defaultExercises.first { $0.id == "seated-row-cable" }!
+        XCTAssertEqual(InjurySafetyEngine.assess(legPress, against: lowerBack).riskLevel, .caution)
+        XCTAssertEqual(InjurySafetyEngine.assess(legPress, against: discSciatica).riskLevel, .avoid)
+        XCTAssertEqual(InjurySafetyEngine.assess(seatedRow, against: discSciatica).riskLevel, .avoid)
+
+        let hammerCurl = SeedData.defaultExercises.first { $0.id == "hammer-curl-dumbbell" }!
+        XCTAssertEqual(InjurySafetyEngine.assess(hammerCurl, against: elbow).riskLevel, .avoid)
+
+        let deadlift = SeedData.defaultExercises.first { $0.id == "deadlift-barbell" }!
+        XCTAssertEqual(InjurySafetyEngine.assess(deadlift, against: plantar).riskLevel, .avoid)
+
+        // Custom exercise inference
+        let customTBar = ExerciseDefinition(id: "custom-tbar", name: "Landmine T-Bar Row", muscleGroup: .upperBack, equipment: "Barbell", kind: .strength, isCustom: true)
+        let customGoodMorning = ExerciseDefinition(id: "custom-gm", name: "Barbell Good Morning", muscleGroup: .hamstrings, equipment: "Barbell", kind: .strength, isCustom: true)
+        let customFrontSquat = ExerciseDefinition(id: "custom-fs", name: "Front Squat", muscleGroup: .quadriceps, equipment: "Barbell", kind: .strength, isCustom: true)
+        let customBoxJump = ExerciseDefinition(id: "custom-bj", name: "Box Jump", muscleGroup: .fullBody, equipment: "Bodyweight", kind: .reps, isCustom: true)
+        let customBTN = ExerciseDefinition(id: "custom-btn", name: "Behind-the-Neck Press", muscleGroup: .frontDelts, equipment: "Barbell", kind: .strength, isCustom: true)
+        XCTAssertEqual(InjurySafetyEngine.assess(customTBar, against: lowerBack).riskLevel, .avoid)
+        XCTAssertEqual(InjurySafetyEngine.assess(customGoodMorning, against: lowerBack).riskLevel, .avoid)
+        XCTAssertEqual(InjurySafetyEngine.assess(customFrontSquat, against: InjuryProfile.make(areas: [.knees])).riskLevel, .avoid)
+        XCTAssertEqual(InjurySafetyEngine.assess(customBoxJump, against: InjuryProfile.make(areas: [.knees])).riskLevel, .avoid)
+        XCTAssertEqual(InjurySafetyEngine.assess(customBTN, against: InjuryProfile.make(areas: [.shoulders])).riskLevel, .avoid)
+    }
+
+    func testSafeReplacementsPreserveMuscleGroupCoherence() throws {
+        let lowerBack = InjuryProfile.make(areas: [.lowerBack], mode: .avoidAggravating)
+        let catalog = SeedData.defaultExercises
+        let tBar = try XCTUnwrap(catalog.first { $0.id == "t-bar-row" })
+        let backSquat = try XCTUnwrap(catalog.first { $0.id == "back-squat-barbell" })
+        let rdl = try XCTUnwrap(catalog.first { $0.id == "romanian-deadlift" })
+
+        let tBarSwap = try XCTUnwrap(
+            InjurySafetyEngine.findSafeReplacement(
+                for: tBar,
+                profile: lowerBack,
+                equipment: .fullGym,
+                usedIDs: ["t-bar-row", "chest-supported-row", "lat-pulldown"],
+                catalog: catalog
+            )
+        )
+        XCTAssertTrue([.upperBack, .lats, .rearDelts].contains(tBarSwap.muscleGroup), "Expected back/pull swap for T-Bar Row, got \(tBarSwap.id)")
+        XCTAssertNotEqual(tBarSwap.id, "leg-press")
+
+        let squatSwap = try XCTUnwrap(
+            InjurySafetyEngine.findSafeReplacement(
+                for: backSquat,
+                profile: lowerBack,
+                equipment: .fullGym,
+                usedIDs: ["back-squat-barbell"],
+                catalog: catalog
+            )
+        )
+        XCTAssertTrue([.quadriceps, .glutes, .hamstrings].contains(squatSwap.muscleGroup), "Expected lower-body swap for Back Squat, got \(squatSwap.id)")
+
+        let rdlSwap = try XCTUnwrap(
+            InjurySafetyEngine.findSafeReplacement(
+                for: rdl,
+                profile: lowerBack,
+                equipment: .fullGym,
+                usedIDs: ["romanian-deadlift"],
+                catalog: catalog
+            )
+        )
+        XCTAssertTrue([.hamstrings, .glutes, .calves].contains(rdlSwap.muscleGroup), "Expected posterior lower swap for RDL, got \(rdlSwap.id)")
+    }
+
+    @MainActor
+    func testActiveWorkoutAutoSwapsUnstartedAndRestoresOnHealAndPreservesStartedSets() throws {
+        let tempDir = try makeTempDirectory()
+        defer { try? FileManager.default.removeItem(at: tempDir) }
+        let store = makeStore(tempDir: tempDir)
+
+        // Start a routine containing T-Bar Row + Lat Pulldown
+        let routine = RoutineTemplate(
+            id: "custom-pull",
+            title: "Pull Test",
+            subtitle: "T-Bar & Lat Pulldown",
+            ids: ["t-bar-row", "lat-pulldown"]
+        )
+        store.startRoutine(routine)
+        XCTAssertEqual(store.activeDraft?.exercises.map(\.exerciseId), ["t-bar-row", "lat-pulldown"])
+
+        // Adding Lower Back injury immediately swaps unstarted T-Bar Row to a spine-safe back alternative
+        let lowerBack = InjuryProfile.make(areas: [.lowerBack], mode: .avoidAggravating)
+        store.updateInjuryProfile(lowerBack)
+
+        let afterSwapIDs = try XCTUnwrap(store.activeDraft?.exercises.map(\.exerciseId))
+        XCTAssertFalse(afterSwapIDs.contains("t-bar-row"), "T-Bar Row must be swapped immediately")
+        XCTAssertTrue(afterSwapIDs.contains("lat-pulldown"))
+        let swappedLog = try XCTUnwrap(store.activeDraft?.exercises.first)
+        XCTAssertEqual(store.activeDraft?.injurySwapOriginByLogID[swappedLog.id], "t-bar-row")
+        XCTAssertEqual(store.lastInjuryAdaptationNotice?.swappedPairs.first?.fromExerciseId, "t-bar-row")
+
+        // Marking healed before starting restores T-Bar Row cleanly
+        store.markInjuryHealed()
+        XCTAssertEqual(store.activeDraft?.exercises.first?.exerciseId, "t-bar-row")
+        XCTAssertTrue(store.activeDraft?.injurySwapOriginByLogID.isEmpty == true)
+
+        // Started exercise preserves completed sets and is flagged instead of wiped
+        store.updateActiveDraft { d in
+            d.exercises[0].sets[0].completed = true
+        }
+        store.updateInjuryProfile(lowerBack)
+        XCTAssertEqual(store.activeDraft?.exercises.first?.exerciseId, "t-bar-row")
+        XCTAssertEqual(store.activeDraft?.exercises.first?.sets.first?.completed, true)
+        XCTAssertFalse(store.lastInjuryAdaptationNotice?.flaggedStartedNames.isEmpty ?? true)
+
+        // Starting a custom routine while injury is active adapts at start without mutating saved routine
+        store.startRoutine(routine)
+        XCTAssertFalse(store.activeDraft?.exercises.map(\.exerciseId).contains("t-bar-row") ?? true)
+        XCTAssertEqual(routine.ids, ["t-bar-row", "lat-pulldown"])
+    }
 }

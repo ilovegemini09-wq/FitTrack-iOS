@@ -21,9 +21,75 @@ extension DataStore {
         restTimer.clear()
         audioManager.configureAudioSession()
         ensureDefaultExercisesAvailable(for: exerciseIDs)
+
+        var workingExerciseIDs = exerciseIDs
+        var workingPrescriptions = prescriptions
+        var initialSwapOriginsByIndex: [Int: String] = [:]
+        var startSwappedPairs: [InjurySwappedPair] = []
+        var startGentleCount = 0
+
+        if injuryProfile.isActive {
+            let equipment = activeProgramState?.appliedSurvey?.equipment ?? lastOnboardingSurvey?.equipment ?? .fullGym
+            var catalogMap = Dictionary(uniqueKeysWithValues: SeedData.defaultExercises.map { ($0.id, $0) })
+            for ex in appData.exercises {
+                catalogMap[ex.id] = ex
+            }
+            var usedIDs = Set(workingExerciseIDs)
+            var adaptedIDs = workingExerciseIDs
+            var adaptedPrescriptions = workingPrescriptions
+
+            for idx in adaptedIDs.indices {
+                let exID = adaptedIDs[idx]
+                guard let def = catalogMap[exID], !def.isMobilityOrWarmup else { continue }
+                let assessment = InjurySafetyEngine.assess(def, against: injuryProfile)
+                guard assessment.riskLevel != .safe else { continue }
+
+                if injuryProfile.sensitivityMode == .avoidAggravating {
+                    guard assessment.riskLevel == .avoid else { continue }
+                    if let replacement = InjurySafetyEngine.findSafeReplacement(
+                        for: def,
+                        profile: injuryProfile,
+                        equipment: equipment,
+                        usedIDs: usedIDs,
+                        catalog: appData.exercises
+                    ) {
+                        ensureDefaultExercisesAvailable(for: [replacement.id])
+                        usedIDs.remove(exID)
+                        usedIDs.insert(replacement.id)
+                        adaptedIDs[idx] = replacement.id
+                        initialSwapOriginsByIndex[idx] = exID
+                        if adaptedPrescriptions?.indices.contains(idx) == true,
+                           let oldRx = adaptedPrescriptions?[idx] {
+                            adaptedPrescriptions?[idx] = swappedPrescription(oldRx, to: replacement, dayId: programDayId ?? routineId ?? "session", index: idx)
+                        }
+                        startSwappedPairs.append(
+                            InjurySwappedPair(
+                                fromExerciseId: def.id,
+                                fromName: ExerciseLocalization.localizedName(for: def, locale: resolvedLocale),
+                                toExerciseId: replacement.id,
+                                toName: ExerciseLocalization.localizedName(for: replacement, locale: resolvedLocale)
+                            )
+                        )
+                    }
+                } else {
+                    if adaptedPrescriptions?.indices.contains(idx) == true {
+                        if def.kind != .cardio {
+                            adaptedPrescriptions?[idx].sets = max(2, (adaptedPrescriptions?[idx].sets ?? 3) - 1)
+                        }
+                        adaptedPrescriptions?[idx].targetRPE = min(adaptedPrescriptions?[idx].targetRPE ?? 7.5, 7.5)
+                        adaptedPrescriptions?[idx].noteKey = "Gentle load: control tempo & stay pain-free"
+                    }
+                    startGentleCount += 1
+                }
+            }
+
+            workingExerciseIDs = adaptedIDs
+            workingPrescriptions = adaptedPrescriptions
+        }
+
         let exMap = Dictionary(uniqueKeysWithValues: appData.exercises.map { ($0.id, $0) })
         let prescriptionByID: [String: ProgramExercisePrescription] = Dictionary(
-            (prescriptions ?? []).map { ($0.exerciseId, $0) },
+            (workingPrescriptions ?? []).map { ($0.exerciseId, $0) },
             uniquingKeysWith: { first, _ in first }
         )
         let nowMs = Int(Date().timeIntervalSince1970 * 1000)
@@ -33,11 +99,12 @@ extension DataStore {
         var hintsByExerciseID: [String: String] = [:]
         var phasesByLogID: [String: WorkoutPhase] = [:]
         var holdSecByLogID: [String: Int] = [:]
+        var swapOriginByLogID: [String: String] = [:]
 
-        let logs: [WorkoutExerciseLog] = exerciseIDs.enumerated().compactMap { idx, exID in
+        let logs: [WorkoutExerciseLog] = workingExerciseIDs.enumerated().compactMap { idx, exID in
             guard let def = exMap[exID] else { return nil }
-            let prescription = (prescriptions?.indices.contains(idx) == true && prescriptions?[idx].exerciseId == exID)
-                ? prescriptions?[idx]
+            let prescription = (workingPrescriptions?.indices.contains(idx) == true && workingPrescriptions?[idx].exerciseId == exID)
+                ? workingPrescriptions?[idx]
                 : prescriptionByID[exID]
             let resolvedPhase: WorkoutPhase = prescription?.phase
                 ?? (def.resolvedRole == .warmup ? .warmup : (def.resolvedRole == .stretch ? .cooldown : .main))
@@ -50,9 +117,18 @@ extension DataStore {
 
             let baseRest = isMobility ? 0 : (prescription?.restSec ?? (def.kind == .cardio ? 0 : 90))
             let restSec = isMobility ? 0 : (coachAdjustment?.adjustedRestSec(baseRestSec: baseRest, kind: def.kind) ?? baseRest)
+            let isGentleFallback = injuryProfile.isActive
+                && injuryProfile.sensitivityMode == .gentleLoad
+                && !isMobility
+                && InjurySafetyEngine.assess(def, against: injuryProfile).riskLevel != .safe
             let note = prescription?.workoutLogNote(locale: resolvedLocale)
+                ?? (isGentleFallback ? L10n.string("Gentle load: control tempo & stay pain-free", locale: resolvedLocale) : nil)
             let isTreadmill = CardioMetricsEngine.defaultsToOffBodyTreadmill(for: def)
             let logId = "we_\(nowMs)_\(idx)"
+
+            if let originId = initialSwapOriginsByIndex[idx] {
+                swapOriginByLogID[logId] = originId
+            }
 
             if resolvedPhase != .main {
                 phasesByLogID[logId] = resolvedPhase
@@ -65,12 +141,18 @@ extension DataStore {
                 holdSecByLogID[logId] = holdSec
             }
 
-            let recommendation = buildPreFilledSetsWithHint(
+            var recommendation = buildPreFilledSetsWithHint(
                 for: def,
                 prescription: prescription,
                 coachAdjustment: isMobility ? nil : coachAdjustment,
                 isMainLift: isMainLift
             )
+            if isGentleFallback && def.kind == .strength {
+                for si in recommendation.sets.indices where recommendation.sets[si].weightKg > 0 {
+                    let lightened = max(2.5, ((recommendation.sets[si].weightKg * 0.85) / 2.5).rounded() * 2.5)
+                    recommendation.sets[si].weightKg = lightened
+                }
+            }
             if !isMobility, let hint = recommendation.hintText, !hint.isEmpty {
                 hintsByExerciseID[logId] = hint
             }
@@ -96,8 +178,18 @@ extension DataStore {
             collapsedExerciseIDs: initialCollapsed,
             recommendationHintsByExerciseID: hintsByExerciseID,
             exercisePhasesByLogID: phasesByLogID,
-            targetHoldSecByLogID: holdSecByLogID
+            targetHoldSecByLogID: holdSecByLogID,
+            injurySwapOriginByLogID: swapOriginByLogID
         )
+        if !startSwappedPairs.isEmpty || startGentleCount > 0 {
+            lastInjuryAdaptationNotice = InjuryAdaptationNotice(
+                swappedPairs: startSwappedPairs,
+                gentleAdjustedCount: startGentleCount,
+                areasLabel: injuryProfile.areasLabel(locale: resolvedLocale)
+            )
+        } else {
+            lastInjuryAdaptationNotice = nil
+        }
     }
 
     public func startRoutine(_ routine: RoutineTemplate) {
@@ -287,6 +379,230 @@ extension DataStore {
         mutate(&draft)
         applyRestTimerMetadata(to: &draft, previousEndDate: prevEnd, now: Date())
         activeDraft = draft
+    }
+
+    // MARK: - Live Injury Adaptation for Active Workout Draft
+
+    public func adaptActiveDraftForInjuryChange(previous: InjuryProfile, next: InjuryProfile) {
+        guard activeDraft != nil else { return }
+
+        let equipment = activeProgramState?.appliedSurvey?.equipment ?? lastOnboardingSurvey?.equipment ?? .fullGym
+        var exMap = Dictionary(uniqueKeysWithValues: SeedData.defaultExercises.map { ($0.id, $0) })
+        for ex in appData.exercises {
+            exMap[ex.id] = ex
+        }
+
+        var swappedPairs: [InjurySwappedPair] = []
+        var flaggedStartedNames: [String] = []
+        var gentleAdjustedCount = 0
+        var restoredCount = 0
+        var restoredIDsToEnsure: [String] = []
+
+        updateActiveDraft { draft in
+            // 1) If healed, restore all unstarted auto-swapped exercises back to originals
+            if !next.isActive {
+                for idx in draft.exercises.indices {
+                    let logId = draft.exercises[idx].id
+                    guard let originalId = draft.injurySwapOriginByLogID[logId],
+                          !draft.exercises[idx].sets.contains(where: \.completed),
+                          let origDef = exMap[originalId] else {
+                        continue
+                    }
+                    restoredIDsToEnsure.append(origDef.id)
+                    draft.exercises[idx].exerciseId = origDef.id
+                    draft.exercises[idx].restSec = origDef.kind == .cardio ? 0 : 90
+                    draft.exercises[idx].cardioGait = nil
+                    draft.exercises[idx].countTowardDailySteps = CardioMetricsEngine.defaultsToOffBodyTreadmill(for: origDef) ? true : nil
+                    let rec = buildPreFilledSetsWithHint(for: origDef)
+                    draft.exercises[idx].sets = rec.sets
+                    if let hint = rec.hintText, !hint.isEmpty {
+                        draft.recommendationHintsByExerciseID[logId] = hint
+                    } else {
+                        draft.recommendationHintsByExerciseID.removeValue(forKey: logId)
+                    }
+                    recomputeEstimatedSteps(for: &draft.exercises[idx], exercise: origDef)
+                    draft.injurySwapOriginByLogID.removeValue(forKey: logId)
+                    restoredCount += 1
+                }
+                draft.injurySwapOriginByLogID.removeAll()
+                return
+            }
+
+            // 2) Restore any unstarted previously swapped exercise if its original is now safe
+            for idx in draft.exercises.indices {
+                let logId = draft.exercises[idx].id
+                guard let originalId = draft.injurySwapOriginByLogID[logId],
+                      !draft.exercises[idx].sets.contains(where: \.completed),
+                      let origDef = exMap[originalId],
+                      InjurySafetyEngine.assess(origDef, against: next).riskLevel == .safe else {
+                    continue
+                }
+                restoredIDsToEnsure.append(origDef.id)
+                draft.exercises[idx].exerciseId = origDef.id
+                draft.exercises[idx].restSec = origDef.kind == .cardio ? 0 : 90
+                draft.exercises[idx].cardioGait = nil
+                draft.exercises[idx].countTowardDailySteps = CardioMetricsEngine.defaultsToOffBodyTreadmill(for: origDef) ? true : nil
+                let rec = buildPreFilledSetsWithHint(for: origDef)
+                draft.exercises[idx].sets = rec.sets
+                if let hint = rec.hintText, !hint.isEmpty {
+                    draft.recommendationHintsByExerciseID[logId] = hint
+                } else {
+                    draft.recommendationHintsByExerciseID.removeValue(forKey: logId)
+                }
+                recomputeEstimatedSteps(for: &draft.exercises[idx], exercise: origDef)
+                draft.injurySwapOriginByLogID.removeValue(forKey: logId)
+                restoredCount += 1
+            }
+
+            // 3) Evaluate and adapt all exercises against the new injury profile
+            var usedIDs = Set(draft.exercises.map(\.exerciseId))
+            let gentleNote = L10n.string("Gentle load: control tempo & stay pain-free", locale: resolvedLocale)
+
+            for idx in draft.exercises.indices {
+                let log = draft.exercises[idx]
+                guard let def = exMap[log.exerciseId] else { continue }
+                let assessment = InjurySafetyEngine.assess(def, against: next)
+                guard assessment.riskLevel != .safe else { continue }
+
+                let hasCompletedSets = log.sets.contains(where: \.completed)
+                let logPhase = draft.exercisePhasesByLogID[log.id] ?? .main
+
+                if next.sensitivityMode == .avoidAggravating {
+                    guard assessment.riskLevel == .avoid else { continue }
+                    if hasCompletedSets {
+                        // Never wipe logged sets on an already-started exercise
+                        flaggedStartedNames.append(ExerciseLocalization.localizedName(for: def, locale: resolvedLocale))
+                        continue
+                    }
+                    if logPhase != .main || def.isMobilityOrWarmup {
+                        flaggedStartedNames.append(ExerciseLocalization.localizedName(for: def, locale: resolvedLocale))
+                        continue
+                    }
+                    if let replacement = InjurySafetyEngine.findSafeReplacement(
+                        for: def,
+                        profile: next,
+                        equipment: equipment,
+                        usedIDs: usedIDs,
+                        catalog: appData.exercises
+                    ) {
+                        restoredIDsToEnsure.append(replacement.id)
+                        usedIDs.remove(def.id)
+                        usedIDs.insert(replacement.id)
+
+                        let originId = draft.injurySwapOriginByLogID[log.id] ?? def.id
+                        draft.injurySwapOriginByLogID[log.id] = originId
+                        draft.exercises[idx].exerciseId = replacement.id
+                        draft.exercises[idx].restSec = replacement.kind == .cardio ? 0 : (log.restSec == 0 ? 90 : (log.restSec ?? 90))
+                        draft.exercises[idx].cardioGait = nil
+                        draft.exercises[idx].countTowardDailySteps = CardioMetricsEngine.defaultsToOffBodyTreadmill(for: replacement) ? true : nil
+
+                        let rec = buildPreFilledSetsWithHint(for: replacement)
+                        draft.exercises[idx].sets = rec.sets
+                        if let hint = rec.hintText, !hint.isEmpty {
+                            draft.recommendationHintsByExerciseID[log.id] = hint
+                        } else {
+                            draft.recommendationHintsByExerciseID.removeValue(forKey: log.id)
+                        }
+                        recomputeEstimatedSteps(for: &draft.exercises[idx], exercise: replacement)
+
+                        swappedPairs.append(
+                            InjurySwappedPair(
+                                fromExerciseId: def.id,
+                                fromName: ExerciseLocalization.localizedName(for: def, locale: resolvedLocale),
+                                toExerciseId: replacement.id,
+                                toName: ExerciseLocalization.localizedName(for: replacement, locale: resolvedLocale)
+                            )
+                        )
+                    } else {
+                        flaggedStartedNames.append(ExerciseLocalization.localizedName(for: def, locale: resolvedLocale))
+                    }
+                } else {
+                    // Gentle load mode: trim up to 1 uncompleted working set, lighten strength weight by 15%, cap RPE at 7.5
+                    if def.kind != .cardio {
+                        let workingSets = draft.exercises[idx].sets.filter { $0.setType != .warmup }
+                        if workingSets.count > 2,
+                           let lastUncompletedIdx = draft.exercises[idx].sets.lastIndex(where: { !$0.completed && $0.setType != .warmup }) {
+                            draft.exercises[idx].sets.remove(at: lastUncompletedIdx)
+                        }
+                        for si in draft.exercises[idx].sets.indices where !draft.exercises[idx].sets[si].completed {
+                            if def.kind == .strength && draft.exercises[idx].sets[si].weightKg > 0 {
+                                let w = draft.exercises[idx].sets[si].weightKg
+                                draft.exercises[idx].sets[si].weightKg = max(2.5, ((w * 0.85) / 2.5).rounded() * 2.5)
+                            }
+                            if let rpe = draft.exercises[idx].sets[si].rpe, rpe > 7.5 {
+                                draft.exercises[idx].sets[si].rpe = 7.5
+                            }
+                        }
+                    }
+                    draft.exercises[idx].note = gentleNote
+                    gentleAdjustedCount += 1
+                }
+            }
+        }
+
+        if !restoredIDsToEnsure.isEmpty {
+            ensureDefaultExercisesAvailable(for: restoredIDsToEnsure)
+        }
+
+        let notice = InjuryAdaptationNotice(
+            swappedPairs: swappedPairs,
+            flaggedStartedNames: flaggedStartedNames,
+            gentleAdjustedCount: gentleAdjustedCount,
+            restoredCount: restoredCount,
+            areasLabel: next.isActive ? next.areasLabel(locale: resolvedLocale) : previous.areasLabel(locale: resolvedLocale)
+        )
+        lastInjuryAdaptationNotice = notice.hasContent ? notice : nil
+    }
+
+    @discardableResult
+    public func swapActiveExerciseToSafeAlternative(exerciseLogId: String) -> Bool {
+        guard injuryProfile.isActive,
+              let draft = activeDraft,
+              let log = draft.exercises.first(where: { $0.id == exerciseLogId }) else {
+            return false
+        }
+        var exMap = Dictionary(uniqueKeysWithValues: SeedData.defaultExercises.map { ($0.id, $0) })
+        for ex in appData.exercises {
+            exMap[ex.id] = ex
+        }
+        let originalDef = exMap[log.exerciseId]
+        let equipment = activeProgramState?.appliedSurvey?.equipment ?? lastOnboardingSurvey?.equipment ?? .fullGym
+        let usedIDs = Set(draft.exercises.map(\.exerciseId))
+
+        guard let replacement = InjurySafetyEngine.findSafeReplacement(
+            for: originalDef,
+            profile: injuryProfile,
+            equipment: equipment,
+            usedIDs: usedIDs,
+            catalog: appData.exercises
+        ) else {
+            return false
+        }
+
+        let oldId = log.exerciseId
+        ensureDefaultExercisesAvailable(for: [replacement.id])
+        replaceActiveExercise(
+            exerciseLogId: exerciseLogId,
+            with: replacement,
+            preserveLoggedSets: true,
+            applyToPlan: false
+        )
+        updateActiveDraft { d in
+            let originId = d.injurySwapOriginByLogID[exerciseLogId] ?? oldId
+            d.injurySwapOriginByLogID[exerciseLogId] = originId
+        }
+        return true
+    }
+
+    public func removeActiveExercise(exerciseLogId: String) {
+        updateActiveDraft { draft in
+            draft.exercises.removeAll { $0.id == exerciseLogId }
+            draft.collapsedExerciseIDs.removeAll { $0 == exerciseLogId }
+            draft.exercisePhasesByLogID.removeValue(forKey: exerciseLogId)
+            draft.targetHoldSecByLogID.removeValue(forKey: exerciseLogId)
+            draft.recommendationHintsByExerciseID.removeValue(forKey: exerciseLogId)
+            draft.injurySwapOriginByLogID.removeValue(forKey: exerciseLogId)
+        }
     }
 
     // MARK: - Active Workout Exercise Management (Replace, Reorder, Cardio Settings)

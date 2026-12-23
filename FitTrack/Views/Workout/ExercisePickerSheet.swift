@@ -8,6 +8,7 @@ public struct ExercisePickerSheet: View {
     @State private var searchText = ""
     @State private var selectedFilter: MuscleGroup?
     @State private var selectedRoleFilter: ExerciseRole?
+    @State private var jointSafeOnly = false
     @State private var showCreateCustom = false
     @State private var inspectingExercise: ExerciseDefinition?
     @Namespace private var pickerDetailNamespace
@@ -33,6 +34,11 @@ public struct ExercisePickerSheet: View {
 
     private var filteredExercises: [ExerciseDefinition] {
         store.appData.exercises.filter { ex in
+            if jointSafeOnly && store.injuryProfile.isActive {
+                if InjurySafetyEngine.assess(ex, against: store.injuryProfile).riskLevel == .avoid {
+                    return false
+                }
+            }
             if let selectedRoleFilter {
                 guard ex.resolvedRole == selectedRoleFilter else { return false }
             } else if let selectedFilter, ex.muscleGroup != selectedFilter {
@@ -47,6 +53,20 @@ public struct ExercisePickerSheet: View {
             VStack(spacing: 0) {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
+                        if store.injuryProfile.isActive {
+                            Button {
+                                jointSafeOnly.toggle()
+                            } label: {
+                                Label(L10n.string("Joint-Safe", locale: store.resolvedLocale), systemImage: jointSafeOnly ? "checkmark.shield.fill" : "shield")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(jointSafeOnly ? .white : AppTheme.tealCyan)
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 7)
+                                    .background(jointSafeOnly ? AppTheme.tealCyan : AppTheme.tealCyan.opacity(0.14))
+                                    .clipShape(Capsule())
+                            }
+                            .buttonStyle(.plain)
+                        }
                         filterPill(title: L10n.string("All"), isSelected: selectedFilter == nil && selectedRoleFilter == nil) {
                             selectedFilter = nil
                             selectedRoleFilter = nil
@@ -101,6 +121,19 @@ public struct ExercisePickerSheet: View {
                                                 .background(AppTheme.electricBlue.opacity(0.12))
                                                 .clipShape(Capsule())
                                         }
+                                        if store.injuryProfile.isActive {
+                                            let assessment = InjurySafetyEngine.assess(ex, against: store.injuryProfile)
+                                            if assessment.riskLevel != .safe {
+                                                let badgeColor: Color = assessment.riskLevel == .avoid ? Color(hex: 0xEF4444) : Color(hex: 0xF59E0B)
+                                                Text(assessment.riskLevel == .avoid ? L10n.string("Avoid", locale: store.resolvedLocale) : L10n.string("Caution", locale: store.resolvedLocale))
+                                                    .font(.caption2.weight(.bold))
+                                                    .foregroundStyle(badgeColor)
+                                                    .padding(.horizontal, 6)
+                                                    .padding(.vertical, 2)
+                                                    .background(badgeColor.opacity(0.14))
+                                                    .clipShape(Capsule())
+                                            }
+                                        }
                                     }
                                     HStack(spacing: 5) {
                                         Text("\(ex.muscleGroup.localizedName) · \(ExerciseLocalization.localizedEquipment(ex.equipment))")
@@ -114,6 +147,15 @@ public struct ExercisePickerSheet: View {
                                             .nativeNumeric(.caption, weight: .semibold)
                                             .foregroundStyle(AppTheme.adaptiveBlue(for: colorScheme))
                                             .lineLimit(1)
+                                    }
+                                    if store.injuryProfile.isActive {
+                                        let assessment = InjurySafetyEngine.assess(ex, against: store.injuryProfile)
+                                        if let reason = assessment.localizedReason(locale: store.resolvedLocale) {
+                                            Text(reason)
+                                                .font(.caption2)
+                                                .foregroundStyle(assessment.riskLevel == .avoid ? Color(hex: 0xEF4444) : Color(hex: 0xF59E0B))
+                                                .lineLimit(1)
+                                        }
                                     }
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)

@@ -120,6 +120,7 @@ extension DataStore {
         persistence.saveProgramExerciseOverrides([:])
         injuryProfile = .none
         persistence.saveInjuryProfile(.none)
+        lastInjuryAdaptationNotice = nil
         pedometer.clearLocalHistory()
 
         replaceLocalAppDataWithoutCloudSync(SeedData.createEmptyAppData())

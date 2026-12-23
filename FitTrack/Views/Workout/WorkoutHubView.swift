@@ -256,6 +256,10 @@ public struct WorkoutHubView: View {
 
     private func routineCard(_ routine: RoutineTemplate) -> some View {
         let isCardio = routine.ids.contains { exerciseMap[$0]?.kind == .cardio }
+        let needsInjuryAdapt = store.injuryProfile.isActive && routine.ids.contains { id in
+            guard let def = exerciseMap[id] ?? SeedData.defaultExercises.first(where: { $0.id == id }) else { return false }
+            return InjurySafetyEngine.assess(def, against: store.injuryProfile).riskLevel == .avoid
+        }
 
         return VStack(alignment: .leading, spacing: 10) {
             HStack {
@@ -293,6 +297,16 @@ public struct WorkoutHubView: View {
             }
 
             HStack {
+                if needsInjuryAdapt {
+                    Label(L10n.string("Auto-adapts", locale: store.resolvedLocale), systemImage: "checkmark.shield.fill")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(Color(hex: 0xF59E0B))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(Color(hex: 0xF59E0B).opacity(colorScheme == .dark ? 0.16 : 0.10))
+                        .clipShape(Capsule())
+                        .lineLimit(1)
+                }
                 Spacer()
                 Button {
                     isNewRoutine = false

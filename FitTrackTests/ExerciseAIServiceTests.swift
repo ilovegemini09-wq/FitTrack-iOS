@@ -179,4 +179,87 @@ final class ExerciseAIServiceTests: XCTestCase {
         XCTAssertEqual(suggestion.secondaryMuscles, [.biceps, .upperBack])
         XCTAssertEqual(suggestion.instructions, ["Pull bar to chest.", "Control the return."])
     }
+
+    func testAlternatePrimaryKeysEmptyFallbackAndSynonyms() throws {
+        // Empty primaryMuscle should fall through to muscleGroup
+        let emptyPrimary = """
+        {
+          "primaryMuscle": "",
+          "muscleGroup": "Chest",
+          "secondaryMuscles": ["Triceps"],
+          "kind": "strength",
+          "equipment": "Dumbbell",
+          "instructions": ["Press dumbbells up.", "Lower with control."]
+        }
+        """
+        XCTAssertEqual(try ExerciseAIService.parseGeminiResponseJSON(emptyPrimary).primaryMuscle, .chest)
+
+        // Alternative key primaryMuscleGroup + synonym Pectorals
+        let altKey = """
+        {
+          "primaryMuscleGroup": "Pectorals",
+          "secondaryMuscles": ["Triceps", "Anterior delts"],
+          "kind": "strength",
+          "equipment": "Barbell",
+          "instructions": ["Lower bar to chest.", "Press upward."]
+        }
+        """
+        let altParsed = try ExerciseAIService.parseGeminiResponseJSON(altKey)
+        XCTAssertEqual(altParsed.primaryMuscle, .chest)
+        XCTAssertEqual(altParsed.secondaryMuscles, [.triceps, .frontDelts])
+
+        // Array primaryMuscles + synonym Quads
+        let arrayKey = """
+        {
+          "primary_muscles": ["Quads"],
+          "secondary_muscles": ["Glutes"],
+          "kind": "strength",
+          "equipment": "Machine",
+          "instructions": ["Drive through heels.", "Control descent."]
+        }
+        """
+        XCTAssertEqual(try ExerciseAIService.parseGeminiResponseJSON(arrayKey).primaryMuscle, .quadriceps)
+
+        // Nested dict value + Vietnamese synonym
+        let nested = """
+        {
+          "data": {
+            "targetMuscle": { "name": "Cơ ngực trên" },
+            "secondaryMuscles": ["Vai trước"],
+            "kind": "strength",
+            "equipment": "Dumbbell",
+            "instructions": ["Đẩy tạ lên.", "Hạ tạ chậm."]
+          }
+        }
+        """
+        let nestedParsed = try ExerciseAIService.parseGeminiResponseJSON(nested)
+        XCTAssertEqual(nestedParsed.primaryMuscle, .chest)
+        XCTAssertEqual(nestedParsed.secondaryMuscles, [.frontDelts])
+
+        // explicit Other falls back to smart exerciseName inference and deduplicates secondary
+        let fallbackToName = """
+        {
+          "primaryMuscle": "Other",
+          "secondaryMuscles": ["Upper back", "Lats", "Biceps"],
+          "kind": "strength",
+          "equipment": "Barbell",
+          "instructions": ["Hinge flat.", "Pull to torso."]
+        }
+        """
+        let nameFallback = try ExerciseAIService.parseGeminiResponseJSON(fallbackToName, exerciseName: "T-Bar Row")
+        XCTAssertEqual(nameFallback.primaryMuscle, .upperBack)
+        XCTAssertFalse(nameFallback.secondaryMuscles.contains(.upperBack))
+    }
+
+    func testOfflineSmartAnalyzerSpecificRuleOrdering() {
+        XCTAssertEqual(ExerciseAIService.offlineAnalyze(exerciseName: "Overhead Tricep Extension").primaryMuscle, .triceps)
+        XCTAssertEqual(ExerciseAIService.offlineAnalyze(exerciseName: "Tricep Kickback").primaryMuscle, .triceps)
+        XCTAssertEqual(ExerciseAIService.offlineAnalyze(exerciseName: "Reverse Pec Deck").primaryMuscle, .rearDelts)
+        XCTAssertEqual(ExerciseAIService.offlineAnalyze(exerciseName: "Nordic Curl").primaryMuscle, .hamstrings)
+        XCTAssertEqual(ExerciseAIService.offlineAnalyze(exerciseName: "Hip Abduction").primaryMuscle, .abductors)
+        XCTAssertEqual(ExerciseAIService.offlineAnalyze(exerciseName: "Hip Adduction").primaryMuscle, .adductors)
+        XCTAssertEqual(ExerciseAIService.offlineAnalyze(exerciseName: "T Bar Row").primaryMuscle, .upperBack)
+        XCTAssertEqual(ExerciseAIService.offlineAnalyze(exerciseName: "Pallof Press").primaryMuscle, .abs)
+        XCTAssertEqual(ExerciseAIService.offlineAnalyze(exerciseName: "Dead Bug").primaryMuscle, .abs)
+    }
 }

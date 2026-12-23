@@ -83,16 +83,16 @@ extension DataStore {
         }
 
         let exMap = Dictionary(uniqueKeysWithValues: appData.exercises.map { ($0.id, $0) })
-        let contraindicatedIDs: Set<String> = (injuryProfile.isActive && injuryProfile.sensitivityMode == .avoidAggravating)
-            ? injuryProfile.activeAreas.reduce(into: Set<String>()) { $0.formUnion($1.contraindicatedExerciseIDs) }
-            : []
+        let blockUnsafeOverrides = injuryProfile.isActive && injuryProfile.sensitivityMode == .avoidAggravating
         var updatedProgram = baseResult.program
         updatedProgram.days = updatedProgram.days.map { day in
             var updatedDay = day
             updatedDay.prescriptions = day.prescriptions.enumerated().map { idx, rx in
                 guard let replacementID = overrides[rx.exerciseId],
-                      !contraindicatedIDs.contains(replacementID),
                       let replacementDef = exMap[replacementID] else {
+                    return rx
+                }
+                if blockUnsafeOverrides && InjurySafetyEngine.assess(replacementDef, against: injuryProfile).riskLevel == .avoid {
                     return rx
                 }
                 return swappedPrescription(rx, to: replacementDef, dayId: day.id, index: idx)
@@ -120,6 +120,7 @@ extension DataStore {
     }
 
     public func updateInjuryProfile(_ next: InjuryProfile) {
+        let previous = injuryProfile
         injuryProfile = next
         persistence.saveInjuryProfile(next)
 
@@ -136,11 +137,22 @@ extension DataStore {
                 activeProgramState = state
                 persistence.saveActiveProgramState(state)
             }
-            if let adapted = resolvedProgram(id: state.programId),
-               (isProgramImported(adapted) || routines.contains(where: { $0.programId == state.programId })) {
+        }
+
+        // Re-sync all program-linked routines (not just the currently pinned program)
+        var programIDsToSync = Set(routines.compactMap(\.programId))
+        if let activeId = activeProgramState?.programId,
+           let adapted = resolvedProgram(id: activeId),
+           isProgramImported(adapted) {
+            programIDsToSync.insert(activeId)
+        }
+        for pid in programIDsToSync {
+            if let adapted = resolvedProgram(id: pid) {
                 _ = importProgramToRoutines(adapted)
             }
         }
+
+        adaptActiveDraftForInjuryChange(previous: previous, next: next)
         publishWidgetSnapshot()
     }
 

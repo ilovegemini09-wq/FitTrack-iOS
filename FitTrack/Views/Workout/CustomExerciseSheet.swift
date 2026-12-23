@@ -14,6 +14,7 @@ public struct CustomExerciseSheet: View {
     @State private var isUnilateral = false
     @State private var notesText = ""
     @State private var isLoadingAI = false
+    @State private var isApplyingAISuggestion = false
     @State private var aiStatus: (isGemini: Bool, text: String)?
     @State private var aiTask: Task<Void, Never>?
 
@@ -82,6 +83,7 @@ public struct CustomExerciseSheet: View {
                         }
                     }
                     .onChange(of: kind) { _, newKind in
+                        guard !isApplyingAISuggestion else { return }
                         if newKind == .cardio {
                             primaryMuscle = .cardio
                         } else if primaryMuscle == .cardio {
@@ -212,9 +214,19 @@ public struct CustomExerciseSheet: View {
         isLoadingAI = true
         defer { isLoadingAI = false }
 
-        let suggestion = await ExerciseAIService.suggest(for: trimmed, languageCode: store.effectiveLanguageCode)
+        let diagnostics = store.diagnostics
+        let suggestion = await ExerciseAIService.suggest(
+            for: trimmed,
+            languageCode: store.effectiveLanguageCode,
+            onDiagnostic: { message in
+                Task { @MainActor in
+                    diagnostics.record(source: "ai.autofill", message: message, severity: .warning)
+                }
+            }
+        )
         guard !Task.isCancelled else { return }
 
+        isApplyingAISuggestion = true
         withAnimation(.easeInOut(duration: 0.25)) {
             kind = suggestion.kind
             primaryMuscle = suggestion.primaryMuscle
@@ -230,6 +242,9 @@ public struct CustomExerciseSheet: View {
             } else {
                 aiStatus = (false, L10n.string("Offline Smart Fill used"))
             }
+        }
+        Task { @MainActor in
+            isApplyingAISuggestion = false
         }
 
         let generator = UINotificationFeedbackGenerator()

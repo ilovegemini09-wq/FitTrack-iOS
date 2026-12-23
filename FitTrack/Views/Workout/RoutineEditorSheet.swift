@@ -55,10 +55,22 @@ public struct RoutineEditorSheet: View {
                                         .foregroundStyle(selected ? AppTheme.electricBlue : .secondary)
                                         .contentTransition(.symbolEffect(.replace))
                                     VStack(alignment: .leading, spacing: 2) {
-                                        Text(ExerciseLocalization.localizedName(for: ex))
-                                            .foregroundStyle(.primary)
-                                            .font(.subheadline.weight(.semibold))
-                                            .lineLimit(2)
+                                        HStack(spacing: 6) {
+                                            Text(ExerciseLocalization.localizedName(for: ex))
+                                                .foregroundStyle(.primary)
+                                                .font(.subheadline.weight(.semibold))
+                                                .lineLimit(2)
+                                            if store.injuryProfile.isActive,
+                                               InjurySafetyEngine.assess(ex, against: store.injuryProfile).riskLevel == .avoid {
+                                                Text(L10n.string("Avoid", locale: store.resolvedLocale))
+                                                    .font(.caption2.weight(.bold))
+                                                    .foregroundStyle(Color(hex: 0xEF4444))
+                                                    .padding(.horizontal, 6)
+                                                    .padding(.vertical, 2)
+                                                    .background(Color(hex: 0xEF4444).opacity(0.14))
+                                                    .clipShape(Capsule())
+                                            }
+                                        }
                                         Text("\(ex.muscleGroup.localizedName) · \(ExerciseLocalization.localizedEquipment(ex.equipment))")
                                             .font(.caption)
                                             .foregroundStyle(.secondary)

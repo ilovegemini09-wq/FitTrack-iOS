@@ -85,105 +85,63 @@ public enum InjuryArea: String, Codable, CaseIterable, Identifiable, Hashable, S
     }
 
     public var contraindicatedExerciseIDs: Set<String> {
-        switch self {
-        case .knees:
-            return [
-                "back-squat-barbell", "high-bar-squat-barbell", "bulgarian-split-squat",
-                "walking-lunge-dumbbell", "reverse-lunge-dumbbell", "step-up-dumbbell",
-                "hack-squat-machine", "jump-rope", "burpees", "jumping-jack",
-                "stair-climber", "outdoor-running",
-                "kneeling-hip-flexor-stretch", "standing-quad-stretch", "bodyweight-squat-to-stand",
-            ]
-        case .lowerBack:
-            return [
-                "deadlift-barbell", "sumo-deadlift-barbell", "back-squat-barbell",
-                "high-bar-squat-barbell", "barbell-row", "t-bar-row",
-                "kettlebell-swing", "sit-up", "back-extension-weighted", "romanian-deadlift",
-                "inchworm-walkout", "cobra-abs-stretch",
-            ]
-        case .shoulders:
-            return [
-                "overhead-press", "overhead-press-dumbbell", "military-press-barbell",
-                "seated-shoulder-press-dumbbell", "arnold-press", "dip-bodyweight",
-                "dip-weighted", "pullover-dumbbell", "incline-bench-press-barbell",
-                "band-shoulder-dislocates", "overhead-tricep-stretch", "bicep-wall-stretch",
-            ]
-        case .wristsElbows:
-            return [
-                "push-up", "preacher-curl", "skull-crusher-barbell", "french-press",
-                "overhead-tricep-extension-cable", "bicep-curl-barbell", "ez-bar-curl",
-                "close-grip-bench-press",
-                "scapular-push-up", "inchworm-walkout", "bicep-wall-stretch",
-            ]
-        case .hipsGroin:
-            return [
-                "sumo-deadlift-barbell", "hack-squat-machine", "hip-adduction-machine",
-                "hanging-leg-raise", "bulgarian-split-squat", "walking-lunge-dumbbell",
-                "ninety-ninety-hip-switches", "worlds-greatest-stretch", "bodyweight-squat-to-stand",
-            ]
-        case .anklesFeet:
-            return [
-                "outdoor-running", "jump-rope", "jumping-jack", "burpees",
-                "standing-calf-raise", "walking-lunge-dumbbell", "step-up-dumbbell",
-                "stair-climber",
-                "bodyweight-squat-to-stand", "standing-calf-wall-stretch",
-            ]
-        case .neckTraps:
-            return [
-                "shrugs-dumbbell", "overhead-press", "military-press-barbell",
-                "sit-up", "back-squat-barbell",
-                "band-shoulder-dislocates", "overhead-tricep-stretch",
-            ]
-        }
+        InjurySafetyEngine.contraindicatedBuiltInExerciseIDs(for: self)
     }
 
     public var safeReplacementCandidates: [String] {
         switch self {
         case .knees:
             return [
-                "hip-thrust-barbell", "glute-bridge-barbell", "glute-bridge-dumbbell",
-                "romanian-deadlift-dumbbell", "seated-leg-curl", "hip-abduction-machine",
-                "cable-glute-kickback", "zone2-cycling", "incline-treadmill-walk",
-                "rowing-machine", "plank", "dead-bug",
+                "hip-thrust-machine", "hip-thrust-barbell", "glute-bridge-barbell", "glute-bridge-dumbbell",
+                "romanian-deadlift-dumbbell", "seated-leg-curl", "leg-curl", "hamstring-curl",
+                "hip-abduction-machine", "cable-glute-kickback", "zone2-cycling",
+                "incline-treadmill-walk", "elliptical", "plank", "dead-bug", "side-plank",
             ]
         case .lowerBack:
             return [
-                "chest-supported-row", "lat-pulldown", "seated-row-cable", "leg-press",
-                "glute-bridge-barbell", "glute-bridge-dumbbell", "hip-thrust-machine",
-                "seated-leg-curl", "leg-extension", "dead-bug", "plank", "pallof-press",
-                "side-plank", "dumbbell-row",
+                "chest-supported-row", "single-arm-iso-row", "lat-pulldown", "pull-up-assisted",
+                "straight-arm-pulldown", "face-pull", "reverse-pec-deck",
+                "leg-extension", "single-leg-leg-extension", "seated-leg-curl", "leg-curl",
+                "hip-thrust-machine", "glute-bridge-dumbbell", "cable-glute-kickback", "hip-abduction-machine",
+                "dead-bug", "plank", "pallof-press", "side-plank",
+                "zone2-cycling", "elliptical",
             ]
         case .shoulders:
             return [
                 "incline-chest-press-machine", "chest-press-machine", "bench-press-dumbbell",
-                "lateral-raise-cable", "lateral-raise", "face-pull", "reverse-pec-deck",
-                "rear-delt-fly-dumbbell", "tricep-pushdown", "v-handle-tricep-pushdown-cable",
-                "push-up", "plank",
+                "chest-fly-machine", "lateral-raise-cable", "lateral-raise-machine",
+                "face-pull", "reverse-pec-deck", "rear-delt-fly-dumbbell",
+                "tricep-pushdown", "v-handle-tricep-pushdown-cable", "tricep-kickback-dumbbell",
+                "push-up", "plank", "dead-bug",
             ]
         case .wristsElbows:
             return [
-                "hammer-curl-cable", "hammer-curl-dumbbell", "chest-fly-machine",
-                "pec-deck", "chest-press-machine", "v-handle-tricep-pushdown-cable",
-                "tricep-pushdown", "lateral-raise-machine", "lateral-raise-cable",
-                "plank", "dead-bug", "side-plank",
+                "hammer-curl-cable", "hammer-curl-dumbbell", "incline-hammer-curl-dumbbell",
+                "chest-fly-machine", "pec-deck", "chest-press-machine", "incline-chest-press-machine",
+                "v-handle-tricep-pushdown-cable", "tricep-pushdown",
+                "lateral-raise-machine", "lateral-raise-cable",
+                "plank", "dead-bug", "side-plank", "pallof-press",
             ]
         case .hipsGroin:
             return [
-                "glute-bridge-dumbbell", "glute-bridge-barbell", "leg-extension",
-                "seated-leg-curl", "cable-glute-kickback", "hip-abduction-machine",
+                "glute-bridge-dumbbell", "glute-bridge-barbell", "hip-thrust-machine",
+                "leg-extension", "single-leg-leg-extension", "seated-leg-curl", "leg-curl",
+                "cable-glute-kickback", "hip-abduction-machine",
                 "dead-bug", "plank", "pallof-press", "side-plank",
             ]
         case .anklesFeet:
             return [
-                "zone2-cycling", "rowing-machine", "elliptical", "leg-extension",
-                "seated-leg-curl", "hip-thrust-machine", "glute-bridge-dumbbell",
-                "seated-calf-raise", "plank", "dead-bug",
+                "zone2-cycling", "rowing-machine", "elliptical",
+                "leg-extension", "single-leg-leg-extension", "seated-leg-curl", "leg-curl",
+                "hip-thrust-machine", "glute-bridge-dumbbell", "hip-abduction-machine",
+                "plank", "dead-bug", "side-plank",
             ]
         case .neckTraps:
             return [
-                "chest-supported-row", "face-pull", "reverse-pec-deck",
-                "rear-delt-fly-dumbbell", "dead-bug", "pallof-press", "plank",
-                "leg-press", "glute-bridge-dumbbell",
+                "chest-supported-row", "single-arm-iso-row", "face-pull", "reverse-pec-deck",
+                "rear-delt-fly-dumbbell", "lat-pulldown", "straight-arm-pulldown",
+                "dead-bug", "pallof-press", "plank", "side-plank",
+                "leg-press", "hip-thrust-machine", "glute-bridge-dumbbell",
             ]
         }
     }

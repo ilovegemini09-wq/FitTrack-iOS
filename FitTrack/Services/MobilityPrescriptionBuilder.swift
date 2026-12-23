@@ -228,11 +228,9 @@ public enum MobilityPrescriptionBuilder: Sendable {
         exerciseByID: [String: ExerciseDefinition]
     ) -> (warmup: [ProgramExercisePrescription], cooldown: [ProgramExercisePrescription]) {
         let profile = classifyDay(mainPrescriptions, exerciseByID: exerciseByID)
-        let contraindicatedIDs: Set<String> = {
-            guard let injury = injuryProfile, injury.isActive else { return [] }
-            return injury.activeAreas.reduce(into: Set<String>()) { acc, area in
-                acc.formUnion(area.contraindicatedExerciseIDs)
-            }
+        let effectiveInjury: InjuryProfile? = {
+            guard let injury = injuryProfile, injury.isActive else { return nil }
+            return injury
         }()
 
         let warmupCount: Int
@@ -273,7 +271,7 @@ public enum MobilityPrescriptionBuilder: Sendable {
             from: warmupCandidates,
             count: warmupCount,
             equipment: equipment,
-            contraindicatedIDs: contraindicatedIDs,
+            injuryProfile: effectiveInjury,
             usedIDs: &usedIDs,
             exerciseByID: exerciseByID
         ).enumerated().map { idx, spec in
@@ -295,7 +293,7 @@ public enum MobilityPrescriptionBuilder: Sendable {
             from: cooldownCandidates,
             count: cooldownCount,
             equipment: equipment,
-            contraindicatedIDs: contraindicatedIDs,
+            injuryProfile: effectiveInjury,
             usedIDs: &usedIDs,
             exerciseByID: exerciseByID
         ).enumerated().map { idx, spec in
@@ -320,16 +318,18 @@ public enum MobilityPrescriptionBuilder: Sendable {
         from candidates: [MobilitySpec],
         count: Int,
         equipment: TrainingEnvironment,
-        contraindicatedIDs: Set<String>,
+        injuryProfile: InjuryProfile?,
         usedIDs: inout Set<String>,
         exerciseByID: [String: ExerciseDefinition]
     ) -> [MobilitySpec] {
         var result: [MobilitySpec] = []
         for spec in candidates where result.count < count {
             guard !usedIDs.contains(spec.exerciseId),
-                  !contraindicatedIDs.contains(spec.exerciseId),
                   let def = exerciseByID[spec.exerciseId],
                   isMobilityEquipmentAllowed(def, env: equipment) else {
+                continue
+            }
+            if let injuryProfile, InjurySafetyEngine.assess(def, against: injuryProfile).riskLevel == .avoid {
                 continue
             }
             usedIDs.insert(spec.exerciseId)

@@ -4,6 +4,46 @@ import Observation
 import WidgetKit
 #endif
 
+public struct InjurySwappedPair: Equatable, Hashable, Sendable {
+    public let fromExerciseId: String
+    public let fromName: String
+    public let toExerciseId: String
+    public let toName: String
+
+    public init(fromExerciseId: String, fromName: String, toExerciseId: String, toName: String) {
+        self.fromExerciseId = fromExerciseId
+        self.fromName = fromName
+        self.toExerciseId = toExerciseId
+        self.toName = toName
+    }
+}
+
+public struct InjuryAdaptationNotice: Equatable, Sendable {
+    public let swappedPairs: [InjurySwappedPair]
+    public let flaggedStartedNames: [String]
+    public let gentleAdjustedCount: Int
+    public let restoredCount: Int
+    public let areasLabel: String
+
+    public init(
+        swappedPairs: [InjurySwappedPair] = [],
+        flaggedStartedNames: [String] = [],
+        gentleAdjustedCount: Int = 0,
+        restoredCount: Int = 0,
+        areasLabel: String = ""
+    ) {
+        self.swappedPairs = swappedPairs
+        self.flaggedStartedNames = flaggedStartedNames
+        self.gentleAdjustedCount = gentleAdjustedCount
+        self.restoredCount = restoredCount
+        self.areasLabel = areasLabel
+    }
+
+    public var hasContent: Bool {
+        !swappedPairs.isEmpty || !flaggedStartedNames.isEmpty || gentleAdjustedCount > 0 || restoredCount > 0
+    }
+}
+
 @MainActor
 @Observable
 public final class DataStore {
@@ -41,6 +81,7 @@ public final class DataStore {
     public internal(set) var programCoachState: ProgramCoachState
     public internal(set) var programExerciseOverrides: [String: [String: String]]
     public internal(set) var injuryProfile: InjuryProfile
+    public internal(set) var lastInjuryAdaptationNotice: InjuryAdaptationNotice?
     public internal(set) var userProfile: UserProfile
     public internal(set) var homeBentoItems: [HomeBentoItem]
     public internal(set) var onboardingCompleted: Bool
@@ -464,6 +505,10 @@ public final class DataStore {
         persistence.saveAppData(next)
     }
 
+    public func dismissInjuryAdaptationNotice() {
+        lastInjuryAdaptationNotice = nil
+    }
+
     private func resetLocalUserScopedDataForAccountSwitch() {
         let empty = SeedData.createEmptyAppData()
         appData = empty
@@ -479,6 +524,7 @@ public final class DataStore {
         persistence.saveProgramExerciseOverrides([:])
         injuryProfile = .none
         persistence.saveInjuryProfile(.none)
+        lastInjuryAdaptationNotice = nil
         activeDraft = nil
         restTimer.clear()
         publishWidgetSnapshot()
