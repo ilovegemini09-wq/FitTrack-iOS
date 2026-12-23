@@ -349,6 +349,10 @@ public final class FitTrackNumericTextField: UITextField {
         let end = endOfDocument
         selectedTextRange = textRange(from: end, to: end)
     }
+
+    func selectAllText() {
+        selectedTextRange = textRange(from: beginningOfDocument, to: endOfDocument)
+    }
 }
 
 @MainActor
@@ -561,7 +565,11 @@ public struct FastNumericField: UIViewRepresentable {
                 durationDigits = DurationInputFormatter.digits(fromSeconds: sec)
             }
             if let numericField = textField as? FitTrackNumericTextField {
-                numericField.moveCaretToEnd()
+                numericField.selectAllText()
+                DispatchQueue.main.async { [weak self, weak numericField] in
+                    guard let self, let numericField, numericField.isFirstResponder, self.awaitingFirstKeystroke else { return }
+                    numericField.selectAllText()
+                }
             }
             UISelectionFeedbackGenerator().selectionChanged()
             parent.onFocusChange(true)
@@ -579,8 +587,12 @@ public struct FastNumericField: UIViewRepresentable {
             switch parent.mode {
             case .durationMMSS:
                 if string.isEmpty {
-                    awaitingFirstKeystroke = false
-                    durationDigits = DurationInputFormatter.backspace(from: durationDigits)
+                    if awaitingFirstKeystroke {
+                        durationDigits = ""
+                        awaitingFirstKeystroke = false
+                    } else {
+                        durationDigits = DurationInputFormatter.backspace(from: durationDigits)
+                    }
                 } else {
                     let digitsOnly = string.filter { $0.isASCII && $0.isNumber }
                     guard !digitsOnly.isEmpty else { return false }

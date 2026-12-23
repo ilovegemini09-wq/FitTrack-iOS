@@ -11,7 +11,6 @@ public struct ExercisePickerSheet: View {
     @State private var jointSafeOnly = false
     @State private var showCreateCustom = false
     @State private var inspectingExercise: ExerciseDefinition?
-    @Namespace private var pickerDetailNamespace
 
     public let title: String
     public let selectionActionTitle: String
@@ -177,7 +176,6 @@ public struct ExercisePickerSheet: View {
                                     .contentShape(Rectangle())
                             }
                             .buttonStyle(.borderless)
-                            .matchedZoomSourceIfAvailable(id: ex.id, in: pickerDetailNamespace)
                             .accessibilityLabel(L10n.format("Info for %@", ExerciseLocalization.localizedName(for: ex)))
                         }
                         .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 8))
@@ -209,7 +207,6 @@ public struct ExercisePickerSheet: View {
                         dismiss()
                     }
                 )
-                .zoomSheetTransitionIfAvailable(sourceID: ex.id, in: pickerDetailNamespace)
             }
             .sheet(isPresented: $showCreateCustom) {
                 CustomExerciseSheet { created in

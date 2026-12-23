@@ -3,59 +3,78 @@ import Foundation
 public enum DurationInputFormatter: Sendable {
     public static let maxDigits = 6
 
-    /// Strips non-ASCII digits, removes leading zeros, and caps to the rightmost `maxDigits`.
+    /// Strips non-ASCII digits and caps to the leftmost `maxDigits`, preserving leading zeros.
     public static func sanitizeDigits(_ raw: String) -> String {
         let asciiDigits = raw.filter { $0.isASCII && $0.isNumber }
-        let trimmedLeadingZeros = asciiDigits.drop(while: { $0 == "0" })
-        if trimmedLeadingZeros.count > maxDigits {
-            return String(trimmedLeadingZeros.suffix(maxDigits))
+        if asciiDigits.count > maxDigits {
+            return String(asciiDigits.prefix(maxDigits))
         }
-        return String(trimmedLeadingZeros)
+        return String(asciiDigits)
     }
 
-    /// Appends a single ASCII digit right-to-left, ignoring leading zeros and capping at `maxDigits`.
+    /// Appends a single ASCII digit minutes-first, preserving leading zeros and capping at `maxDigits`.
     public static func appendDigit(_ digit: Character, to digits: String) -> String {
         guard digit.isASCII && digit.isNumber else { return digits }
         let clean = sanitizeDigits(digits)
-        if clean.isEmpty && digit == "0" {
-            return ""
-        }
         guard clean.count < maxDigits else {
             return clean
         }
         return clean + String(digit)
     }
 
-    /// Appends up to two zeros (":00" quick action) without exceeding `maxDigits`.
+    /// Appends ":00" (or pads minutes to two digits then appends "00") without exceeding `maxDigits`.
     public static func appendDoubleZero(to digits: String) -> String {
         let clean = sanitizeDigits(digits)
         guard !clean.isEmpty else { return "" }
+        if clean.count == 1 {
+            return "0\(clean)00"
+        }
+        if clean.count == 2 {
+            return "\(clean)00"
+        }
         let available = maxDigits - clean.count
         guard available > 0 else { return clean }
         return clean + String(repeating: "0", count: min(2, available))
     }
 
-    /// Drops the rightmost digit and removes any newly exposed leading zeros.
+    /// Drops the rightmost digit while preserving any leading zeros.
     public static func backspace(from digits: String) -> String {
         let clean = sanitizeDigits(digits)
         guard !clean.isEmpty else { return "" }
-        return sanitizeDigits(String(clean.dropLast()))
+        return String(clean.dropLast())
     }
 
-    /// Formats 0–4 digits as `MM:SS`, 5 digits as `H:MM:SS`, and 6 digits as `HH:MM:SS`.
+    /// Formats minutes-first:
+    /// - 0 digits: `00:00`
+    /// - 1 digit (`1`): `01:00`
+    /// - 2 digits (`12`): `12:00`
+    /// - 3 digits (`123`): `12:30`
+    /// - 4 digits (`1235`): `12:35`
+    /// - 5 digits (`11500`): `1:15:00`
+    /// - 6 digits (`101530`): `10:15:30`
     public static func formatDisplay(digits: String) -> String {
         let d = sanitizeDigits(digits)
-        if d.count <= 4 {
-            let padded = String(repeating: "0", count: max(0, 4 - d.count)) + d
-            let mins = padded.prefix(2)
-            let secs = padded.suffix(2)
+        switch d.count {
+        case 0:
+            return "00:00"
+        case 1:
+            return "0\(d):00"
+        case 2:
+            return "\(d):00"
+        case 3:
+            let mins = d.prefix(2)
+            let tensSec = d.suffix(1)
+            return "\(mins):\(tensSec)0"
+        case 4:
+            let mins = d.prefix(2)
+            let secs = d.suffix(2)
             return "\(mins):\(secs)"
-        } else if d.count == 5 {
+        case 5:
             let hours = d.prefix(1)
             let mins = d.dropFirst(1).prefix(2)
             let secs = d.suffix(2)
             return "\(hours):\(mins):\(secs)"
-        } else {
+        default:
             let hours = d.prefix(2)
             let mins = d.dropFirst(2).prefix(2)
             let secs = d.suffix(2)
@@ -63,21 +82,36 @@ public enum DurationInputFormatter: Sendable {
         }
     }
 
-    /// Parses right-to-left digit buffer into seconds with overflow protection and domain bounds clamping.
+    /// Parses minutes-first digit buffer into seconds with overflow protection and domain bounds clamping.
     public static func seconds(fromDigits digits: String) -> Int {
         let d = sanitizeDigits(digits)
         guard !d.isEmpty else { return 0 }
 
-        let secs = Int(d.suffix(2)) ?? 0
-        let mins: Int
         let hours: Int
+        let mins: Int
+        let secs: Int
 
-        if d.count <= 4 {
-            mins = d.count > 2 ? (Int(d.dropLast(2)) ?? 0) : 0
+        switch d.count {
+        case 1, 2:
             hours = 0
-        } else {
-            mins = Int(d.dropLast(2).suffix(2)) ?? 0
-            hours = Int(d.dropLast(4)) ?? 0
+            mins = Int(d) ?? 0
+            secs = 0
+        case 3:
+            hours = 0
+            mins = Int(d.prefix(2)) ?? 0
+            secs = (Int(d.suffix(1)) ?? 0) * 10
+        case 4:
+            hours = 0
+            mins = Int(d.prefix(2)) ?? 0
+            secs = Int(d.suffix(2)) ?? 0
+        case 5:
+            hours = Int(d.prefix(1)) ?? 0
+            mins = Int(d.dropFirst(1).prefix(2)) ?? 0
+            secs = Int(d.suffix(2)) ?? 0
+        default:
+            hours = Int(d.prefix(2)) ?? 0
+            mins = Int(d.dropFirst(2).prefix(2)) ?? 0
+            secs = Int(d.suffix(2)) ?? 0
         }
 
         let (hourSec, hourOverflow) = hours.multipliedReportingOverflow(by: 3600)
@@ -92,7 +126,7 @@ public enum DurationInputFormatter: Sendable {
         return max(0, min(DomainBounds.maxDurationSec, total))
     }
 
-    /// Converts canonical seconds back into a minimal right-to-left digit buffer.
+    /// Converts canonical seconds back into a minutes-first digit buffer.
     public static func digits(fromSeconds totalSeconds: Int) -> String {
         let clamped = max(0, min(DomainBounds.maxDurationSec, totalSeconds))
         guard clamped > 0 else { return "" }
@@ -105,10 +139,10 @@ public enum DurationInputFormatter: Sendable {
         } else {
             let m = clamped / 60
             let s = clamped % 60
-            if m > 0 {
-                return sanitizeDigits(String(format: "%d%02d", m, s))
+            if s == 0 {
+                return String(m)
             }
-            return sanitizeDigits(String(s))
+            return String(format: "%02d%02d", m, s)
         }
     }
 

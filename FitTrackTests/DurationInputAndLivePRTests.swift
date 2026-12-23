@@ -6,25 +6,30 @@ final class DurationInputAndLivePRTests: XCTestCase {
         XCTAssertEqual(DurationInputFormatter.formatDisplay(digits: ""), "00:00")
         XCTAssertEqual(DurationInputFormatter.seconds(fromDigits: ""), 0)
 
-        XCTAssertEqual(DurationInputFormatter.formatDisplay(digits: "5"), "00:05")
-        XCTAssertEqual(DurationInputFormatter.seconds(fromDigits: "5"), 5)
+        // Minutes-first entry: 1 -> 01:00, 12 -> 12:00, 123 -> 12:30, 1235 -> 12:35
+        XCTAssertEqual(DurationInputFormatter.formatDisplay(digits: "1"), "01:00")
+        XCTAssertEqual(DurationInputFormatter.seconds(fromDigits: "1"), 60)
 
-        XCTAssertEqual(DurationInputFormatter.formatDisplay(digits: "45"), "00:45")
-        XCTAssertEqual(DurationInputFormatter.seconds(fromDigits: "45"), 45)
+        XCTAssertEqual(DurationInputFormatter.formatDisplay(digits: "12"), "12:00")
+        XCTAssertEqual(DurationInputFormatter.seconds(fromDigits: "12"), 720)
+
+        XCTAssertEqual(DurationInputFormatter.formatDisplay(digits: "123"), "12:30")
+        XCTAssertEqual(DurationInputFormatter.seconds(fromDigits: "123"), 750)
+
+        XCTAssertEqual(DurationInputFormatter.formatDisplay(digits: "1235"), "12:35")
+        XCTAssertEqual(DurationInputFormatter.seconds(fromDigits: "1235"), 755)
+
+        // Leading zeros preserved for seconds entry
+        XCTAssertEqual(DurationInputFormatter.formatDisplay(digits: "0045"), "00:45")
+        XCTAssertEqual(DurationInputFormatter.seconds(fromDigits: "0045"), 45)
+
+        XCTAssertEqual(DurationInputFormatter.formatDisplay(digits: "0130"), "01:30")
+        XCTAssertEqual(DurationInputFormatter.seconds(fromDigits: "0130"), 90)
 
         // 00:90 normalizes to 90 seconds -> 01:30
-        XCTAssertEqual(DurationInputFormatter.formatDisplay(digits: "90"), "00:90")
-        XCTAssertEqual(DurationInputFormatter.seconds(fromDigits: "90"), 90)
-        XCTAssertEqual(DurationInputFormatter.formatAdaptive(DurationInputFormatter.seconds(fromDigits: "90")), "01:30")
-
-        XCTAssertEqual(DurationInputFormatter.formatDisplay(digits: "130"), "01:30")
-        XCTAssertEqual(DurationInputFormatter.seconds(fromDigits: "130"), 90)
-
-        XCTAssertEqual(DurationInputFormatter.formatDisplay(digits: "3000"), "30:00")
-        XCTAssertEqual(DurationInputFormatter.seconds(fromDigits: "3000"), 1800)
-
-        XCTAssertEqual(DurationInputFormatter.formatDisplay(digits: "3045"), "30:45")
-        XCTAssertEqual(DurationInputFormatter.seconds(fromDigits: "3045"), 1845)
+        XCTAssertEqual(DurationInputFormatter.formatDisplay(digits: "0090"), "00:90")
+        XCTAssertEqual(DurationInputFormatter.seconds(fromDigits: "0090"), 90)
+        XCTAssertEqual(DurationInputFormatter.formatAdaptive(DurationInputFormatter.seconds(fromDigits: "0090")), "01:30")
 
         // 5 and 6 digits render H:MM:SS and HH:MM:SS
         XCTAssertEqual(DurationInputFormatter.formatDisplay(digits: "11500"), "1:15:00")
@@ -41,18 +46,22 @@ final class DurationInputAndLivePRTests: XCTestCase {
 
     func testDurationAppendDigitDoubleZeroAndBackspace() {
         var digits = ""
+        // Leading zeros are preserved so users can type 00:45
         digits = DurationInputFormatter.appendDigit("0", to: digits)
-        XCTAssertEqual(digits, "")
-
-        digits = DurationInputFormatter.appendDigit("3", to: digits)
-        XCTAssertEqual(digits, "3")
+        XCTAssertEqual(digits, "0")
         digits = DurationInputFormatter.appendDigit("0", to: digits)
-        XCTAssertEqual(digits, "30")
+        XCTAssertEqual(digits, "00")
+        digits = DurationInputFormatter.appendDigit("4", to: digits)
+        XCTAssertEqual(digits, "004")
+        digits = DurationInputFormatter.appendDigit("5", to: digits)
+        XCTAssertEqual(digits, "0045")
+        XCTAssertEqual(DurationInputFormatter.formatDisplay(digits: digits), "00:45")
 
-        // :00 quick append turns 30 -> 3000 (30:00)
-        digits = DurationInputFormatter.appendDoubleZero(to: digits)
-        XCTAssertEqual(digits, "3000")
-        XCTAssertEqual(DurationInputFormatter.formatDisplay(digits: digits), "30:00")
+        // :00 quick append pads 1-digit minutes ("3" -> "0300") and appends "00" to 2-digit minutes ("30" -> "3000")
+        XCTAssertEqual(DurationInputFormatter.appendDoubleZero(to: "3"), "0300")
+        XCTAssertEqual(DurationInputFormatter.formatDisplay(digits: "0300"), "03:00")
+        XCTAssertEqual(DurationInputFormatter.appendDoubleZero(to: "30"), "3000")
+        XCTAssertEqual(DurationInputFormatter.formatDisplay(digits: "3000"), "30:00")
 
         // :00 on empty stays empty
         XCTAssertEqual(DurationInputFormatter.appendDoubleZero(to: ""), "")
@@ -62,14 +71,17 @@ final class DurationInputAndLivePRTests: XCTestCase {
         XCTAssertEqual(DurationInputFormatter.appendDoubleZero(to: "123456"), "123456")
         XCTAssertEqual(DurationInputFormatter.appendDigit("9", to: "123456"), "123456")
 
-        // Backspace shifts right cleanly
-        XCTAssertEqual(DurationInputFormatter.backspace(from: "3000"), "300")
-        XCTAssertEqual(DurationInputFormatter.backspace(from: "3"), "")
+        // Backspace drops last character without stripping leading zeros
+        XCTAssertEqual(DurationInputFormatter.backspace(from: "1235"), "123")
+        XCTAssertEqual(DurationInputFormatter.backspace(from: "123"), "12")
+        XCTAssertEqual(DurationInputFormatter.backspace(from: "12"), "1")
+        XCTAssertEqual(DurationInputFormatter.backspace(from: "1"), "")
+        XCTAssertEqual(DurationInputFormatter.backspace(from: "0045"), "004")
         XCTAssertEqual(DurationInputFormatter.backspace(from: ""), "")
     }
 
     func testDurationSecondsRoundTripAndAdjust() {
-        for seconds in [0, 5, 45, 90, 1800, 1845, 3600, 4530] {
+        for seconds in [0, 5, 45, 90, 720, 1800, 1845, 3600, 4530] {
             let digits = DurationInputFormatter.digits(fromSeconds: seconds)
             XCTAssertEqual(DurationInputFormatter.seconds(fromDigits: digits), seconds)
         }

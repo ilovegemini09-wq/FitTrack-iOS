@@ -8,7 +8,6 @@ public struct RoutineEditorSheet: View {
     @State private var routine: RoutineTemplate
     @State private var searchText = ""
     @State private var inspectingExercise: ExerciseDefinition?
-    @Namespace private var routineDetailNamespace
 
     private let isNew: Bool
     private let canDelete: Bool
@@ -96,7 +95,6 @@ public struct RoutineEditorSheet: View {
                                     .contentShape(Rectangle())
                             }
                             .buttonStyle(.borderless)
-                            .matchedZoomSourceIfAvailable(id: ex.id, in: routineDetailNamespace)
                             .accessibilityLabel(L10n.format("Info for %@", ExerciseLocalization.localizedName(for: ex)))
                         }
                         .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 8))
@@ -150,7 +148,6 @@ public struct RoutineEditorSheet: View {
                         toggleSelection(ex)
                     }
                 )
-                .zoomSheetTransitionIfAvailable(sourceID: ex.id, in: routineDetailNamespace)
             }
         }
     }
